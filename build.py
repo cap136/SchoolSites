@@ -13,6 +13,12 @@ for f in os.listdir(OUT) if os.path.isdir(OUT) else []:
 os.makedirs(OUT, exist_ok=True)
 tmp = "/tmp/src"; shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
 used = set(); done = []
+INCLUDED = {n.lower() for n in sites}
+def swap(m):
+    """Point links at the school copy only for sites that are in it; others keep their github.io address."""
+    tail = m.group(1)
+    if tail is None or tail[1:].lower() in INCLUDED: return HOST + (tail or "")
+    return m.group(0)
 for name in sites:
     src = os.path.join(tmp, name)
     r = subprocess.run(["git", "clone", "-q", "--depth", "1", f"https://github.com/{OWNER}/{name}.git", src])
@@ -28,7 +34,7 @@ for name in sites:
                 try: t = open(a, encoding="utf-8").read()
                 except UnicodeDecodeError: shutil.copy2(a, b); continue
                 for m in re.finditer(re.escape(HOME) + r"/([A-Za-z0-9_.-]+)", t, re.I): used.add(m.group(1))
-                t = re.sub(re.escape(HOME), HOST, t, flags=re.I)
+                t = re.sub(re.escape(HOME) + r"(/[A-Za-z0-9_.-]+)?", swap, t, flags=re.I)
                 open(b, "w", encoding="utf-8").write(t)
             else: shutil.copy2(a, b)
     done.append(name)

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up Sheet Sync</title>
+<style>
+:root{--ink:#1d2b33;--muted:#5f6f78;--line:#dde5ea;--brand:#1f5068;--hl:#e8820c;--bg:#f6f8f9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--brand);color:#fff;padding:14px 18px}
+header h1{margin:0;font-size:19px}header p{margin:4px 0 0;color:#d8e8f0;font-size:13px}
+main{max-width:900px;margin:0 auto;padding:16px}
+.prog{display:flex;gap:4px;margin-bottom:12px}.prog span{flex:1;height:6px;border-radius:3px;background:#d6e1e7}.prog span.on{background:var(--brand)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.stepno{color:var(--muted);font-size:13px}
+h2{margin:2px 0 8px;font-size:20px}
+ol.taps{padding-left:0;list-style:none;margin:8px 0 14px;display:flex;flex-direction:column;gap:6px}
+ol.taps li{display:flex;gap:8px;align-items:flex-start}
+.n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--hl);color:#fff;font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.kind{font-size:12px;background:#eef3f6;border-radius:6px;padding:1px 6px;color:var(--muted);white-space:nowrap}
+.note{background:#fff7e6;border:1px solid #f3d9a4;border-radius:10px;padding:8px 10px;font-size:13px;margin:10px 0}
+.nav{display:flex;justify-content:space-between;margin-top:14px}
+.btn{border:1px solid var(--brand);background:#fff;color:var(--brand);border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer;font:inherit}
+.btn.primary{background:var(--brand);color:#fff}.btn:disabled{opacity:.4}
+pre{background:#0f1e26;color:#d8e8f0;border-radius:10px;padding:12px;max-height:260px;overflow:auto;font-size:12px;margin:0}
+.codewrap{position:relative;margin:8px 0}
+.copy{position:absolute;top:8px;right:8px;background:#fff;color:var(--brand);border:0;border-radius:6px;padding:6px 10px;font-weight:700;cursor:pointer}
+.linkbox{display:flex;gap:6px;align-items:center;background:#eef3f6;border-radius:8px;padding:6px 8px;font-family:ui-monospace,monospace;font-size:14px;margin:6px 0}
+.linkbox code{flex:1}
+/* the drawn screens */
+.shot{border:1px solid #c9d5dc;border-radius:10px;overflow:hidden;background:#fff;font-size:12px;margin-top:6px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.bar{background:#e9eef1;padding:6px 8px;display:flex;gap:6px;align-items:center}
+.dots i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#c3ccd2;margin-right:3px}
+.url{flex:1;background:#fff;border-radius:6px;padding:3px 8px;color:#445}
+.gs-top{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #eee}
+.gs-logo{width:18px;height:22px;background:#1e8e3e;border-radius:3px}
+.menus{display:flex;gap:12px;padding:0 10px 6px 36px;color:#333;border-bottom:1px solid #eee}
+.grid{display:grid;grid-template-columns:30px repeat(6,1fr);font-size:11px;color:#999}
+.grid div{border-right:1px solid #eee;border-bottom:1px solid #eee;height:20px;padding:2px 4px}
+.drop{position:absolute;background:#fff;border:1px solid #ddd;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.15);padding:4px 0;min-width:150px;z-index:2}
+.drop div{padding:5px 12px}
+.rel{position:relative}
+.ed-top{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #eee}
+.ed-body{display:grid;grid-template-columns:130px 1fr;min-height:150px}
+.ed-side{border-right:1px solid #eee;padding:8px;color:#555}
+.ed-code{padding:8px;font-family:ui-monospace,monospace;color:#555;white-space:pre}
+.bluebtn{background:#1a73e8;color:#fff;border-radius:6px;padding:4px 10px;font-weight:600}
+.dialog{margin:14px auto;width:88%;border:1px solid #ddd;border-radius:10px;padding:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);background:#fff}
+.dialog h4{margin:0 0 8px;font-size:13px}
+.field{border:1px solid #ccc;border-radius:6px;padding:5px 8px;margin:4px 0 8px;display:flex;justify-content:space-between}
+.lbl{color:#666;font-size:11px}
+.right{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.plain{color:#1a73e8;font-weight:600;padding:4px 8px}
+.site-top{background:#1f5068;color:#fff;padding:8px 10px;display:flex;gap:12px;align-items:center}
+.site-top b{flex:1}
+.panel{margin:10px auto;width:80%;border:1px solid #ddd;border-radius:10px;padding:10px}
+.radio{display:flex;gap:6px;align-items:center;margin:4px 0}
+.radio i{width:12px;height:12px;border-radius:50%;border:2px solid #777;display:inline-block}
+.radio i.on{border-color:#1f5068;background:radial-gradient(#1f5068 40%,#fff 45%)}
+.green{color:#1e7a3c;font-weight:600}
+/* highlight: orange outline + numbered badge */
+.hl{outline:3px solid var(--hl);outline-offset:2px;border-radius:5px;position:relative}
+.hl::after{content:attr(data-n);position:absolute;top:-12px;right:-12px;width:20px;height:20px;border-radius:50%;background:var(--hl);color:#fff;font:700 11px/20px system-ui;text-align:center;z-index:3}
+.tabs-gs{display:flex;gap:4px;padding:4px 8px;background:#f1f3f4;border-top:1px solid #ddd}
+.tabs-gs span{background:#fff;border-radius:4px 4px 0 0;padding:3px 10px}
+.finished h3{margin:14px 0 6px;font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.two{grid-template-columns:1fr}.ed-body{grid-template-columns:80px 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Set up Sheet Sync</h1>
+  <p>About 5 minutes, done once. Use a computer for these steps; Apps Script is hard to use on an iPhone. After that, your phone just needs the link.</p>
+</header>
+<main>
+  <div class="prog" id="prog"></div>
+  <div class="card" id="step"></div>
+  <div class="nav"><button class="btn" id="back">Back</button><button class="btn primary" id="next">Next</button></div>
+</main>
+<script>
+const SITE = location.href.replace(/setup\.html.*$/, "");
+let CODE = "Loading the code...";
+fetch("sheet-sync/Code.gs").then(r => r.text()).then(t => { CODE = t; const p = document.querySelector("#codepre"); if (p) p.textContent = t; });
+
+const browser = (url, inner, hlUrl) => `<div class="shot"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url ${hlUrl?'hl':''}" ${hlUrl?`data-n="${hlUrl}"`:''}>${url}</span></div>${inner}</div>`;
+const sheetUI = (o={}) => `
+  <div class="gs-top"><span class="gs-logo"></span><span class="${o.hlTitle?'hl':''}" data-n="${o.hlTitle||''}">${o.title||'Untitled spreadsheet'}</span></div>
+  <div class="menus rel">File &nbsp;Edit &nbsp;View &nbsp;Insert &nbsp;Format &nbsp;Data &nbsp;Tools &nbsp;<span class="${o.hlExt?'hl':''}" data-n="${o.hlExt||''}">Extensions</span> &nbsp;Help
+    ${o.drop?`<div class="drop" style="left:290px;top:22px"><div>Add-ons</div><div>Macros</div><div class="hl" data-n="2">Apps Script</div></div>`:''}
+  </div>
+  <div class="grid">${Array.from({length:42},(_,i)=>`<div>${i%7===0?(i/7+1):''}</div>`).join('')}</div>
+  ${o.tabs?`<div class="tabs-gs">${o.tabs}</div>`:''}`;
+const editor = (o={}) => `
+  <div class="ed-top"><b style="color:#1a73e8">Apps Script</b><span class="${o.hlName?'hl':''}" data-n="${o.hlName||''}">${o.name||'Untitled project'}</span>
+    <span style="flex:1"></span>
+    <span class="${o.hlSave?'hl':''}" data-n="${o.hlSave||''}" title="Save">&#128190;&#xFE0E; Save</span>
+    <span class="bluebtn ${o.hlDeploy?'hl':''}" data-n="${o.hlDeploy||''}">Deploy &#9662;</span></div>
+  <div class="ed-body rel"><div class="ed-side">Files<br><b>Code.gs</b></div>
+    <div class="ed-code ${o.hlCode?'hl':''}" data-n="${o.hlCode||''}">${o.code||'function myFunction() {\n\n}'}</div>
+    ${o.deployDrop?`<div class="drop" style="right:8px;top:0"><div class="hl" data-n="2">New deployment</div><div>Manage deployments</div><div>Test deployments</div></div>`:''}
+  </div>`;
+const site = (inner) => `<div class="site-top"><span><b>Reinforcers</b> &nbsp;${inner.gear||'<span>&#9881;&#xFE0E;</span>'}</span><span style="flex:1"></span><span>Reinforcers &nbsp; Tokens &nbsp; By Interest &nbsp; Build a Board</span></div>${inner.body||''}`;
+
+const STEPS = [
+ {t:"Make a new blank Google Sheet",
+  taps:[["1","Type this in the browser's address bar, then press Enter","type"],["2","Tap \"Untitled spreadsheet\" at the top left and type the name: Reinforcers Site Data","type"]],
+  extra:`<div class="linkbox"><code>sheets.new</code><button class="btn" onclick="cp('sheets.new',this)">Copy</button></div>
+   <div class="note">Use a new sheet, not your Visual Supports & Reinforcers Library sheet. That sheet already has its own app script, and pasting over it would break your Reinforcers & Visuals app. Sign in with whichever Google account you want this saved in (your BCBA one or caphillips609).</div>`,
+  shot:()=>browser("sheets.new", sheetUI({title:"Reinforcers Site Data",hlTitle:"2"}), "1")},
+ {t:"Open Apps Script",
+  taps:[["1","Tap Extensions in the menu bar","tap"],["2","Tap Apps Script in the list","pick from list"]],
+  extra:`<div class="note">A new tab opens with the Apps Script editor.</div>`,
+  shot:()=>browser("docs.google.com/spreadsheets/...", sheetUI({title:"Reinforcers Site Data",hlExt:"1",drop:true}))},
+ {t:"Paste in the sync code",
+  taps:[["1","Click inside the code box, press Ctrl+A (Mac: Cmd+A), then Delete to clear it","tap"],["2","Tap Copy below, then click in the empty code box and press Ctrl+V (Mac: Cmd+V)","paste"]],
+  extra:`<div class="codewrap"><button class="copy" onclick="cp(CODE,this)">Copy</button><pre id="codepre"></pre></div>`,
+  shot:()=>browser("script.google.com/...", editor({hlCode:"1",code:"var TAB = 'Site Data';\nvar CHUNK = 45000;\n\nfunction doGet(e) {\n  return json_(read_());\n}\n..."}))},
+ {t:"Name it and save",
+  taps:[["1","Tap \"Untitled project\" and type: Reinforcers Sync, then tap Rename","type"],["2","Tap the Save icon","tap"]],
+  shot:()=>browser("script.google.com/...", editor({name:"Reinforcers Sync",hlName:"1",hlSave:"2",code:"var TAB = 'Site Data';\n..."}))},
+ {t:"Start a new deployment",
+  taps:[["1","Tap the blue Deploy button (top right)","tap"],["2","Tap New deployment","pick from list"]],
+  shot:()=>browser("script.google.com/...", editor({name:"Reinforcers Sync",hlDeploy:"1",deployDrop:true,code:"var TAB = 'Site Data';\n..."}))},
+ {t:"Pick Web app",
+  taps:[["1","Tap the gear next to \"Select type\"","tap"],["2","Tap Web app","pick from list"]],
+  shot:()=>browser("script.google.com/...", `<div class="dialog rel"><h4>New deployment</h4>
+     <div style="display:flex;gap:8px;align-items:center">Select type <span class="hl" data-n="1">&#9881;&#xFE0E;</span></div>
+     <div class="drop" style="left:90px;top:44px"><div class="hl" data-n="2">Web app</div><div>API Executable</div><div>Add-on</div><div>Library</div></div>
+     <div style="height:90px"></div></div>`)},
+ {t:"Set who can use it, then Deploy",
+  taps:[["1","Execute as: pick Me (your email)","pick from list"],["2","Who has access: pick Anyone (not \"Anyone with Google account\")","pick from list"],["3","Tap Deploy","tap"]],
+  extra:`<div class="note">"Anyone" lets the Reinforcers site talk to your sheet without a sign-in. Only someone with your exact link can reach it. Don't put student names as board names if you share that link.</div>`,
+  shot:()=>browser("script.google.com/...", `<div class="dialog"><h4>New deployment &middot; Web app</h4>
+     <div class="lbl">Description</div><div class="field"><span style="color:#aaa">optional</span></div>
+     <div class="lbl">Execute as</div><div class="field hl" data-n="1"><span>Me (you@gmail.com)</span><span>&#9662;</span></div>
+     <div class="lbl">Who has access</div><div class="field hl" data-n="2"><span>Anyone</span><span>&#9662;</span></div>
+     <div class="right"><span class="plain">Cancel</span><span class="bluebtn hl" data-n="3">Deploy</span></div></div>`)},
+ {t:"Give your script permission",
+  taps:[["1","Tap Authorize access","tap"],["2","Tap your Google account","pick from list"],["3","On \"Google hasn't verified this app\", tap Advanced (small, bottom left)","tap"],["4","Tap \"Go to Reinforcers Sync (unsafe)\"","tap"],["5","Tap Allow","tap"]],
+  extra:`<div class="note">The warning shows because this is your own script, not one from the app store. It only touches this one sheet.</div>`,
+  shot:()=>`<div class="two"><div>${browser("accounts.google.com/...", `<div class="dialog"><h4>Google hasn't verified this app</h4><div style="color:#555">The app is requesting access to sensitive info...</div>
+     <div class="right" style="justify-content:space-between"><span class="plain hl" data-n="3">Advanced</span><span class="bluebtn">Back to safety</span></div>
+     <div style="margin-top:8px;color:#555">...<br><span class="plain hl" data-n="4" style="padding-left:0">Go to Reinforcers Sync (unsafe)</span></div></div>`)}</div>
+     <div>${browser("accounts.google.com/...", `<div class="dialog"><h4>Reinforcers Sync wants to access your Google Account</h4><div style="color:#555">See, edit, create and delete your spreadsheets...</div>
+     <div class="right"><span class="plain">Cancel</span><span class="bluebtn hl" data-n="5">Allow</span></div></div>`)}</div></div>`},
+ {t:"Copy your web app link",
+  taps:[["1","Under Web app URL, tap Copy (the link that ends in /exec, not the Deployment ID)","tap"],["2","Tap Done","tap"]],
+  extra:`<div class="note">Keep this link handy (paste it into a note on your phone too). You'll paste it on every device you use.</div>`,
+  shot:()=>browser("script.google.com/...", `<div class="dialog"><h4>New deployment</h4><div style="color:#1e7a3c">Deployment successfully created.</div>
+     <div class="lbl" style="margin-top:6px">Deployment ID</div><div class="field"><span>AKfycb...</span><span class="plain">Copy</span></div>
+     <div class="lbl">Web app</div><div class="lbl">URL</div><div class="field"><span>https://script.google.com/macros/s/AKfycb.../exec</span><span class="plain hl" data-n="1">Copy</span></div>
+     <div class="right"><span class="bluebtn hl" data-n="2">Done</span></div></div>`)},
+ {t:"Connect the Reinforcers site",
+  taps:[["1","Open the Reinforcers site and tap the gear icon next to the title","tap"],["2","Tap \"Sync to my Google Sheet\"","tap"],["3","Tap the link box and paste your /exec link","paste"],["4","Tap Connect. You'll see \"Up to date with sheet\" in green","tap"]],
+  extra:()=>`<div class="linkbox"><code>${SITE}</code><button class="btn" onclick="cp('${SITE}',this)">Copy</button></div>
+     <div class="note">Do steps 1 to 4 on each device (computer, phone, iPad) with the same link. After that they all match.</div>`,
+  shot:()=>browser(SITE.replace(/^https?:\/\//,""), site({gear:'<span class="hl" data-n="1">&#9881;&#xFE0E;</span>', body:`<div class="panel"><b>Settings</b>
+     <div class="lbl" style="margin-top:6px">Where to save your boards, tokens and settings</div>
+     <div class="radio"><i></i> This device only</div>
+     <div class="radio hl" data-n="2"><i class="on"></i> Sync to my Google Sheet</div>
+     <div class="field hl" data-n="3"><span>https://script.google.com/macros/s/AKfycb.../exec</span></div>
+     <span class="bluebtn hl" data-n="4" style="background:#1f5068">Connect</span> <span class="green" style="margin-left:8px">Up to date with sheet</span></div>`}))}
+];
+
+let i = 0;
+function cp(text, btn){ navigator.clipboard.writeText(text).then(()=>{ const o = btn.textContent; btn.textContent = "Copied"; setTimeout(()=>btn.textContent=o,1400); }); }
+window.cp = cp;
+const KIND = {tap:"tap", type:"type", "pick from list":"pick from list", paste:"paste"};
+function render(){
+  const prog = document.querySelector("#prog");
+  const total = STEPS.length + 1;
+  prog.innerHTML = Array.from({length:total},(_,k)=>`<span class="${k<=i?'on':''}"></span>`).join("");
+  const el = document.querySelector("#step");
+  if (i === STEPS.length){
+    el.innerHTML = `<div class="finished"><div class="stepno">All done</div><h2>What it looks like when it's finished</h2>
+      <p>Your sheet gets a "Site Data" tab that the site writes to. Don't edit that tab; change things on the site and it saves there by itself.</p>
+      <div class="two"><div><h3>Your sheet</h3>${browser("docs.google.com/spreadsheets/...", sheetUI({title:"Reinforcers Site Data",tabs:'<span>Sheet1</span><span style="font-weight:700">Site Data</span>'}))}</div>
+      <div><h3>The site, on every device</h3>${browser(SITE.replace(/^https?:\/\//,""), site({body:`<div class="panel"><div class="radio"><i></i> This device only</div><div class="radio"><i class="on"></i> Sync to my Google Sheet</div><span class="green">Up to date with sheet</span></div>`}))}</div></div>
+      <div class="note">If you ever change the code, use Deploy, then Manage deployments, then the pencil, then Version: New version. That keeps the same link.</div></div>`;
+  } else {
+    const s = STEPS[i];
+    const extra = typeof s.extra === "function" ? s.extra() : (s.extra || "");
+    el.innerHTML = `<div class="stepno">Step ${i+1} of ${STEPS.length}</div><h2>${s.t}</h2>
+      <ol class="taps">${s.taps.map(t=>`<li><span class="n">${t[0]}</span><span>${t[1]} <span class="kind">${KIND[t[2]]}</span></span></li>`).join("")}</ol>
+      ${extra}${s.shot()}`;
+    const p = document.querySelector("#codepre"); if (p) p.textContent = CODE;
+  }
+  document.querySelector("#back").disabled = i === 0;
+  document.querySelector("#next").textContent = i >= STEPS.length ? "Start over" : (i === STEPS.length-1 ? "See the finished setup" : "Next");
+  window.scrollTo(0,0);
+}
+document.querySelector("#back").onclick = () => { if (i>0){ i--; render(); } };
+document.querySelector("#next").onclick = () => { i = i >= STEPS.length ? 0 : i+1; render(); };
+render();
+</script>
+</body>
+</html>

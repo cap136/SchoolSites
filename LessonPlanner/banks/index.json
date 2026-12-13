@@ -1,0 +1,74 @@
+[
+ {
+  "id": "standards",
+  "emoji": "🧭",
+  "name": "Ohio, Extended & SEL Standards",
+  "about": "Every Ohio Learning Standard, Extended Standard and SEL standard for K-12, with official links. Standards only, no resources.",
+  "kind": "standards",
+  "count": 3215,
+  "file": "standards.json"
+ },
+ {
+  "id": "ohio-library",
+  "emoji": "📚",
+  "name": "Ohio Standards Resource Library",
+  "about": "Worksheets, units and sites (TPT, K5 Learning, Super Teacher Worksheets, Nat Geo Kids and more) tagged by Ohio, Extended and SEL standards.",
+  "kind": "resources",
+  "count": 2279,
+  "file": "ohio-library.json"
+ },
+ {
+  "id": "free-fillins",
+  "emoji": "🧩",
+  "name": "Free Fill-ins for Missing Standards",
+  "about": "Free TPT items tagged with the exact standard, plus Illustrative Mathematics task pages, for Ohio standards the other libraries did not cover yet.",
+  "kind": "resources",
+  "count": 946,
+  "file": "free-fillins.json"
+ },
+ {
+  "id": "free-library",
+  "emoji": "🆓",
+  "name": "Free Resource Library",
+  "about": "Free books, guides, AAC and Project Core materials and teacher sites from the Free Resource Library.",
+  "kind": "resources",
+  "count": 266,
+  "file": "free-library.json"
+ },
+ {
+  "id": "curriculum-units",
+  "emoji": "📘",
+  "name": "Curriculum Units",
+  "about": "Unique Learning System and other program units with direct links (sign-in needed), by band and subject.",
+  "kind": "resources",
+  "count": 40,
+  "file": "curriculum-units.json"
+ },
+ {
+  "id": "example-school",
+  "emoji": "🏫",
+  "name": "Example School (EXAMPLE Elementary)",
+  "about": "A small sample school library of free, standards-tagged resources, plus example lesson plans you can add to try the planner.",
+  "kind": "resources",
+  "count": 114,
+  "plans": 16,
+  "file": "example-school.json"
+ },
+ {
+  "id": "paths",
+  "emoji": "",
+  "name": "PATHS Extended (add-on)",
+  "about": "Games, Stand or Sit, worksheets, cue cards, read-alouds and lesson slides for PATHS Units 1 to 10, linked lesson by lesson. Add a PATHS lesson to a plan in one step.",
+  "kind": "resources",
+  "count": 383,
+  "addon": {
+   "gate": "code",
+   "feed": "https://cap136.pages.dev/paths-extended/planner/paths-lessons.json",
+   "codes": [
+    "a6ff693701d630879dbe69c8398e0a0a4419f07143cdaa69f0fa06cf99b4ddcf"
+   ],
+   "loginUrl": "",
+   "contact": "Caitlin Phillips"
+  }
+ }
+]

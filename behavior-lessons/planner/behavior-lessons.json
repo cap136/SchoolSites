@@ -1,0 +1,341 @@
+{
+ "name": "Behavior Lessons",
+ "site": "https://cap136.pages.dev/behavior-lessons/",
+ "updated": "2026-12-12",
+ "lessons": 6,
+ "units": [
+  {
+   "unit": 1,
+   "title": "Expected Behavior at School",
+   "about": "Following directions, waiting and taking turns",
+   "deck": "",
+   "deckName": "",
+   "lessons": [
+    {
+     "lesson": 1,
+     "title": "Following Directions",
+     "question": "What does it look like to follow a direction?",
+     "link": "https://cap136.pages.dev/behavior-lessons/#l1",
+     "slide": null,
+     "games": [
+      {
+       "id": "fd",
+       "type": "sort",
+       "title": "Following or Not?",
+       "about": "Is this student following the direction?",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l1-fd"
+      },
+      {
+       "id": "steps",
+       "type": "quiz",
+       "title": "Steps to Follow a Direction",
+       "about": "Look, listen, do it, check it.",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l1-steps"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l1-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l1-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l1-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l1-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 2,
+     "title": "Waiting and Taking Turns",
+     "question": "How can I wait for my turn?",
+     "link": "https://cap136.pages.dev/behavior-lessons/#l2",
+     "slide": null,
+     "games": [
+      {
+       "id": "wait",
+       "type": "sort",
+       "title": "Good Waiting?",
+       "about": "Is this a good way to wait?",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l2-wait"
+      },
+      {
+       "id": "turns",
+       "type": "quiz",
+       "title": "Taking Turns",
+       "about": "Everyone gets a turn.",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l2-turns"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l2-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l2-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l2-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l2-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Calm Body, Calm Mind",
+   "about": "Noticing body clues and using calm-down tools",
+   "deck": "",
+   "deckName": "",
+   "lessons": [
+    {
+     "lesson": 3,
+     "title": "My Body Clues",
+     "question": "How does my body tell me I'm upset?",
+     "link": "https://cap136.pages.dev/behavior-lessons/#l3",
+     "slide": null,
+     "games": [
+      {
+       "id": "clues",
+       "type": "sort",
+       "title": "Calm or Upset?",
+       "about": "Is this a clue that I'm calm or upset?",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l3-clues"
+      },
+      {
+       "id": "notice",
+       "type": "quiz",
+       "title": "Noticing Early",
+       "about": "Catch it while it's small.",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l3-notice"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l3-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l3-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l3-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l3-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 4,
+     "title": "Calm-Down Tools",
+     "question": "What can I do to calm down?",
+     "link": "https://cap136.pages.dev/behavior-lessons/#l4",
+     "slide": null,
+     "games": [
+      {
+       "id": "tools",
+       "type": "sort",
+       "title": "Calm-Down Tool?",
+       "about": "Will this help me calm down?",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l4-tools"
+      },
+      {
+       "id": "pick",
+       "type": "quiz",
+       "title": "Pick a Tool",
+       "about": "Which tool fits?",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l4-pick"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l4-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l4-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l4-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l4-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    }
+   ]
+  },
+  {
+   "unit": 3,
+   "title": "Asking for What I Need",
+   "about": "Asking for help and asking for a break",
+   "deck": "",
+   "deckName": "",
+   "lessons": [
+    {
+     "lesson": 5,
+     "title": "Asking for Help",
+     "question": "How do I ask for help?",
+     "link": "https://cap136.pages.dev/behavior-lessons/#l5",
+     "slide": null,
+     "games": [
+      {
+       "id": "help",
+       "type": "sort",
+       "title": "Good Way to Ask?",
+       "about": "Is this a good way to ask for help?",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l5-help"
+      },
+      {
+       "id": "when",
+       "type": "quiz",
+       "title": "When Do I Ask?",
+       "about": "It's okay to need help.",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l5-when"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l5-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l5-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l5-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l5-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 6,
+     "title": "Asking for a Break",
+     "question": "How do I ask for a break?",
+     "link": "https://cap136.pages.dev/behavior-lessons/#l6",
+     "slide": null,
+     "games": [
+      {
+       "id": "brk",
+       "type": "sort",
+       "title": "Break Ask or Not?",
+       "about": "Is this a good way to ask for a break?",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l6-brk"
+      },
+      {
+       "id": "after",
+       "type": "quiz",
+       "title": "After My Break",
+       "about": "Breaks help me get ready.",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l6-after"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l6-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l6-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l6-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.pages.dev/behavior-lessons/#l6-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    }
+   ]
+  }
+ ]
+}

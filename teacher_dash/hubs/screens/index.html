@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../scope.js"></script>
+<script src="../../swap.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screens · Teacher Dash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<script src="../../config.js"></script>
+<script src="../../pics.js"></script>
+<script src="../shared/daywheel.js"></script>
+<script src="../shared/timers.js"></script>
+<style>
+:root{--bg:#24453a;--panel:rgba(255,255,255,.94);--ink:#1f2a33;--soft:#e9eef0;--accent:#ffcf3f;--accent2:#ff6b4a;--mute:#5f6b75}
+body[data-bg=sky]{--bg:linear-gradient(160deg,#8fd3ff,#d9f2ff)}
+body[data-bg=sunrise]{--bg:linear-gradient(160deg,#ffb88c,#ffe3a3)}
+body[data-bg=lavender]{--bg:linear-gradient(160deg,#b9a6e0,#efe6f8)}
+body[data-bg=night]{--bg:#14182b;--panel:#232a45;--ink:#f1f4ff;--soft:#2e3658;--mute:#aab3d6}
+body[data-bg=paper]{--bg:#f4efe4}
+body[data-bg=chalk]{--bg:#24453a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:800 18px/1.3 Nunito,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:4px solid var(--accent2);outline-offset:2px}
+/* ---------- teacher bar ---------- */
+.bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:rgba(0,0,0,.35);color:#fff;flex-wrap:wrap}
+.bar a,.bar button,.bar select{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:5px 11px;min-height:38px;text-decoration:none;font-size:15px;display:inline-flex;align-items:center;gap:5px}
+.bar select option{color:#1f2a33}
+.bar .sp{flex:1}
+.bar .scr{display:flex;gap:6px;flex-wrap:wrap}
+.bar .scr button[aria-pressed=true]{background:var(--accent);color:#1f2a33;border-color:var(--accent)}
+.bar .go{background:var(--accent2);border-color:var(--accent2)}
+.bar label{font-size:13px;display:flex;align-items:center;gap:4px}
+/* ---------- stage ---------- */
+.stage{flex:1;display:grid;gap:14px;padding:14px;min-height:0}
+.stage.l1{grid-template:1fr/1fr}
+.stage.l2{grid-template:1fr/1fr 1fr}
+.stage.l3{grid-template:"a b" 1fr "a c" 1fr/1.4fr 1fr}
+.stage.l3>.panel:nth-child(1){grid-area:a}.stage.l3>.panel:nth-child(2){grid-area:b}.stage.l3>.panel:nth-child(3){grid-area:c}
+.stage.l4{grid-template:1fr 1fr/1fr 1fr}
+@media(max-width:800px){.stage.l2,.stage.l3,.stage.l4{grid-template:none;grid-auto-rows:minmax(340px,auto);overflow:auto}.stage.l3>.panel{grid-area:auto!important}}
+.panel{container-type:size;background:var(--panel);border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.18);position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:18px}
+.ptools{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:3}
+.ptools select{border:2px solid var(--soft);background:var(--panel);border-radius:10px;padding:2px 6px;font-size:14px;min-height:34px}
+.ptitle{font:600 clamp(18px,2.2vw,30px) Fredoka,sans-serif;margin:0 0 10px;color:var(--mute);padding-right:150px}
+body.present .bar,body.present .ptools,body.present .edit-only{display:none!important}
+.panel .dd-bar{padding-right:210px}body.present .panel .dd-bar{padding-right:0}
+body.present .ptitle{padding-right:0}
+.exitp{display:none;position:fixed;right:10px;bottom:10px;z-index:20;background:rgba(0,0,0,.4);color:#fff;border:none;border-radius:10px;padding:6px 10px;font-size:13px;opacity:.25}
+.exitp:hover{opacity:1}
+body.present .exitp{display:block}
+.btn{border:none;background:var(--soft);border-radius:14px;padding:8px 14px;min-height:46px;font-weight:900}
+.btn.main{background:var(--accent);color:#1f2a33}
+.btn.hot{background:var(--accent2);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.tdpic{object-fit:contain;display:inline-grid;place-items:center}
+.tdpic-emoji{line-height:1}
+.empty{color:var(--mute);text-align:center;margin:auto;max-width:420px}
+.empty a{color:inherit}
+/* schedule */
+.sch{list-style:none;margin:0;padding:0;overflow:auto;display:flex;flex-direction:column;gap:8px;flex:1}
+.sch li{display:flex;align-items:center;gap:16px;padding:8px 14px;border-radius:18px;font:600 clamp(20px,2.4vw,36px) Fredoka,sans-serif}
+.sch li .tdpic{width:clamp(48px,6vw,88px);height:clamp(48px,6vw,88px);font-size:clamp(38px,4.6vw,70px);flex:none}
+.sch li .t{font:800 clamp(14px,1.3vw,20px) Nunito,sans-serif;color:var(--mute);width:5.5em;flex:none}
+.sch li.now{background:var(--accent);color:#1f2a33}.sch li.now .t{color:#1f2a33}
+.sch li.done{opacity:.35}.sch li.done .what{text-decoration:line-through}
+.sch.across{flex-direction:row;overflow-x:auto;align-items:stretch}
+.sch.across li{flex-direction:column;justify-content:center;text-align:center;min-width:150px;gap:6px}
+.sch.across li .t{width:auto}
+/* now next */
+.nn{flex:1;display:grid;grid-template-columns:1.3fr 1fr;gap:16px;min-height:0}
+.nn .c{border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;background:var(--soft);min-height:0}
+.nn .c.now{background:var(--accent);color:#1f2a33}
+.nn small{font:900 clamp(14px,1.6vw,24px) Nunito,sans-serif;text-transform:uppercase;letter-spacing:.08em;opacity:.8}
+.nn b{font:600 min(58px,8cqh,5.5cqw) Fredoka,sans-serif}
+.nn .c .tdpic{width:min(260px,38cqh,24cqw);height:min(260px,38cqh,24cqw);font-size:min(200px,30cqh,19cqw)}
+.nn .c.next .tdpic{width:min(170px,26cqh,17cqw);height:min(170px,26cqh,17cqw);font-size:min(130px,20cqh,13cqw)}
+.nn em{font-style:normal;font-size:clamp(13px,1.3vw,20px);opacity:.75}
+/* timer */
+.tm{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(12px,2cqh);min-height:0}
+.tm .btn{min-height:min(46px,9cqh);padding:4px 12px}
+.tm .ring{position:relative;height:min(64cqh,86cqw);aspect-ratio:1}
+.tm svg{width:100%;height:100%;transform:rotate(-90deg)}
+.tm .num{position:absolute;inset:0;display:grid;place-items:center;font:700 min(15cqh,17cqw) Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+.tm.done .num{color:var(--accent2);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.tm input{width:4.5em;border:2px solid var(--soft);border-radius:12px;padding:6px;text-align:center;background:transparent}
+/* first then */
+.ft{flex:1;display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch;min-height:0}
+.ft .c{background:var(--soft);border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;border:none;position:relative;min-height:0}
+.ft .c small{font:900 clamp(16px,2vw,30px) Nunito,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.ft .c .tdpic{width:min(280px,45cqh,30cqw);height:min(280px,45cqh,30cqw);font-size:min(220px,36cqh,24cqw)}
+.ft .c b{font:600 clamp(22px,3vw,50px) Fredoka,sans-serif}
+.ft .c.ok::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(120px,18vw,320px);color:#2bb673;background:rgba(255,255,255,.55);border-radius:22px}
+.ft .arr{align-self:center;font-size:clamp(40px,5vw,90px)}
+.ft .lbl{border:2px dashed var(--mute);background:transparent;border-radius:10px;padding:2px 8px;text-align:center;font:600 clamp(18px,2vw,30px) Fredoka,sans-serif;max-width:90%}
+/* voice */
+.vl{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;justify-content:center}
+.vl button{display:flex;align-items:center;gap:14px;border:none;border-radius:16px;padding:4px 14px;background:var(--soft);font:600 min(32px,7cqh,6cqw) Fredoka,sans-serif;text-align:left;opacity:.45;flex:1;max-height:110px;min-height:0}
+.vl button .n{width:1.7em;height:1.7em;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.vl button[aria-pressed=true]{opacity:1;transform:scale(1.03);box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.vl button span.e{font-size:1.3em}
+/* picker */
+.pk{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.pk .name{font:700 min(160px,22cqh,16cqw) Fredoka,sans-serif;min-height:1.2em}
+.pk .name.spin{color:var(--mute)}
+.pk textarea{width:min(420px,100%);min-height:120px;border:2px solid var(--soft);border-radius:12px;padding:8px;background:transparent}
+.pk .used{font-size:14px;color:var(--mute)}
+/* clock */
+.ck{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ck .t{font:700 min(200px,30cqh,22cqw) Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+.ck .d{font:600 clamp(20px,2.6vw,42px) Fredoka,sans-serif;color:var(--mute)}
+/* message */
+.ms{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font:600 clamp(28px,4.6vw,80px)/1.2 Fredoka,sans-serif;outline:none;padding:10px;border-radius:16px;white-space:pre-wrap}
+body:not(.present) .ms:hover{background:var(--soft)}
+/* choice */
+.ch{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-content:center}
+.ch .c{background:var(--soft);border:none;border-radius:20px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 clamp(18px,2vw,30px) Fredoka,sans-serif;position:relative}
+.ch .c .tdpic{width:clamp(70px,9vw,160px);height:clamp(70px,9vw,160px);font-size:clamp(60px,7vw,130px)}
+.ch .c[aria-pressed=true]{background:var(--accent);color:#1f2a33;transform:scale(1.04)}
+.ch .c .rm{position:absolute;top:4px;right:6px;background:none;border:none;font-size:18px;color:var(--mute)}
+.ch .add{border:3px dashed var(--mute);background:transparent;border-radius:20px;color:var(--mute);min-height:150px}
+/* dialogs */
+.dlg-back{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:50;padding:12px}
+.dlg{background:#fff;color:#1f2a33;border-radius:20px;padding:18px;width:min(520px,100%);max-height:90vh;overflow:auto}
+.dlg h3{margin:0 0 10px;font:600 24px Fredoka,sans-serif}
+.dlg label{display:block;margin:10px 0}
+.dlg input[type=text]{width:100%;border:2px solid #cfd6db;border-radius:10px;padding:8px;min-height:44px}
+.dlg .opts{display:flex;flex-wrap:wrap;gap:6px}
+.dlg .opts button{border:2px solid #cfd6db;background:#fff;border-radius:12px;padding:6px 12px;min-height:42px}
+.dlg .opts button[aria-pressed=true]{border-color:#1f2a33;background:#ffcf3f}
+.sw{width:42px;height:42px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #cfd6db}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px #1f2a33}
+</style>
+</head>
+<body data-bg="chalk">
+<div class="bar">
+ <a href="../../index.html">← Teacher Dash</a>
+ <div class="scr" id="scrList"></div>
+ <button id="addScr" title="Make a new screen">+ New</button>
+ <span class="sp"></span>
+ <label>Layout <select id="lay"><option value="1">1 panel</option><option value="2">2 side by side</option><option value="3">1 big + 2</option><option value="4">4 panels</option></select></label>
+ <button id="look">🎨 Look</button>
+ <button id="ren">✏️ Rename</button>
+ <button id="del">🗑️</button>
+ <button class="go" id="present">▶ Present</button>
+</div>
+<main class="stage" id="stage"></main>
+<button class="exitp" id="exitp">Exit full screen (Esc)</button>
+
+<script>
+/* =====================================================================
+   Screens: the class display. Pick a screen, change any panel with the
+   menu at its top right, then press Present for full screen.
+   Everything is saved in this browser (key td:screens) and included in
+   the Teacher Dash backup.
+   ===================================================================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const store={get(k,d){try{const v=localStorage.getItem("td:"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("td:"+k,JSON.stringify(v))}catch(e){}}};
+const CFG=Object.assign({},window.TEACHER_DASH||{},store.get("cfg",{}));
+const SCHED=(CFG.schedule||[]).filter(x=>x.what);
+const pic=(p,alt)=>window.TDPics?TDPics.html(p,"tdpic",alt):esc(p||"");
+const toMin=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||"");return m?+m[1]*60+ +m[2]:null};
+const hm=d=>d.getHours()*60+d.getMinutes();
+const nice=t=>{const m=toMin(t);if(m==null)return t||"";let h=Math.floor(m/60);const ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+String(m%60).padStart(2,"0")+" "+ap};
+
+const WIDGETS={
+ schedule:{n:"🗓️ Visual schedule"},nownext:{n:"➡️ Now and next"},timer:{n:"⏱️ Timer"},firstthen:{n:"1️⃣ First, then"},
+ tstudio:{n:"🎨 Visuals Studio timer"},daywheel:{n:"🎡 Day wheel"},timeleft:{n:"⏳ Time left wheel"},timeline:{n:"📏 Visual timeline"},
+ voice:{n:"🔊 Voice level"},pick:{n:"🎯 Name picker"},choice:{n:"🖐️ Choice board"},clock:{n:"🕒 Clock"},text:{n:"💬 Message"}
+};
+const BGS=[["chalk","#24453a","Chalkboard"],["sky","#8fd3ff","Sky"],["sunrise","#ffb88c","Sunrise"],["lavender","#b9a6e0","Lavender"],["paper","#f4efe4","Paper"],["night","#14182b","Night"]];
+const P=(w,opt)=>({id:uid(),w,opt:opt||{}});
+function starter(){return [
+ {id:"schedule",name:"Visual schedule",layout:1,bg:"chalk",panels:[P("schedule")]},
+ {id:"nownext",name:"Now and next",layout:1,bg:"sky",panels:[P("nownext")]},
+ {id:"timer",name:"Timer",layout:1,bg:"night",panels:[P("timer",{min:5})]},
+ {id:"tstudio",name:"Visual timer",layout:1,bg:"paper",panels:[P("tstudio")]},
+ {id:"firstthen",name:"First, then",layout:1,bg:"lavender",panels:[P("firstthen")]},
+ {id:"work",name:"Work time",layout:3,bg:"chalk",panels:[P("nownext"),P("timer",{min:10}),P("voice",{lv:1})]},
+ {id:"pick",name:"Name picker",layout:2,bg:"sunrise",panels:[P("pick"),P("text",{text:"Raise a quiet hand ✋"})]}
+]}
+let SCREENS=store.get("screens",null);if(!Array.isArray(SCREENS)||!SCREENS.length)SCREENS=starter();
+/* links like screens/#daywheel open a ready-made screen for the new day tools */
+{const DS={daywheel:["Day wheel","paper"],timeleft:["Time left","night"],timeline:["Visual timeline","sky"]};const h=location.hash.slice(1);Object.entries(DS).forEach(([k,[n,bg]])=>{if(!SCREENS.some(s=>s.id===k)&&(h===k||!store.get("dayScreens",false)))SCREENS.push({id:k,name:n,layout:1,bg,panels:[P(k)]})});store.set("dayScreens",true);store.set("screens",SCREENS)}
+const save=()=>store.set("screens",SCREENS);
+let cur=(location.hash.slice(1)&&SCREENS.find(s=>s.id===location.hash.slice(1)))?location.hash.slice(1):store.get("screenCur",SCREENS[0].id);
+const scr=()=>SCREENS.find(s=>s.id===cur)||SCREENS[0];
+const timers={};
+
+function drawBar(){
+ $("#scrList").innerHTML=SCREENS.map(s=>`<button data-scr="${s.id}" aria-pressed="${s.id===scr().id}">${esc(s.name)}</button>`).join("");
+ $("#lay").value=String(scr().layout);
+}
+function draw(){
+ const s=scr();cur=s.id;store.set("screenCur",cur);if(location.hash.slice(1)!==cur)history.replaceState(null,"","#"+cur);
+ document.body.dataset.bg=s.bg||"chalk";applyText();document.title=s.name+" · Screens";
+ while(s.panels.length<s.layout)s.panels.push(P(["schedule","timer","voice","clock"][s.panels.length]||"clock"));
+ drawBar();
+ const st=$("#stage");st.className="stage l"+s.layout;
+ st.innerHTML=s.panels.slice(0,s.layout).map(p=>`<section class="panel" data-p="${p.id}"><div class="ptools"><select data-wsel="${p.id}" aria-label="What this panel shows">${Object.entries(WIDGETS).map(([k,v])=>`<option value="${k}" ${p.w===k?"selected":""}>${v.n}</option>`).join("")}</select></div><div class="body" style="flex:1;display:flex;flex-direction:column;min-height:0"></div></section>`).join("");
+ s.panels.slice(0,s.layout).forEach(p=>render(p));
+}
+function body(p){return document.querySelector(`[data-p="${p.id}"] .body`)}
+function render(p){const el=body(p);if(!el)return;(R[p.w]||R.clock)(p,el,p.opt)}
+const setOpt=(p,k,v)=>{p.opt[k]=v;save()};
+
+/* ---------- widgets ---------- */
+const R={
+ tstudio(p,el,o){if(!window.TDTimer){el.innerHTML=`<div class="empty">The timers didn't load.</div>`;return}
+  const TL=TDTimer.presets();if(!TL.some(x=>x.id===o.timer))o.timer=(TL[0]||{}).id;const tp=TL.find(x=>x.id===o.timer);
+  el.innerHTML=`<div class="row edit-only" style="justify-content:flex-start;margin:0 150px 6px 0;font-size:14px"><select data-tsel aria-label="Which timer" style="border:2px solid var(--soft);border-radius:10px;padding:2px 6px;min-height:34px;background:var(--panel)">${TL.map(x=>`<option value="${esc(x.id)}" ${x.id===o.timer?"selected":""}>${esc((x.emoji||"⏱️")+" "+x.name)}</option>`).join("")}</select><a href="../timers/index.html?id=${encodeURIComponent(o.timer||"")}" target="_blank" rel="noopener" style="color:inherit">✏️ Edit in Visuals Studio</a></div><div class="tthost" style="flex:1;min-height:0;display:flex"></div>`;
+  el.querySelector("[data-tsel]").onchange=e=>{setOpt(p,"timer",e.target.value);render(p)};
+  if(tp)TDTimer.mount(el.querySelector(".tthost"),tp)},
+ daywheel(p,el,o){dayPanel(p,el,o,"day")},timeleft(p,el,o){dayPanel(p,el,o,"left")},timeline(p,el,o){dayPanel(p,el,o,"timeline")},
+ schedule(p,el,o){
+  if(!SCHED.length){el.innerHTML=`<div class="empty">No schedule yet. On <a href="../../index.html">Teacher Dash</a>, click Edit on Today's schedule and add your day with pictures.</div>`;return}
+  const n=hm(new Date());
+  el.innerHTML=`<h2 class="ptitle">${esc(o.title||"Our day")}</h2><ul class="sch${o.across?" across":""}">${SCHED.map(x=>{const a=toMin(x.start),b=toMin(x.end);const c=a!=null&&b!=null?(n>=a&&n<b?"now":n>=b?"done":""):"";return `<li class="${c}">${o.noTimes?"":`<span class="t">${esc(nice(x.start))}</span>`}${pic(x.pic,x.what)}<span class="what">${esc(x.what)}</span></li>`}).join("")}</ul>
+  <div class="row edit-only" style="margin-top:8px;font-size:14px"><label><input type="checkbox" data-o="noTimes" ${o.noTimes?"checked":""}> Hide times</label><label><input type="checkbox" data-o="across" ${o.across?"checked":""}> Left to right</label></div>`;
+  el.querySelector(".now")?.scrollIntoView({block:"center"});
+  bindOpts(p,el);
+ },
+ nownext(p,el,o){
+  if(!SCHED.length){el.innerHTML=`<div class="empty">No schedule yet. Add your day on <a href="../../index.html">Teacher Dash</a> (Today → Edit).</div>`;return}
+  const n=hm(new Date());const S=SCHED.map(x=>({...x,a:toMin(x.start),b:toMin(x.end)}));
+  let i=S.findIndex(x=>x.a!=null&&x.b!=null&&n>=x.a&&n<x.b);if(i<0)i=S.findIndex(x=>x.a>n);if(i<0)i=S.length-1;
+  i=Math.max(0,Math.min(S.length-1,i+(o.shift||0)));const now=S[i],next=S[i+1];
+  el.innerHTML=`<div class="nn"><div class="c now"><small>Now</small>${pic(now.pic,now.what)}<b>${esc(now.what)}</b><em>until ${esc(nice(now.end))}</em></div>
+   <div class="c next"><small>Next</small>${next?`${pic(next.pic,next.what)}<b>${esc(next.what)}</b><em>${esc(nice(next.start))}</em>`:`<span class="tdpic tdpic-emoji">🏠</span><b>Home time!</b>`}</div></div>
+   <div class="row edit-only" style="margin-top:8px"><button class="btn" data-sh="-1">◀ Back</button><button class="btn" data-sh="0">Go by the clock</button><button class="btn" data-sh="1">Forward ▶</button></div>`;
+  el.querySelectorAll("[data-sh]").forEach(b=>b.onclick=()=>{const v=+b.dataset.sh;setOpt(p,"shift",v===0?0:(o.shift||0)+v);render(p)});
+ },
+ timer(p,el,o){
+  const T=timers[p.id]||(timers[p.id]={total:(o.min||5)*60,left:(o.min||5)*60,end:0,int:null});
+  el.innerHTML=`<div class="tm"><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--soft)" stroke-width="9"/><circle class="arc" cx="50" cy="50" r="44" fill="none" stroke="var(--accent2)" stroke-width="9" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="0"/></svg><div class="num">0:00</div></div>
+   <div class="row"><button class="btn main" data-go>Start</button><button class="btn" data-rs>Reset</button></div>
+   <div class="row edit-only">${[1,2,3,5,10,15,20].map(m=>`<button class="btn" data-m="${m}">${m} min</button>`).join("")}<input type="number" min="1" max="180" placeholder="min" aria-label="Minutes" data-cm></div></div>`;
+  const show=()=>{const left=T.end?Math.max(0,(T.end-Date.now())/1000):T.left;const s=Math.ceil(left);el.querySelector(".num").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+   el.querySelector(".arc").setAttribute("stroke-dashoffset",String(276.46*(1-(T.total?left/T.total:0))));
+   el.querySelector("[data-go]").textContent=T.end?"Pause":(T.left<T.total&&T.left>0?"Keep going":"Start");el.querySelector(".tm").classList.toggle("done",!T.end&&T.left<=0&&T.total>0)};
+  T.show=show;
+  const set=m=>{clearInterval(T.int);T.int=null;T.end=0;T.total=T.left=m*60;setOpt(p,"min",m);show()};
+  el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>set(+b.dataset.m));
+  el.querySelector("[data-cm]").onchange=e=>{const v=+e.target.value;if(v>0)set(v)};
+  el.querySelector("[data-rs]").onclick=()=>set(T.total/60);
+  el.querySelector("[data-go]").onclick=()=>{if(T.end){T.left=(T.end-Date.now())/1000;T.end=0;clearInterval(T.int);T.int=null}else{if(T.left<=0)T.left=T.total;T.end=Date.now()+T.left*1000;T.int=setInterval(()=>{if(Date.now()>=T.end){T.end=0;T.left=0;clearInterval(T.int);T.int=null;chime()}T.show&&T.show()},200)}show()};
+  show();
+ },
+ firstthen(p,el,o){
+  const f=o.first||{what:"Work",pic:"✏️"},t=o.then||{what:"Break",pic:"🧸"};
+  el.innerHTML=`<div class="ft"><button class="c ${o.done?"ok":""}" data-side="first"><small>First</small>${pic(f.pic,f.what)}<b>${esc(f.what)}</b></button><div class="arr">➜</div><button class="c" data-side="then"><small>Then</small>${pic(t.pic,t.what)}<b>${esc(t.what)}</b></button></div>
+   <div class="row edit-only" style="margin-top:8px"><button class="btn" data-pickp="first">Change First</button><button class="btn" data-pickp="then">Change Then</button><button class="btn main" data-done>${o.done?"Undo ✓":"First is done ✓"}</button></div>`;
+  el.querySelectorAll("[data-pickp]").forEach(b=>b.onclick=()=>pickCard(p,b.dataset.pickp));
+  el.querySelector("[data-done]").onclick=()=>{setOpt(p,"done",!o.done);render(p)};
+  el.querySelector("[data-side=first]").onclick=()=>{setOpt(p,"done",!o.done);render(p)};
+ },
+ voice(p,el,o){
+  const L=[["0","#5b6b7a","🤫","Silent"],["1","#3a8dde","🗣️","Whisper"],["2","#2bb673","👫","Partner voice"],["3","#f0a500","👥","Group voice"],["4","#ff6b4a","📣","Outside voice"]];
+  el.innerHTML=`<h2 class="ptitle">Voice level</h2><div class="vl">${L.map(([k,c,e,n])=>`<button data-lv="${k}" aria-pressed="${String(o.lv??1)===k}"><span class="n" style="background:${c}">${k}</span><span class="e">${e}</span>${n}</button>`).join("")}</div>`;
+  el.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{setOpt(p,"lv",+b.dataset.lv);render(p)});
+ },
+ pick(p,el,o){
+  const fromDash=store.get("students",[]).map(s=>s.name).filter(Boolean);
+  const names=(o.names&&o.names.length?o.names:fromDash);const used=o.used||[];
+  el.innerHTML=`<div class="pk"><div class="name" id="nm_${p.id}">${esc(o.last||"?")}</div>
+   ${names.length?`<div class="row"><button class="btn main" data-spin>🎯 Pick a name</button><button class="btn edit-only" data-reset>Start over</button></div>
+   <label class="edit-only" style="font-size:14px"><input type="checkbox" data-o="noRepeat" ${o.noRepeat!==false?"checked":""}> Don't pick the same name twice</label>
+   <div class="used edit-only">${used.length?"Already picked: "+used.map(esc).join(", "):""}</div>`:`<div class="empty">Add names below, or add students on Teacher Dash.</div>`}
+   <details class="edit-only"><summary style="cursor:pointer;font-size:15px">Edit names</summary><textarea data-names placeholder="One name per line. Leave empty to use your Teacher Dash students.">${esc((o.names||[]).join("\n"))}</textarea></details></div>`;
+  bindOpts(p,el);
+  el.querySelector("[data-names]").onchange=e=>{setOpt(p,"names",e.target.value.split("\n").map(x=>x.trim()).filter(Boolean));setOpt(p,"used",[]);render(p)};
+  const r=el.querySelector("[data-reset]");if(r)r.onclick=()=>{setOpt(p,"used",[]);setOpt(p,"last","");render(p)};
+  const sp=el.querySelector("[data-spin]");if(sp)sp.onclick=()=>{
+   let pool=o.noRepeat!==false?names.filter(n=>!used.includes(n)):names;if(!pool.length){pool=names;o.used=[]}
+   const pickN=pool[Math.floor(Math.random()*pool.length)];const nm=el.querySelector(".name");nm.classList.add("spin");let k=0;
+   const iv=setInterval(()=>{nm.textContent=names[Math.floor(Math.random()*names.length)];if(++k>16){clearInterval(iv);nm.classList.remove("spin");nm.textContent=pickN;o.last=pickN;o.used=[...(o.used||[]),pickN];save();const u=el.querySelector(".used");if(u)u.textContent="Already picked: "+o.used.join(", ")}},70)};
+ },
+ choice(p,el,o){
+  const items=o.items||[{what:"Blocks",pic:"🧱"},{what:"Books",pic:"📚"},{what:"Music",pic:"🎵"}];
+  el.innerHTML=`<h2 class="ptitle">${esc(o.title||"I choose…")}</h2><div class="ch">${items.map((x,i)=>`<button class="c" data-ci="${i}" aria-pressed="${o.sel===i}">${pic(x.pic,x.what)}${esc(x.what)}<span class="rm edit-only" data-cx="${i}" role="button" aria-label="Remove">✕</span></button>`).join("")}${items.length<8?`<button class="add edit-only" data-cadd>+ Add a choice</button>`:""}</div>`;
+  el.querySelectorAll("[data-ci]").forEach(b=>b.onclick=e=>{if(e.target.closest("[data-cx]")){items.splice(+e.target.closest("[data-cx]").dataset.cx,1);setOpt(p,"items",items);setOpt(p,"sel",null);render(p);return}const i=+b.dataset.ci;setOpt(p,"items",items);setOpt(p,"sel",o.sel===i?null:i);render(p)});
+  const add=el.querySelector("[data-cadd]");if(add)add.onclick=()=>askCard("Add a choice",{what:"",pic:""},c=>{items.push(c);setOpt(p,"items",items);render(p)});
+ },
+ clock(p,el){
+  const d=new Date();el.innerHTML=`<div class="ck"><div class="t">${d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}</div><div class="d">${d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</div></div>`;
+ },
+ text(p,el,o){
+  el.innerHTML=`<div class="ms" contenteditable="true" spellcheck="false" aria-label="Message">${esc(o.text??"Type a message")}</div>`;
+  el.querySelector(".ms").oninput=e=>setOpt(p,"text",e.target.innerText);
+ }
+};
+function dayPanel(p,el,o,v){if(!window.TDDay){el.innerHTML=`<div class="empty">The day wheel didn't load.</div>`;return}TDDay.mount(el,{view:o.view||v,barClass:"edit-only",onView:x=>setOpt(p,"view",x)})}
+function bindOpts(p,el){el.querySelectorAll("[data-o]").forEach(c=>c.onchange=()=>{setOpt(p,c.dataset.o,c.checked);render(p)})}
+function chime(){try{const c=new AudioContext();[0,.35,.7].forEach((t,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=[660,880,990][i];o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.25,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.5);o.start(c.currentTime+t);o.stop(c.currentTime+t+.5)})}catch(e){}}
+
+/* A card = a picture + a word. */
+function askCard(title,card,done){
+ const b=document.createElement("div");b.className="dlg-back";
+ b.innerHTML=`<div class="dlg"><h3>${esc(title)}</h3><label>Word<input type="text" id="cw" value="${esc(card.what||"")}" placeholder="e.g. Reading"></label>
+  <div class="row" style="justify-content:flex-start"><button class="btn" id="cp">${card.pic?pic(card.pic):"🖼️"} Pick a picture</button>${SCHED.length?`<span style="font-size:14px;color:#5f6b75">or tap one from your schedule:</span>`:""}</div>
+  <div class="opts" style="margin-top:8px">${SCHED.map((x,i)=>`<button data-sc="${i}" style="display:flex;align-items:center;gap:4px">${pic(x.pic)}${esc(x.what)}</button>`).join("")}</div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" id="cc">Cancel</button><button class="btn main" id="ok">Use it</button></div></div>`;
+ document.body.appendChild(b);const c={...card};
+ b.querySelectorAll(".tdpic").forEach(i=>{i.style.width=i.style.height="28px";i.style.fontSize="22px"});
+ b.querySelector("#cp").onclick=()=>TDPics.open({query:b.querySelector("#cw").value,onPick:x=>{c.pic=x;b.querySelector("#cp").innerHTML=(x?pic(x):"🖼️")+" Pick a picture";b.querySelectorAll("#cp .tdpic").forEach(i=>{i.style.width=i.style.height="28px";i.style.fontSize="22px"})}});
+ b.querySelectorAll("[data-sc]").forEach(x=>x.onclick=()=>{const s=SCHED[+x.dataset.sc];c.pic=s.pic||"";c.what=s.what;done({...c});b.remove()});
+ b.querySelector("#cc").onclick=()=>b.remove();
+ b.querySelector("#ok").onclick=()=>{c.what=b.querySelector("#cw").value.trim();if(!c.what&&!c.pic)return b.remove();done(c);b.remove()};
+ setTimeout(()=>b.querySelector("#cw").focus(),30);
+}
+function pickCard(p,side){const o=p.opt;askCard(side==="first"?"First…":"Then…",o[side]||{},c=>{setOpt(p,side,c);setOpt(p,"done",false);render(p)})}
+
+/* ---------- bar ---------- */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-scr]");if(b){cur=b.dataset.scr;draw()}});
+document.addEventListener("change",e=>{const s=e.target.closest("[data-wsel]");if(s){const p=scr().panels.find(x=>x.id===s.dataset.wsel);p.w=s.value;p.opt={};save();render(p)}});
+$("#lay").onchange=e=>{scr().layout=+e.target.value;save();draw()};
+$("#addScr").onclick=()=>{const n=prompt("Name for the new screen:","My screen");if(!n)return;const s={id:uid(),name:n.trim()||"My screen",layout:2,bg:"chalk",panels:[P("nownext"),P("timer")]};SCREENS.push(s);cur=s.id;save();draw()};
+$("#ren").onclick=()=>{const n=prompt("Screen name:",scr().name);if(n&&n.trim()){scr().name=n.trim();save();draw()}};
+$("#del").onclick=()=>{if(SCREENS.length<2)return alert("Keep at least one screen.");if(!confirm(`Delete the "${scr().name}" screen?`))return;SCREENS=SCREENS.filter(s=>s.id!==cur);cur=SCREENS[0].id;save();draw()};
+$("#look").onclick=()=>{const b=document.createElement("div");b.className="dlg-back";
+ b.innerHTML=`<div class="dlg"><h3>Background</h3><div class="opts">${BGS.map(([k,c,n])=>`<button data-bg="${k}" aria-pressed="${scr().bg===k}" style="display:flex;align-items:center;gap:8px"><span class="sw" style="background:${c}"></span>${n}</button>`).join("")}</div>
+ <h3 style="margin-top:16px">Text color</h3><div class="opts">${[["","Automatic"],["#1f2a33","Dark"],["#ffffff","White"],["#5b3c88","Purple"],["#1a56b0","Blue"],["#b3261e","Red"],["#1e7a46","Green"]].map(([c,n])=>`<button data-tc="${c}" aria-pressed="${(scr().text||"")===c}" style="display:flex;align-items:center;gap:8px">${c?`<span class="sw" style="background:${c}"></span>`:"✨"}${n}</button>`).join("")}<label style="display:flex;align-items:center;gap:6px;margin:0">Own color <input type="color" id="tcOwn" value="${esc(scr().text||"#1f2a33")}"></label></div>
+ <p style="font-size:14px;color:#5f6b75">Tip: each screen keeps its own background, so students can tell them apart.</p><div class="row" style="justify-content:flex-end"><button class="btn main" id="ok">Done</button></div></div>`;
+ document.body.appendChild(b);b.querySelectorAll("[data-bg]").forEach(x=>x.onclick=()=>{scr().bg=x.dataset.bg;save();document.body.dataset.bg=x.dataset.bg;b.querySelectorAll("[data-bg]").forEach(y=>y.setAttribute("aria-pressed",y===x))});
+ const setTc=c=>{scr().text=c;save();applyText();b.querySelectorAll("[data-tc]").forEach(y=>y.setAttribute("aria-pressed",y.dataset.tc===c))};
+ b.querySelectorAll("[data-tc]").forEach(x=>x.onclick=()=>setTc(x.dataset.tc));b.querySelector("#tcOwn").oninput=e=>setTc(e.target.value);
+ b.querySelector("#ok").onclick=()=>b.remove();b.onclick=e=>{if(e.target===b)b.remove()}};
+function applyText(){const c=scr().text;if(c){document.body.style.setProperty("--ink",c);document.body.style.setProperty("--mute",c)}else{document.body.style.removeProperty("--ink");document.body.style.removeProperty("--mute")}}
+function present(on){document.body.classList.toggle("present",on);if(on){document.documentElement.requestFullscreen?.().catch(()=>{})}else if(document.fullscreenElement){document.exitFullscreen?.()}}
+$("#present").onclick=()=>present(true);
+$("#exitp").onclick=()=>present(false);
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)document.body.classList.remove("present")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("present")&&!document.fullscreenElement)present(false)});
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==cur&&SCREENS.find(s=>s.id===h)){cur=h;draw()}});
+/* Keep schedule, now/next and clock current. */
+setInterval(()=>{scr().panels.slice(0,scr().layout).forEach(p=>{if(["schedule","nownext","clock"].includes(p.w)&&!document.querySelector(".dlg-back"))render(p)})},30000);
+save();draw();
+</script>
+</body>
+</html>

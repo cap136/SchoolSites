@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="https://cap136.pages.dev/ControlCenter/cc.js"></script><script src="../shared/scope.js"></script>
+<script>document.write('<script src="../settings/site.js?v='+Math.floor(Date.now()/60000)+'" onerror="this.remove()"><\/script>');</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ETR Builder · B (team workspace)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@500;600;700&family=Lilita+One&family=Patrick+Hand&family=Nunito:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../shared/style.css?v=fit2">
+<link rel="stylesheet" href="../shared/editor.css">
+<style>
+/* B: team workspace, every section on one page */
+.toolbar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:16px}
+.toolbar .field{min-width:200px}
+.toolbar .grow{flex:1}
+.who-chips{display:flex;flex-wrap:wrap;gap:6px}
+.dash{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:0 0 18px}
+.dcard{display:flex;flex-direction:column;gap:6px;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:12px 14px;font:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.dcard:hover{border-color:var(--accent)}
+.dcard b{font-family:var(--font-display);font-weight:600}
+.dcard small{color:var(--muted);font-size:.78rem}
+.dcard .st{font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 10px;align-self:flex-start;background:var(--sunk);color:var(--muted)}
+.dcard.done .st{background:var(--accent-soft);color:var(--accent)}
+.sec{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin:0 0 14px;overflow:hidden}
+.sec > .sh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;border:0;background:transparent;color:var(--ink);padding:14px 18px;font:inherit;text-align:left;cursor:pointer}
+.sec > .sh h2{flex:1;font-size:1.1rem}
+.sec > .sh .roles{font-size:.78rem;color:var(--muted)}
+.sec > .sh .st{font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--sunk);color:var(--muted)}
+.sec.done > .sh .st{background:var(--accent-soft);color:var(--accent)}
+.sec > .sh .chev{transition:transform .15s}
+.sec.open > .sh .chev{transform:rotate(180deg)}
+.sec > .sb{padding:0 18px 18px;display:none}
+.sec.open > .sb{display:block}
+.sec .acard,.sec .ecard{background:var(--bg)}
+.hello{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.hello h1{font-size:1.5rem}
+.hello p{color:var(--muted);margin:2px 0 0}
+.hello h1{font-size:clamp(1.25rem,1rem + 1vw,2rem)}
+@media (max-width:560px){.toolbar{padding:12px}.toolbar > *,.toolbar .grow{flex:1 1 100%;min-width:0}.toolbar .field{min-width:0}.dash{grid-template-columns:1fr 1fr}.sec > .sh{padding:12px}.sec > .sb{padding:0 12px 12px}.sec > .sh .roles{flex-basis:100%;order:3}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="../"><b>ETR Builder</b><span class="ver">B: Team workspace</span></a>
+  <nav class="tabs" aria-label="Site">
+    <span class="saved-tag" aria-live="polite"></span>
+    <a href="../a/">Try version A</a>
+    <a href="https://cap136.pages.dev/IEPGoalBank/" target="_blank" rel="noopener">IEP Goal Bank</a>
+  </nav>
+</header>
+<div id="view">
+  <div class="hello"><div><h1 id="helloName">ETR workspace</h1><p>Every part of the ETR on one page. Pick who you are to see just your parts.</p></div></div>
+  <div class="toolbar">
+    <label class="field">ETR draft<select id="draftSel"></select></label>
+    <div class="row" style="margin:0"><button type="button" class="btn ghost sm" id="newDraft">New ETR</button><button type="button" class="btn ghost sm" id="delDraft">Delete draft</button></div>
+    <div class="grow"><div class="field" style="margin-bottom:4px">I'm the</div><div class="who-chips" id="whoChips"></div></div>
+  </div>
+  <div class="dash" id="dash"></div>
+  <div id="secs"></div>
+</div>
+</div>
+
+<script src="../shared/data.js"></script>
+<script src="../shared/core.js"></script>
+<script>
+(function(){
+const E = ETR, D = ETR_DATA, esc = E.esc, $ = E.$;
+const jget=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}, jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let role = jget("etr:bRole","all");
+let openSecs = new Set(jget("etr:bOpen", ["info"]));
+window.IGB_PAGE = ()=>"b-workspace";
+const WHO = [["all","Everyone"], ...Object.entries(D.ROLES).map(([k,r])=>[k, r.short])];
+function visible(id){ return role==="all" || E.SEC[id].roles.includes(role) || (id==="assess" && E.planned().some(k=>(E.S().assess[k]||{}).role===role)); }
+function drawTop(){
+  $("#draftSel").innerHTML = E.records().map(r=>`<option value="${r.id}" ${r.id===E.S().id?"selected":""}>${esc(r.info.student||"New ETR")} · ${new Date(r.updated).toLocaleDateString()}</option>`).join("");
+  $("#whoChips").innerHTML = WHO.map(([k,l])=>`<button type="button" class="chip" data-who="${k}" aria-pressed="${role===k}">${esc(l)}</button>`).join("");
+  $("#helloName").textContent = E.S().info.student ? "ETR for "+E.S().info.student : "ETR workspace";
+}
+function drawDash(){
+  $("#dash").innerHTML = E.ORDER.filter(visible).map(id=>{ const s = E.SEC[id], d = id!=="report" && s.done(); return `<button type="button" class="dcard${d?" done":""}" data-goto="${id}"><b>${esc(s.title)}</b><small>${esc(s.roles.slice(0,3).map(r=>D.ROLES[r].short).join(", "))}</small><span class="st">${id==="report"?"Copy or print":d?"Done":"To do"}</span></button>`; }).join("");
+}
+function drawSecs(){
+  $("#secs").innerHTML = E.ORDER.filter(visible).map(id=>{ const s = E.SEC[id], d = id!=="report" && s.done(); return `<section class="sec${openSecs.has(id)?" open":""}${d?" done":""}" id="sec-${id}" data-sec="${id}"><button type="button" class="sh" aria-expanded="${openSecs.has(id)}"><h2>${esc(s.title)}</h2><span class="roles">${esc(s.roles.slice(0,4).map(r=>D.ROLES[r].short).join(", "))}</span><span class="st">${id==="report"?"Copy or print":d?"Done":"To do"}</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="sb"></div></section>`; }).join("") || `<p class="empty">Nothing is assigned to this team member yet.</p>`;
+  E.$$("#secs .sec.open").forEach(sec=>renderSec(sec));
+}
+function renderSec(sec){ const id = sec.dataset.sec, body = sec.querySelector(".sb"); E.SEC[id].render(body, {role: id==="assess" ? role : null, collapsible: id==="assess" && E.planned().length>2}); body._drawn = true; }
+function statusOnly(){ E.$$("#secs .sec").forEach(sec=>{ const id = sec.dataset.sec, d = id!=="report" && E.SEC[id].done(); sec.classList.toggle("done", d); sec.querySelector(".st").textContent = id==="report"?"Copy or print":d?"Done":"To do"; }); drawDash(); $("#helloName").textContent = E.S().info.student ? "ETR for "+E.S().info.student : "ETR workspace"; }
+$("#secs").addEventListener("click", e=>{
+  const h = e.target.closest(".sh"); if(!h) return;
+  const sec = h.parentElement, id = sec.dataset.sec, open = !sec.classList.contains("open");
+  sec.classList.toggle("open", open); h.setAttribute("aria-expanded", open);
+  open ? openSecs.add(id) : openSecs.delete(id); jset("etr:bOpen", [...openSecs]);
+  if(open) renderSec(sec);
+});
+$("#dash").onclick = e=>{ const b = e.target.closest("[data-goto]"); if(!b) return; const id = b.dataset.goto, sec = $("#sec-"+id); if(!sec) return; if(!sec.classList.contains("open")){ sec.classList.add("open"); openSecs.add(id); jset("etr:bOpen",[...openSecs]); renderSec(sec); } sec.scrollIntoView({block:"start"}); };
+$("#whoChips").onclick = e=>{ const b = e.target.closest("[data-who]"); if(!b) return; role = b.dataset.who; jset("etr:bRole", role); if(role==="parent"){ openSecs.add("parent"); } drawTop(); drawDash(); drawSecs(); };
+$("#draftSel").onchange = e=>E.open(e.target.value);
+$("#newDraft").onclick = ()=>{ E.newRecord(); openSecs = new Set(["info"]); jset("etr:bOpen",[...openSecs]); };
+$("#delDraft").onclick = e=>{ const b = e.currentTarget; if(!b._armed){ b._armed = true; b.textContent = "Tap again to delete"; setTimeout(()=>{ b._armed=false; b.textContent = "Delete draft"; }, 3000); return; } E.remove(E.S().id); };
+/* plan or category changes add or remove sections' content: redraw those that depend on it */
+E.onChange(ev=>{
+  if(ev==="open"){ drawTop(); drawDash(); drawSecs(); return; }
+  statusOnly();
+  if(ev!=="field"){ ["assess","elig","needs"].forEach(id=>{ const sec = $("#sec-"+id); if(sec && sec.classList.contains("open") && !sec.contains(document.activeElement)) renderSec(sec); }); }
+  const rep = $("#sec-report"); if(rep && rep.classList.contains("open") && !rep.contains(document.activeElement)) renderSec(rep);
+});
+drawTop(); drawDash(); drawSecs();
+})();
+</script>
+<script src="../shared/publish.js"></script>
+<script>window.ETR_ROOT = "../";</script>
+<script src="../shared/editor.js"></script>
+</body>
+</html>

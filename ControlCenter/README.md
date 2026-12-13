@@ -1,0 +1,12 @@
+# Control Center
+
+One admin view for Caitlin's shared sites: https://cap136.pages.dev/ControlCenter/
+
+- **View as visitor** (adds `?cc=visitor`): the site without your admin keys or sign-ins; nothing done in that look is saved.
+- **Admin view / Edit / Moderate**: the real site in a frame (phone, tablet or computer size), with the site's own editor or admin console.
+- **Status**: put a site on hold (visitors see a notice) or lock visitor editing. Saved to `status.js`.
+- **Published changes**: history of each site's settings files with roll back.
+
+Each site loads `cc.js` first in its `<head>`:
+`<script src="https://cap136.pages.dev/ControlCenter/cc.js"></script>`
+Admin devices (a GitHub key or `igb:admin` in this browser) always see sites that are on hold.

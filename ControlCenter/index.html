@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Control Center</title>
+<script>document.write('<script src="status.js?v='+Math.floor(Date.now()/60000)+'" onerror="this.remove()"><\/script>');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#eef1f4;--surface:#fff;--sunk:#e4e8ee;--line:#d2d8e0;--ink:#1b2430;--muted:#5b6676;--accent:#2f4b7c;--accent-ink:#fff;--accent-soft:#e1e8f4;--ok:#2e7d4f;--warn:#a4441a;--hold:#b26a00;
+  --font-display:"Lexend",system-ui,sans-serif;--font-body:"Atkinson Hyperlegible",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#11151b;--surface:#1a2029;--sunk:#232b36;--line:#343e4c;--ink:#e6ebf1;--muted:#9eabbb;--accent:#8ea8e0;--accent-ink:#0f1626;--accent-soft:#25314a;--ok:#7fd1a0;--warn:#f0a07c;--hold:#f1b75a;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-body)}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;margin:0;line-height:1.2}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);height:100vh}
+aside{background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.brand{padding:16px 16px 10px;border-bottom:1px solid var(--line)}
+.brand h1{font-size:1.2rem}
+.brand small{color:var(--muted)}
+.sites{list-style:none;margin:0;padding:8px;overflow:auto;flex:1}
+.sites button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid transparent;background:none;border-radius:10px;padding:9px 10px;cursor:pointer}
+.sites button:hover{background:var(--bg)}
+.sites button[aria-current="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.sites .nm{flex:1;display:flex;flex-direction:column}
+.sites .nm b{font-weight:700}
+.sites .nm small{color:var(--muted);font-size:.75rem}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none}
+.dot.hold{background:var(--hold)}.dot.lock{box-shadow:0 0 0 3px var(--accent-soft) inset;background:var(--accent)}
+.side-f{padding:12px 16px;border-top:1px solid var(--line);font-size:.82rem;color:var(--muted)}
+main{display:flex;flex-direction:column;min-height:0}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar h2{font-size:1.1rem;margin-right:6px}
+.seg{display:inline-flex;background:var(--sunk);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:8px;padding:6px 12px;font-weight:700;font-size:.86rem;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+select.pg{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 10px}
+.grow{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 12px;font-weight:700;font-size:.86rem;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.warn{border-color:var(--warn);color:var(--warn)}
+.work{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+.stage{display:flex;flex-direction:column;align-items:center;padding:14px;overflow:auto;min-height:0}
+.modebar{width:100%;max-width:1400px;display:flex;gap:10px;align-items:center;margin-bottom:8px;font-size:.86rem;color:var(--muted)}
+.modebar b{color:var(--ink)}
+.pill{font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--accent-soft);color:var(--accent)}
+.pill.v{background:#fde8d6;color:#8a3c10}.pill.e{background:#e1f2e7;color:#1f6b3d}
+.frame{width:100%;flex:1;min-height:500px;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.08);transition:width .2s}
+.frame iframe{width:100%;height:100%;border:0;display:block}
+.frame.phone{width:390px;max-width:100%}.frame.tablet{width:834px;max-width:100%}
+.panel{background:var(--surface);border-left:1px solid var(--line);overflow:auto;padding:14px 16px 30px}
+.panel h3{font-size:1rem;margin:16px 0 8px}
+.panel h3:first-child{margin-top:0}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.tg{display:flex;align-items:center;gap:10px;margin:6px 0;cursor:pointer}
+.tg input{width:18px;height:18px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:.8rem;font-weight:700;color:var(--muted);margin:8px 0}
+.field input,.field textarea{border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--bg);font-weight:400;font-size:.92rem;color:var(--ink)}
+.note{font-size:.8rem;color:var(--muted);margin:6px 0}
+.hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.hist li{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.85rem}
+.hist .t{display:flex;justify-content:space-between;gap:8px}
+.hist .t b{font-weight:700}
+.hist .m{color:var(--muted);overflow-wrap:anywhere}
+.hist .a{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.hist .a .btn{padding:4px 9px;font-size:.78rem}
+.ok{color:var(--ok)}.bad{color:var(--warn)}
+.over{padding:18px;overflow:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.card .top{display:flex;align-items:center;gap:8px}
+.card .top b{flex:1;font-family:var(--font-display);font-weight:600}
+.card .row{display:flex;gap:6px;flex-wrap:wrap}
+.card small{color:var(--muted)}
+.keybox{border:1px dashed var(--warn);border-radius:12px;padding:12px;margin-bottom:12px}
+@media (max-width:1100px){.work{grid-template-columns:1fr}.panel{border-left:0;border-top:1px solid var(--line)}.frame{min-height:70vh}}
+@media (max-width:760px){.app{grid-template-columns:1fr;height:auto}aside{border-right:0;border-bottom:1px solid var(--line)}.sites{display:flex;overflow-x:auto;gap:4px}.sites li{flex:0 0 auto}.side-f{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><h1>Control Center</h1><small>View, edit and moderate your sites</small></div>
+    <ul class="sites" id="sites"></ul>
+    <div class="side-f" id="keyState"></div>
+  </aside>
+  <main>
+    <div class="bar" id="bar"></div>
+    <div id="body" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+  </main>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- your sites ---------- */
+const SITES = [
+  {k:"overview", name:"All sites", over:true},
+  {k:"iepgoalbank", name:"IEP Goal Bank", repo:"cap136/IEPGoalBank", url:"https://cap136.pages.dev/IEPGoalBank/",
+   pages:[["Goal Bank",""],["About page","about.html"]], files:["settings/site.js"],
+   edits:[["Edit page","pe"],["Edit goals","igbGoals"],["Admin box","igbAdmin"]],
+   mod:null, about:"Goal bank and builder. Visitors can use Edit goals for their own browser unless you lock editing."},
+  {k:"etrbuilder", name:"ETR Builder", repo:"cap136/ETRBuilder", url:"https://cap136.pages.dev/ETRBuilder/",
+   pages:[["Choose a version",""],["Version A","a/"],["Version B","b/"]], files:["settings/site.js"],
+   edits:[["Edit page","pe"]], mod:null, about:"ETR site for school psychologists and ETR teams. Student work stays in each person's browser."},
+  {k:"ycarehub", name:"ycarehub", repo:"cap136/ycarehub", url:"https://cap136.pages.dev/ycarehub/",
+   pages:[["Home",""]], files:["data/site.js","data/pages.json"],
+   edits:[["Edit page","pe"],["Design box","ychDesign"],["Settings","ychSettings"]], mod:null, about:"Main ycarehub site. Admin uses the PIN on the site."},
+  {k:"staff-training", name:"Staff Training", repo:"cap136/staff-training", url:"https://cap136.pages.dev/staff-training/",
+   pages:[["Home",""],["Page Board","board.html"]], files:[], edits:[["Edit page","pe"]], mod:null,
+   about:"Page edits save to the Staff Training – Page Edits sheet (Editor PIN). Use Save points on the site to go back."},
+  {k:"schoolhub", name:"SchoolHub", repo:"cap136/SchoolHub", url:"https://cap136.pages.dev/SchoolHub/",
+   pages:[["Home",""],["Setup","setup.html"]], files:[], edits:[["Edit page","pe"]],
+   mod:{page:"", label:"Sign in as the school admin; posts, people and roles are in the site's admin tabs."},
+   about:"Staff and family logins come from the school's sheet."},
+  {k:"girlshub", name:"Girls Hub", repo:"cap136/GirlsHub", url:"https://cap136.pages.dev/GirlsHub/",
+   pages:[["Main hub",""],["Member copy (shared)","share/"],["Admin console","admin.html"]], files:[],
+   edits:[], mod:{page:"admin.html", label:"The Girls Hub admin console: members, posts, comments and settings."},
+   about:"Members use the shared copy. Posts and members live in the Girls Hub sheet."}
+];
+const $ = s=>document.querySelector(s), esc = s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const jget=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}, jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const raw = k=>{ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : ""; }catch(e){ return localStorage.getItem(k)||""; } };
+let cur = jget("cc:site","overview"), mode = jget("cc:mode","visitor"), device = jget("cc:device","computer"), pageIx = 0;
+/* links from a site's own Admin button: ?site=iepgoalbank&mode=admin&open=igbAdmin */
+let openOnce = "";
+(()=>{ const q = new URLSearchParams(location.search); const k = q.get("site");
+  if(k){ cur = k; jset("cc:site",k); }
+  const m = q.get("mode"); if(m && ["visitor","admin","edit","moderate"].includes(m)){ mode = m; jset("cc:mode",m); }
+  openOnce = q.get("open") || "";
+  if(k||m||openOnce) history.replaceState(null,"",location.pathname); })();
+let STATUS = JSON.parse(JSON.stringify(window.CC_STATUS || {}));
+function token(){ return raw("cc:ghToken") || raw("igb:ghToken") || raw("td:ghToken") || raw("etr:ghToken"); }
+const site = ()=>SITES.find(s=>s.k===cur) || SITES[0];
+const gh = (path, opt={})=>fetch("https://api.github.com"+path, {...opt, headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+token(), ...(opt.headers||{})}});
+const when = d=>{ const t = new Date(d), s = (Date.now()-t)/1000; if(s<90) return "just now"; if(s<3600) return Math.round(s/60)+" min ago"; if(s<86400) return Math.round(s/3600)+" hr ago"; return t.toLocaleDateString(undefined,{month:"short",day:"numeric"})+" "+t.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}); };
+
+/* ---------- side list ---------- */
+function drawSites(){
+  $("#sites").innerHTML = SITES.map(s=>{ const st = STATUS[s.k]||{}; return `<li><button type="button" data-site="${s.k}" aria-current="${s.k===cur}">${s.over?`<span class="dot" style="background:var(--accent)"></span>`:`<span class="dot${st.hold?" hold":st.lock?" lock":""}" title="${st.hold?"On hold":st.lock?"Editing locked":"Live"}"></span>`}<span class="nm"><b>${esc(s.name)}</b><small>${s.over?"Overview":st.hold?"On hold":st.lock?"Live · editing locked":"Live"}</small></span></button></li>`; }).join("");
+  $("#keyState").innerHTML = token() ? `GitHub key found on this device. Status changes and roll backs publish to GitHub.` : `No GitHub key on this device yet. You can look at every site; to change status or roll back, add your key in the panel.`;
+}
+$("#sites").onclick = e=>{ const b = e.target.closest("[data-site]"); if(!b) return; cur = b.dataset.site; pageIx = 0; jset("cc:site", cur); draw(); };
+
+/* ---------- top bar ---------- */
+function drawBar(){
+  const s = site();
+  if(s.over){ $("#bar").innerHTML = `<h2>All sites</h2><span class="grow"></span><a class="btn" href="https://github.com/cap136" target="_blank" rel="noopener">GitHub</a>`; return; }
+  const modes = [["visitor","View as visitor"],["admin","Admin view"],...(s.edits.length?[["edit","Edit"]]:[]),...(s.mod?[["moderate","Moderate"]]:[])];
+  if(!modes.some(m=>m[0]===mode)) mode = "visitor";
+  $("#bar").innerHTML = `<h2>${esc(s.name)}</h2>
+    <select class="pg" id="pageSel" aria-label="Page">${s.pages.map((p,i)=>`<option value="${i}" ${i===pageIx?"selected":""}>${esc(p[0])}</option>`).join("")}</select>
+    <div class="seg" id="modeSeg" role="group" aria-label="View">${modes.map(([k,l])=>`<button type="button" data-mode="${k}" aria-pressed="${mode===k}">${l}</button>`).join("")}</div>
+    <div class="seg" id="devSeg" role="group" aria-label="Screen size">${[["phone","Phone"],["tablet","Tablet"],["computer","Computer"]].map(([k,l])=>`<button type="button" data-dev="${k}" aria-pressed="${device===k}">${l}</button>`).join("")}</div>
+    <span class="grow"></span>
+    <button type="button" class="btn" id="reload">Reload</button>
+    <a class="btn" id="openNew" target="_blank" rel="noopener">Open in a new tab</a>`;
+  $("#pageSel").onchange = e=>{ pageIx = +e.target.value; drawStage(); };
+  $("#modeSeg").onclick = e=>{ const b = e.target.closest("[data-mode]"); if(!b) return; mode = b.dataset.mode; jset("cc:mode", mode); drawBar(); drawStage(); };
+  $("#devSeg").onclick = e=>{ const b = e.target.closest("[data-dev]"); if(!b) return; device = b.dataset.dev; jset("cc:device", device); drawBar(); const f = $(".frame"); if(f) f.className = "frame "+device; };
+  $("#reload").onclick = drawStage;
+}
+
+/* ---------- the site in a frame ---------- */
+function frameUrl(){
+  const s = site();
+  let path = s.pages[pageIx] ? s.pages[pageIx][1] : "";
+  if(mode==="moderate" && s.mod) path = s.mod.page;
+  const u = new URL(s.url + path);
+  if(mode==="visitor") u.searchParams.set("cc","visitor");
+  u.searchParams.set("v", Date.now().toString(36));
+  return u.toString();
+}
+function drawStage(){
+  const s = site(), url = frameUrl();
+  const label = {visitor:`<span class="pill v">Visitor view</span> What someone without your admin keys sees. Nothing you do here is saved.`,
+    admin:`<span class="pill">Admin view</span> The site as you see it on this device.`,
+    edit:`<span class="pill e">Editing</span> The site's own editor is on. Changes save and publish the same way they do on the site.`,
+    moderate:`<span class="pill">Moderate</span> ${esc(s.mod?s.mod.label:"")}`}[mode];
+  $(".stage").innerHTML = `<div class="modebar">${label}${mode==="edit"&&s.edits.length>1?`<span class="grow"></span><span>Open:</span>${s.edits.map(([l,k])=>`<button type="button" class="btn" data-edit="${k}">${esc(l)}</button>`).join("")}`:""}</div>
+    <div class="frame ${device}"><iframe id="siteFrame" title="${esc(s.name)}" src="${esc(url)}"></iframe></div>`;
+  $("#openNew").href = url.replace(/[?&]v=[^&]+/,"");
+  const fr = $("#siteFrame");
+  fr.onload = ()=>{ if(openOnce){ const k = openOnce; openOnce = ""; setTimeout(()=>runEdit(k), 700); } else if(mode==="edit") setTimeout(()=>runEdit(s.edits[0] && s.edits[0][1]), 700); };
+  $(".stage").onclick = e=>{ const b = e.target.closest("[data-edit]"); if(b) runEdit(b.dataset.edit); };
+}
+function runEdit(kind){
+  const w = $("#siteFrame") && $("#siteFrame").contentWindow; if(!w) return;
+  try{
+    if(kind==="pe"){ if(w.PageEditor && w.PageEditor.setOn){ w.PageEditor.setOn(true); } else note("This page's editor isn't ready yet, or this device isn't set up as an admin for it (for example, the site's PIN). Use the Edit button on the site."); }
+    if(kind==="igbGoals" && w.setEditMode) w.setEditMode(true);
+    if(kind==="igbAdmin"){ if(w.openAdmin) w.openAdmin(true); else if(w.document.getElementById("adminToggle")) w.document.getElementById("adminToggle").click(); }
+    if(kind==="ychDesign" && w.YCH_EDIT) (w.YCH_EDIT.isAdmin() ? w.YCH_EDIT.design() : w.YCH_EDIT.askPin(()=>w.YCH_EDIT.design()));
+    if(kind==="ychSettings" && w.YCH_EDIT) (w.YCH_EDIT.isAdmin() ? w.YCH_EDIT.settings() : w.YCH_EDIT.askPin(()=>w.YCH_EDIT.settings()));
+  }catch(err){ note("Couldn't open the editor in the frame: "+err.message); }
+}
+function note(t){ const m = $(".modebar"); if(m){ let n = m.querySelector(".cc-note"); if(!n){ n = document.createElement("span"); n.className = "cc-note bad"; m.appendChild(n); } n.textContent = t; } }
+
+/* ---------- controls panel ---------- */
+function drawPanel(){
+  const s = site(), st = STATUS[s.k] = STATUS[s.k] || {};
+  const p = $(".panel");
+  p.innerHTML = `${token()?"":keyBox()}
+  <h3>Status</h3>
+  <div class="box">
+    <label class="tg"><input type="checkbox" id="stHold" ${st.hold?"checked":""}><span><b>Put this site on hold</b><br><span class="note">Visitors see a notice instead of the site. Your admin devices still see it.</span></span></label>
+    <div id="holdFields" ${st.hold?"":"hidden"}>
+      <label class="field">Notice title<input id="stTitle" value="${esc(st.title||"")}" placeholder="Back soon"></label>
+      <label class="field">Notice message<textarea id="stNotice" rows="3" placeholder="This site is taking a short break. Please check back soon.">${esc(st.notice||"")}</textarea></label>
+    </div>
+    <label class="tg"><input type="checkbox" id="stLock" ${st.lock?"checked":""}><span><b>Lock editing for visitors</b><br><span class="note">Hides the edit buttons from anyone without your admin keys.</span></span></label>
+    <p class="note" id="stMsg">${st.at?"Last changed "+when(st.at):""}</p>
+    <p class="note">Check it with View as visitor about a minute after a change.</p>
+  </div>
+  <h3>Published changes</h3>
+  <div id="histBox"><p class="note">${s.files.length ? "Loading…" : esc(s.about)}</p></div>
+  <h3>Code updates</h3>
+  <div id="codeBox"><p class="note">Loading…</p></div>
+  <h3>About this site</h3>
+  <div class="box"><p class="note" style="margin:0">${esc(s.about)}</p><p class="note"><a href="https://github.com/${esc(s.repo)}" target="_blank" rel="noopener">Repository on GitHub</a></p></div>`;
+  const save = ()=>{ st.at = new Date().toISOString(); publishStatus(); drawSites(); };
+  $("#stHold").onchange = e=>{ st.hold = e.target.checked; $("#holdFields").hidden = !st.hold; save(); };
+  $("#stLock").onchange = e=>{ st.lock = e.target.checked; save(); };
+  let tt; const txt = ()=>{ st.title = $("#stTitle").value; st.notice = $("#stNotice").value; clearTimeout(tt); tt = setTimeout(save, 900); };
+  $("#stTitle").oninput = txt; $("#stNotice").oninput = txt;
+  const kb = $("#keySave"); if(kb) kb.onclick = saveKey;
+  loadHistory(s); loadCode(s);
+}
+function keyBox(){ return `<div class="keybox"><b>Add your GitHub key</b><p class="note">Needed to publish status changes and roll backs. Use the same fine-grained key as Teacher Dash, with access to these repositories (Contents: Read and write).</p><label class="field">GitHub key<input type="password" id="keyIn" placeholder="Paste your key"></label><button type="button" class="btn pri" id="keySave">Save on this device</button> <span class="note" id="keyMsg"></span></div>`; }
+async function saveKey(){ const v = $("#keyIn").value.trim(); if(!v) return; $("#keyMsg").textContent = "Checking…"; const r = await fetch("https://api.github.com/repos/cap136/ControlCenter",{headers:{Authorization:"Bearer "+v}}); if(!r.ok){ $("#keyMsg").textContent = "GitHub didn't accept that key for ControlCenter."; return; } localStorage.setItem("cc:ghToken", JSON.stringify(v)); draw(); }
+
+/* status.js publish */
+let pubT = null;
+function publishStatus(){
+  jset("cc:statusDraft", STATUS);
+  const m = $("#stMsg"); if(m) m.textContent = token() ? "Saving…" : "Saved on this device. Add your GitHub key to publish it.";
+  if(!token()) return;
+  clearTimeout(pubT); pubT = setTimeout(async ()=>{
+    try{
+      const clean = {}; Object.entries(STATUS).forEach(([k,v])=>{ if(v.hold||v.lock||v.notice||v.title) clean[k] = {hold:!!v.hold, lock:!!v.lock, title:v.title||"", notice:v.notice||"", at:v.at||""}; });
+      const body = "/* Control Center: site status. Made by the Control Center page; you don't need to edit this by hand.\n   hold: true shows visitors a notice. lock: true hides edit buttons from visitors. */\nwindow.CC_STATUS = " + JSON.stringify(clean, null, 1) + ";\n";
+      const curF = await gh("/repos/cap136/ControlCenter/contents/status.js?t="+Date.now()); const sha = curF.ok ? (await curF.json()).sha : undefined;
+      const r = await gh("/repos/cap136/ControlCenter/contents/status.js", {method:"PUT", body:JSON.stringify({message:"Control Center: update site status", content:btoa(unescape(encodeURIComponent(body))), ...(sha?{sha}:{})})});
+      const mm = $("#stMsg"); if(mm) mm.innerHTML = r.ok ? `<span class="ok">Published. Live for visitors in about a minute.</span>` : `<span class="bad">Couldn't publish (${r.status}). Check that your key includes ControlCenter.</span>`;
+    }catch(e){ const mm = $("#stMsg"); if(mm) mm.innerHTML = `<span class="bad">Offline. Saved on this device.</span>`; }
+  }, 700);
+}
+
+/* history of published settings files, with roll back */
+async function loadHistory(s){
+  const box = $("#histBox"); if(!s.files.length) return;
+  if(!token()){ box.innerHTML = `<p class="note">Add your GitHub key to see published changes.</p>`; return; }
+  let html = "";
+  for(const f of s.files){
+    try{
+      const r = await gh(`/repos/${s.repo}/commits?path=${encodeURIComponent(f)}&per_page=12`);
+      if(!r.ok){ html += `<p class="note bad">${esc(f)}: couldn't load (${r.status}).</p>`; continue; }
+      const list = await r.json();
+      html += `<p class="note"><b>${esc(f)}</b></p><ul class="hist">${list.map((c,i)=>`<li><div class="t"><b>${i===0?"Live now":esc(when(c.commit.author.date))}</b><span class="note" style="margin:0">${i===0?esc(when(c.commit.author.date)):""}</span></div><div class="m">${esc(c.commit.message.split("\n")[0])}</div><div class="a"><a class="btn" href="${esc(c.html_url)}" target="_blank" rel="noopener">See what changed</a>${i>0?`<button type="button" class="btn warn" data-rb="${esc(c.sha)}" data-file="${esc(f)}">Roll back to this</button>`:""}</div></li>`).join("") || `<li class="note">No published changes yet.</li>`}</ul>`;
+    }catch(e){ html += `<p class="note bad">${esc(f)}: offline.</p>`; }
+  }
+  box.innerHTML = html;
+  box.onclick = async e=>{
+    const b = e.target.closest("[data-rb]"); if(!b) return;
+    if(!b._armed){ b._armed = true; b.textContent = "Tap again to roll back"; setTimeout(()=>{ if(b.isConnected){ b._armed = false; b.textContent = "Roll back to this"; } }, 4000); return; }
+    b.disabled = true; b.textContent = "Rolling back…";
+    try{
+      const f = b.dataset.file, old = await gh(`/repos/${s.repo}/contents/${f}?ref=${b.dataset.rb}`); if(!old.ok) throw new Error("old "+old.status);
+      const oj = await old.json(); const now = await gh(`/repos/${s.repo}/contents/${f}?t=${Date.now()}`); const nj = now.ok ? await now.json() : {};
+      const r = await gh(`/repos/${s.repo}/contents/${f}`, {method:"PUT", body:JSON.stringify({message:`Control Center: roll back ${f} to ${b.dataset.rb.slice(0,7)}`, content:oj.content.replace(/\n/g,""), ...(nj.sha?{sha:nj.sha}:{})})});
+      if(!r.ok) throw new Error(String(r.status));
+      b.textContent = "Rolled back. Live in about a minute."; setTimeout(()=>loadHistory(s), 2500);
+    }catch(err){ b.textContent = "Couldn't roll back ("+err.message+")"; }
+  };
+}
+async function loadCode(s){
+  const box = $("#codeBox");
+  if(!token()){ box.innerHTML = `<p class="note">Add your GitHub key to see recent code updates.</p>`; return; }
+  try{
+    const r = await gh(`/repos/${s.repo}/commits?per_page=6`); if(!r.ok){ box.innerHTML = `<p class="note bad">Couldn't load (${r.status}).</p>`; return; }
+    const list = await r.json();
+    box.innerHTML = `<ul class="hist">${list.map(c=>`<li><div class="t"><b>${esc(when(c.commit.author.date))}</b></div><div class="m">${esc(c.commit.message.split("\n")[0])}</div><div class="a"><a class="btn" href="${esc(c.html_url)}" target="_blank" rel="noopener">See what changed</a></div></li>`).join("")}</ul>`;
+  }catch(e){ box.innerHTML = `<p class="note bad">Offline.</p>`; }
+}
+
+/* ---------- overview ---------- */
+function drawOverview(){
+  $("#body").innerHTML = `<div class="over"><p class="note" style="margin-top:0">Every site you share, at a glance. Pick one to view it as a visitor, edit it, moderate it, or roll back a published change.</p>
+  ${token()?"":keyBox()}
+  <div class="cards">${SITES.filter(s=>!s.over).map(s=>{ const st = STATUS[s.k]||{}; return `<div class="card"><div class="top"><span class="dot${st.hold?" hold":st.lock?" lock":""}"></span><b>${esc(s.name)}</b></div><small>${st.hold?"On hold":"Live"}${st.lock?" · editing locked":""}</small><small>${esc(s.about)}</small><small class="last" data-last="${s.k}"></small><div class="row"><button type="button" class="btn pri" data-go="${s.k}" data-m="visitor">View as visitor</button>${s.edits.length?`<button type="button" class="btn" data-go="${s.k}" data-m="edit">Edit</button>`:""}${s.mod?`<button type="button" class="btn" data-go="${s.k}" data-m="moderate">Moderate</button>`:""}<a class="btn" href="${esc(s.url)}" target="_blank" rel="noopener">Open</a></div></div>`; }).join("")}</div></div>`;
+  $("#body").onclick = e=>{ const b = e.target.closest("[data-go]"); if(!b) return; cur = b.dataset.go; mode = b.dataset.m; pageIx = 0; jset("cc:site",cur); jset("cc:mode",mode); draw(); };
+  const kb = $("#keySave"); if(kb) kb.onclick = saveKey;
+  if(token()) SITES.filter(s=>!s.over).forEach(async s=>{ try{ const r = await gh(`/repos/${s.repo}/commits?per_page=1`); if(!r.ok) return; const c = (await r.json())[0]; const el = document.querySelector(`[data-last="${s.k}"]`); if(el && c) el.textContent = "Last update "+when(c.commit.author.date); }catch(e){} });
+}
+
+function draw(){
+  drawSites(); drawBar();
+  if(site().over){ drawOverview(); return; }
+  $("#body").onclick = null;
+  $("#body").innerHTML = `<div class="work"><div class="stage"></div><div class="panel"></div></div>`;
+  drawStage(); drawPanel();
+}
+/* a status change made here but not yet live on GitHub Pages stays visible */
+const draft = jget("cc:statusDraft", null); if(draft) Object.entries(draft).forEach(([k,v])=>{ if(v && v.at && (!STATUS[k] || !STATUS[k].at || v.at > STATUS[k].at)) STATUS[k] = v; });
+draw();
+})();
+</script>
+</body>
+</html>

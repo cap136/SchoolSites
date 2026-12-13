@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../../scope.js?v=sync16"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Breathe · Visuals Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1626;--mute:#6b6478;--line:#e4dcef;--soft:#f6f1fb;--acc:#ffcf3f}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:600 14px Nunito,system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,#fff8ec,#f3ecfb)}
+button{font:inherit;cursor:pointer;color:inherit}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;padding:14px;height:calc(100% - 58px)}
+.embed .app{padding:0}.view .app{height:100%}
+.stagebox{position:relative;border:2px solid var(--ink);border-radius:18px;box-shadow:0 3px 0 var(--ink);display:flex;flex-direction:column;min-height:520px;overflow:hidden;background:#fff}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px}
+.bar h2{font:700 20px Fredoka,Nunito,sans-serif;margin:0 auto 0 4px}
+#cv{flex:1;width:100%;min-height:0;touch-action:none;display:block}
+.btn{border:2px solid var(--ink);background:#fff;border-radius:12px;padding:7px 11px;font-weight:900;box-shadow:0 2px 0 var(--ink)}
+.btn:active{transform:translateY(2px);box-shadow:none}.btn.y{background:var(--acc)}.btn.sm{padding:4px 9px;font-size:13px}.btn[aria-pressed=true]{background:var(--acc)}
+.btn.mic{background:#58c96b;color:#fff}.btn.mic.on{background:#e2453c}
+.modes{display:flex;gap:4px;flex-wrap:wrap;background:var(--soft);border-radius:14px;padding:4px}.modes button{border:2px solid transparent;background:transparent;border-radius:10px;padding:6px 10px;font-weight:900}.modes button[aria-pressed=true]{background:var(--acc);border-color:var(--ink)}
+.watch #blow{display:none}
+.blow{border:2px solid var(--ink);background:#bfe9ff;border-radius:14px;padding:10px 16px;font:900 16px Nunito,sans-serif;box-shadow:0 2px 0 var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+.blow:active,.blow.on{background:#5cc4f0;color:#fff}
+.foot{display:flex;gap:10px;align-items:center;padding:0 12px 10px;flex-wrap:wrap}
+.meter{flex:1;min-width:120px;height:16px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9be36a,#5cc4f0,#9b6fd1)}
+.st{font-weight:900;background:var(--soft);border-radius:999px;padding:4px 12px}
+.side{background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:0 3px 0 var(--ink);padding:12px;overflow:auto;max-height:100%}
+.side h3{font:700 16px Fredoka,Nunito,sans-serif;margin:14px 0 6px}.side h3:first-child{margin-top:0}
+.note{color:var(--mute);font-size:12.5px;margin:2px 0 6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
+.opts button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px;font-weight:900;font-size:12.5px;text-align:left;line-height:1.2}
+.opts button[aria-pressed=true]{border-color:var(--ink);background:var(--acc)}.opts button small{display:block;font-weight:700;color:var(--mute);font-size:11px}
+.sw{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}.sw button{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px var(--line)}.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.step{display:flex;align-items:center;gap:4px}.step button{width:30px;height:30px;border-radius:9px;border:2px solid var(--ink);background:#fff;font-weight:900}.step span{min-width:30px;text-align:center;font-weight:900}
+input[type=range]{width:100%}.chk{display:flex;gap:6px;align-items:center;font-weight:800}
+.view .side,.view .ed{display:none}.view .app{grid-template-columns:1fr}
+@media(max-width:860px){.app{grid-template-columns:1fr;height:auto}.stagebox{min-height:70vh}}
+</style>
+</head>
+<body>
+<div class="app">
+ <section class="stagebox" id="stagebox">
+  <div class="bar"><h2 id="bName">🌬️ Breathe</h2><div class="modes" role="group" aria-label="How to do it"><button id="mWatch" data-mode="watch" aria-pressed="false" title="It shows and says the directions, and does the blowing for you">👀 Watch &amp; listen</button><button data-mode="hold" aria-pressed="false" title="Hold the button (or the space bar) to blow">👆 Hold to blow</button><button id="mic" data-mode="mic" aria-pressed="false" title="Optional: blow into the microphone">🎤 Microphone</button></div><button class="btn" id="say" title="Say the directions again">🗣️</button><button class="btn" id="again">↺ Again</button><button class="btn" id="snd" aria-pressed="true">🔊</button><button class="btn ed" id="fs">⛶</button><button class="btn ed" id="link">🔗 Personal link</button></div>
+  <canvas id="cv" aria-label="Breathing activity. Watch and listen, hold the blow button, or blow into the microphone."></canvas>
+  <div class="foot"><button class="blow" id="blow">🌬️ Hold to blow</button><div class="meter" title="How hard you're blowing"><i id="mtr"></i></div><span class="st" id="st">Pick 👀 Watch &amp; listen, 👆 Hold to blow, or 🎤 Microphone (optional).</span></div>
+ </section>
+ <aside class="side" id="side"></aside>
+</div>
+<script src="../../config.js?v=sync16"></script>
+<script src="../shared/vsset.js?v=sync16"></script>
+<script src="../shared/sensory.js?v=lock1"></script><script src="../shared/softaudio.js?v=soft1"></script>
+<script src="../shared/lock.js?v=lock1"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),q=new URLSearchParams(location.search);
+if(q.get("embed"))document.body.classList.add("embed");if(q.get("view"))document.body.classList.add("view");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const EF='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+
+/* ---------- activities ---------- */
+const ACTS={bubbles:["Bubble wand","🫧","Blow slow for big bubbles"],candles:["Birthday candles","🎂","Blow them out one at a time"],pinwheel:["Pinwheel","🌀","Make it spin"],
+ dandelion:["Dandelion","🌼","Blow the seeds away"],boat:["Sailboat","⛵","Sail to the island"],cocoa:["Hot cocoa","☕","Blow to cool it down"],feather:["Floating feather","🪶","Keep it up in the air"]};
+const COLS=["#ff5e7e","#ff9f43","#ffe14d","#58c96b","#4d96ff","#9b6fd1","#2bb3a3","#1d1626"];
+const DEF={name:"My breathing",act:"bubbles",col:"#4d96ff",candles:5,gentle:false,guide:true,inS:4,outS:6,goal:5,sens:.5,bg:"sky",mode:"watch",speak:true};
+const PRESETS={
+ bubbles:{name:"Bubble wand",desc:"Slow breath, big bubbles",act:"bubbles",col:"#9b6fd1",goal:5},
+ candles:{name:"Birthday candles",desc:"Blow out 5 candles",act:"candles",candles:5,col:"#ff5e7e",goal:5},
+ dance:{name:"Make the flames dance",desc:"Gentle breath, don't blow them out",act:"candles",candles:3,gentle:true,col:"#9b6fd1",goal:5},
+ pinwheel:{name:"Pinwheel",desc:"Spin it with your breath",act:"pinwheel",col:"#ff9f43",goal:5},
+ dandelion:{name:"Dandelion wish",desc:"Blow all the seeds away",act:"dandelion",col:"#ffe14d",goal:5},
+ boat:{name:"Sail to the island",desc:"Long breaths move the boat",act:"boat",col:"#e2453c",goal:5},
+ cocoa:{name:"Cool the cocoa",desc:"Slow breaths cool it down",act:"cocoa",col:"#8a5a3c",goal:5},
+ feather:{name:"Floating feather",desc:"Keep it floating",act:"feather",col:"#2bb3a3",goal:5},
+ square:{name:"Smell the flower, blow the candle",desc:"Breathe in 4, out 6, with one candle",act:"candles",candles:1,gentle:true,inS:4,outS:6,col:"#58c96b",goal:3}};
+if(window.VS&&VS.holiday&&VS.holiday())Object.assign(PRESETS,{menorah:{name:"Menorah candles",desc:"Make 8 little flames dance",act:"candles",candles:8,gentle:true,col:"#4d96ff",goal:5},cocoa2:{name:"Cool Santa's cocoa",desc:"Slow breaths cool it down",act:"cocoa",col:"#e2453c",goal:5},snowbubbles:{name:"Snowy bubbles",desc:"Bubbles in the winter sky",act:"bubbles",col:"#58c96b",goal:5}});
+let S=Object.assign({},DEF);
+try{const h=location.hash.match(/c=([^&]+)/);if(h)S=Object.assign(S,JSON.parse(decodeURIComponent(escape(atob(h[1].replace(/-/g,"+").replace(/_/g,"/"))))))}catch(e){}
+try{if(!location.hash&&localStorage.getItem("vs:breatheNow"))S=Object.assign(S,JSON.parse(localStorage.getItem("vs:breatheNow")))}catch(e){}
+const save=()=>{try{localStorage.setItem("vs:breatheNow",JSON.stringify(S))}catch(e){}};
+
+/* ---------- hearing a blow (all on this device: nothing is recorded or sent) ---------- */
+let AC=null,an=null,buf=null,stream=null,micOn=false,base=.01,hold=false,blowRaw=0,blow=0,sound=true;
+async function startMic(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const src=AC.createMediaStreamSource(stream),lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=900;an=AC.createAnalyser();an.fftSize=1024;buf=new Float32Array(an.fftSize);src.connect(lp).connect(an);
+  micOn=true;base=.01;calib=performance.now();$("#st").textContent="Listening… stay quiet for a second, then blow!"}
+ catch(e){micOn=false;setMode("hold",1);$("#st").textContent="The microphone isn't available here, so we switched to 👆 Hold to blow. 👀 Watch & listen works too."}}
+function stopMic(){try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}micOn=false;an=null}
+let calib=0;
+function readBlow(dt){let v=0;if(micOn&&an){an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];const rms=Math.sqrt(s/buf.length);
+  if(performance.now()-calib<900||rms<base*1.3)base=base*.97+rms*.03;const sens=.02+(1-S.sens)*.18;v=Math.max(0,Math.min(1,(rms-base*1.8)/sens))}
+ if(hold)v=Math.max(v,.55+.1*Math.sin(performance.now()/300));v=Math.max(v,autoBlow());blowRaw=v;blow+= (v-blow)*Math.min(1,dt*(v>blow?10:4));$("#mtr").style.width=Math.round(blow*100)+"%"}
+/* ---------- three ways to do it: 👀 watch & listen (no mic), 👆 hold to blow, 🎤 microphone (optional) ---------- */
+let mode=S.mode||"watch",talkOK=false,lastPh="";
+const canTalk="speechSynthesis" in window;
+function say(t,now){if(!canTalk||!sound||!S.speak)return;try{if(now)speechSynthesis.cancel();const u=VSSoft.utter(t);speechSynthesis.speak(u)}catch(e){}}
+function intro(){const a=ACTS[S.act]||["","",""],g=S.act==="candles"&&!S.gentle?"blow hard to blow out a candle":"blow out slowly";
+ say(`${S.name||a[0]}. ${a[2]}. Watch the circle. When it grows, breathe in through your nose. When it shrinks, ${g}.`,1);guideT=0;lastPh=""}
+function setMode(m,quiet){mode=m;S.mode=m;save();document.body.classList.toggle("watch",m==="watch");
+ document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));
+ if(m!=="mic")stopMic();
+ if(m==="mic"&&!micOn)startMic();
+ if(quiet)return;
+ if(m==="watch"){$("#st").textContent="Watch and listen. Breathe along with the circle.";talkOK=true;intro()}
+ if(m==="hold"){$("#st").textContent="Hold 🌬️ (or the space bar) while you blow out.";talkOK=true;say("Breathe in. Then hold the blow button while you blow out slowly.",1)}
+ if(m==="mic")talkOK=true}
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+$("#say").onclick=()=>{talkOK=true;intro()};
+/* speech can only start after someone taps, so the first tap anywhere turns the voice on */
+addEventListener("pointerdown",()=>{if(!talkOK){talkOK=true;if(mode==="watch")intro()}},{once:true});
+/* the guide speaks "breathe in" and "blow out" when each part starts */
+function guideVoice(){const cyc=S.inS+S.outS,ph=guideT%cyc<S.inS?"in":"out";if(ph===lastPh)return;lastPh=ph;
+ if(!talkOK||!(mode==="watch"||S.guide))return;if(breaths>=S.goal&&mode!=="watch")return;
+ say(ph==="in"?"Breathe in":(S.act==="candles"&&!S.gentle?"Now blow!":"Blow out slowly"))}
+function autoBlow(){if(mode!=="watch")return 0;const cyc=S.inS+S.outS,ph=guideT%cyc;if(ph<S.inS)return 0;const k=(ph-S.inS)/S.outS,env=Math.sin(Math.min(1,k*1.15)*Math.PI);
+ const lvl=S.act==="candles"&&!S.gentle?.8:S.act==="dandelion"?.6:.42;return Math.max(0,env)*lvl}
+const bb=$("#blow"),hOn=e=>{e.preventDefault();hold=true;bb.classList.add("on");try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(x){}},hOff=()=>{hold=false;bb.classList.remove("on")};
+bb.onpointerdown=hOn;bb.onpointerup=hOff;bb.onpointerleave=hOff;bb.onpointercancel=hOff;
+addEventListener("keydown",e=>{if(e.code==="Space"&&!e.repeat&&e.target.tagName!=="INPUT"){hold=true;bb.classList.add("on");e.preventDefault()}});addEventListener("keyup",e=>{if(e.code==="Space")hOff()});
+function chime(f){if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();VSSoft.tone(AC,f||660,.13,.9)}catch(e){}}
+
+/* ---------- breaths: counting calm out-breaths and the in / out guide ---------- */
+let breaths=0,inBlow=false,blowStart=0,guideT=0,done=false;
+function countBreath(now){if(!inBlow&&blow>.18){inBlow=true;blowStart=now}if(inBlow&&blow<.08){inBlow=false;const len=(now-blowStart)/1000;if(len>.8){breaths++;chime(520+breaths*40);if(breaths>=S.goal&&!done){done=true;chime(880);setTimeout(()=>chime(1100),180);if(talkOK)setTimeout(()=>say(`Great job! You took ${S.goal} calm breaths.`,1),400)}}}}
+
+/* ---------- the scene ---------- */
+const cv=$("#cv"),cx=cv.getContext("2d");let Wc=0,Hc=0,DPR=1;
+function fit(){const r=cv.getBoundingClientRect();DPR=window.devicePixelRatio||1;cv.width=Math.max(10,r.width*DPR);cv.height=Math.max(10,r.height*DPR);Wc=r.width;Hc=r.height}
+let st={};
+function reset(){done=false;breaths=0;st={bub:[],flames:Array.from({length:S.candles},()=>({out:false,f:0,smoke:[]})),hold:0,spin:0,ang:0,seeds:[],boatX:0,boats:0,temp:1,steam:[],fy:.5,fv:0,danceT:0};
+ for(let i=0;i<46;i++){const a=i/46*Math.PI*2+Math.random()*.1,r=.6+Math.random()*.4;st.seeds.push({a,r,on:true,x:0,y:0,vx:0,vy:0,rot:Math.random()*6})}}
+function sky(c){const g=c.createLinearGradient(0,0,0,Hc);g.addColorStop(0,"#bfe9ff");g.addColorStop(1,"#f3fbff");c.fillStyle=g;c.fillRect(0,0,Wc,Hc)}
+function step(dt,t){const B=blow,C=Wc/2,M=Hc/2;
+ if(S.act==="bubbles"){st.hold+=dt*B;const rate=B>.12?(2+B*14):0;st.acc=(st.acc||0)+rate*dt;while(st.acc>1){st.acc--;const big=1-B;st.bub.push({x:C-60,y:M,vx:60+B*220+Math.random()*40,vy:-20+Math.random()*40-10,r:8+big*36*Math.random()+big*10,h:Math.random()*360,life:4+Math.random()*4})}
+  for(const b of st.bub){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=Math.exp(-.6*dt);b.vy+=(-8+Math.sin(t*2+b.h)*6)*dt;b.life-=dt}st.bub=st.bub.filter(b=>b.life>0&&b.x<Wc+80&&b.y>-80)}
+ if(S.act==="candles"){const next=st.flames.find(f=>!f.out);for(const f of st.flames){f.f+=((f.out?0:B)-f.f)*Math.min(1,dt*8);f.smoke=f.smoke.filter(s=>(s.t-=dt)>0)}
+  if(!S.gentle&&next){if(B>.55)st.hold+=dt;else st.hold=Math.max(0,st.hold-dt*.5);if(st.hold>.7){next.out=true;st.hold=0;for(let i=0;i<8;i++)next.smoke.push({t:2+Math.random(),dx:(Math.random()-.5)*10});chime(700);if(st.flames.every(f=>f.out)){done=true;setTimeout(()=>chime(990),200)}}}
+  if(S.gentle){if(B>.12&&B<.7)st.danceT+=dt;if(B>.85){st.hold+=dt;if(st.hold>.5&&next){next.out=true;st.hold=0;for(let i=0;i<8;i++)next.smoke.push({t:2,dx:(Math.random()-.5)*10})}}else st.hold=0}}
+ if(S.act==="pinwheel"){st.spin+=(B*14-st.spin)*Math.min(1,dt*(B>.05?2:.6));st.ang+=st.spin*dt}
+ if(S.act==="dandelion"){const sx=C,sy=M-30;for(const s of st.seeds){if(s.on){if(B>.3&&Math.random()<B*dt*3){s.on=false;s.x=sx+Math.cos(s.a)*60*s.r;s.y=sy+Math.sin(s.a)*60*s.r;s.vx=40+B*140+Math.random()*40;s.vy=-30-Math.random()*40}}
+  else{s.x+=s.vx*dt;s.y+=s.vy*dt;s.vx+=(B*120-s.vx*.2)*dt;s.vy+=(6+Math.sin(t+s.a)*10)*dt;s.rot+=dt}}if(!done&&st.seeds.every(s=>!s.on)){done=true;chime(990)}}
+ if(S.act==="boat"){st.boatX+=B*dt*.09;if(st.boatX>=1){st.boatX=0;st.boats++;chime(880);if(st.boats>=1)done=true}}
+ if(S.act==="cocoa"){st.temp=Math.max(0,st.temp-B*dt*.06);if(Math.random()<dt*(4+st.temp*6))st.steam.push({x:(Math.random()-.5)*60,y:0,t:2.5,ph:Math.random()*6});st.steam=st.steam.filter(s=>(s.t-=dt)>0);if(st.temp<=0&&!done){done=true;chime(990)}}
+ if(S.act==="feather"){st.fv+=(-.55+B*1.25)*dt;st.fv*=Math.exp(-1.2*dt);st.fy=Math.max(0,Math.min(1,st.fy+st.fv*dt));if(st.fy<=0||st.fy>=1)st.fv*=-.3;if(st.fy>.35&&st.fy<.75)st.hold+=dt}}
+function draw(t){const c=cx,C=Wc/2,M=Hc/2,col=S.col,B=blow;c.setTransform(DPR,0,0,DPR,0,0);sky(c);
+ c.fillStyle="#9fd3b5";c.fillRect(0,Hc-40,Wc,40);
+ if(S.act==="bubbles"){/* wand */c.save();c.translate(C-60,M);c.strokeStyle=col;c.lineWidth=6;c.beginPath();c.moveTo(0,34);c.lineTo(-10,160);c.stroke();c.lineWidth=5;c.beginPath();c.ellipse(0,0,26+B*6,30-B*8,0,0,7);c.stroke();
+  const g=c.createLinearGradient(-26,-30,26,30);g.addColorStop(0,"rgba(255,180,230,.35)");g.addColorStop(.5,"rgba(180,230,255,.3)");g.addColorStop(1,"rgba(255,240,180,.35)");c.fillStyle=g;c.beginPath();c.ellipse(B*14,0,26+B*16,30-B*8,0,0,7);c.fill();c.restore();
+  for(const b of st.bub){const g2=c.createRadialGradient(b.x-b.r*.3,b.y-b.r*.3,1,b.x,b.y,b.r);g2.addColorStop(0,"rgba(255,255,255,.9)");g2.addColorStop(.6,`hsla(${b.h+t*40},90%,80%,.18)`);g2.addColorStop(.95,`hsla(${b.h+120+t*40},90%,70%,.55)`);g2.addColorStop(1,"rgba(255,255,255,0)");c.fillStyle=g2;c.beginPath();c.arc(b.x,b.y,b.r,0,7);c.fill()}}
+ if(S.act==="candles"){const n=st.flames.length,cw=Math.min(200,Wc*.7),x0=C-cw/2;c.fillStyle="#fff3d6";c.beginPath();c.roundRect?c.roundRect(x0-30,M+10,cw+60,90,16):c.rect(x0-30,M+10,cw+60,90);c.fill();c.fillStyle=col;c.fillRect(x0-30,M+10,cw+60,18);c.fillStyle="#fff";for(let x=x0-24;x<x0+cw+24;x+=18){c.beginPath();c.arc(x,M+28,8,0,Math.PI);c.fill()}
+  st.flames.forEach((f,i)=>{const x=n===1?C:x0+i*cw/(n-1),y=M+10;c.fillStyle=["#ff9fc6","#9fd3ff","#ffe680","#b5f0b0","#d7c2ff"][i%5];c.fillRect(x-6,y-50,12,50);c.strokeStyle="rgba(255,255,255,.6)";c.lineWidth=2;for(let k=0;k<4;k++){c.beginPath();c.moveTo(x-6,y-44+k*12);c.lineTo(x+6,y-40+k*12);c.stroke()}
+   c.strokeStyle="#333";c.lineWidth=2;c.beginPath();c.moveTo(x,y-50);c.lineTo(x,y-58);c.stroke();
+   if(!f.out){const lean=f.f*16,h=26-f.f*8+Math.sin(t*20+i)*f.f*4;c.save();c.translate(x,y-58);c.rotate(f.f*.5+Math.sin(t*25+i)*f.f*.2);const g=c.createRadialGradient(0,-h*.4,2,0,-h*.4,h);g.addColorStop(0,"#fff6b0");g.addColorStop(.5,"#ffb300");g.addColorStop(1,"rgba(255,120,0,0)");c.fillStyle=g;c.beginPath();c.moveTo(0,4);c.quadraticCurveTo(12+lean*.2,-h*.4,lean*.3,-h);c.quadraticCurveTo(-12,-h*.4,0,4);c.fill();c.restore()}
+   for(const s of f.smoke){c.fillStyle=`rgba(150,150,160,${s.t*.2})`;c.beginPath();c.arc(x+s.dx+Math.sin(s.t*4)*6,y-60-(2.5-s.t)*30,4+(2.5-s.t)*4,0,7);c.fill()}})}
+ if(S.act==="pinwheel"){c.strokeStyle="#8a5a3c";c.lineWidth=6;c.beginPath();c.moveTo(C,M);c.lineTo(C,Hc-40);c.stroke();c.save();c.translate(C,M);c.rotate(st.ang);const P=["#ff5e7e","#ffe14d","#4d96ff","#58c96b"];
+  for(let i=0;i<4;i++){c.rotate(Math.PI/2);c.fillStyle=i%2?col:P[i];c.beginPath();c.moveTo(0,0);c.lineTo(0,-80);c.quadraticCurveTo(50,-60,46,-6);c.closePath();c.fill()}c.fillStyle="#fff";c.beginPath();c.arc(0,0,8,0,7);c.fill();c.restore()}
+ if(S.act==="dandelion"){const sx=C,sy=M-30;c.strokeStyle="#58a55c";c.lineWidth=5;c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo(sx-10,M+60,sx,Hc-40);c.stroke();c.fillStyle="#c9b38a";c.beginPath();c.arc(sx,sy,9,0,7);c.fill();
+  const seed=(x,y,a)=>{c.save();c.translate(x,y);c.rotate(a);c.strokeStyle="rgba(120,110,90,.7)";c.lineWidth=1.2;c.beginPath();c.moveTo(0,0);c.lineTo(0,-16);c.stroke();c.strokeStyle="rgba(255,255,255,.95)";for(let k=-3;k<=3;k++){c.beginPath();c.moveTo(0,-16);c.lineTo(k*3,-24);c.stroke()}c.restore()};
+  for(const s of st.seeds){if(s.on)seed(sx+Math.cos(s.a)*8,sy+Math.sin(s.a)*8,s.a+Math.PI/2+Math.sin(t*3+s.a)*B*.4);else seed(s.x,s.y,s.rot)}}
+ if(S.act==="boat"){const wy=Hc-90;c.fillStyle="#5cc4f0";c.fillRect(0,wy,Wc,Hc-wy);c.strokeStyle="rgba(255,255,255,.6)";c.lineWidth=2;for(let r=0;r<3;r++){c.beginPath();for(let x=0;x<=Wc;x+=10)c.lineTo(x,wy+10+r*18+Math.sin(x/30+t*2+r)*3);c.stroke()}
+  c.fillStyle="#e9cf9b";c.beginPath();c.ellipse(Wc-60,wy+6,70,22,0,Math.PI,0);c.fill();c.font=`54px ${EF}`;c.textAlign="center";c.fillText("🌴",Wc-60,wy-4);
+  const bx=40+st.boatX*(Wc-180),by=wy+Math.sin(t*2)*3;c.fillStyle="#8a5a3c";c.beginPath();c.moveTo(bx-30,by);c.lineTo(bx+30,by);c.lineTo(bx+20,by+14);c.lineTo(bx-20,by+14);c.fill();c.fillStyle=col;c.beginPath();c.moveTo(bx,by-6);c.lineTo(bx,by-60);c.quadraticCurveTo(bx+30+B*16,by-34,bx+4,by-8);c.fill();c.strokeStyle="#5a3a1a";c.lineWidth=3;c.beginPath();c.moveTo(bx,by);c.lineTo(bx,by-62);c.stroke();
+  if(B>.1){c.strokeStyle="rgba(255,255,255,.8)";c.lineWidth=2;for(let k=0;k<3;k++){const y=wy-80+k*20,x=(t*200*B+k*80)%Wc;c.beginPath();c.moveTo(x,y);c.lineTo(x+40,y);c.stroke()}}}
+ if(S.act==="cocoa"){const y=M+40;c.fillStyle=col;c.beginPath();c.moveTo(C-70,y-60);c.lineTo(C+70,y-60);c.lineTo(C+58,y+40);c.lineTo(C-58,y+40);c.fill();c.strokeStyle=col;c.lineWidth=12;c.beginPath();c.arc(C+78,y-12,24,-1.2,1.2);c.stroke();
+  c.fillStyle="#7a4a24";c.beginPath();c.ellipse(C,y-60,70,12,0,0,7);c.fill();c.fillStyle="#fff";for(const [dx,dy] of [[-30,-62],[-8,-58],[18,-63],[36,-58]]){c.beginPath();c.roundRect?c.roundRect(C+dx-8,y+dy-6,16,12,4):c.rect(C+dx-8,y+dy-6,16,12);c.fill()}
+  for(const s of st.steam){const a=s.t/2.5;c.strokeStyle=`rgba(255,255,255,${a*.8*(.3+st.temp*.7)})`;c.lineWidth=5;c.lineCap="round";c.beginPath();const sy=y-70-(2.5-s.t)*40,sx=C+s.x-B*(2.5-s.t)*40;c.moveTo(sx,sy);c.quadraticCurveTo(sx+Math.sin(s.ph+t*2)*14,sy-20,sx,sy-40);c.stroke()}
+  const tw=140;c.fillStyle="#fff";c.fillRect(C-tw/2,Hc-30,tw,12);const tg=c.createLinearGradient(C-tw/2,0,C+tw/2,0);tg.addColorStop(0,"#5cc4f0");tg.addColorStop(1,"#e2453c");c.fillStyle=tg;c.fillRect(C-tw/2,Hc-30,tw*st.temp,12);c.font="900 11px Nunito";c.fillStyle="#1d1626";c.textAlign="center";c.fillText(st.temp>0?"Too hot":"Just right!",C,Hc-36)}
+ if(S.act==="feather"){const top=60,bot=Hc-60,y=bot-(bot-top)*st.fy;c.fillStyle="rgba(88,201,107,.15)";c.fillRect(0,bot-(bot-top)*.75,Wc,(bot-top)*.4);c.font="900 11px Nunito";c.fillStyle="#2b8a4f";c.textAlign="left";c.fillText("Keep it in the green",10,bot-(bot-top)*.75+14);
+  c.save();c.translate(C+Math.sin(t*1.3)*40,y);c.rotate(Math.sin(t*2)*.4);c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.moveTo(0,30);c.lineTo(0,-30);c.stroke();c.fillStyle=col;c.globalAlpha=.6;c.beginPath();c.ellipse(0,-4,14,30,0,0,7);c.fill();c.restore()}
+ /* the breathing guide */
+guideVoice();
+ if(S.guide||mode==="watch"){const cyc=S.inS+S.outS,ph=(guideT%cyc),inP=ph<S.inS,k=inP?ph/S.inS:1-(ph-S.inS)/S.outS,r=26+k*22,gx=Wc-60,gy=60;
+  c.fillStyle="rgba(255,255,255,.85)";c.beginPath();c.arc(gx,gy,52,0,7);c.fill();c.fillStyle=inP?"rgba(155,111,209,.35)":"rgba(92,196,240,.45)";c.beginPath();c.arc(gx,gy,r,0,7);c.fill();
+  c.fillStyle="#1d1626";c.textAlign="center";c.font="900 12px Nunito";c.fillText(inP?"Breathe in":"Blow out",gx,gy-2);c.font="900 18px Nunito";c.fillText(String(Math.ceil(inP?S.inS-ph:cyc-ph)),gx,gy+18)}
+ /* breath count */
+ c.textAlign="left";c.font="900 14px Nunito";c.fillStyle="#1d1626";c.fillText(`Calm breaths: ${breaths} / ${S.goal}`,12,22);
+ for(let i=0;i<S.goal;i++){c.fillStyle=i<breaths?"#58c96b":"rgba(0,0,0,.12)";c.beginPath();c.arc(18+i*18,36,6,0,7);c.fill()}
+ if(done||breaths>=S.goal){c.font=`40px ${EF}`;c.textAlign="center";c.fillText("🎉",C,50);c.font="900 18px Nunito";c.fillStyle="#1d1626";c.fillText(breaths>=S.goal?`You took ${S.goal} calm breaths!`:"You did it!",C,80)}}
+let last=performance.now();function loop(now){requestAnimationFrame(loop);try{const dt=Math.min(.05,(now-last)/1000);last=now;readBlow(dt);countBreath(now);guideT+=dt;step(dt,now/1000);draw(now/1000);status();}catch(err){console.warn(err)}}
+let sT=0;function status(){const n=performance.now();if(n-sT<300)return;sT=n;if(mode==="watch"&&!hold){$("#st").textContent=breaths>=S.goal?"Great calm breathing! Try 👆 or 🎤 to do it yourself.":blow>.1?"Blow out slowly…":"Breathe in…";return}if(!micOn&&!hold&&!breaths)return;
+ $("#st").textContent=blow>.85&&(S.gentle||S.act==="bubbles")?"Whoa, softer! Slow and steady.":blow>.15?"Blowing… nice and slow":breaths>=S.goal?"Great calm breathing!":"Breathe in… then blow out slowly"}
+$("#again").onclick=()=>{reset();guideT=0;lastPh="";if(mode==="watch"&&talkOK)intro()};
+$("#snd").onclick=()=>{sound=!sound;if(!sound&&canTalk)speechSynthesis.cancel();$("#snd").setAttribute("aria-pressed",sound);$("#snd").textContent=sound?"🔊":"🔇"};
+$("#fs").onclick=()=>{if(window.VSLock)VSLock.full();else{const el=$("#stagebox");(el.requestFullscreen||el.webkitRequestFullscreen||(()=>{})).call(el)}};
+$("#link").onclick=()=>{const s=btoa(unescape(encodeURIComponent(JSON.stringify(S)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");const u=(window.VSLock?VSLock.link:x=>x)(location.origin+location.pathname+"?view=1")+"#c="+s;
+ (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$("#st").textContent="✓ Personal link copied."}).catch(()=>prompt("Copy this link:",u))};
+addEventListener("resize",fit);
+
+/* ---------- 🛠️ Build ---------- */
+function side(){$("#side").innerHTML=`<h3>Activity</h3><div class="opts">${Object.entries(ACTS).map(([k,[n,e,d]])=>`<button data-act="${k}" aria-pressed="${S.act===k}">${e} ${n}<small>${d}</small></button>`).join("")}</div>
+ ${S.act==="candles"?`<div class="row" style="margin-top:8px"><span class="note" style="margin:0">Candles</span><div class="step"><button data-cn="-1">−</button><span>${S.candles}</span><button data-cn="1">＋</button></div></div><label class="chk"><input type="checkbox" id="gentle" ${S.gentle?"checked":""}> Gentle: make the flames dance without blowing them out</label>`:""}
+ <h3>Color</h3><div class="sw">${COLS.map(c=>`<button data-col="${c}" style="background:${c}" aria-pressed="${S.col===c}"></button>`).join("")}</div>
+ <h3>🫁 Breathing guide</h3><label class="chk"><input type="checkbox" id="guide" ${S.guide?"checked":""}> Show the breathe in / blow out circle</label>
+ <div class="row"><span class="note" style="margin:0">In</span><div class="step"><button data-in="-1">−</button><span>${S.inS}s</span><button data-in="1">＋</button></div><span class="note" style="margin:0">Out</span><div class="step"><button data-out="-1">−</button><span>${S.outS}s</span><button data-out="1">＋</button></div></div>
+ <div class="row" style="margin-top:6px"><span class="note" style="margin:0">Goal: calm breaths</span><div class="step"><button data-gl="-1">−</button><span>${S.goal}</span><button data-gl="1">＋</button></div></div>
+ <h3>👀 How to do it</h3><p class="note">The microphone is optional. Pick how it starts; anyone can switch with the buttons above the picture.</p>
+ <div class="opts">${[["watch","👀 Watch & listen","Shows and says the steps, no mic"],["hold","👆 Hold to blow","Button or space bar"],["mic","🎤 Microphone","Asks for mic access"]].map(([k,n,d])=>`<button data-sm="${k}" aria-pressed="${(S.mode||"watch")===k}">${n}<small>${d}</small></button>`).join("")}</div>
+ <label class="chk" style="margin-top:6px"><input type="checkbox" id="speak" ${S.speak!==false?"checked":""}> 🗣️ Say the directions out loud</label>${canTalk?"":`<p class="note">This browser can't speak, so the directions show on screen only.</p>`}
+ <h3>🎤 Microphone (optional)</h3><p class="note">Sound from the microphone is only used on this device to tell when someone is blowing. Nothing is recorded or sent anywhere. In a quiet room it works best.</p>
+ <div class="row"><span class="note" style="margin:0">Needs a big blow</span><input type="range" id="sens" min="0" max="1" step=".05" value="${S.sens}" style="flex:1" aria-label="Microphone sensitivity"><span class="note" style="margin:0">Hears a soft blow</span></div>`;
+ const E=$("#side"),re=r=>{save();if(r)reset();side()};
+ E.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{S.act=b.dataset.act;re(1)});
+ E.querySelectorAll("[data-cn]").forEach(b=>b.onclick=()=>{S.candles=Math.max(1,Math.min(9,S.candles+(+b.dataset.cn)));re(1)});
+ const g=E.querySelector("#gentle");if(g)g.onchange=()=>{S.gentle=g.checked;re(1)};
+ E.querySelectorAll("[data-col]").forEach(b=>b.onclick=()=>{S.col=b.dataset.col;re()});
+ E.querySelector("#guide").onchange=e=>{S.guide=e.target.checked;re()};
+ E.querySelectorAll("[data-in]").forEach(b=>b.onclick=()=>{S.inS=Math.max(2,Math.min(8,S.inS+(+b.dataset.in)));guideT=0;re()});
+ E.querySelectorAll("[data-out]").forEach(b=>b.onclick=()=>{S.outS=Math.max(2,Math.min(10,S.outS+(+b.dataset.out)));guideT=0;re()});
+ E.querySelectorAll("[data-gl]").forEach(b=>b.onclick=()=>{S.goal=Math.max(1,Math.min(12,S.goal+(+b.dataset.gl)));re()});
+ E.querySelectorAll("[data-sm]").forEach(b=>b.onclick=()=>{setMode(b.dataset.sm,b.dataset.sm==="mic");side()});
+ E.querySelector("#speak").onchange=e=>{S.speak=e.target.checked;if(!S.speak&&canTalk)speechSynthesis.cancel();save()};
+ E.querySelector("#sens").oninput=e=>{S.sens=+e.target.value;save()}}
+fit();reset();side();setMode(mode==="mic"?"hold":mode,1);if(S.mode==="mic"){S.mode="mic";$("#st").textContent="Tap 🎤 Microphone to start listening, or use 👀 or 👆.";}requestAnimationFrame(loop);
+const pickR=a=>a[Math.floor(Math.random()*a.length)];
+const SHELL=VSShell({title:"Breathe",icon:"🌬️",savedKey:"vs:breathes",presets:PRESETS,
+ emoji:p=>(ACTS[p.act]||["","🌬️"])[1],chips:p=>[p.col],
+ load:o=>{S=Object.assign({},DEF,o);$("#bName").textContent="🌬️ "+(S.name||"Breathe");save();reset();setMode(S.mode==="mic"?"hold":(S.mode||"watch"),1);side()},current:()=>S,
+ random:()=>({name:"Surprise breathing",act:pickR(Object.keys(ACTS)),col:pickR(COLS),candles:2+Math.floor(Math.random()*5),gentle:Math.random()<.3,guide:true,inS:4,outS:pickR([4,5,6]),goal:pickR([3,4,5]),sens:.5,mode:"watch",speak:true}),
+ named:n=>{S.name=n;save();$("#bName").textContent="🌬️ "+n}});
+</script>
+</body>
+</html>

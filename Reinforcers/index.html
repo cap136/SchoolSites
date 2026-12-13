@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reinforcers</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand" id="siteTitle" contenteditable="true" spellcheck="false" title="Tap to rename">Reinforcers</div>
+  <span class="syncdot" id="syncDot"></span>
+  <nav class="tabs" role="tablist">
+    <button data-tab="reinforcers" class="tab">Reinforcers</button>
+    <button data-tab="tokens" class="tab">Tokens</button>
+    <button data-tab="interest" class="tab">By Interest</button>
+    <button data-tab="board" class="tab">Build a Board</button>
+  </nav>
+  <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">
+    <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.7 7.7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+  </button>
+</header>
+
+<main>
+  <!-- REINFORCERS -->
+  <section id="tab-reinforcers" class="panel">
+    <div class="filters">
+      <input type="search" id="rfSearch" placeholder="Search..." class="grow">
+      <select id="rfInterest"></select>
+      <select id="rfCategory"></select>
+      <select id="rfSensory"></select>
+      <select id="rfGrade"></select>
+      <select id="rfTime"></select>
+      <select id="rfCost"></select>
+      <button class="link" id="rfClear">Clear filters</button>
+    </div>
+    <div class="count" id="rfCount"></div>
+    <div class="grid" id="rfGrid"></div>
+  </section>
+
+  <!-- TOKENS -->
+  <section id="tab-tokens" class="panel">
+    <div class="filters">
+      <input type="search" id="tkSearch" placeholder="Search..." class="grow">
+      <select id="tkInterest"></select>
+    </div>
+    <div class="hint" id="tkHint"></div>
+    <div id="tkSets"></div>
+    <div class="card add-own">
+      <h3>Add your own token</h3>
+      <p class="muted">Use any picture link (Google Drive, Canva share link, etc.). It goes in the "My tokens" set.</p>
+      <div class="row">
+        <input id="tkNewName" placeholder="Name">
+        <input id="tkNewImg" placeholder="Picture link" class="grow">
+        <button class="btn" id="tkAdd">Add</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BY INTEREST -->
+  <section id="tab-interest" class="panel">
+    <div class="filters"><input type="search" id="inSearch" placeholder="Search..." class="grow"></div>
+    <div class="count" id="inCount"></div>
+    <div class="grid" id="inGrid"></div>
+  </section>
+
+  <!-- BUILD A BOARD -->
+  <section id="tab-board" class="panel">
+    <div class="builder">
+      <aside class="controls card">
+        <div class="saved-row">
+          <select id="bdSaved"></select>
+          <button class="btn small" id="bdSaveAs">Save as new</button>
+          <button class="link danger" id="bdDelete" hidden>Delete</button>
+        </div>
+        <label>Type
+          <select id="bdType">
+            <option value="token">Token board</option>
+            <option value="firstthen">First / Then</option>
+            <option value="choice">Choice board</option>
+            <option value="menu">Token store menu</option>
+          </select>
+        </label>
+        <label>Student name on the printout <span class="muted">(not saved)</span>
+          <input id="bdStudent">
+        </label>
+
+        <div class="only-token">
+          <label>Tokens
+            <select id="bdTokenSet"></select>
+          </label>
+          <div class="mixbox" id="bdMixBox">
+            <div class="mixhead"><span id="bdMixCount"></span> <button class="link" id="bdMixClear">clear</button></div>
+            <div class="mixlist" id="bdMixList"></div>
+          </div>
+          <div class="row2">
+            <label>Number of tokens
+              <select id="bdCount"></select>
+            </label>
+            <label>Copies of each token to cut out
+              <select id="bdCopies"></select>
+            </label>
+          </div>
+        </div>
+
+        <div class="only-firstthen">
+          <label>First (the task)
+            <input id="bdFirst" placeholder="e.g. 4 math problems">
+          </label>
+          <label>First picture link <span class="muted">(optional)</span>
+            <input id="bdFirstImg" placeholder="Picture link">
+          </label>
+        </div>
+
+        <h3 class="sub">Reinforcers on this board</h3>
+        <p class="muted small-text" id="bdItemsHint"></p>
+        <ul class="items" id="bdItems"></ul>
+        <div class="muted small-text" id="bdItemsEmpty">No reinforcers yet. Add them from the Reinforcers tab, or add your own below.</div>
+        <div class="row">
+          <input id="bdNewName" placeholder="Name">
+          <input id="bdNewImg" placeholder="Picture link (optional)" class="grow">
+          <button class="btn small" id="bdAdd">Add</button>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" id="bdScreen">Use on screen</button>
+          <button class="btn" id="bdPrint">Print</button>
+        </div>
+      </aside>
+      <div class="preview-wrap">
+        <div class="preview" id="bdPreview"></div>
+        <p class="muted small-text center">Tap the board title to rename it. Drag reinforcers in the list to reorder.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- On-screen board -->
+<div class="screen" id="screen" hidden>
+  <button class="exit" id="screenExit">Exit</button>
+  <div class="screen-body" id="screenBody"></div>
+</div>
+
+<!-- PIN pad -->
+<div class="modal" id="pinModal" hidden>
+  <div class="modal-box pin-box">
+    <h3>Staff PIN</h3>
+    <div class="pin-dots" id="pinDots"></div>
+    <div class="pinpad" id="pinPad"></div>
+    <button class="link" id="pinCancel">Cancel</button>
+  </div>
+</div>
+
+<!-- Settings -->
+<div class="modal" id="settingsModal" hidden>
+  <div class="modal-box">
+    <h3>Settings</h3>
+    <label>Staff PIN to exit on-screen boards
+      <input id="setPin" inputmode="numeric" maxlength="8">
+    </label>
+    <label class="check"><input type="checkbox" id="setStatus"> Show "Need to Buy / Need to Make" labels</label>
+    <label class="check"><input type="checkbox" id="setCautions"> Show cautions on cards</label>
+    <fieldset class="savechoice">
+      <legend>Where to save your boards, tokens and settings</legend>
+      <label class="check"><input type="radio" name="saveMode" value="device" id="setModeDevice"> This device only <span class="muted">(no setup)</span></label>
+      <label class="check"><input type="radio" name="saveMode" value="sheet" id="setModeSheet"> Sync to my Google Sheet <span class="muted">(phone and computer match)</span></label>
+      <div id="sheetBox" hidden>
+        <label>Your sheet's web app link (ends in /exec)
+          <input id="setSheetUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+        </label>
+        <div class="row"><button class="btn small primary" id="setConnect">Connect</button> <a href="setup.html" target="_blank" class="small-text">How to set up your sheet (5 min)</a></div>
+      </div>
+      <div class="small-text" id="syncStatus"></div>
+    </fieldset>
+    <div class="actions">
+      <button class="btn" id="setExport">Download my data</button>
+      <label class="btn file">Load data<input type="file" id="setImport" accept=".json" hidden></label>
+      <button class="link danger" id="setReset">Start fresh</button>
+    </div>
+    <button class="btn primary" id="setClose">Done</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

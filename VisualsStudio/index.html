@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="scope.js?v=sync16"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visuals Studio · Free visual timers and routines for your classroom</title>
+<meta name="description" content="Make visual timers, First/Then boards, token boards and picture routines. Show them on your board or send a link to a student's device. Free, no account.">
+<script>
+/* Old share links that carry a timer (#t=…) still open that timer straight away. */
+if(/[#&]t=/.test(location.hash))location.replace("hubs/timers/?share=1"+location.hash);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1626;--soft:#efe6f8;--accent:#5b3c88;--yel:#ffcf3f;--mute:#5d5269;--line:#d8cfe6;--green:#2bb673}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:linear-gradient(160deg,#efe6f8,#fdf6e3) fixed;color:var(--ink);font:700 17px/1.5 Nunito,system-ui,sans-serif}
+a{color:var(--accent)}
+:focus-visible{outline:4px solid #ff6b4a;outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.15}
+h2{font-size:30px;margin:0 0 6px}
+h3{font-size:20px;margin:0 0 4px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:16px;padding:12px 20px;font-weight:900;text-decoration:none;font-size:18px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.yel{background:var(--yel)}
+.btn.sm{padding:7px 14px;font-size:15px;border-radius:12px;border-width:2px}
+.box{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:22px}
+.note{color:var(--mute);font-size:15px}
+section{margin:44px 0}
+
+/* hero */
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:26px;padding-top:34px}
+.hero .intro{max-width:760px}
+.hero .intro .tags{justify-content:center}
+.hero h1{font-size:clamp(38px,6vw,58px);margin:0 0 10px;text-wrap:balance}
+.hero h1 span{display:block;font-size:.45em;color:var(--accent);font-family:Nunito,sans-serif;font-weight:900;letter-spacing:.02em;margin-bottom:6px}
+.hero p.lead{font-size:20px;margin:0 auto 18px;max-width:640px}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tags span{background:#fff;border:2px solid var(--line);border-radius:99px;padding:3px 12px;font-size:14px}
+.demo{background:#fff;border:3px solid var(--ink);border-radius:26px;padding:20px;text-align:center;display:flex;align-items:center;gap:18px;width:100%;max-width:620px}
+.demo .ring{flex:none}
+.demo .ft{flex:1}
+.demo .ft{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.demo .card{border:3px solid var(--ink);border-radius:18px;padding:12px 6px;background:#fff4c2}
+.demo .card.then{background:#e6f7ee}
+.demo .card b{display:block;font-family:Fredoka,sans-serif;font-size:22px}
+.demo .card .pic{font-size:52px;line-height:1.1}
+.ring{width:150px;height:150px;border-radius:50%;margin:0 auto;background:conic-gradient(#e2483b 0 62%,#f1ecf7 62% 100%);display:grid;place-items:center;border:4px solid var(--ink)}
+.ring i{font-style:normal;background:#fff;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font:600 26px Fredoka,sans-serif;border:3px solid var(--ink)}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:s}
+.step{position:relative;padding-top:34px}
+.step:before{counter-increment:s;content:counter(s);position:absolute;top:-18px;left:18px;width:42px;height:42px;border-radius:50%;background:var(--yel);border:3px solid var(--ink);display:grid;place-items:center;font:600 22px Fredoka,sans-serif}
+.step .e{font-size:34px}
+.step p{margin:4px 0 0;font-size:16px}
+
+/* grids */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.look{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 12px}
+.look span{font-size:28px;display:block}
+.look b{display:block}
+.look small{color:var(--mute);font-size:13px;line-height:1.3;display:block}
+.ideas{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.idea{background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px}
+.idea .e{font-size:32px}
+.idea p{margin:4px 0 0;font-size:15px}
+
+/* name your list */
+.name{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;background:#fff4c2}
+.mock{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px 14px;min-width:230px}
+.mock .hd{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.mock .hd b{font-family:Fredoka,sans-serif;font-size:22px;border-radius:8px;padding:0 6px;background:rgba(0,0,0,.06)}
+.mock .hd em{font-style:normal;font-size:12px;background:var(--accent);color:#fff;border-radius:8px;padding:2px 8px}
+.mock .it{border:2px solid var(--line);border-radius:10px;padding:4px 8px;margin-top:6px;font-size:14px}
+ol.how{margin:8px 0 0;padding-left:22px}
+ol.how li{margin:3px 0}
+
+/* saving */
+.save ul{margin:8px 0 0;padding-left:20px}
+.save li{margin:6px 0}
+.ok{color:#1d7a4c}
+
+/* faq */
+details{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 16px;margin:8px 0}
+details[open]{border-color:var(--ink)}
+summary{cursor:pointer;font-weight:900;font-size:17px}
+details p{margin:8px 0 2px}
+
+.cta{text-align:center;background:var(--accent);color:#fff;border-color:var(--ink)}
+.cta h2{color:#fff}
+.cta .btn{margin:6px}
+footer{text-align:center;padding:10px 0 40px}
+
+@media(max-width:860px){
+ .two,.name{grid-template-columns:1fr}
+ .steps{grid-template-columns:1fr 1fr;row-gap:34px}
+ .ideas{grid-template-columns:1fr 1fr}
+}
+@media(max-width:540px){.demo{flex-direction:column}.steps,.ideas{grid-template-columns:1fr}.mock{min-width:0}}
+@media print{body{background:#fff}.btn{border-width:2px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HERO -->
+<section class="hero">
+ <div class="intro">
+  <h1><span>🎨 VISUALS STUDIO</span>Visuals you can individualize and utilize in the&nbsp;moment!</h1>
+  <p class="lead">Make a timer, a First/Then board, a token board or a step-by-step picture routine in a minute or two. Put it up on your board, or send a link to a student's device.</p>
+  <a class="btn pri" href="hubs/timers/?share=1">▶ Open Visuals Studio</a>
+  <a class="btn" href="#start" style="margin-left:6px">How to start ↓</a>
+  <div class="tags"><span>✅ Free</span><span>✅ No account or sign-in</span><span>✅ No student data collected</span><span>✅ Works on a board, laptop, Chromebook or iPad</span></div>
+ </div>
+ <div class="demo" aria-hidden="true">
+  <div class="ring"><i>3:07</i></div>
+  <div class="ft">
+   <div class="card"><b>First</b><div class="pic">✏️</div>Work</div>
+   <div class="card then"><b>Then</b><div class="pic">🧩</div>Break</div>
+  </div>
+ </div>
+</section>
+
+<!-- QUICK START -->
+<section id="start">
+ <h2>Use it in your classroom today</h2>
+ <p class="note" style="margin:0 0 30px">Four steps. Most teachers are up and running in about five minutes.</p>
+ <div class="steps">
+  <div class="box step"><div class="e">🖱️</div><h3>Open it</h3><p>Click <b>Open Visuals Studio</b>. It comes with a set of starter timers in the list on the left. Click any one to see it.</p></div>
+  <div class="box step"><div class="e">📚</div><h3>Grab a ready-made one</h3><p>Open a <b>📚 Ready-made</b> folder bar in your list: 30+ ready-made timers and routines (clean up, wash hands, morning arrival, work then break…). Tap one to try it, or <b>＋</b> to add it.</p></div>
+  <div class="box step"><div class="e">✏️</div><h3>Make it yours</h3><p>Tap any <b>picture or word</b> in the big preview to change it. Set the minutes on the right, or drag the timer itself. Use the tabs to change the look, words and extras.</p></div>
+  <div class="box step"><div class="e">📺</div><h3>Show it</h3><p><b>⛶ Full screen</b> puts it up on your board. <b>🔗 Student link</b> copies a link for one student's device. They see only the timer. <b>🖨️ Print</b> makes paper copies.</p></div>
+ </div>
+</section>
+
+<!-- WHAT YOU CAN MAKE -->
+<section>
+ <div class="two">
+  <div class="box">
+   <h3>⏱️ Quick timer</h3>
+   <p style="margin:4px 0">One thing to time, with an optional "then" (like <i>Work 10 min → Break</i>). Start, Pause, +1 min and Reset are right under it.</p>
+   <p class="note" style="margin:0">Good for: independent work, centers, clean up, waiting, turn-taking.</p>
+  </div>
+  <div class="box">
+   <h3>🪜 Routine</h3>
+   <p style="margin:4px 0">A few steps in order, each with its own picture and minutes. It moves to the next step for you and can read each step out loud.</p>
+   <p class="note" style="margin:0">Good for: arrival, pack up, bathroom, calm-down steps, lunch.</p>
+  </div>
+ </div>
+ <h3 style="margin-top:22px">Pick how it looks (switch any time on the <b>Look</b> tab)</h3>
+ <div class="looks">
+  <div class="look"><span>🔴</span><b>Red wedge</b><small>The classic shrinking red disk.</small></div>
+  <div class="look"><span>⭕</span><b>Ring</b><small>A ring that empties, with time or a picture in the middle.</small></div>
+  <div class="look"><span>➡️</span><b>First, then</b><small>Two cards with a timer inside or under them.</small></div>
+  <div class="look"><span>⭐</span><b>Token board</b><small>Earn tokens as time passes, or watch them disappear. Add a reward.</small></div>
+  <div class="look"><span>🖼️</span><b>Picture steps</b><small>Each step of a routine with its picture.</small></div>
+  <div class="look"><span>🔋</span><b>Battery</b><small>Drains as time runs out.</small></div>
+  <div class="look"><span>🫙</span><b>Jar</b><small>Fills or empties.</small></div>
+  <div class="look"><span>⏳</span><b>Sand timer</b><small>Sand falls to the bottom.</small></div>
+  <div class="look"><span>🚦</span><b>Traffic light</b><small>Green, yellow, red.</small></div>
+  <div class="look"><span>🔢</span><b>Big numbers</b><small>Huge, easy-to-read time.</small></div>
+  <div class="look"><span>🌸</span><b>Growing flower</b><small>Grows as time goes.</small></div>
+  <div class="look"><span>🍕</span><b>Pizza slices</b><small>A slice disappears at a time.</small></div>
+ </div>
+ <p class="note">…plus activity wheel, real clock, words, shrinking bar, timeline strip, candle, sunset, race to the finish and picture reveal.</p>
+</section>
+
+<!-- NAME YOUR LIST -->
+<section>
+ <div class="box name">
+  <div class="mock" aria-hidden="true">
+   <div class="hd"><b>Room 12 Timers ✏️</b><em>＋ New</em></div>
+   <div class="it">🧹 Clean up</div>
+   <div class="it">✏️ Work, then break</div>
+   <div class="it">⭐ Earn 5 stars</div>
+  </div>
+  <div>
+   <h2>Name your list</h2>
+   <p style="margin:0">The list on the left starts out called <b>✏️ Rename</b>. It holds the timers and routines you've made or added. You can give it any name you like, such as your room, your class or a student's name.</p>
+   <ol class="how">
+    <li>Tap <b>✏️ Rename</b> at the top of the page.</li>
+    <li>Type a new name.</li>
+    <li>Press <b>Enter</b> (or tap anywhere else). Press <b>Esc</b> to cancel.</li>
+   </ol>
+   <p class="note" style="margin:8px 0 0">Your name is saved in your browser only, so everyone who opens the link gets their own. Delete the name to go back to "✏️ Rename."</p>
+  </div>
+ </div>
+</section>
+
+<!-- SAVING -->
+<section>
+ <div class="box save">
+  <h2>💾 Where your timers are saved</h2>
+  <p style="margin:0">There's no account. Everything you make is saved <b>right in the browser you're using</b> (for example, Chrome on your classroom laptop).</p>
+  <ul>
+   <li class="ok">✅ Close the tab and come back later. Your list will still be there.</li>
+   <li class="ok">✅ Nothing you make is sent anywhere, and no student information is collected.</li>
+   <li>⚠️ Open it on a <b>different computer or browser</b> and you'll start with the starter list again. Make your timers on the computer you teach from.</li>
+   <li>⚠️ Clearing your browser history or "site data," or using a private/incognito window, will erase your list.</li>
+   <li>📱 <b>Student links carry the timer inside the link.</b> They work on any device, even one that has never opened the Studio. Students see the timer only, not your list.</li>
+  </ul>
+ </div>
+</section>
+
+<!-- IDEAS -->
+<section>
+ <h2>Ideas for today</h2>
+ <p class="note" style="margin:0 0 14px">All of these are in the 📚 Ready-made folders in your list, ready to add and adjust.</p>
+ <div class="ideas">
+  <div class="idea"><div class="e">✏️➡️🧩</div><h3>Work, then break</h3><p>First/Then with a ring timer. Change "Break" to whatever your student is working for.</p></div>
+  <div class="idea"><div class="e">⭐⭐⭐</div><h3>Earn 5 stars</h3><p>A token board that fills in over the work time. Add the reward picture in the box at the end.</p></div>
+  <div class="idea"><div class="e">🧹</div><h3>Clean up</h3><p>A short, high-energy timer for the whole class. Put it up full screen.</p></div>
+  <div class="idea"><div class="e">🎒</div><h3>Morning arrival</h3><p>Picture steps: hang up bag, lunch choice, breakfast, morning work. It can read each step aloud.</p></div>
+  <div class="idea"><div class="e">🧼</div><h3>Wash hands</h3><p>Step-by-step pictures with a few seconds each. Send it to one student's device.</p></div>
+  <div class="idea"><div class="e">⏳</div><h3>Time left in this activity</h3><p>A calm countdown for transitions so the change isn't a surprise.</p></div>
+ </div>
+</section>
+
+<!-- FAQ -->
+<section>
+ <h2>Questions</h2>
+ <details><summary>Does it cost anything? Do I need to sign up?</summary><p>No and no. Open it and start.</p></details>
+ <details><summary>Do students need an account or an app?</summary><p>No. A student link opens in any web browser on a Chromebook, iPad, tablet or phone.</p></details>
+ <details><summary>Can a student change or close the timer from their link?</summary><p>Student links open just the timer, with no way back into the Studio list or editor. They can still close the browser tab, so for full lock-down use your device's own tools (like Guided Access on iPad).</p></details>
+ <details><summary>How do I put it on my board / projector?</summary><p>Click <b>⛶ Full screen</b> above the preview. A new tab opens with only the timer. Press the full-screen button in its corner (or F11) to fill the screen.</p></details>
+ <details><summary>Can I use my own pictures?</summary><p>Yes. Tap any picture in the preview (or a <b>Change</b> button). You can search picture symbols, pick an emoji, upload a photo from your device (📷 My photo), or paste a picture link (🔗 Picture link).</p><p class="note">Pasting from Google? For <b>Google Drive</b>, set the file to Share → "Anyone with the link" first. For <b>Google Images</b>, open the picture, right-click it and choose <b>Copy image address</b>. A link to the search page won't work. For <b>Google Photos</b>, download the photo and use 📷 My photo.</p></details>
+ <details><summary>I made something on my laptop. Why isn't it on my other computer?</summary><p>Your list lives in the browser where you made it (see "Where your timers are saved" above). To use one timer somewhere else, copy its <b>🔗 Student link</b> and open that link on the other device.</p></details>
+ <details><summary>Can I change the background or sort my timers by student?</summary><p>Yes. On the <b>Extras</b> tab, pick a wallpaper (space, ocean, beach, forest, clouds, rainbow, chalkboard and more) or <b>Your picture</b>. Wallpapers fill the whole screen in full screen and on student links. On the <b>What</b> tab, under <b>🏷️ Sort it</b>, put a timer under a student, a class or a subject. Then use the 📂 menu above your list to see just those. Anything you add while a student or class is showing goes there by itself. Student names stay in your browser only.</p></details>
+ <details><summary>Can I make a quick choice board or First/Then to print?</summary><p>Yes. Tap <b>🃏 Choice Boards</b> at the top of the list. Pick First/Then, First/Then/Next, Choices (pick how many boxes, from 2 to 9), or loose picture cards. Tap pictures in the bank (activities, breaks, needs, feelings, snacks, places) as emoji or picture symbols, or find any picture or photo. Then print it full page, half page or 4 per page, with an optional cut-out page for Velcro. Nothing is saved, so it's perfect for in-the-moment boards.</p></details>
+ <details><summary>Can I print them?</summary><p>Yes. Tap <b>🖨️ Print</b> above the preview. Pick a quick print (full page, half page, 4 cards per page, or strips to cut out), check the ones you want, and set copies. Type student names (one per line) to get one copy each with the name on it. Add a cut-out page of tokens and pictures for Velcro, or print in black and white to save ink. Tap <b>💾 Save as group</b> to keep that setup (like "Reading group"), then print it next time with one tap. Groups and names stay in your browser only.</p></details>
+ <details><summary>Can it make sounds or read out loud?</summary><p>Yes. Look in the <b>Extras</b> tab for a chime at the end, a ding for each token, and reading each routine step out loud.</p></details>
+</section>
+
+<!-- CTA -->
+<section>
+ <div class="box cta">
+  <h2>Ready? Pick a timer and try it.</h2>
+  <a class="btn yel" href="hubs/timers/?share=1">▶ Open Visuals Studio</a>
+  <p style="margin:10px 0 0;font-size:15px;color:#efe6f8">Tip: bookmark this page so you can find it again.</p>
+ </div>
+</section>
+
+</div>
+</body>
+</html>

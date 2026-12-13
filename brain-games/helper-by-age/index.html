@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which Helper Helps? By Age</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, goofy early-2000s quiz site, matching Brain Team Games; science stays accurate
+   IDEA: a 2007 quiz portal with an age-group tab row and a chunky game card
+   PICTURE: the game card itself, big and front and centre, with coloured brain-part badges
+   COLOUR and TYPE: tomato red + highlighter yellow + ink; nine part colours; Lilita One + Nunito
+   LAYOUT: modest masthead, age tabs, one card at a time, 760px column */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf2,#16121d);--card:light-dark(#fff,#221b2c);--ink:light-dark(#17131c,#f6f1ff);--mute:light-dark(#5b5463,#b9b0c6);--line:light-dark(#17131c,#f6f1ff);--red:#ee3322;--yel:#ffe500;--soft:light-dark(#fff6b8,#3a3020);--ok:light-dark(#d8f5c0,#24401a);--no:light-dark(#ffd9d4,#4a1f1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Lilita One",Impact,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.mast{background:var(--red);color:#fff;padding:22px max(5vw,16px) 18px;border-bottom:4px solid #17131c;position:relative}
+.mast h1{font-size:clamp(32px,6vw,50px);text-shadow:3px 3px 0 #17131c;max-width:13ch}
+.mast p{margin:6px 0 0;font-weight:700;max-width:52ch}
+.burst{position:absolute;right:max(5vw,16px);top:14px;width:88px;height:88px;display:grid;place-items:center;transform:rotate(12deg)}
+.burst svg{position:absolute;inset:0}.burst b{position:relative;font-family:"Lilita One";color:#17131c;font-size:17px;font-weight:400;text-align:center;line-height:1}
+@media(max-width:520px){.burst{width:66px;height:66px;top:10px}.burst b{font-size:13px}}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0 4px}
+.tab{border:3px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;min-height:44px;font-weight:900;text-align:left;line-height:1.15}
+.tab small{display:block;font-weight:700;color:var(--mute);font-size:13px}
+.tab[aria-selected=true]{background:var(--yel);color:#17131c;box-shadow:4px 4px 0 var(--line)}
+.tab[aria-selected=true] small{color:#3b3540}
+</style>
+<header class="mast">
+  <h1>Which Helper Helps?</h1>
+  <p>Read the situation. Pick the support that fits what the brain needs. Now in six age groups, each with its own examples.</p>
+  <div class="burst" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon fill="#ffe500" stroke="#17131c" stroke-width="3" points="50,2 60,22 82,12 78,36 98,46 80,60 90,82 66,80 58,98 46,82 26,94 26,70 4,64 18,46 6,26 30,26 34,4"/></svg><b>6 age<br>groups!</b></div>
+</header>
+<main class="wrap">
+<nav class="tabs" id="tabs" role="tablist" aria-label="Age group"></nav>
+
+<style>
+.card{margin:14px 0 24px;background:var(--card);border:4px solid var(--line);border-radius:18px;box-shadow:7px 7px 0 var(--line);padding:clamp(18px,4vw,30px)}
+.kick{display:inline-block;background:var(--yel);color:#17131c;border:2px solid #17131c;border-radius:8px;padding:2px 9px;font-weight:900;font-size:14px}
+.card h2{font-size:clamp(28px,5vw,40px);margin:10px 0 4px}
+.lede{color:var(--mute);margin:0 0 14px;font-weight:700}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-weight:900;margin-bottom:10px}
+.bar{height:12px;border:2px solid var(--line);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--red);transition:width .3s}
+.sit{font-size:clamp(19px,3.2vw,23px);font-weight:900;line-height:1.35;margin:0 0 16px;background:var(--soft);border:2px dashed var(--line);border-radius:12px;padding:14px 16px}
+.opts{display:grid;gap:10px}
+.opt{border:3px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;min-height:52px;text-align:left;font-weight:700;font-size:17px;transition:transform .12s}
+.opt:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--line)}
+.opt.ok{background:var(--ok)}.opt.no{background:var(--no)}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;border:3px solid var(--line);border-radius:12px;padding:14px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
+.badge{width:56px;height:56px;border-radius:50%;border:3px solid #17131c;display:grid;place-items:center;font-family:"Lilita One";color:#17131c;font-size:15px}
+.fb b{font-family:"Lilita One";font-weight:400;font-size:22px;display:block}
+.fb p{margin:2px 0 0}
+.fb .who{font-weight:900}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{border:3px solid #17131c;background:var(--red);color:#fff;border-radius:12px;padding:10px 18px;min-height:46px;font-weight:900;box-shadow:3px 3px 0 #17131c}
+.btn.alt{background:var(--yel);color:#17131c}
+.say{border:2px solid var(--line);background:none;border-radius:10px;padding:6px 12px;min-height:44px;font-weight:900}
+.end{text-align:center;padding:8px 0}
+.end .big{font-size:clamp(56px,12vw,88px);color:var(--red);text-shadow:3px 3px 0 var(--line)}
+.end p{font-weight:700;font-size:18px;margin:6px 0 0}
+.end .row{justify-content:center}
+</style>
+<section class="card" id="card" aria-live="polite"></section>
+
+<style>
+.legend{margin:0 0 40px}
+.legend h3{font-size:24px;margin-bottom:10px}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.part{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card)}
+.part .badge{width:42px;height:42px;font-size:12px;flex:none}
+.part span{font-weight:900;line-height:1.2}.part small{display:block;font-weight:700;color:var(--mute)}
+.foot{color:var(--mute);font-size:14px;padding-bottom:30px}
+</style>
+<section class="legend">
+  <h3>Meet the brain team</h3>
+  <div class="parts" id="parts"></div>
+</section>
+<p class="foot">Each round pulls 8 of the 12 situations for that age group in a new order, so replaying gives a new mix. Little Learners and Early Elementary have a "Read it to me" button.</p>
+</main>
+
+<script>
+{
+const P={
+ pfc:["Prefrontal Cortex","The Executive Director","PFC","#ff8a3d","plans, steps, self-control"],
+ acc:["Anterior Cingulate Cortex","The Monitor","ACC","#ffd23f","goals, effort, when to adjust"],
+ amy:["Amygdala","The Alarm System","AMY","#ff5a5f","danger, fight, flight or freeze"],
+ ins:["Insula","The Body Reader","INS","#f78fb3","body signals and feelings"],
+ hip:["Hippocampus","The Memory Maker","HIP","#3dc1d3","learning and remembering"],
+ hyp:["Hypothalamus + Brainstem","The Stress Cycle Engine","H+B","#a3cb38","energy, sleep, stress in the body"],
+ rew:["Reward System","The Motivation Engine","REW","#9b6bff","wanting, motivation, payoff"],
+ soc:["Social Brain","The Connector","SOC","#4b8bff","friends, trust, belonging"],
+ dmn:["Default Mode Network","The Imaginer","DMN","#26de81","daydreams, ideas, stories"]};
+
+const G=[
+{id:"little",t:"Little Learners",a:"Pre-K to K · ages 3 to 5",q:"What could help?",read:true,fin:["Super helper! Your whole brain team says thank you.","Great job! Let's play again.","Good trying! Every try grows your brain."],d:[
+ {s:"Your block tower falls down and you feel SO mad.",o:["Take 3 big balloon breaths","Knock over a friend's tower","Throw the blocks"],k:"amy",x:"Big breaths tell the Alarm System you're safe, so it can turn down."},
+ {s:"Your tummy feels tight and wiggly before you go somewhere new.",o:["Tell a grown-up, \"My tummy feels funny\"","Hide under the table","Pretend nothing is wrong"],k:"ins",x:"The Body Reader sends tummy signals. Saying them out loud helps a grown-up help you."},
+ {s:"It's cleanup time and there are toys EVERYWHERE.",o:["Look at the cleanup picture and do one step at a time","Leave everything on the floor","Put the toys in your pocket"],k:"pfc",x:"The Executive Director likes small steps, one at a time."},
+ {s:"A really loud noise makes you jump and feel scared.",o:["Cover your ears and hold a grown-up's hand","Scream louder than the noise","Run out the door"],k:"amy",x:"A safe grown-up helps the Alarm System know the danger is over."},
+ {s:"You played tag outside and now your body is too wiggly for circle time.",o:["Do 5 wall pushes and a big stretch","Roll on the rug","Keep running in the room"],k:"hyp",x:"Heavy work and stretches help the body use up its extra energy."},
+ {s:"You really want a turn with your friend's red truck.",o:["Ask, \"Can I have a turn when you're done?\"","Grab it fast","Cry until they give it to you"],k:"soc",x:"The Connector helps us use kind words so friends want to play."},
+ {s:"Your puzzle is really, really tricky.",o:["Try one piece, then ask for help","Throw the puzzle","Say \"I'm bad at puzzles\" and quit"],k:"acc",x:"The Monitor knows that when it's hard, a little help keeps you going."},
+ {s:"You don't want to wash your hands, but snack is next.",o:["First wash hands, then snack!","Skip washing and grab snack","Hide in the bathroom"],k:"rew",x:"First-then gives the Motivation Engine something to look forward to."},
+ {s:"You miss your grown-up after drop-off.",o:["Look at the picture schedule to see when they come back","Stand by the door all day","Stop playing with everyone"],k:"hip",x:"The Memory Maker feels better when it can see what happens next."},
+ {s:"You feel tired and grumpy after lunch.",o:["Rest in the cozy corner with a drink of water","Push your friend","Yell \"No!\" at everyone"],k:"hyp",x:"Bodies need rest and water to feel ready again."},
+ {s:"You have to wait a long time for your turn on the slide.",o:["Play I-spy or think of a silly story","Cut in line","Stomp and whine"],k:"dmn",x:"The Imaginer can make waiting more fun."},
+ {s:"Your friend is crying on the playground.",o:["Ask, \"Are you okay?\" and get a grown-up","Laugh at them","Walk away fast"],k:"soc",x:"The Connector helps us notice friends and help them."}]},
+{id:"early",t:"Early Elementary",a:"Grades 1 to 2 · ages 6 to 7",q:"What could help?",read:true,fin:["Brain team captain! You know just what helps.","Nice work! Your Monitor says keep going.","Good practice! Now you know more helpers."],d:[
+ {s:"You lose a board game and your face gets hot and red.",o:["Notice the hot face, then squeeze and let go of your fists","Flip the game board","Say the game is dumb"],k:"ins",x:"Noticing body clues early is the Body Reader's job, and it helps you calm down sooner."},
+ {s:"Your spelling test is tomorrow and you keep forgetting the words.",o:["Practice a few words each night and say them out loud","Look at the list once really fast","Stay up super late"],k:"hip",x:"The Memory Maker learns best with short, repeated practice and good sleep."},
+ {s:"Your math page has SO many problems and you feel stuck.",o:["Cover the page and do one row at a time","Scribble on it","Put it in your desk and hope"],k:"pfc",x:"Chunking work into small pieces helps the Executive Director get started."},
+ {s:"Someone at recess says, \"You can't play with us.\"",o:["Find another friend or tell a recess helper","Push them","Never play at recess again"],k:"soc",x:"The Connector needs a place to belong. There's always another way in."},
+ {s:"You keep erasing your drawing because it's not perfect.",o:["Say \"good enough is okay\" and finish it","Rip it up","Erase until there's a hole"],k:"acc",x:"The Monitor helps you notice when it's time to change the goal."},
+ {s:"The fire drill is over but your heart is still pounding.",o:["Shake out your arms and take slow breaths","Sit still and hold it in","Talk really fast to your friend"],k:"hyp",x:"The stress is over, but the body needs to shake it out to finish the stress cycle."},
+ {s:"Reading time feels long and hard.",o:["Read one page, then color a space on your chart","Pretend to read","Ask to skip it every day"],k:"rew",x:"Small wins you can see keep the Motivation Engine going."},
+ {s:"A big dog barks and you freeze.",o:["Step back next to a safe grown-up and breathe","Run as fast as you can","Bark back at it"],k:"amy",x:"Freezing is the Alarm System. A safe adult and slow breaths help it switch off."},
+ {s:"You were daydreaming about dragons and missed the directions.",o:["Save the dragon idea for later and ask, \"Can you say that again?\"","Guess and hope","Copy someone else's paper"],k:"dmn",x:"The Imaginer's ideas are great. Park them for later and tune back in."},
+ {s:"You feel cranky right before lunch.",o:["Notice your body is hungry and ask for water or a snack","Decide everyone is mean today","Put your head down and cry"],k:"ins",x:"The Body Reader tells you when you're hungry, and that can feel like grumpy."},
+ {s:"You're really upset, and the teacher wants to talk about what happened.",o:["Calm your body first, then talk","Talk while you're still yelling","Say \"I don't care\""],k:"amy",x:"Regulate first. Words work better once the Alarm System is quiet."},
+ {s:"You get a brand-new classroom job you've never done.",o:["Watch someone show you, then practice","Do it your own way without asking","Say you won't do it"],k:"hip",x:"The Memory Maker learns by seeing it and then practicing it."}]},
+{id:"upper",t:"Upper Elementary",a:"Grades 3 to 5 · ages 8 to 10",q:"What would help most?",fin:["Brain boss! You could teach this to the class.","Solid! A few of those were tricky.","Good start. Regulate, relate, then try again."],d:[
+ {s:"You sit down for a math test and your mind goes totally blank.",o:["Breathe slowly, then start with a problem you know","Stare at problem 1 until you get it","Decide you're going to fail"],k:"amy",x:"Stress blocks the thinking brain. Calm first, then an easy win."},
+ {s:"Your big science project is due in two weeks.",o:["Break it into steps and put them on a calendar","Do it all the night before","Wait until you feel like it"],k:"pfc",x:"Planning and breaking things down are the Executive Director's specialty."},
+ {s:"You've tried a skateboard trick 30 times and keep falling.",o:["Make the goal smaller or take a break and come back","Keep trying until dark, angrier each time","Quit skateboarding forever"],k:"acc",x:"High effort with low progress feels awful. The Monitor says adjust the goal."},
+ {s:"There's drama in your friend group at recess.",o:["Talk to one friend privately and ask a trusted adult for ideas","Start a group text about it","Pick a side and ignore the others"],k:"soc",x:"The Connector does best with calm, one-on-one talks and adult backup."},
+ {s:"You can't fall asleep the night before the field trip.",o:["Do a calm routine: dim lights, no screens, slow breathing","Play video games until you're tired","Eat a big sugary snack"],k:"hyp",x:"The brainstem needs calm signals to shift into sleep."},
+ {s:"Your stomach hurts every Monday morning before school.",o:["Notice the pattern and tell a parent or counselor","Ignore it","Skip breakfast"],k:"ins",x:"The Body Reader may be signalling worry. Naming it gets you help."},
+ {s:"You need to learn your multiplication facts.",o:["Practice a little every day and quiz yourself","Read the chart once","Cram for an hour on Sunday"],k:"hip",x:"Spaced practice and self-quizzing build strong memories."},
+ {s:"Chores feel SO boring.",o:["Put on music and pick a small reward for after","Do half and leave","Argue for 20 minutes instead"],k:"rew",x:"Pairing hard stuff with something good fuels the Motivation Engine."},
+ {s:"You're staring at a blank page for a writing assignment.",o:["Brainstorm or doodle ideas first, then write","Wait for an idea to appear","Copy a story you already know"],k:"dmn",x:"The Imaginer warms up with free thinking before the writing starts."},
+ {s:"Someone bumps you hard in the lunch line.",o:["Pause and ask yourself if it was on purpose before reacting","Shove them back","Yell at them"],k:"amy",x:"A pause gives the thinking brain time to catch up to the alarm."},
+ {s:"Game time is over and you feel furious.",o:["Use a 5-minute warning and a first-then plan","Hide the tablet so you can keep playing","Slam the door"],k:"pfc",x:"Warnings and plans help the Executive Director handle switching."},
+ {s:"You feel jittery and can't focus after a long afternoon of screens.",o:["Go outside, move your body and drink water","Switch to a different screen","Eat candy for energy"],k:"hyp",x:"Movement and water help reset the body's energy system."}]},
+{id:"middle",t:"Middle School",a:"Grades 6 to 8 · ages 11 to 13",q:"What's the best move?",fin:["Brain expert. You'd crush this in health class.","Nice. Your Monitor says keep at it.","Good news: now you know."],d:[
+ {s:"Someone in the group chat roasts you, and you want to fire back NOW.",o:["Put the phone down and talk to someone you trust before replying","Screenshot it and post it everywhere","Fire back the meanest thing you can think of"],k:"amy",x:"Replies sent from the Alarm System are usually ones you regret. Cool down first."},
+ {s:"Missing assignments are piling up in three classes.",o:["List them, ask a teacher for a plan and start with the smallest","Avoid checking your grades","Stay up all night to do everything"],k:"pfc",x:"A list and a starting point turn a mess into steps."},
+ {s:"Tryouts didn't go well and you didn't make the team.",o:["Ask the coach what to work on and set a new goal","Decide you're bad at sports","Blame the coach"],k:"acc",x:"The Monitor learns from feedback and adjusts the goal."},
+ {s:"You can't stop scrolling at night.",o:["Charge your phone outside your room and set a stop time","Turn the brightness down and keep scrolling","Promise yourself just five more minutes"],k:"rew",x:"Apps are built to hook the Motivation Engine. Change the setup, not just your willpower."},
+ {s:"Your heart races before a class presentation.",o:["Name it (\"my body's getting ready\") and breathe out slowly","Tell yourself you're freaking out","Skip school that day"],k:"ins",x:"Reading body signals as \"ready\" instead of \"danger\" helps you perform."},
+ {s:"A friend tells you a secret that really worries you.",o:["Tell a trusted adult, because getting help is being a good friend","Keep it to yourself no matter what","Tell other friends"],k:"soc",x:"Real connection means getting help when someone might be unsafe."},
+ {s:"You have a big science test on Friday.",o:["Flashcards a little each day, plus good sleep","Reread notes Thursday night","Watch a video the morning of"],k:"hip",x:"Spaced practice and sleep lock in memories."},
+ {s:"You feel wiped out after a long day of being \"on\" around people.",o:["Recharge with quiet time, a snack and some movement","Push through to a sleepover","Scroll until bed"],k:"hyp",x:"The body's energy system needs a real reset after a lot of social effort."},
+ {s:"Your mind keeps spinning worst-case scenarios.",o:["Write the worries down, then pick one small thing to do","Keep replaying them until they make sense","Google every worry"],k:"dmn",x:"The Imaginer can spiral. Writing it down and taking action interrupts the loop."},
+ {s:"A teacher's tone reminds you of a really bad experience.",o:["Notice it's an old memory reacting and tell a trusted adult","Assume the teacher hates you","Shut down for the rest of class"],k:"hip",x:"The Memory Maker can link new moments to old ones. Naming it helps it update."},
+ {s:"Your sibling takes your stuff and you're about to explode.",o:["Leave the room and cool down before dealing with it","Grab it back and push them","Take something of theirs"],k:"amy",x:"Space first. Problem-solving works once the Alarm System cools off."},
+ {s:"You want to save up for new headphones.",o:["Set a weekly amount and track your progress","Hope you get them as a gift","Spend your money and start over next month"],k:"rew",x:"Seeing progress keeps the Motivation Engine working toward a far-off goal."}]},
+{id:"high",t:"High School",a:"Grades 9 to 12 · ages 14 to 18",q:"What's the best move?",fin:["Basically a neuroscientist.","Solid. A few of those trip everybody up.","Now you know. That's the point."],d:[
+ {s:"College applications feel like a mountain.",o:["Make a checklist with deadlines and do one piece a day","Wait until you feel motivated","Do every essay in one weekend"],k:"pfc",x:"The Executive Director handles big goals through small scheduled steps."},
+ {s:"After a breakup you can't focus on anything.",o:["Lean on friends and family and keep your routines","Isolate in your room","Check their socials all day"],k:"soc",x:"Social pain is real pain. Connection and routine help the brain recover."},
+ {s:"You're planning to study all night before a final.",o:["Review over several days and get real sleep","Pull an all-nighter with energy drinks","Skip studying, since cramming doesn't work anyway"],k:"hip",x:"Memories get filed during sleep. All-nighters undercut the studying."},
+ {s:"Job, school and sports have you exhausted.",o:["Protect sleep, schedule rest and drop one thing","Push harder; rest is for later","Use caffeine to cover it"],k:"hyp",x:"Chronic stress without recovery wears the body down."},
+ {s:"You've hit a plateau learning guitar.",o:["Pick one small skill to improve and track it","Practice the same songs longer","Give up; you're not musical"],k:"acc",x:"The Monitor needs visible progress. Smaller targets bring it back."},
+ {s:"You start panicking in a packed hallway.",o:["Step aside, slow your exhale and name 5 things you see","Push through the crowd faster","Tell yourself to just stop it"],k:"amy",x:"Grounding and long exhales tell the Alarm System you're safe."},
+ {s:"You get headaches every time stress builds up.",o:["Track your body's early signals and deal with stress sooner","Take medicine and ignore the pattern","Wait until it's a migraine"],k:"ins",x:"The Body Reader often warns you before your mind notices."},
+ {s:"You keep putting off a boring essay.",o:["Work in short chunks with a reward after each","Wait for inspiration","Start at 11:58 p.m."],k:"rew",x:"Short sprints and small payoffs keep the Motivation Engine engaged."},
+ {s:"You're going to a party where there may be pressure to do things you don't want to do.",o:["Plan your exit line and a ride before you go","Figure it out in the moment","Skip all social events forever"],k:"pfc",x:"Decide ahead of time while the thinking brain is fully online."},
+ {s:"You're stuck on ideas for your art portfolio.",o:["Take a walk, let your mind wander, then capture ideas","Stare at the blank canvas longer","Copy something online"],k:"dmn",x:"The Imaginer does its best work during unfocused time."},
+ {s:"An argument with your parent is escalating fast.",o:["Pause and agree to talk later when you're both calm","Keep going until you win","Storm out without a word"],k:"amy",x:"Two flipped lids can't problem-solve. Pause, then come back."},
+ {s:"You feel isolated after moving to a new school.",o:["Join one club and reach out to one person","Wait for people to come to you","Spend lunch on your phone"],k:"soc",x:"One small connection at a time builds belonging."}]},
+{id:"grownups",t:"Grown-ups",a:"Staff and parents",q:"Which support fits?",fin:["You could write the BIP in your sleep.","Solid. Your Monitor says keep going.","Regulate, relate, then try again."],d:[
+ {s:"The fire drill is over, but the whole class is still wound up 20 minutes later.",o:["Move, stretch and breathe together to finish the stress cycle","Tell everyone to calm down","Jump straight into the math lesson","Take points off for noise"],k:"hyp",x:"The stressor is gone, but the stress isn't. Movement, breathing and laughter help the body finish the cycle."},
+ {s:"A student with a hard history reacts to a raised voice in the hallway like it's a real threat.",o:["Build safe routines and lots of positive, repeated experiences","Tell her nothing bad is happening","Practice raising voices so she gets used to it","Move her seat and move on"],k:"hip",x:"The Memory Maker learns a past threat is over through safe, repeated experience, not by being told."},
+ {s:"A bright student acts out during work that's too easy.",o:["Add challenge, choice and a tie to his interests","Give him more of the same worksheet","Send him to the hallway","Ignore it until it stops"],k:"rew",x:"Boredom starves the Motivation Engine. Challenge and choice feed it."},
+ {s:"A student shuts down after missing the same problem ten times.",o:["Lower the demand and show the progress she has made","Make her keep going until she gets it","Tell her it's easy","Take away recess"],k:"acc",x:"High effort with low progress triggers the Monitor's give-up signal. Make progress visible."},
+ {s:"A student is mid-meltdown, and an adult starts explaining the consequences.",o:["Regulate first: lower demands, fewer words, stay close","Explain the consequences more slowly","Ask him why he did it","Remove the audience by calling it out"],k:"amy",x:"The thinking brain is offline during a meltdown. Words land after regulation."},
+ {s:"A student can't get started on a multistep task.",o:["Give a visual checklist and chunk the steps","Repeat the directions louder","Mark it incomplete","Assign it as homework"],k:"pfc",x:"External supports do the Executive Director's job while it develops."},
+ {s:"A student doesn't notice hunger or needing the bathroom until it's a crisis.",o:["Teach body check-ins with visuals throughout the day","Wait until he asks","Assume he'll figure it out","Restrict bathroom passes"],k:"ins",x:"Many students need direct teaching to notice and name body signals."},
+ {s:"A student sits alone at lunch every day.",o:["Set up a structured lunch bunch or peer activity","Tell him to go sit with someone","Assume he prefers it","Move him to the teacher table"],k:"soc",x:"Structured connection lowers the barrier for the Connector."},
+ {s:"A student zones out and stares out the window during independent work.",o:["Build in brain breaks and give a clear cue to re-engage","Call her out in front of the class","Take away the window seat as punishment","Add more independent work"],k:"dmn",x:"Wandering minds are normal. Planned breaks and a clear return cue help."},
+ {s:"You walk out of a really hard IEP meeting.",o:["Take a lap and shake it out before the next thing","Go straight into teaching","Replay it in your head all afternoon","Vent on social media"],k:"hyp",x:"Adults need to finish the stress cycle too."},
+ {s:"A parent says bedtime turns into a meltdown every night.",o:["Use the same visual bedtime routine every night","Change the routine to keep it interesting","Negotiate a new bedtime nightly","Take away tomorrow's screen time"],k:"pfc",x:"Predictable, visual routines carry the load the Executive Director can't yet."},
+ {s:"A teen has stopped replying and seems more irritable lately.",o:["Stay connected with low-pressure check-ins and shared activities","Demand to know what's wrong","Give them total space indefinitely","Take their phone"],k:"soc",x:"Connection without pressure keeps the door open."}]}];
+
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const N=8;
+let g,deck,i,score,opts,answered;
+
+$("#parts").innerHTML=Object.values(P).map(p=>`<div class="part"><div class="badge" style="background:${p[3]}">${p[2]}</div><span>${p[1]}<small>${p[0]}: ${p[4]}</small></span></div>`).join("");
+
+function tabs(){
+ $("#tabs").innerHTML=G.map(x=>`<button class="tab" role="tab" id="t-${x.id}" aria-selected="${x===g}" data-id="${x.id}">${x.t}<small>${x.a}</small></button>`).join("");
+}
+function start(id){
+ g=G.find(x=>x.id===id)||G[0];deck=shuf(g.d).slice(0,N);i=0;score=0;tabs();q();
+}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function q(){
+ const d=deck[i];answered=false;
+ opts=shuf(d.o.map((t,n)=>({t,ok:n===0})));
+ $("#card").innerHTML=`<span class="kick">${esc(g.t)} · ${esc(g.a)}</span>
+ <h2>${esc(g.q)}</h2><p class="lede">Read the situation. Pick the support that fits what the brain needs.</p>
+ <div class="meta"><span>${i+1} / ${deck.length}</span><span>Score: ${score}</span></div>
+ <div class="bar"><i style="width:${i/deck.length*100}%"></i></div>
+ <p class="sit">${esc(d.s)}</p>
+ ${g.read?`<div class="row" style="margin:-4px 0 14px"><button class="say" id="say">Read it to me</button></div>`:""}
+ <div class="opts">${opts.map((o,n)=>`<button class="opt" data-n="${n}">${esc(o.t)}</button>`).join("")}</div>
+ <div id="fb"></div>`;
+}
+function pick(n){
+ if(answered)return;answered=true;
+ const d=deck[i],o=opts[n],p=P[d.k];
+ if(o.ok)score++;
+ document.querySelectorAll(".opt").forEach((b,k)=>{b.disabled=true;if(opts[k].ok)b.classList.add("ok");else if(k===n)b.classList.add("no")});
+ $(".meta span:last-child").textContent="Score: "+score;
+ $("#fb").innerHTML=`<div class="fb"><div class="badge" style="background:${p[3]}">${p[2]}</div><div><b>${o.ok?"Yes!":"Not quite."}</b><p class="who">Helper: ${esc(p[1])} (${esc(p[0])})</p><p>${esc(d.x)}</p></div></div>
+ <div class="row"><button class="btn" id="next">${i+1<deck.length?"Next":"See my score"}</button></div>`;
+ $("#next").focus();
+}
+function end(){
+ const f=score>=deck.length-1?g.fin[0]:score>=deck.length/2?g.fin[1]:g.fin[2];
+ $("#card").innerHTML=`<span class="kick">${esc(g.t)} · Final score</span><div class="end"><div class="big">${score}/${deck.length}</div><p>${esc(f)}</p>
+ <div class="row"><button class="btn" id="again">Play again (new mix)</button>${G.indexOf(g)<G.length-1?`<button class="btn alt" id="up">Try ${esc(G[G.indexOf(g)+1].t)}</button>`:""}</div></div>`;
+}
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button");if(!t)return;
+ if(t.classList.contains("tab")){location.hash=t.dataset.id;return}
+ if(t.classList.contains("opt"))pick(+t.dataset.n);
+ else if(t.id==="say"){const d=deck[i];speak(d.s+" "+d.o.join(". Or, "))}
+ else if(t.id==="next"){i++;i<deck.length?q():end()}
+ else if(t.id==="again")start(g.id);
+ else if(t.id==="up")location.hash=G[G.indexOf(g)+1].id;
+});
+const route=()=>start((location.hash||"").slice(1));
+window.addEventListener("hashchange",route);
+route();
+}
+</script>
+</body>
+</html>

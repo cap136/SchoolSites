@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="https://cap136.pages.dev/ControlCenter/cc.js"></script><script src="scope.js"></script>
+<script>document.write('<script src="settings/site.js?v='+Math.floor(Date.now()/60000)+'" onerror="this.remove()"><\/script>');</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IEP Goal Bank · Write individualized IEP goals in four steps</title>
+<meta name="description" content="Pick IEP goals from a bank tied to ABLLS-R levels and Ohio standards, fill in the blanks, build objectives and matching activities, and copy a nameless goal sheet. Free, no account.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@500;600;700&family=Lilita+One&family=Patrick+Hand&family=Nunito:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="editor.css">
+<style>
+:root{
+  --bg:#f5f7f6; --surface:#ffffff; --sunk:#eaefed; --line:#d3dcd8;
+  --ink:#1d2b27; --muted:#5a6b66; --accent:#1f6f66; --accent-ink:#ffffff; --accent-soft:#dcefeb;
+  --hl:#fff1c2; --hl-ink:#5b4300; --warn:#9a3b16;
+  --font-display:"Lexend","Segoe UI",system-ui,sans-serif;
+  --font-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121816; --surface:#1a2320; --sunk:#222d29; --line:#33423d;
+  --ink:#e4ece9; --muted:#9db0aa; --accent:#5cc2b3; --accent-ink:#0d1f1b; --accent-soft:#1f3a35;
+  --hl:#4a3d12; --hl-ink:#ffe7a1; --warn:#f0a07c; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121816;--surface:#1a2320;--sunk:#222d29;--line:#33423d;--ink:#e4ece9;--muted:#9db0aa;--accent:#5cc2b3;--accent-ink:#0d1f1b;--accent-soft:#1f3a35;--hl:#4a3d12;--hl-ink:#ffe7a1;--warn:#f0a07c;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font-body)}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;line-height:1.2;margin:0;overflow-wrap:break-word}
+h2{font-size:clamp(1.5rem,3vw,1.9rem);margin-bottom:6px}
+h3{font-size:1.1rem;margin-bottom:4px}
+p{margin:0}
+.muted{color:var(--muted)}
+section{margin:56px 0}
+.sechead{max-width:720px;margin-bottom:20px}
+.sechead p{color:var(--muted)}
+
+/* top bar */
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 0;border-bottom:1px solid var(--line)}
+.brand{font-family:var(--font-display);font-weight:700;font-size:1.25rem;color:var(--ink);text-decoration:none}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tabs a{text-decoration:none;font-weight:700;color:var(--muted);padding:7px 14px;border-radius:999px}
+.tabs a:hover{background:var(--sunk);color:var(--ink)}
+.tabs a.cta{background:var(--accent);color:var(--accent-ink)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--r);padding:12px 20px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn svg{width:18px;height:18px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px;align-items:center;padding-top:40px}
+.eyebrow{display:inline-block;font-family:var(--font-display);font-weight:600;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:4px 12px;margin-bottom:14px}
+.hero h1{font-size:clamp(2rem,5vw,3.1rem);margin-bottom:14px;text-wrap:balance}
+.hero .lead{font-size:1.15rem;color:var(--muted);max-width:56ch;margin-bottom:22px}
+.cta-row{display:flex;gap:10px;flex-wrap:wrap}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;padding:0;list-style:none}
+.tags li{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.88rem}
+.tags svg{width:15px;height:15px;color:var(--accent);flex:none}
+
+/* sample goal card */
+.demo{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 12px 30px rgba(0,0,0,.08);border-top:5px solid #b0602f}
+.demo .d-eyebrow{font-family:var(--font-display);font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#b0602f}
+.demo h3{margin:4px 0 12px;font-size:1.2rem}
+.demo .goal{background:var(--sunk);border-radius:10px;padding:12px 14px;line-height:1.7}
+.demo mark{background:var(--hl);color:var(--hl-ink);padding:0 3px;border-radius:3px}
+.demo mark.blank{background:transparent;color:var(--warn);border-bottom:2px dashed var(--warn);border-radius:0}
+.demo ol{margin:12px 0 0;padding-left:1.2em;font-size:.92rem}
+.demo ol li{margin:3px 0}
+.demo .d-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.demo .d-acts span{font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted)}
+
+/* four steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;list-style:none;padding:0;margin:0}
+.step{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:46px 18px 18px}
+.step .n{position:absolute;top:-18px;left:18px;width:42px;height:42px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 1.15rem var(--font-display);box-shadow:0 0 0 5px var(--bg)}
+.step p{color:var(--muted);font-size:.95rem;margin-top:4px}
+.step .where{display:inline-block;margin-top:10px;font-size:.8rem;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 10px}
+
+/* features */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.feat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+.feat .ic{width:42px;height:42px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin-bottom:12px}
+.feat .ic svg{width:22px;height:22px}
+.feat p{color:var(--muted);font-size:.95rem}
+.feat ul{margin:8px 0 0;padding-left:1.1em;color:var(--muted);font-size:.92rem}
+
+/* areas strip */
+.areas{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.areas span{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:.9rem}
+.areas i{width:10px;height:10px;border-radius:50%;flex:none}
+
+/* split */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
+.panel h3{margin-bottom:8px}
+.checks{list-style:none;padding:0;margin:10px 0 0}
+.checks li{display:flex;gap:10px;margin:8px 0}
+.checks svg{width:20px;height:20px;flex:none;margin-top:2px}
+.checks .ok svg{color:var(--accent)}
+.checks .warn svg{color:var(--warn)}
+.copybox{font-family:ui-monospace,Menlo,monospace;font-size:.88rem;background:var(--sunk);border-radius:10px;padding:12px 14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.copybox b{background:var(--hl);color:var(--hl-ink);font-weight:700;padding:0 2px;border-radius:3px}
+
+/* questions */
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 18px;margin:8px 0}
+summary{cursor:pointer;font-family:var(--font-display);font-weight:600;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.3rem;line-height:1;color:var(--accent)}
+details[open] summary::after{content:"–"}
+details p{padding:0 0 16px;color:var(--muted)}
+
+/* bottom call */
+.final{text-align:center;background:linear-gradient(135deg,var(--accent-soft),var(--surface));border:1px solid var(--line);border-radius:22px;padding:40px 20px}
+.final p{color:var(--muted);margin:8px auto 20px;max-width:56ch}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:.88rem;display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
+
+@media (max-width:900px){.hero,.split{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.steps,.grid{grid-template-columns:minmax(0,1fr)}section{margin:44px 0}.tabs a:not(.cta){display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="./">IEP Goal Bank</a>
+  <nav class="tabs" aria-label="Page">
+    <a href="#how">How to start</a>
+    <a href="#inside">What's inside</a>
+    <a href="#saved">Privacy</a>
+    <a href="#questions">Questions</a>
+    <a class="cta" href="./">Open the Goal Bank</a>
+  </nav>
+</header>
+
+<div id="view">
+<section class="hero">
+  <div>
+    <span class="eyebrow">For special education teams</span>
+    <h1>Individualized IEP goals, written in minutes</h1>
+    <p class="lead">Pick a goal from a bank tied to ABLLS-R levels and Ohio standards, fill in the blanks for your student, build objectives and choose activities, then copy a goal sheet straight into your IEP system.</p>
+    <div class="cta-row">
+      <a class="btn pri" href="./">Open the Goal Bank
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn" href="#how">How to start</a>
+    </div>
+    <ul class="tags">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg>Free</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg>No account or sign-in</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg>Nameless copies</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg>Works on a laptop, Chromebook or iPad</li>
+    </ul>
+  </div>
+  <div class="demo" aria-label="Example goal">
+    <div class="d-eyebrow">Math · ABLLS-R area R</div>
+    <h3>Identify and count coins</h3>
+    <p class="goal">By <mark>June 2027</mark>, given a mix of <mark>pennies, nickels and dimes</mark>, <mark class="blank">Student</mark> will identify each coin and count a total value up to <mark>50 cents</mark> <mark>with a visual prompt</mark> with <mark>80%</mark> accuracy in <mark>4 of 5 trials</mark>, as measured by <mark>teacher data</mark>.</p>
+    <ol>
+      <li>Name each coin and its value.</li>
+      <li>Count like coins.</li>
+      <li>Count mixed coins up to 50 cents.</li>
+    </ol>
+    <div class="d-acts"><span>Coin sort and store</span><span>Life skills math centers</span></div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="sechead">
+    <h2>Use it today</h2>
+    <p>Four steps. Most teachers have a first goal sheet in about ten minutes.</p>
+  </div>
+  <ol class="steps">
+    <li class="step"><span class="n">1</span><h3>Set up the student</h3><p>Type initials or a student code, grade, case manager and IEP dates, and tap the areas of need. Paste ABLLS-R scores if you have them.</p><span class="where">Student profile</span></li>
+    <li class="step"><span class="n">2</span><h3>Pick goals</h3><p>Search the bank, tap an area, or show only your student's areas. Filter by ABLLS-R area, level, source or response type.</p><span class="where">Goal bank</span></li>
+    <li class="step"><span class="n">3</span><h3>Fill in and adapt</h3><p>Fill the blanks (timeframe, prompt level, criteria, measure). Pick a teaching format and the objectives build themselves, step-down first, generalization last.</p><span class="where">Goal builder</span></li>
+    <li class="step"><span class="n">4</span><h3>Copy or print</h3><p>Add goals to the goal sheet. Copy it nameless for your IEP system, copy just the goals, or print it with a progress data table.</p><span class="where">Goal sheet</span></li>
+  </ol>
+</section>
+
+<section id="inside">
+  <div class="sechead">
+    <h2>What's inside</h2>
+    <p>Nearly 150 goals across 10 areas, more than 130 teaching activities, and tools to make every goal fit one student.</p>
+  </div>
+  <div class="grid">
+    <div class="feat">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6M8 11h6"/></svg></div>
+      <h3>Goal bank</h3>
+      <p>Goals from your ABLLS-R goal bank and domain starters, plus generic goals by ABLLS-R level with Ohio standard links.</p>
+      <ul><li>Levels: Priority, Emerging, Developing</li><li>25 ABLLS-R areas</li><li>Search as you type, or browse by area</li></ul>
+    </div>
+    <div class="feat">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></div>
+      <h3>Goal builder</h3>
+      <p>Fill-in blanks keep every goal measurable. Blanks you haven't filled stay marked so nothing slips through.</p>
+      <ul><li>Response types: matching, receptive, expressive, imitation, written, routine</li><li>Step it down and step it up ideas</li></ul>
+    </div>
+    <div class="feat">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l5-6 4 3 7-9"/><path d="M14 6h6v6"/></svg></div>
+      <h3>Objectives that build themselves</h3>
+      <p>Pick a teaching format and current prompt level, and get a short-term objective ladder you can use as-is or edit.</p>
+      <ul><li>DTT, NET, task analysis, small group, errorless</li><li>Mastery criteria to choose from</li></ul>
+    </div>
+    <div class="feat">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg></div>
+      <h3>Activity bank</h3>
+      <p>Teaching activities with materials and steps, linked to the goals they support. Tick the ones you'll use and they go on the goal sheet.</p>
+    </div>
+    <div class="feat">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
+      <h3>Student profile and scores</h3>
+      <p>Areas of need narrow the bank to what matters for this student. Paste ABLLS-R scores to see suggested goals by level.</p>
+    </div>
+    <div class="feat">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div>
+      <h3>Your own goals</h3>
+      <p>Write goals with blanks in curly braces, or paste goals from past IEPs one per line. Matching activities link by keyword.</p>
+    </div>
+  </div>
+  <div class="areas" aria-label="Goal areas">
+    <span><i style="background:#2f6fb0"></i>Reading</span><span><i style="background:#7a4fb3"></i>Writing &amp; fine motor</span><span><i style="background:#b0602f"></i>Math</span><span><i style="background:#1f8a78"></i>Communication</span><span><i style="background:#b03f6e"></i>Social skills</span><span><i style="background:#8a6d12"></i>Behavior</span><span><i style="background:#3f7d35"></i>Self-care &amp; daily living</span><span><i style="background:#4b5a78"></i>Routines &amp; executive functioning</span><span><i style="background:#0f6f8f"></i>Learner readiness &amp; visual</span><span><i style="background:#8f3a2a"></i>Motor</span>
+  </div>
+</section>
+
+<section>
+  <div class="split">
+    <div>
+      <div class="sechead">
+        <h2>Nameless copies, then find and replace</h2>
+        <p>The goal sheet leaves the student's name out of everything you copy. A placeholder takes its place, so you can swap the name back in wherever you paste.</p>
+      </div>
+      <ul class="checks">
+        <li class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg><span>Pick your own placeholder, like <b>[Student]</b> or <b>XXNAME</b>.</span></li>
+        <li class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg><span>In Google Docs or Word: Edit, then Find and replace, then Replace all.</span></li>
+        <li class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg><span>No find and replace where you're pasting? Type a name for one copy only. It isn't saved.</span></li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>What a copied goal looks like</h3>
+      <div class="copybox">Goal 1: By June 2027, when given a transition warning, <b>[Student]</b> will move to the next activity within 30 seconds without protesting with a visual prompt in 4 of 5 trials, as measured by teacher data.
+  1. <b>[Student]</b> will move to the next activity with a timer and a gestural prompt.
+  2. <b>[Student]</b> will move to the next activity independently across 3 settings.</div>
+    </div>
+  </div>
+</section>
+
+<section id="saved">
+  <div class="split">
+    <div class="panel">
+      <h3>Where your work is saved</h3>
+      <p class="muted">There's no account. Everything you type is saved in the browser you're using, like Chrome on your classroom laptop.</p>
+      <ul class="checks">
+        <li class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg><span>Close the tab and come back later. Your student profile and goal sheet will still be there.</span></li>
+        <li class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg><span>Student details and scores are not sent anywhere.</span></li>
+        <li class="warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg><span>A different computer or browser starts fresh. Clearing browser history or using a private window erases what's saved.</span></li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>Keep student records safe</h3>
+      <ul class="checks">
+        <li class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg><span>Use initials or a student code, not full names.</span></li>
+        <li class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg><span>Keep official IEPs and student records in your district's IEP system.</span></li>
+        <li class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg><span>Tap "Start a new student" when you finish, so the next student starts clean.</span></li>
+        <li class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg><span>Review every goal with your team. Generic and starter goals are drafts to individualize.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="questions">
+  <div class="sechead"><h2>Questions</h2></div>
+  <details><summary>Does it cost anything? Do I need to sign up?</summary><p>No and no. Open it and start.</p></details>
+  <details><summary>Where do the goals come from?</summary><p>Each goal shows its source. "Your ABLLS-R goal bank" and "domain starters" come from a BCBA's own goal clusters. "Generic by ABLLS-R level" goals were written from ABLLS-R level cutoffs with Ohio standard links, and "Starter examples" are samples. All of them are starting points for your team to individualize.</p></details>
+  <details><summary>Do I need the ABLLS-R to use it?</summary><p>No. You can search and browse every goal without scores. ABLLS-R areas and levels are there to help you filter if you use it. Item text from the ABLLS-R protocol isn't included; type the item code from your own protocol in the goal builder.</p></details>
+  <details><summary>Can I change a goal's wording?</summary><p>Yes. Fill in the blanks for one student, or edit the objectives right on the goal. To change the bank itself, turn on Edit goals: tap a goal's title, template or objectives to rewrite them, drag goals to reorder, and hide ones you don't use.</p></details>
+  <details><summary>Can I add my district's goals?</summary><p>Yes. On Add goals, write a goal with blanks like {student} and {criterion}, or paste goals from past IEPs one per line. Replace names with [Student] first.</p></details>
+  <details><summary>How do I get the goals into my IEP system?</summary><p>On the Goal sheet, tap "Copy goals only" for just the goals and objectives, or "Copy goal sheet" for everything. Paste, then use find and replace to swap the placeholder for the student's name.</p></details>
+  <details><summary>Can I print it?</summary><p>Yes. The goal sheet prints with each goal, its objectives and activities, and a blank progress data table.</p></details>
+  <details><summary>It works on my laptop. Why is my goal sheet missing on my other computer?</summary><p>Your work is saved in the browser where you made it (see "Where your work is saved" above). Copy the goal sheet and paste it into a document to move it.</p></details>
+</section>
+
+<section class="final">
+  <h2>Ready to write your first goal?</h2>
+  <p>Start with the student profile, and the Goal Bank walks you through the rest.</p>
+  <a class="btn pri" href="./">Open the Goal Bank
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</section>
+</div>
+
+<footer>
+  <span>IEP Goal Bank</span>
+  <span><a href="./">Open the Goal Bank</a> · <a href="https://cap136.pages.dev/teacher_dash/">Teacher Dash</a></span>
+</footer>
+</div>
+
+<script>
+/* Use the look chosen in the Goal Bank's Admin box (colors, fonts, light/dark, site name). */
+(function(){
+  var L = (window.IGB_SITE && window.IGB_SITE.look) || {}, st = document.documentElement.style;
+  var F = {"Atkinson Hyperlegible":'"Atkinson Hyperlegible", system-ui, sans-serif',"Lexend":'"Lexend", system-ui, sans-serif',"Nunito":'"Nunito", system-ui, sans-serif',"Kalam (handwritten)":'"Kalam", cursive',"System":'system-ui, -apple-system, "Segoe UI", sans-serif',"Georgia (serif)":'Georgia, "Times New Roman", serif'};
+  if(L.accent){ st.setProperty("--accent", L.accent); st.setProperty("--accent-soft", "color-mix(in srgb, "+L.accent+" 18%, var(--surface))"); }
+  if(L.bg) st.setProperty("--bg", L.bg); if(L.surface) st.setProperty("--surface", L.surface); if(L.ink) st.setProperty("--ink", L.ink); if(L.hl) st.setProperty("--hl", L.hl);
+  if(L.font && F[L.font]) st.setProperty("--font-body", F[L.font]); if(L.dfont && F[L.dfont]) st.setProperty("--font-display", F[L.dfont]);
+  if(L.theme==="light"||L.theme==="dark") document.documentElement.dataset.theme = L.theme;
+  var T = (window.IGB_SITE && window.IGB_SITE.text) || {}, name = null;
+  for (var k in T) if (k.indexOf("t:h1:")===0) name = T[k];
+  if (name) { document.querySelectorAll(".brand").forEach(function(b){ b.textContent = name; }); }
+})();
+window.IGB_PAGE = function(){ return "about"; };
+try{ var q = new URLSearchParams(location.search).get("admin"); if(q==="off") localStorage.removeItem("igb:admin"); else if(q!==null) localStorage.setItem("igb:admin","1"); }catch(e){}
+window.IGB_PE_SAVED = function(){ return "Saved. Publishes the next time the Goal Bank's Admin box saves."; };
+</script>
+<script src="editor.js"></script>
+</body>
+</html>

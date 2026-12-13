@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PATHS Extended</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bright, kind, classroom-arcade; short sentences a 1st to 5th grader can read
+   IDEA: a classroom game cabinet: six lesson doors, three games behind each
+   PICTURE: the game card itself, big and centred, with chunky answer buttons
+   COLOUR and TYPE: teal + sunshine yellow + ink, one colour per lesson; Lilita One + Nunito
+   LAYOUT: modest masthead, lesson tiles grid, then one game card at a time in an 820px column */
+:root{color-scheme:light dark;--bg:light-dark(#f2fbfa,#0f1c1e);--card:light-dark(#fff,#1b2b2e);--ink:light-dark(#13201f,#eefaf8);--mute:light-dark(#4d6260,#a9c2bf);--line:light-dark(#13201f,#eefaf8);--teal:#0d8f8a;--yel:#ffd60a;--soft:light-dark(#fff7c2,#33301a);--ok:light-dark(#d4f5c6,#21401c);--no:light-dark(#ffd9d4,#4a1f1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Lilita One",Impact,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.mast{background:var(--teal);color:#fff;padding:22px max(5vw,16px) 18px;border-bottom:4px solid #13201f;position:relative}
+.mast h1{font-size:clamp(32px,6vw,50px);text-shadow:3px 3px 0 #13201f;max-width:14ch}
+.mast p{margin:6px 0 0;font-weight:700;max-width:54ch}
+.mast a{color:#fff}
+.burst{position:absolute;right:max(5vw,16px);top:14px;width:88px;height:88px;display:grid;place-items:center;transform:rotate(-10deg)}
+.burst svg{position:absolute;inset:0}.burst b{position:relative;font-family:"Lilita One";color:#13201f;font-size:16px;font-weight:400;text-align:center;line-height:1}
+@media(max-width:520px){.burst{width:64px;height:64px;top:10px}.burst b{font-size:12px}}
+</style>
+<header class="mast">
+  <h1>PATHS Extended</h1>
+  <p>Games and activities that extend PATHS Unit 1, Lessons 1 to 6: rules, compliments, listening, fair play and manners. Pick a lesson, then pick a game.</p>
+  <div class="burst" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon fill="#ffd60a" stroke="#13201f" stroke-width="3" points="50,2 60,22 82,12 78,36 98,46 80,60 90,82 66,80 58,98 46,82 26,94 26,70 4,64 18,46 6,26 30,26 34,4"/></svg><b>Games +<br>sheets!</b></div>
+</header>
+
+<style>
+.crumbs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:16px 0 6px;font-weight:900}
+.crumbs button{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;min-height:44px;font-weight:900}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:12px 0 24px}
+.tile{position:relative;text-align:left;border:4px solid var(--line);border-radius:18px;background:var(--card);padding:16px 16px 14px;box-shadow:6px 6px 0 var(--line);transition:transform .12s;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.tile:hover{transform:translate(-2px,-2px)}
+.tile .num{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;border:3px solid #13201f;font-family:"Lilita One";font-size:20px;color:#13201f}
+.tile h3{font-size:25px}
+.tile p{margin:0;color:var(--mute);font-weight:700;font-size:15px}
+.tile .stars{margin-top:auto;font-weight:900;font-size:14px}
+.chip{display:inline-block;background:var(--yel);color:#13201f;border:2px solid #13201f;border-radius:8px;padding:1px 8px;font-weight:900;font-size:13px}
+</style>
+<main class="wrap">
+<nav class="crumbs" id="crumbs"></nav>
+<div id="view"></div>
+
+<style>
+.card{margin:10px 0 24px;background:var(--card);border:4px solid var(--line);border-radius:18px;box-shadow:7px 7px 0 var(--line);padding:clamp(18px,4vw,30px)}
+.card h2{font-size:clamp(28px,5vw,40px);margin:10px 0 4px}
+.lede{color:var(--mute);margin:0 0 14px;font-weight:700}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:900;margin-bottom:10px}
+.bar{height:12px;border:2px solid var(--line);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--teal);transition:width .3s}
+.sit{font-size:clamp(20px,3.4vw,25px);font-weight:900;line-height:1.35;margin:0 0 14px;background:var(--soft);border:2px dashed var(--line);border-radius:12px;padding:16px}
+.opts{display:grid;gap:10px}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.opt{border:3px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;min-height:56px;text-align:left;font-weight:800;font-size:18px;transition:transform .12s}
+.bins .opt{text-align:center;font-family:"Lilita One";font-weight:400;font-size:21px;color:#13201f;display:flex;align-items:center;justify-content:center;gap:8px}
+.opt:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--line)}
+.opt.ok{background:var(--ok)!important;color:var(--ink)!important}.opt.no{background:var(--no)!important;color:var(--ink)!important}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;border:3px solid var(--line);border-radius:12px;padding:12px 14px}
+.fb b{font-family:"Lilita One";font-weight:400;font-size:22px}
+.fb p{margin:2px 0 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.btn{border:3px solid #13201f;background:var(--teal);color:#fff;border-radius:12px;padding:10px 18px;min-height:46px;font-weight:900;box-shadow:3px 3px 0 #13201f}
+.btn.alt{background:var(--yel);color:#13201f}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:none}
+.say{border:2px solid var(--line);background:none;border-radius:10px;padding:6px 12px;min-height:44px;font-weight:900}
+.end{text-align:center}
+.end .big{font-size:clamp(56px,12vw,88px);color:var(--teal);text-shadow:3px 3px 0 var(--line)}
+.end p{font-weight:800;font-size:19px;margin:6px 0 0}
+.end .row{justify-content:center}
+.thumb{width:28px;height:28px;flex:none}
+input[type=text],input[type=number]{border:3px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;background:var(--card);width:100%;font-size:17px}
+.field{display:grid;gap:6px;margin:12px 0}
+.field label{font-weight:900}
+.box{border:3px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:var(--card)}
+.box h3{font-size:21px;margin-bottom:6px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;min-height:44px;font-weight:800}
+.pill[aria-pressed=true]{background:var(--yel);color:#13201f}
+.bag{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.bag li{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:800}
+.bag li button{border:2px solid var(--line);background:var(--card);border-radius:8px;min-height:36px;min-width:36px;font-weight:900}
+.empty{color:var(--mute);font-weight:700;font-style:italic}
+.count{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.count .big{font-size:40px;min-width:2ch;text-align:center}
+.count button{width:48px;height:48px;border-radius:12px;border:3px solid var(--line);background:var(--card);font-weight:900;font-size:22px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.seq{display:flex;gap:8px;flex-wrap:wrap;min-height:50px;margin:10px 0;padding:8px;border:2px dashed var(--line);border-radius:12px}
+.seq span{background:var(--yel);color:#13201f;border:2px solid #13201f;border-radius:10px;padding:6px 12px;font-weight:900}
+.flash{font-family:"Lilita One";font-size:clamp(40px,9vw,64px);text-align:center;min-height:90px;display:grid;place-items:center;color:var(--teal)}
+.result{font-family:"Lilita One";font-size:clamp(34px,7vw,52px);text-align:center;margin:14px 0;color:var(--teal);min-height:60px}
+.die{width:96px;height:96px;margin:0 auto}
+.note{color:var(--mute);font-size:14px;font-weight:700;margin-top:12px}
+.stage{font-size:clamp(26px,5vw,44px);font-weight:900;line-height:1.25;text-align:center;background:var(--soft);border:3px dashed var(--line);border-radius:16px;padding:clamp(18px,4vw,34px);margin:0 0 16px}
+.ss{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.side{border:4px solid var(--line);border-radius:16px;padding:16px;text-align:center;color:#13201f;transition:opacity .2s,transform .2s}
+.side h3{font-size:clamp(34px,7vw,56px)}.side p{margin:6px 0 0;font-weight:900;font-size:clamp(18px,3vw,24px)}
+.side.dim{opacity:.3}.side.win{transform:scale(1.03);box-shadow:6px 6px 0 var(--line)}
+.ws{background:#fff;color:#111;border:2px solid var(--line);border-radius:8px;padding:28px;font-size:15px}
+.ws h2{font-size:30px;margin:0}.ws h3{font-size:19px;margin:18px 0 6px;border-bottom:2px solid #111;padding-bottom:3px}
+.ws .nd{display:flex;gap:24px;margin:10px 0 4px;font-weight:800}.ws .nd span{flex:1;border-bottom:1.5px solid #111;padding-bottom:2px}
+.ws ol{margin:6px 0;padding-left:24px}.ws li{margin:0 0 10px;break-inside:avoid}
+.ws .ch{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:3px}
+.ws .ch span::before{content:"\25CB  ";}.ws.key .ch .a::before{content:"\25CF  "}.ws.key .ch .a{font-weight:900;text-decoration:underline}
+.ws .ln{border-bottom:1.5px solid #111;height:30px}.ws .bx{border:1.5px solid #111;border-radius:6px;height:90px;margin-top:4px}
+.ws .kh{display:none}.ws.key .kh{display:inline;color:#0d8f8a;font-weight:900}
+.opts-ws{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0}
+.opts-ws label{display:flex;gap:8px;align-items:center;font-weight:800;min-height:44px}.opts-ws input{width:22px;height:22px}
+@media print{.mast,.crumbs,.noprint{display:none!important}body{background:#fff}.wrap{max-width:none;padding:0}.card{border:0;box-shadow:none;padding:0;margin:0}.ws{border:0;padding:0}}
+</style>
+</main>
+
+<script>
+{
+const C=["#ff8a3d","#ffd23f","#ff5a5f","#3dc1d3","#a3cb38","#9b6bff"];
+const UP='<svg class="thumb" viewBox="0 0 24 24" aria-hidden="true"><path fill="#13201f" d="M2 10h4v12H2zM8 22h10.3a2 2 0 0 0 2-1.6l1.6-8A2 2 0 0 0 20 10h-6l.9-4.4A2 2 0 0 0 13 3.3L8 9z"/></svg>';
+const DN=UP.replace('class="thumb"','class="thumb" style="transform:rotate(180deg)"');
+
+/* ---------- lesson data ---------- */
+const L=[
+{n:1,t:"Rules",q:"Why is it important to have rules?",g:[
+ {id:"chaos",ty:"quiz",t:"Rules or Chaos?",d:"What happens when there are no rules?",items:[
+  {s:"What is chaos?",o:["When everything is confusing and feels like a big mess","A yummy snack","When everyone follows the rules"],x:"Chaos means everything feels like it's falling apart, like a great big mess."},
+  {s:"Why do we have traffic rules?",o:["So people can cross the street safely","So cars can drive any way they want","So drivers can go faster"],x:"Without traffic rules, crossing the street would be really scary."},
+  {s:"What would a game with NO rules be like?",o:["Frustrating, because nobody knows how to play","More fun for everyone","Exactly the same"],x:"Rules tell everyone how to play, so the game works."},
+  {s:"How do classroom rules help us?",o:["They keep the room calm so we can learn","They make the work harder","They don't help at all"],x:"Rules make it easier to learn."},
+  {s:"Rules help us...",o:["feel safe and stay out of trouble","get into trouble","do whatever we want"],x:"Rules give us order and help us feel safe."},
+  {s:"If there were no rules at recess, what might happen?",o:["Kids could get hurt or have lots of arguments","Everyone would share perfectly","Recess would last all day"],x:"Rules help everyone play safely together."}]},
+ {id:"goodrule",ty:"sort",t:"Good Rule?",d:"Thumbs up for a good rule, thumbs down if it's not.",bins:[["Good rule","#a3cb38",UP],["Not a good rule","#ff5a5f",DN]],items:[
+  ["Walk in the hallway.",0,"Walking keeps everyone safe."],["Keep your hands to yourself.",0,"This keeps bodies safe."],["Raise your hand to talk.",0,"Then everyone gets a turn to be heard."],["Wash your hands before lunch.",0,"This keeps germs away."],["Be kind to others.",0,"Kindness helps everyone feel safe."],
+  ["Run in the hallway as fast as you can.",1,"Someone could get hurt."],["Only some kids get to play at recess.",1,"That isn't fair to everyone."],["Push to get to the front of the line.",1,"Pushing can hurt people."],["Never say sorry.",1,"Saying sorry helps fix mistakes."]]},
+ {id:"places",ty:"sort",t:"Where Does This Rule Go?",d:"Rules are everywhere! Match each rule to its place.",bins:[["Pool","#3dc1d3"],["Home","#ff8a3d"],["Library","#9b6bff"],["Park","#a3cb38"]],items:[
+  ["Walk, don't run, on the wet deck.",0],["Only swim when a lifeguard is there.",0],["Put your shoes by the door.",1],["Brush your teeth before bed.",1],["Use a quiet voice.",2],["Bring your books back on time.",2],["Throw your trash in the garbage can.",3],["Take turns on the slide.",3]]}]},
+{n:2,t:"Compliments",q:"What is a compliment?",g:[
+ {id:"isit",ty:"sort",t:"Compliment or Not?",d:"A compliment is something nice you say to make someone feel good.",bins:[["Compliment","#a3cb38",UP],["Not a compliment","#ff5a5f",DN]],items:[
+  ["You did a great job on your project!",0],["You're a good friend.",0],["I like how you helped Sam.",0],["Your art is so colorful!",0],["You're a really fast reader.",0],
+  ["Your shoes are ugly.",1,"That would hurt someone's feelings."],["You're too slow.",1,"That's teasing, not a compliment."],["Move, I was here first.",1,"That's bossy, not kind."],["Ha, you missed!",1,"That's teasing."]]},
+ {id:"kinds",ty:"sort",t:"Compliment Sorter",d:"There are 4 kinds of compliments. Sort each one!",bins:[["The way people look","#ff8a3d"],["The things people have","#3dc1d3"],["The things people do","#ffd23f"],["The ways people behave","#9b6bff"]],items:[
+  ["I like your haircut!",0],["Your smile is so friendly.",0],["That color looks great on you.",0],
+  ["Cool backpack!",1],["Your lunchbox is awesome.",1],["I love your new shoes.",1],
+  ["You're a fast runner!",2],["Your drawing is amazing.",2],["You read that so smoothly.",2],
+  ["You're really kind to everyone.",3],["Thanks for sharing with me.",3],["You were so patient waiting.",3]]},
+ {id:"maker",ty:"maker",t:"Compliment Maker",d:"Build your own compliment and add it to the Student of the Week bag."}]},
+{n:3,t:"Getting a Compliment",q:"How does it feel when we get a compliment?",g:[
+ {id:"feel",ty:"sort",t:"Comfy or Uncomfy?",d:"Getting a compliment can bring comfortable or uncomfortable feelings. Both are okay!",bins:[["Comfortable","#a3cb38"],["Uncomfortable","#ff8a3d"]],items:[
+  ["Happy",0],["Proud",0],["Important",0],["Pleased",0],["Excited",0],["Shy",1],["Embarrassed",1],["Self-conscious",1],["Angry",1],["Nervous",1]]},
+ {id:"say",ty:"quiz",t:"What Could You Say?",d:"Someone gives you a compliment. What's a good thing to say?",items:[
+  {s:"Maya says, \"I like your drawing!\"",o:["\"Thank you!\"","Say nothing and walk away","\"Whatever.\""],x:"Saying thank you lets Maya know you heard her compliment."},
+  {s:"Your coach says, \"Great kick today!\"",o:["\"Thanks, coach!\"","\"I know.\"","Roll your eyes"],x:"A simple thanks is polite."},
+  {s:"What might happen if you DON'T say thank you?",o:["They may think you're being rude","They'll give you more compliments","Nothing ever happens"],x:"People might be less likely to compliment you."},
+  {s:"A compliment makes you feel shy. What can you do?",o:["Smile and say a quiet \"thanks\"","Tell them to stop it","Run away"],x:"It's okay to feel shy. A quiet thanks still works."},
+  {s:"Why do we say \"thank you\" for a compliment?",o:["So the person knows we understood it was a compliment","Because we have to say it to everyone","So they stop talking"],x:"It shows you understood they were being kind."},
+  {s:"A friend says \"Nice shoes!\" and you feel embarrassed. Is that okay?",o:["Yes! Some compliments feel uncomfortable, and you can still say thanks","No, you should never feel that way","It means they were being mean"],x:"All feelings are okay. Saying thanks is still polite."}]},
+ {id:"bag",ty:"bag",t:"Student of the Week Bag",d:"Collect compliments for this week's Student of the Week."}]},
+{n:4,t:"Listening",q:"How can I be a good listener?",g:[
+ {id:"ears",ty:"sort",t:"Listening Ears",d:"Good listeners look, stay quiet and focus. Is this good listening?",bins:[["Good listening","#a3cb38",UP],["Not listening","#ff5a5f",DN]],items:[
+  ["Looks at the person who is talking.",0],["Stays quiet while someone else talks.",0],["Thinks about what the person is saying.",0],["Asks a question about what they said.",0],
+  ["Plays with a toy while the teacher talks.",1],["Talks over a friend.",1],["Looks out the window while someone shares.",1],["Interrupts to tell their own story.",1]]},
+ {id:"echo",ty:"echo",t:"Listen and Tap",d:"Listen to the words. Then tap them in the same order."},
+ {id:"disc",ty:"disc",t:"Discovery Page",d:"Work as a team! Listen to each person to fill it in."}]},
+{n:5,t:"Fair Play",q:"How can we play fairly together?",g:[
+ {id:"fair",ty:"sort",t:"Fair or Not Fair?",d:"Fair play means taking turns, following the rules, and no teasing or boasting.",bins:[["Fair","#a3cb38",UP],["Not fair","#ff5a5f",DN]],items:[
+  ["Taking turns on the swings.",0],["Following the game rules.",0],["Letting everyone have a chance to play.",0],["Saying \"good game\" at the end.",0],["Using rock, paper, scissors to pick who goes first.",0],
+  ["Changing the rules so you win.",1,"That's cheating."],["Peeking when no one is looking.",1,"That's cheating."],["Keeping the ball the whole game.",1,"Everyone should get a turn."],["Saying \"You're too slow, you'll never win.\"",1,"That's teasing."],["Shouting \"I'm beating you, ha ha!\"",1,"That's boasting."]]},
+ {id:"tease",ty:"sort",t:"Teasing, Boasting or Fair?",d:"Listen to what each kid says during the game.",bins:[["Teasing","#ff5a5f"],["Boasting","#ff8a3d"],["Fair play","#a3cb38"]],items:[
+  ["\"You're too slow, you'll never win.\"",0],["\"You can't even catch a ball.\"",0],["\"Ha, you missed again!\"",0],
+  ["\"I'm winning, I'm beating you, ha ha ha!\"",1],["\"I'm the best player ever. Nobody can beat me.\"",1],["\"I always win and you always lose.\"",1],
+  ["\"Nice try! Your turn.\"",2],["\"Good game!\"",2],["\"Let's flip a coin to see who goes first.\"",2]]},
+ {id:"first",ty:"first",t:"Who Goes First?",d:"Fair ways to decide: flip a coin, roll a die, or play rock, paper, scissors."}]},
+{n:6,t:"Manners",q:"What does polite look like?",g:[
+ {id:"thumbs",ty:"sort",t:"Thumbs Up, Thumbs Down",d:"Thumbs up if it's polite. Thumbs down if it's rude.",bins:[["Polite","#a3cb38",UP],["Rude","#ff5a5f",DN]],items:[
+  ["Someone waits for the teacher to finish talking before asking to go to the bathroom.",0,"Waiting your turn to talk is polite."],["A classmate brings you the coat you left outside at recess.",0,"That's caring and polite."],["Someone waits patiently at the end of the line for a drink of water.",0,"Waiting patiently is polite."],["You pick up a pencil that rolled under your desk and hand it back.",0,"Helping is polite."],["Holding the door for the person behind you.",0],["Saying \"please\" and \"thank you.\"",0],
+  ["Someone takes a long time looking at something while lots of people wait their turn.",1,"Others are waiting too."],["Someone picks up dropped lunch money and says \"Finders keepers, losers weepers!\"",1,"It isn't theirs to keep."],["Cutting in the lunch line.",1,"It isn't fair to people waiting."],["Talking while the teacher is talking.",1,"Wait for your turn to talk."],["Laughing when someone trips.",1,"That can hurt feelings."]]},
+ {id:"fix",ty:"quiz",t:"Polite Fix-It",d:"What is the polite thing to do?",items:[
+  {s:"Someone's pencil rolls under your desk.",o:["Pick it up and hand it back","Keep it","Kick it away"],x:"Helping someone get their things back is polite."},
+  {s:"You need to ask the teacher something, but she's talking.",o:["Wait until she finishes","Call out her name over and over","Tap her arm until she stops"],x:"Waiting your turn to talk is polite."},
+  {s:"Someone drops their money in the lunch line and it rolls away.",o:["Pick it up and give it back","Say \"Finders keepers!\"","Pretend you didn't see"],x:"Giving it back is the honest, polite thing to do."},
+  {s:"You bump into someone in the hallway.",o:["Say \"Excuse me\" or \"Sorry\"","Keep walking","Say \"Watch it!\""],x:"Saying sorry shows you care."},
+  {s:"A friend shares a snack with you.",o:["Say \"Thank you!\"","Ask for more","Say \"I like a different one better\""],x:"Thank you shows you noticed their kindness."},
+  {s:"Why is being polite a good idea?",o:["It makes our classroom a nicer place to be","It gets you out of work","It doesn't really matter"],x:"Being polite helps other kids like you and helps you feel good about yourself too!"}]},
+ {id:"tone",ty:"quiz",t:"How Did They Say It?",d:"The way we say words matters. Our face, body and voice are clues.",items:[
+  {s:"\"Thanks a LOT,\" said with an eye roll and a grumpy voice.",o:["They don't mean it (rude)","They mean it (polite)"],x:"The eye roll and grumpy voice show they don't really mean it."},
+  {s:"\"Nice job!\" said with a big smile and a friendly voice.",o:["They mean it (polite)","They don't mean it (rude)"],x:"A smile and friendly voice match the kind words."},
+  {s:"\"Sorry,\" said while laughing and walking away.",o:["They don't mean it (rude)","They mean it (polite)"],x:"Laughing and walking away show they're not really sorry."},
+  {s:"\"Excuse me,\" said in a calm voice while waiting.",o:["They mean it (polite)","They don't mean it (rude)"],x:"A calm voice and waiting show respect."},
+  {s:"\"Great idea,\" said with arms crossed and a sarcastic voice.",o:["They don't mean it (rude)","They mean it (polite)"],x:"Crossed arms and a sarcastic voice send the opposite message."},
+  {s:"\"Can I play too?\" asked with a soft voice and a smile.",o:["They mean it (polite)","They don't mean it (rude)"],x:"A soft voice and a smile make it a polite question."}]}]}];
+
+const EXTRA=[{id:"move",ty:"move",t:"Stand or Sit",d:"Whole-class game for the big screen: stand for one answer, sit for the other."},{id:"sheet",ty:"sheet",t:"Printable Worksheet",d:"Turn this lesson's games into a worksheet, with an answer key."}];
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem("u1g-"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("u1g-"+k,JSON.stringify(v))}catch(e){}}};
+let best=store.get("best",{}),bag=store.get("bag",[]),sotw=store.get("sotw","");
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+const canSpeak=(()=>{try{return "speechSynthesis" in window}catch(e){return false}})();
+const sayBtn=t=>canSpeak?`<button class="say" data-say="${esc(t)}">Read it to me</button>`:"";
+function copy(t,btn){try{navigator.clipboard.writeText(t).then(()=>{btn.textContent="Copied!"},()=>{btn.textContent="Copy didn't work"})}catch(e){btn.textContent="Copy didn't work"}}
+const V=()=>$("#view");
+let cur=null; // current game state
+
+/* ---------- views ---------- */
+function crumbs(l,g){
+ $("#crumbs").innerHTML=!l?"":`<button data-go="">All lessons</button>${g?`<button data-go="l${l.n}">Lesson ${l.n}: ${esc(l.t)}</button>`:""}`;
+}
+function home(){
+ crumbs();
+ V().innerHTML=`<div class="grid">${L.map((l,i)=>{const s=l.g.filter(g=>best[g.id]!==undefined).length;return `<button class="tile" data-go="l${l.n}"><span class="num" style="background:${C[i]}">${l.n}</span><h3>${esc(l.t)}</h3><p>${esc(l.q)}</p><span class="stars"><span class="chip">${s} of 3 played</span></span></button>`}).join("")}</div>`;
+}
+function lesson(l){
+ crumbs(l);
+ const i=l.n-1;
+ V().innerHTML=`<section class="card"><span class="chip">Unit 1 · Lesson ${l.n}</span><h2>${esc(l.t)}</h2><p class="lede">${esc(l.q)}</p>
+ <div class="grid" style="margin-bottom:0">${l.g.concat(EXTRA).map(g=>`<button class="tile" data-go="l${l.n}-${g.id}"><span class="num" style="background:${C[i]}">${g.ty==="quiz"||g.ty==="sort"?"?":g.ty==="move"?"!":g.ty==="sheet"?"P":"+"}</span><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p><span class="stars">${best[g.id]!==undefined?`<span class="chip">Best: ${esc(best[g.id])}</span>`:`<span class="chip">${g.ty==="quiz"||g.ty==="sort"?"Game":g.ty==="move"?"Whole class":g.ty==="sheet"?"Print":"Activity"}</span>`}</span></button>`).join("")}</div></section>`;
+}
+function head(l,g){return `<span class="chip">Lesson ${l.n} · ${esc(l.t)}</span><h2>${esc(g.t)}</h2><p class="lede">${esc(g.d)}</p>`}
+
+/* --- quiz & sort engine --- */
+function play(l,g){
+ crumbs(l,g);
+ const items=g.ty==="quiz"?shuf(g.items).map(d=>({s:d.s,o:shuf(d.o.map((t,n)=>({t,ok:n===0}))),x:d.x})):shuf(g.items).map(d=>({s:d[0],a:d[1],x:d[2]||""}));
+ cur={l,g,items,i:0,score:0,done:false};
+ step();
+}
+function step(){
+ const {l,g,items,i,score}=cur,d=items[i];cur.done=false;
+ const body=g.ty==="quiz"
+  ?`<div class="opts">${d.o.map((o,n)=>`<button class="opt" data-pick="${n}">${esc(o.t)}</button>`).join("")}</div>`
+  :`<div class="bins">${g.bins.map((b,n)=>`<button class="opt" data-pick="${n}" style="background:${b[1]}">${b[2]||""}${esc(b[0])}</button>`).join("")}</div>`;
+ const read=g.ty==="quiz"?d.s+" "+d.o.map(o=>o.t).join(". Or, "):d.s;
+ V().innerHTML=`<section class="card" aria-live="polite">${head(l,g)}
+ <div class="meta"><span>${i+1} / ${items.length}</span><span id="sc">Score: ${score}</span></div>
+ <div class="bar"><i style="width:${i/items.length*100}%"></i></div>
+ <p class="sit">${esc(d.s)}</p><div class="row" style="margin:-4px 0 14px">${sayBtn(read)}</div>${body}<div id="fb"></div></section>`;
+}
+function pick(n){
+ if(cur.done)return;cur.done=true;
+ const {g,items,i}=cur,d=items[i];
+ const ok=g.ty==="quiz"?d.o[n].ok:d.a===n;
+ if(ok)cur.score++;
+ document.querySelectorAll("[data-pick]").forEach((b,k)=>{b.disabled=true;const right=g.ty==="quiz"?d.o[k].ok:d.a===k;if(right)b.classList.add("ok");else if(k===n)b.classList.add("no")});
+ $("#sc").textContent="Score: "+cur.score;
+ const ans=g.ty==="quiz"?"":` It goes in <strong>${esc(g.bins[d.a][0])}</strong>.`;
+ $("#fb").innerHTML=`<div class="fb"><b>${ok?"Yes!":"Not quite."}</b><p>${ans} ${esc(d.x||"")}</p></div><div class="row"><button class="btn" data-act="next">${i+1<items.length?"Next":"See my score"}</button></div>`;
+ document.querySelector('[data-act="next"]').focus();
+}
+function finish(){
+ const {l,g,items,score}=cur,n=items.length;
+ const r=`${score}/${n}`;
+ const prev=best[g.id];if(prev===undefined||score>+String(prev).split("/")[0]){best[g.id]=r;store.set("best",best)}
+ const msg=score>=n-1?"Amazing! You really know this.":score>=n/2?"Nice work! Try again to beat your score.":"Good practice! Play again and you'll get even better.";
+ const gi=l.g.indexOf(g),nx=l.g[gi+1];
+ V().innerHTML=`<section class="card end">${head(l,g)}<div class="big">${r}</div><p>${msg}</p>
+ <div class="row"><button class="btn" data-go="l${l.n}-${g.id}" data-again="1">Play again</button>${nx?`<button class="btn alt" data-go="l${l.n}-${nx.id}">Next: ${esc(nx.t)}</button>`:L[l.n]?`<button class="btn alt" data-go="l${l.n+1}">Next lesson</button>`:""}</div></section>`;
+}
+
+/* --- Compliment Maker --- */
+const ST={look:["I like your ","Your ","That "],have:["Cool ","I really like your ","Your "],do:["You are really good at ","Great job ","You are awesome at "],behave:["You are so ","Thank you for ","I like how you "]};
+const EX={look:["haircut!","smile is so friendly.","color looks great on you."],have:["backpack!","new shoes.","lunchbox is awesome."],do:["drawing.","reading out loud.","soccer."],behave:["kind.","sharing with me.","helped me today."]};
+const CN={look:"The way people look",have:"The things people have",do:"The things people do",behave:"The ways people behave"};
+function maker(l,g){
+ crumbs(l,g);
+ cur={cat:"behave",st:ST.behave[0]};
+ drawMaker(l,g);
+}
+function drawMaker(l,g){
+ const c=cur.cat;
+ V().innerHTML=`<section class="card">${head(l,g)}
+ <div class="box"><h3>1. Pick a kind</h3><div class="pills">${Object.keys(CN).map(k=>`<button class="pill" data-cat="${k}" aria-pressed="${k===c}">${CN[k]}</button>`).join("")}</div></div>
+ <div class="box"><h3>2. Pick a start</h3><div class="pills">${ST[c].map(s=>`<button class="pill" data-st="${esc(s)}" aria-pressed="${s===cur.st}">${esc(s.trim())}...</button>`).join("")}</div></div>
+ <div class="box"><h3>3. Finish it</h3><div class="field"><label for="end">Who is it for? (optional)</label><input type="text" id="to" placeholder="Name" value="${esc(cur.to||"")}"></div>
+ <div class="field"><label for="end">Finish the compliment</label><input type="text" id="end" placeholder="${esc(EX[c][ST[c].indexOf(cur.st)]||"")}" value="${esc(cur.end||"")}"></div>
+ <p class="sit" id="prev"></p>
+ <div class="row"><button class="btn" data-act="addbag">Add to the Student of the Week bag</button>${sayBtn("")}</div><p class="note" id="msg"></p></div></section>`;
+ prev();
+}
+function prev(){
+ const to=($("#to")||{}).value||"",e=($("#end")||{}).value||"";
+ cur.to=to;cur.end=e;
+ const t=(to.trim()?to.trim()+", ":"")+(to.trim()?cur.st.charAt(0).toLowerCase()+cur.st.slice(1):cur.st)+(e.trim()||"___");
+ const p=$("#prev");if(p)p.textContent=t;
+ const s=document.querySelector("[data-say]");if(s)s.dataset.say=t;
+ return t;
+}
+
+/* --- Student of the Week bag --- */
+const IDEAS=["You are a great friend.","You always try your best.","Thank you for helping me.","You are a good listener.","You make me laugh.","You play fair.","You are really creative.","You have good manners."];
+function bagView(l,g){
+ crumbs(l,g);
+ V().innerHTML=`<section class="card">${head(l,g)}
+ <div class="field"><label for="sotw">Student of the Week</label><input type="text" id="sotw" placeholder="Name" value="${esc(sotw)}"></div>
+ <div class="box"><h3>Write a compliment</h3><div class="field"><label for="nc">Your compliment</label><input type="text" id="nc" placeholder="You are a great helper."></div><div class="row" style="margin-top:4px"><button class="btn" data-act="addc">Add to bag</button></div></div>
+ <div class="box"><h3>Or take one from the list</h3><div class="pills">${IDEAS.map(t=>`<button class="pill" data-idea="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>
+ <div class="box"><h3>The bag <span class="chip" id="bc">${bag.length}</span></h3><ul class="bag" id="bag"></ul>
+ <div class="row"><button class="btn alt" data-act="copybag">Copy the list</button><button class="btn ghost" data-act="clearbag">Empty the bag</button></div>
+ <p class="note">The bag is saved on this device only. Copy the list to print it or write it on note cards.</p></div></section>`;
+ drawBag();
+}
+function drawBag(){
+ const b=$("#bag");if(!b)return;
+ b.innerHTML=bag.length?bag.map((t,i)=>`<li><span>${esc(t)}</span><button data-del="${i}" aria-label="Remove">x</button></li>`).join(""):`<li class="empty" style="background:none;border-style:dashed">No compliments yet. Add the first one!</li>`;
+ $("#bc").textContent=bag.length;
+}
+function addBag(t){t=t.trim();if(!t)return false;bag.push(t);store.set("bag",bag);return true}
+
+/* --- Listen and Tap --- */
+const WORDS=["pencil","apple","crayon","book","chair","ball","glue","paper","lunch","bus","desk","clock","scissors","marker","backpack","teacher"];
+function echo(l,g){crumbs(l,g);cur={l,g,len:3,round:1,score:0};newEcho()}
+function newEcho(){
+ const {l,g}=cur;cur.seq=shuf(WORDS).slice(0,cur.len);cur.pool=shuf(shuf(WORDS.filter(w=>!cur.seq.includes(w))).slice(0,Math.max(2,8-cur.len)).concat(cur.seq));cur.got=[];cur.heard=false;
+ V().innerHTML=`<section class="card" aria-live="polite">${head(l,g)}
+ <div class="meta"><span>Round ${cur.round} · ${cur.len} words</span><span>Score: ${cur.score}</span></div>
+ <div class="flash" id="flash">Ready?</div>
+ <div class="row" style="justify-content:center;margin-top:0">${canSpeak?`<button class="btn" data-act="hear">Listen</button>`:""}<button class="btn ${canSpeak?"ghost":""}" data-act="show">${canSpeak?"Show me instead":"Show me the words"}</button></div>
+ <div class="seq" id="seq" aria-label="Your answer"></div>
+ <div class="tiles">${cur.pool.map(w=>`<button class="opt" data-w="${w}" style="text-align:center">${w}</button>`).join("")}</div>
+ <div id="fb"></div>
+ <p class="note">Listening tip: look at the speaker, stay quiet and focus on the words. Teachers can also say the words out loud and have kids tap.</p></section>`;
+}
+function hear(){cur.heard=true;speak(cur.seq.join(". ... "));$("#flash").textContent="Listen..."}
+function show(){
+ cur.heard=true;const f=$("#flash");let k=0;
+ const t=setInterval(()=>{if(!document.body.contains(f)){clearInterval(t);return}if(k<cur.seq.length){f.textContent=cur.seq[k++]}else{f.textContent="Now tap them!";clearInterval(t)}},1000);
+}
+function tapW(w,btn){
+ if(cur.got.length>=cur.seq.length||btn.disabled)return;
+ cur.got.push(w);btn.disabled=true;
+ $("#seq").innerHTML=cur.got.map(x=>`<span>${x}</span>`).join("");
+ if(cur.got.length===cur.seq.length){
+  const ok=cur.got.every((x,i)=>x===cur.seq[i]);
+  if(ok){cur.score++;cur.len=Math.min(6,cur.len+1)}
+  const r=`${cur.score}`;if(best.echo===undefined||cur.score>+best.echo){best.echo=r;store.set("best",best)}
+  $("#flash").textContent=ok?"Great listening!":"Almost!";
+  $("#fb").innerHTML=`<div class="fb"><b>${ok?"Yes!":"Not quite."}</b><p>The words were: <strong>${cur.seq.join(", ")}</strong>.${ok&&cur.len<6?" Next round has one more word!":""}</p></div><div class="row"><button class="btn" data-act="nextecho">Next round</button></div>`;
+ }
+}
+
+/* --- Discovery Page --- */
+function disc(l,g){
+ crumbs(l,g);
+ const D=store.get("disc",{pets:[],food:"",foodAll:false,book:"",car:0,bus:0});cur={D};
+ V().innerHTML=`<section class="card">${head(l,g)}
+ <div class="box"><h3>1. How many pets do the kids in your group have in all?</h3><p class="lede" style="margin:0 0 6px">Listen to each person's number, then add it.</p>
+  <div class="row" style="margin-top:0"><input type="number" id="pn" min="0" max="50" placeholder="0" style="max-width:110px"><button class="btn" data-act="addpet">Add</button><button class="btn ghost" data-act="clrpet">Start over</button></div>
+  <p class="sit" style="margin-top:12px" id="pets"></p></div>
+ <div class="box"><h3>2. A food that EVERYONE in your group likes</h3><div class="field"><label for="food">Food</label><input type="text" id="food" value="${esc(cur.D.food)}" placeholder="Pizza"></div>
+  <label style="font-weight:800;display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="fall" ${cur.D.foodAll?"checked":""} style="width:24px;height:24px"> Everyone had a chance to say yes or no</label></div>
+ <div class="box"><h3>3. A book or story EVERYONE has read or heard</h3><div class="field"><label for="book">Book or story</label><input type="text" id="book" value="${esc(cur.D.book)}" placeholder="The Three Little Pigs"></div></div>
+ <div class="box"><h3>4. How do the kids in your group get to school?</h3>
+  <div class="count"><span style="font-weight:900;min-width:9ch">Car</span><button data-cnt="car" data-d="-1" aria-label="One less car">-</button><span class="big" id="car">${cur.D.car}</span><button data-cnt="car" data-d="1" aria-label="One more car">+</button></div>
+  <div class="count" style="margin-top:8px"><span style="font-weight:900;min-width:9ch">Van or bus</span><button data-cnt="bus" data-d="-1" aria-label="One less bus">-</button><span class="big" id="bus">${cur.D.bus}</span><button data-cnt="bus" data-d="1" aria-label="One more bus">+</button></div></div>
+ <div class="row"><button class="btn alt" data-act="copydisc">Copy our Discovery Page</button><button class="btn ghost" data-act="clrdisc">Clear the page</button></div>
+ <p class="note">Your answers are saved on this device only.</p></section>`;
+ drawPets();
+}
+function drawPets(){const p=cur.D.pets,s=p.reduce((a,b)=>a+b,0);$("#pets").textContent=p.length?`${p.join(" + ")} = ${s} pets`:"No numbers yet.";}
+function saveDisc(){const D=cur.D;D.food=$("#food").value;D.book=$("#book").value;D.foodAll=$("#fall").checked;store.set("disc",D)}
+function discText(){const D=cur.D,s=D.pets.reduce((a,b)=>a+b,0);return `Our Discovery Page\n1. Total pets: ${s}\n2. A food everyone likes: ${D.food||"-"}\n3. A book everyone knows: ${D.book||"-"}\n4. Car: ${D.car}, Van or bus: ${D.bus}`}
+
+/* --- Who Goes First --- */
+const PIPS={1:[[50,50]],2:[[28,28],[72,72]],3:[[28,28],[50,50],[72,72]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]]};
+const die=n=>`<svg class="die" viewBox="0 0 100 100" aria-label="Die showing ${n}"><rect x="4" y="4" width="92" height="92" rx="18" fill="#fff" stroke="#13201f" stroke-width="5"/>${PIPS[n].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="8" fill="#13201f"/>`).join("")}</svg>`;
+function first(l,g){
+ crumbs(l,g);cur={p1:"Player 1",p2:"Player 2"};
+ V().innerHTML=`<section class="card">${head(l,g)}
+ <div class="row" style="margin-top:0"><div class="field" style="flex:1 1 160px;margin:0"><label for="p1">Player 1</label><input type="text" id="p1" placeholder="Player 1"></div><div class="field" style="flex:1 1 160px;margin:0"><label for="p2">Player 2</label><input type="text" id="p2" placeholder="Player 2"></div></div>
+ <div class="box"><h3>Flip a coin</h3><p class="lede" style="margin:0">Player 1 is heads. Player 2 is tails.</p><div class="result" id="coin"></div><div class="row" style="justify-content:center;margin-top:0"><button class="btn" data-act="coin">Flip!</button></div></div>
+ <div class="box"><h3>Roll the dice</h3><p class="lede" style="margin:0">Each player rolls. The higher number goes first.</p><div class="row" style="justify-content:center" id="dice"></div><div class="result" id="dres" style="font-size:28px"></div><div class="row" style="justify-content:center;margin-top:0"><button class="btn" data-act="dice">Roll!</button></div></div>
+ <div class="box"><h3>Rock, paper, scissors</h3><p class="lede" style="margin:0">Play against the computer for practice. Rock beats scissors, scissors beat paper, paper beats rock.</p><div class="pills" style="justify-content:center;margin-top:10px">${["Rock","Paper","Scissors"].map(x=>`<button class="pill" data-rps="${x}">${x}</button>`).join("")}</div><div class="result" id="rps" style="font-size:28px"></div></div>
+ <div class="box"><h3>Other fair ideas</h3><p style="margin:0;font-weight:700">Let the person who went last before go first. Play tic-tac-toe. And remember, your teachers are here to help!</p></div></section>`;
+}
+const nm=k=>(($("#"+k)||{}).value||"").trim()||(k==="p1"?"Player 1":"Player 2");
+function rpsPlay(me){
+ const all=["Rock","Paper","Scissors"],cpu=all[Math.floor(Math.random()*3)];
+ const win={Rock:"Scissors",Paper:"Rock",Scissors:"Paper"};
+ $("#rps").textContent=me===cpu?`Both picked ${me}. Tie! Go again.`:win[me]===cpu?`${me} beats ${cpu}. You win!`:`${cpu} beats ${me}. Computer wins!`;
+}
+
+/* --- Stand or Sit --- */
+function move(l,g){
+ crumbs(l,g);const it=[];
+ l.g.forEach(x=>{
+  if(x.ty==="sort")x.items.forEach(d=>{const a=x.bins[d[1]][0];let b,st;if(x.bins.length===2){b=x.bins[1-d[1]][0];st=d[1]===0}else{const o=x.bins.filter((_,k)=>k!==d[1]);b=o[Math.floor(Math.random()*o.length)][0];st=Math.random()<.5}it.push({s:d[0],stand:st?a:b,sit:st?b:a,ans:st?0:1,x:d[2]||""})});
+  else if(x.ty==="quiz")x.items.forEach(d=>{const w=d.o[1+Math.floor(Math.random()*(d.o.length-1))],st=Math.random()<.5;it.push({s:d.s,stand:st?d.o[0]:w,sit:st?w:d.o[0],ans:st?0:1,x:d.x})});
+ });
+ cur={l,g,items:shuf(it).slice(0,10),i:0};mstep();
+}
+function mstep(){
+ const {l,g,items,i}=cur,d=items[i];
+ V().innerHTML=`<section class="card" aria-live="polite">${head(l,g)}
+ <div class="meta"><span>${i+1} / ${items.length}</span><span>Everyone choose, then reveal!</span></div>
+ <p class="stage">${esc(d.s)}</p>
+ <div class="ss"><div class="side" id="s0" style="background:#ffd60a"><h3>Stand</h3><p>${esc(d.stand)}</p></div><div class="side" id="s1" style="background:#3dc1d3"><h3>Sit</h3><p>${esc(d.sit)}</p></div></div>
+ <div id="fb"></div>
+ <div class="row">${sayBtn(d.s+". Stand if: "+d.stand+". Sit if: "+d.sit)}<button class="btn" data-act="reveal">Reveal</button></div></section>`;
+}
+function reveal(){
+ const d=cur.items[cur.i];
+ $("#s"+d.ans).classList.add("win");$("#s"+(1-d.ans)).classList.add("dim");
+ $("#fb").innerHTML=`<div class="fb"><b>${d.ans===0?"Stand up!":"Sit down!"}</b><p>${esc(d.x)}</p></div>`;
+ const r=document.querySelector('[data-act="reveal"]');r.dataset.act=cur.i+1<cur.items.length?"mnext":"mdone";r.textContent=cur.i+1<cur.items.length?"Next":"Finish";r.focus();
+}
+function mdone(){const {l,g}=cur;best.move=best.move||"played";V().innerHTML=`<section class="card end">${head(l,g)}<div class="big">Done!</div><p>Great moving and thinking, everyone.</p><div class="row"><button class="btn" data-go="l${l.n}-move" data-again="1">Play again (new mix)</button><button class="btn alt" data-go="l${l.n}-sheet">Make the worksheet</button></div></section>`}
+
+/* --- Printable worksheet --- */
+const LET="ABCD";
+function sheet(l,g){
+ crumbs(l,g);
+ const parts=l.g.map((x,k)=>({k,t:x.t}));
+ cur={l,g,on:parts.map(()=>true),key:false,mix:l.g.map(x=>x.ty==="sort"?shuf(x.items):x.ty==="quiz"?shuf(x.items).map(d=>({s:d.s,o:shuf(d.o.map((t,j)=>({t,ok:j===0})))})):null)};
+ V().innerHTML=`<section class="card"><div class="noprint">${head(l,g)}
+ <p style="font-weight:800;margin:0">Choose the parts to include:</p>
+ <div class="opts-ws">${parts.map(p=>`<label><input type="checkbox" data-part="${p.k}" checked> ${esc(p.t)}</label>`).join("")}<label><input type="checkbox" id="keyon"> Show answer key</label></div>
+ <div class="row" style="margin:0 0 16px"><button class="btn" data-act="print">Print worksheet</button><button class="btn ghost" data-go="l${l.n}-sheet" data-again="1">Mix up the order</button></div>
+ <p class="note" id="pmsg">Tip: in the print window, choose "Save as PDF" to keep a copy. Printing works on the GitHub link; some previews block it.</p></div>
+ <div id="ws"></div></section>`;
+ drawSheet();
+}
+function drawSheet(){
+ const {l}=cur;let n=0;
+ const sec=l.g.map((x,k)=>{
+  if(!cur.on[k])return "";
+  n++;let body="";
+  if(x.ty==="sort")body=`<p>Circle the right answer.</p><ol>${cur.mix[k].map(d=>`<li>${esc(d[0])}<div class="ch">${x.bins.map((b,j)=>`<span class="${j===d[1]?"a":""}">${esc(b[0])}</span>`).join("")}</div></li>`).join("")}</ol>`;
+  else if(x.ty==="quiz")body=`<p>Fill in the circle next to the best answer.</p><ol>${cur.mix[k].map(d=>`<li>${esc(d.s)}<div class="ch">${d.o.map(o=>`<span class="${o.ok?"a":""}">${esc(o.t)}</span>`).join("")}</div></li>`).join("")}</ol>`;
+  else if(x.ty==="maker")body=`<p>Write a compliment for each kind.</p><ol>${Object.keys(CN).map(c=>`<li>${CN[c]}: ${esc(ST[c][0])}<div class="ln"></div><span class="kh">Example: ${esc(ST[c][0]+EX[c][0])}</span></li>`).join("")}</ol>`;
+  else if(x.ty==="bag")body=`<p>Write two compliments for our Student of the Week, then say how getting a compliment makes you feel.</p><ol><li>Compliment 1<div class="ln"></div></li><li>Compliment 2<div class="ln"></div></li><li>When I get a compliment I feel<div class="ln"></div></li></ol>`;
+  else if(x.ty==="echo")body=`<p>Good listeners do 3 things. Write them.</p><ol><li><div class="ln"></div><span class="kh">Look at the person who is talking.</span></li><li><div class="ln"></div><span class="kh">Be quiet while the other person is talking.</span></li><li><div class="ln"></div><span class="kh">Focus on what the person is telling you.</span></li></ol>`;
+  else if(x.ty==="disc")body=`<p>Work as a team. Listen to everyone before you write.</p><ol><li>Total number of pets in our group<div class="ln"></div></li><li>A food everyone in our group likes<div class="ln"></div></li><li>A book or story everyone has read or heard<div class="ln"></div></li><li>How many ride in a car? ____ How many ride a van or bus? ____</li></ol>`;
+  else if(x.ty==="first")body=`<p>Write or draw 2 fair ways to decide who goes first.</p><ol><li><div class="bx"></div></li><li><div class="bx"></div></li></ol><span class="kh">Examples: rock, paper, scissors; flip a coin; roll a die; the person who went last before goes first.</span>`;
+  return `<h3>Part ${LET[n-1]||n}: ${esc(x.t)}</h3>${body}`;
+ }).join("");
+ $("#ws").innerHTML=`<div class="ws${cur.key?" key":""}"><h2>Lesson ${l.n}: ${esc(l.t)}${cur.key?" (Answer key)":""}</h2><p style="margin:4px 0 0;font-weight:700">${esc(l.q)}</p><div class="nd"><span>Name:</span><span>Date:</span></div>${sec||"<p>Pick at least one part above.</p>"}</div>`;
+}
+
+/* ---------- routing ---------- */
+function route(){
+ const h=(location.hash||"").slice(1),m=h.match(/^l(\d)(?:-(\w+))?$/),l=m&&L[+m[1]-1];
+ try{speechSynthesis.cancel()}catch(e){}
+ if(!l){home();return}
+ const g=m[2]&&l.g.concat(EXTRA).find(x=>x.id===m[2]);
+ if(!g){lesson(l);window.scrollTo(0,0);return}
+ ({quiz:play,sort:play,maker,bag:bagView,echo,disc,first,move,sheet})[g.ty](l,g);
+ window.scrollTo(0,0);
+}
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.go!==undefined){const h=t.dataset.go;if(t.dataset.again&&location.hash.slice(1)===h)route();else location.hash=h;return}
+ if(t.dataset.say!==undefined){speak(t.dataset.say);return}
+ if(t.dataset.pick!==undefined){pick(+t.dataset.pick);return}
+ if(t.dataset.cat){cur.cat=t.dataset.cat;cur.st=ST[cur.cat][0];prev();drawMaker(...curLG());return}
+ if(t.dataset.st){cur.st=t.dataset.st;prev();drawMaker(...curLG());return}
+ if(t.dataset.idea){addBag(t.dataset.idea);drawBag();return}
+ if(t.dataset.del!==undefined){bag.splice(+t.dataset.del,1);store.set("bag",bag);drawBag();return}
+ if(t.dataset.w){tapW(t.dataset.w,t);return}
+ if(t.dataset.cnt){const D=cur.D,k=t.dataset.cnt;D[k]=Math.max(0,D[k]+ +t.dataset.d);$("#"+k).textContent=D[k];saveDisc();return}
+ if(t.dataset.rps){rpsPlay(t.dataset.rps);return}
+ const a=t.dataset.act;
+ if(a==="next"){cur.i++;cur.i<cur.items.length?step():finish()}
+ else if(a==="addbag"){const txt=prev();if(cur.end&&cur.end.trim()){addBag(txt);$("#msg").textContent="Added! It's in the Student of the Week bag (Lesson 3).";cur.end="";$("#end").value="";prev()}else $("#msg").textContent="Finish the compliment first."}
+ else if(a==="addc"){if(addBag($("#nc").value)){$("#nc").value="";drawBag()}}
+ else if(a==="copybag"){copy((sotw?`Compliments for ${sotw}:\n`:"")+bag.map(x=>"- "+x).join("\n"),t)}
+ else if(a==="clearbag"){if(t.dataset.sure){bag=[];store.set("bag",bag);drawBag();t.textContent="Empty the bag";delete t.dataset.sure}else{t.dataset.sure=1;t.textContent="Tap again to empty"}}
+ else if(a==="reveal")reveal();
+ else if(a==="mnext"){cur.i++;mstep()}
+ else if(a==="mdone")mdone();
+ else if(a==="print"){try{window.print()}catch(e){$("#pmsg").textContent="Printing is blocked in this preview. Open the GitHub link to print."}}
+ else if(a==="hear")hear();
+ else if(a==="show")show();
+ else if(a==="nextecho"){cur.round++;newEcho()}
+ else if(a==="addpet"){const v=parseInt($("#pn").value,10);if(v>=0){cur.D.pets.push(v);$("#pn").value="";drawPets();saveDisc()}}
+ else if(a==="clrpet"){cur.D.pets=[];drawPets();saveDisc()}
+ else if(a==="copydisc"){saveDisc();copy(discText(),t)}
+ else if(a==="clrdisc"){if(t.dataset.sure){store.set("disc",{pets:[],food:"",foodAll:false,book:"",car:0,bus:0});route()}else{t.dataset.sure=1;t.textContent="Tap again to clear"}}
+ else if(a==="coin"){const h=Math.random()<.5;$("#coin").textContent=h?`Heads! ${nm("p1")} goes first.`:`Tails! ${nm("p2")} goes first.`}
+ else if(a==="dice"){let x,y;do{x=1+Math.floor(Math.random()*6);y=1+Math.floor(Math.random()*6)}while(x===y&&Math.random()<.5);$("#dice").innerHTML=`<div style="text-align:center;font-weight:900">${die(x)}${esc(nm("p1"))}</div><div style="text-align:center;font-weight:900">${die(y)}${esc(nm("p2"))}</div>`;$("#dres").textContent=x===y?"A tie! Roll again.":`${x>y?nm("p1"):nm("p2")} goes first!`}
+});
+function curLG(){const m=location.hash.slice(1).match(/^l(\d)-(\w+)$/),l=L[+m[1]-1];return [l,l.g.concat(EXTRA).find(x=>x.id===m[2])]}
+document.addEventListener("input",e=>{
+ const id=e.target.id;
+ if(id==="to"||id==="end")prev();
+ else if(id==="sotw"){sotw=e.target.value;store.set("sotw",sotw)}
+ else if(id==="food"||id==="book")saveDisc();
+});
+document.addEventListener("change",e=>{if(e.target.id==="fall")saveDisc();else if(e.target.dataset.part!==undefined){cur.on[+e.target.dataset.part]=e.target.checked;drawSheet()}else if(e.target.id==="keyon"){cur.key=e.target.checked;drawSheet()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"){if(e.target.id==="nc")document.querySelector('[data-act="addc"]').click();if(e.target.id==="pn")document.querySelector('[data-act="addpet"]').click();if(e.target.id==="end")document.querySelector('[data-act="addbag"]').click()}});
+window.addEventListener("hashchange",route);
+route();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../../scope.js?v=sync16"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sensory Bottle · Visuals Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1626;--mute:#6b6478;--line:#e4dcef;--soft:#f6f1fb;--acc:#ffcf3f;--pur:#5b3c88}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:600 14px Nunito,system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,#fff8ec,#f3ecfb)}
+button{font:inherit;cursor:pointer;color:inherit}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;padding:14px;height:100%}
+.embed .app{padding:0;background:none}
+.stagebox{position:relative;background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:0 3px 0 var(--ink);display:flex;flex-direction:column;min-height:520px;overflow:hidden}
+.stagebox.dark{background:#14182b;color:#f1f4ff}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px}
+.bar h2{font:700 20px Fredoka,Nunito,sans-serif;margin:0 auto 0 4px}
+#cv{flex:1;width:100%;min-height:0;touch-action:none;cursor:grab;display:block}
+#cv:active{cursor:grabbing}
+.btn{border:2px solid var(--ink);background:#fff;border-radius:12px;padding:7px 12px;font-weight:900;box-shadow:0 2px 0 var(--ink)}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.y{background:var(--acc)}.btn.p{background:var(--pur);color:#fff}
+.btn.sm{padding:4px 9px;font-size:13px}
+.dark .btn{background:#2b2f55;color:#fff;border-color:#8a86b8;box-shadow:0 2px 0 #8a86b8}
+.status{padding:0 12px 10px;display:flex;gap:10px;align-items:center;justify-content:center;font-weight:900;min-height:34px}
+.status .pill{background:var(--soft);border-radius:999px;padding:4px 12px}.dark .status .pill{background:#2b2f55}
+.side{background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:0 3px 0 var(--ink);padding:12px;overflow:auto;max-height:100%}
+.side h3{font:700 16px Fredoka,Nunito,sans-serif;margin:14px 0 6px}.side h3:first-child{margin-top:0}
+.note{color:var(--mute);font-size:12.5px;margin:2px 0 6px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px}.tiles button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:8px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:900;font-size:12px;line-height:1.15;text-align:center}.tiles button:hover{border-color:#b9acd0}.tiles .te{font-size:26px;line-height:1}.tiles button[aria-pressed=true]{border-color:var(--ink);background:var(--acc)}
+.edtabs{display:flex;gap:3px;background:var(--soft);border-radius:12px;padding:4px;position:sticky;top:-12px;z-index:2;margin:-2px -2px 12px}.edtabs button{flex:1;border:none;background:none;border-radius:9px;padding:8px 2px;font-weight:900;font-size:12.5px;white-space:nowrap}.edtabs button[aria-pressed=true]{background:#fff;box-shadow:0 0 0 2px var(--ink)}
+.pickd{border:2px solid var(--ink);background:var(--soft);border-radius:14px;padding:8px 10px;margin-top:8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.opts button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px;font-weight:900;font-size:12.5px;text-align:left;line-height:1.2}
+.opts button[aria-pressed=true]{border-color:var(--ink);background:var(--acc)}
+.opts button small{display:block;font-weight:700;color:var(--mute);font-size:11px}
+.sw{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.sw button{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.sw .rb{background:conic-gradient(#ff5e5e,#ffe14d,#58c96b,#4d96ff,#9b6fd1,#ff5e5e)}
+.sw .clr{background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/10px 10px}
+.add{border:2px solid var(--line);border-radius:12px;padding:6px 8px;margin-bottom:6px}
+.add.on{border-color:var(--ink);background:var(--soft)}
+.add .top{display:flex;align-items:center;gap:8px}
+.add .e{font-size:22px;width:28px;text-align:center}.add b{flex:1}
+.step{display:flex;align-items:center;gap:4px}.step button{width:30px;height:30px;border-radius:9px;border:2px solid var(--ink);background:#fff;font-weight:900}
+.step span{min-width:30px;text-align:center;font-weight:900}
+.add .more{margin-top:6px}
+.emo{display:flex;flex-wrap:wrap;gap:3px}.emo button{border:2px solid var(--line);background:#fff;border-radius:8px;font-size:18px;padding:1px 4px}
+.emo button[aria-pressed=true]{border-color:var(--ink);background:var(--acc)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+input[type=range]{width:100%}
+input[type=text]{font:inherit;border:2px solid var(--line);border-radius:10px;padding:6px 8px;width:100%}
+.saved{display:flex;flex-wrap:wrap;gap:6px}
+.saved button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:4px 8px;font-weight:900}
+.saved .x{border:none;background:none;color:var(--mute);padding:0 2px}
+.meter{height:14px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff;margin:4px 0}.meter i{display:block;height:100%;background:linear-gradient(90deg,#5cc4f0,#4d96ff);transition:width .2s}
+.recipe{background:#fffbe6;border:2px dashed #e6c229;border-radius:12px;padding:10px;font-size:13px}
+.recipe ul{margin:4px 0 6px 18px;padding:0}
+.view .side,.view .bar .ed{display:none}.view .app{grid-template-columns:1fr}
+.embed header{display:none}
+@media(max-width:860px){.app{grid-template-columns:1fr;height:auto}.stagebox{min-height:70vh}}
+@media print{body *{visibility:hidden}.recipe,.recipe *{visibility:visible}.recipe{position:absolute;left:0;top:0;width:100%;border:none}}
+</style>
+</head>
+<body>
+<div class="app">
+ <section class="stagebox" id="stagebox">
+  <div class="bar"><h2 id="bName">🧪 Sensory bottle</h2>
+   <button class="btn y" id="shake">🫨 Shake</button><button class="btn" id="flip">🔄 Flip</button>
+   <button class="btn" id="tilt" title="Tilt your phone or tablet to move it">📱 Tilt</button>
+   <button class="btn ed" id="dark">🌙</button><button class="btn ed" id="fs">⛶ Full screen</button><button class="btn ed" id="link">🔗 Personal link</button></div>
+  <canvas id="cv" aria-label="Sensory bottle. Drag, shake or flip it."></canvas>
+  <div class="status"><span class="pill" id="st">Tap Shake, Flip, or drag the bottle.</span></div>
+ </section>
+ <aside class="side" id="side"></aside>
+</div>
+<script src="../../config.js?v=sync16"></script>
+<script src="../shared/vsset.js?v=sync16"></script>
+<script src="../shared/album.js?v=sync16" data-tdalbum="1"></script>
+<script src="../shared/themes.js?v=yt1"></script>
+<script src="../shared/sensory.js?v=lock1"></script><script src="../shared/softaudio.js?v=soft1"></script>
+<script src="../shared/lock.js?v=lock1"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),q=new URLSearchParams(location.search);
+if(q.get("embed"))document.body.classList.add("embed");
+if(q.get("view"))document.body.classList.add("view");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- what you can put in ---------- */
+const LIQ={water:{n:"Water",e:"💧",drag:2.2,g:1,d:"Fast. Things zip down.",r:"Warm water."},
+ gluewater:{n:"Water + glue",e:"🫗",drag:5.5,g:1,d:"A little slower.",r:"About 1 part clear glue to 3 parts warm water. Stir well."},
+ oil:{n:"Baby oil",e:"🧴",drag:4,g:.95,d:"Smooth and steady.",r:"Baby oil or mineral oil."},
+ glue:{n:"Clear glue",e:"🧪",drag:11,g:1,d:"Slow and dreamy.",r:"Mostly clear glue with a little warm water."},
+ syrup:{n:"Corn syrup",e:"🍯",drag:18,g:1,d:"Very slow.",r:"Light corn syrup with a splash of warm water."},
+ gel:{n:"Hair gel",e:"🫧",drag:26,g:.06,d:"Things float in place until you shake it.",r:"Clear hair gel, thinned with a little water."}};
+const ADD={
+ glitter:{n:"Fine glitter",e:"✨",dens:.12,r:[1,1.6],c:120,max:600,col:"#ffd23f",step:40,kind:"glitter"},
+ chunky:{n:"Chunky glitter",e:"💠",dens:.22,r:[2.4,3.4],c:40,max:200,col:"#4d96ff",step:10,kind:"flake"},
+ sequins:{n:"Sequins",e:"🪙",dens:.2,r:[4,5.5],c:30,max:150,col:"#ff5e9b",step:10,kind:"sequin"},
+ stars:{n:"Star confetti",e:"⭐",dens:.28,r:[5.5,7],c:14,max:60,col:"#ffd23f",step:2,kind:"star"},
+ hearts:{n:"Heart confetti",e:"💗",dens:.28,r:[5.5,7],c:12,max:60,col:"#ff5e7e",step:2,kind:"heart"},
+ pompoms:{n:"Pom poms",e:"🧶",dens:-.07,r:[9,13],c:6,max:24,col:"rainbow",step:1,kind:"pom",hit:1},
+ beads:{n:"Pony beads",e:"📿",dens:.9,r:[5.5,6.5],c:12,max:60,col:"rainbow",step:2,kind:"bead",hit:1},
+ waterbeads:{n:"Water beads",e:"🔮",dens:.04,r:[9,11],c:10,max:40,col:"#9b6fd1",step:2,kind:"wbead",hit:1},
+ marbles:{n:"Marbles",e:"🔵",dens:1.6,r:[8,9],c:3,max:12,col:"#3bb8c4",step:1,kind:"marble",hit:1},
+ foam:{n:"Foam beads",e:"⚪",dens:-.5,r:[3.5,5],c:20,max:80,col:"#ffffff",step:5,kind:"foam",hit:1},
+ oil:{n:"Oil blobs",e:"🟠",dens:-.45,r:[12,18],c:5,max:16,col:"#f4823c",step:1,kind:"oil",hit:1},
+ toys:{n:"Little toys",e:"🦆",dens:.35,r:[12,14],c:2,max:8,col:"#ffffff",step:1,kind:"emoji",hit:1,emoji:"🦆"},
+ bubble:{n:"Air bubble",e:"🫧",dens:-3,r:[10,14],c:1,max:3,col:"#ffffff",step:1,kind:"air",hit:1}};
+const TOYS=["🎅","⛄","🦌","🎁","🎄","🦆","🐟","🐠","🐢","🦖","🐞","🐝","🐸","⭐","🌸","🍓","🚜","🐔","🐷","🐮","🦋","❤️","🎈"];
+const LCOL=[["clear","Clear"],["#5cc4f0","Blue"],["#2bb3a3","Teal"],["#58c96b","Green"],["#ffe14d","Yellow"],["#ff9f43","Orange"],["#ff5e7e","Pink"],["#e2453c","Red"],["#9b6fd1","Purple"],["#1b1442","Night"]];
+const ICOL=["rainbow","#ffd23f","#c0c0c0","#ffffff","#ff5e7e","#e2453c","#ff9f43","#58c96b","#2bb3a3","#4d96ff","#9b6fd1","#1d1626"];
+const SHAPES={tall:["Tall bottle","🍾"],round:["Round","🔮"],jar:["Jar","🫙"],soda:["Soda bottle","🥤"],mason:["Mason jar","🫙"],heart:["Heart","💗"],star:["Star","⭐"],honey:["Honey jar","🍯"],tube:["Test tube","🧪"],potion:["Potion","⚗️"],globe:["Globe","🔮"]};
+const PRESETS={
+ ocean:{desc:"Slow glue, sparkles and fish",name:"Calm ocean",shape:"tall",liq:"glue",lc:"#5cc4f0",tint:.45,cap:"#4d96ff",items:{glitter:{n:200,col:"#c0c0c0"},sequins:{n:20,col:"#2bb3a3"},toys:{n:3,col:"#fff",emoji:"🐠"},bubble:{n:1}}},
+ galaxy:{desc:"Dark sky, stars and glitter",name:"Galaxy",shape:"round",liq:"glue",lc:"#1b1442",tint:.75,cap:"#9b6fd1",items:{glitter:{n:320,col:"#ffffff"},stars:{n:16,col:"#ffd23f"},chunky:{n:30,col:"#9b6fd1"}}},
+ pompom:{desc:"Bouncy pom poms in water",name:"Rainbow pom poms",shape:"jar",liq:"water",lc:"clear",tint:.2,cap:"#ff5e7e",items:{pompoms:{n:10,col:"rainbow"},beads:{n:14,col:"rainbow"}}},
+ pond:{desc:"Ducks floating in gel",name:"Farm pond",shape:"tall",liq:"gel",lc:"#58c96b",tint:.4,cap:"#a4532c",items:{toys:{n:3,col:"#fff",emoji:"🦆"},glitter:{n:120,col:"#58c96b"},foam:{n:10,col:"#ffffff"},bubble:{n:2}}},
+ lava:{desc:"Oil blobs that rise",name:"Lava lamp",shape:"soda",liq:"water",lc:"#ffe14d",tint:.35,cap:"#e2453c",items:{oil:{n:7,col:"#e2453c"},glitter:{n:60,col:"#ff9f43"}}},
+ calm:{desc:"Very slow golden sparkle",name:"Slow sparkle",shape:"tall",liq:"syrup",lc:"#9b6fd1",tint:.3,cap:"#9b6fd1",items:{glitter:{n:400,col:"#ffd23f"},hearts:{n:10,col:"#ff5e7e"}}}};
+if(window.VS&&VS.holiday&&VS.holiday())Object.assign(PRESETS,{snowglobe:{name:"Snow globe",desc:"A snowy village in a globe",shape:"globe",pours:[{l:"glue",c:"#4d96ff",a:.9,m:1}],tint:.35,cap:"#a4532c",items:{glitter:{n:260,col:"#ffffff"},toys:{n:2,col:"#fff",emoji:"⛄"},stars:{n:6,col:"#ffd23f"}}},candycane:{name:"Candy cane swirl",desc:"Red and white sparkle",shape:"tall",pours:[{l:"glue",c:"#e2453c",a:.85,m:1}],tint:.45,cap:"#ffffff",items:{glitter:{n:300,col:"#ffffff"},sequins:{n:20,col:"#e2453c"},stars:{n:8,col:"#ffffff"}}},reindeer:{name:"Reindeer night",desc:"Night sky with reindeer",shape:"round",pours:[{l:"glue",c:"#1b1442",a:.9,m:1}],tint:.75,cap:"#58c96b",items:{glitter:{n:300,col:"#ffd23f"},toys:{n:3,col:"#fff",emoji:"🦌"},stars:{n:10,col:"#ffd23f"}}}});
+let C=JSON.parse(JSON.stringify(PRESETS.ocean));C.name="My bottle";
+try{const h=location.hash.match(/c=([^&]+)/);if(h)C=Object.assign(C,JSON.parse(decodeURIComponent(escape(atob(h[1].replace(/-/g,"+").replace(/_/g,"/"))))))}catch(e){}
+try{if(!location.hash&&localStorage.getItem("vs:bottleNow"))C=Object.assign(C,JSON.parse(localStorage.getItem("vs:bottleNow")))}catch(e){}
+
+/* ---------- more shapes: drawn as outlines, with a distance map so things bump the real edges ---------- */
+const PSHAPES={
+ mason:{neck:[40,160,52,74],cap:[34,166,30,56],capStyle:"lid",shine:36,markX:168,path(c){c.moveTo(40,52);c.lineTo(40,72);c.quadraticCurveTo(22,78,22,96);c.lineTo(22,370);c.quadraticCurveTo(22,392,44,392);c.lineTo(156,392);c.quadraticCurveTo(178,392,178,370);c.lineTo(178,96);c.quadraticCurveTo(178,78,160,72);c.lineTo(160,52);c.closePath()}},
+ heart:{neck:[86,114,40,128],cap:[80,120,16,42],shine:34,markX:160,path(c){c.moveTo(86,40);c.lineTo(86,128);c.bezierCurveTo(80,110,72,100,52,100);c.bezierCurveTo(22,100,4,126,4,162);c.bezierCurveTo(4,222,58,278,88,362);c.quadraticCurveTo(100,394,112,362);c.bezierCurveTo(142,278,196,222,196,162);c.bezierCurveTo(196,126,178,100,148,100);c.bezierCurveTo(128,100,120,110,114,128);c.lineTo(114,40);c.closePath()}},
+ star:{neck:[86,114,40,200],cap:[80,120,16,42],shine:60,markX:140,path(c){const cx=100,cy=262,Ro=106,Ri=50;c.moveTo(86,40);c.lineTo(86,cy-Ri+3);for(let j=1;j<=9;j++){const a=(-90-36*j)*Math.PI/180,r=j%2?Ro:Ri;c.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}c.lineTo(114,cy-Ri+3);c.lineTo(114,40);c.closePath()}},
+ honey:{neck:[68,132,58,128],cap:[60,140,32,60],capStyle:"lid",shine:30,markX:160,path(c){const cx=100,cy=250,R=95,s=1.35,P=[0,60,120,180,240,300].map(d=>[cx+Math.cos(d*Math.PI/180)*R,cy+Math.sin(d*Math.PI/180)*R*.866/Math.sin(Math.PI/3)*s]);
+   const top=P[5][1];c.moveTo(68,58);c.lineTo(68,top);c.lineTo(P[4][0],P[4][1]);c.lineTo(P[3][0],P[3][1]);c.lineTo(P[2][0],P[2][1]);c.lineTo(P[1][0],P[1][1]);c.lineTo(P[0][0],P[0][1]);c.lineTo(P[5][0],P[5][1]);c.lineTo(132,top);c.lineTo(132,58);c.closePath()}},
+ tube:{neck:[68,132,40,60],cap:[64,136,12,46],capStyle:"cork",shine:76,markX:124,path(c){c.moveTo(68,40);c.lineTo(68,350);c.arc(100,350,32,Math.PI,0,true);c.lineTo(132,40);c.closePath()}},
+ potion:{neck:[84,116,46,214],cap:[80,120,18,50],capStyle:"cork",shine:34,markX:160,path(c){const a=Math.asin(16/90);c.moveTo(84,46);c.lineTo(84,300-90*Math.cos(a));c.arc(100,300,90,-Math.PI/2-a,-Math.PI/2+a,true);c.lineTo(116,46);c.closePath()}},
+ globe:{neck:[88,112,96,124],cap:[84,116,82,102],shine:30,markX:168,base:[30,170,296,392],path(c){const a=Math.asin(12/100);c.moveTo(88,96);c.lineTo(88,218-100*Math.cos(a));c.arc(100,218,100,-Math.PI/2-a,-Math.PI/2+a,true);c.lineTo(112,96);c.closePath()}}};
+let SDF=null;const SG=2;
+function buildSDF(){if(!G.body||G.body.t!=="p"){SDF=null;return}const w=W/SG|0,h=H/SG|0,oc=document.createElement("canvas").getContext("2d");bottlePath(oc);
+ const ins=new Uint8Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++)ins[j*w+i]=oc.isPointInPath(i*SG+1,j*SG+1)?1:0;
+ const dt=want=>{const d=new Float32Array(w*h).fill(1e6);for(let k=0;k<w*h;k++)if(ins[k]!==want)d[k]=0;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=j*w+i;if(i>0)d[k]=Math.min(d[k],d[k-1]+1);if(j>0)d[k]=Math.min(d[k],d[k-w]+1);if(i>0&&j>0)d[k]=Math.min(d[k],d[k-w-1]+1.414);if(i<w-1&&j>0)d[k]=Math.min(d[k],d[k-w+1]+1.414)}
+  for(let j=h-1;j>=0;j--)for(let i=w-1;i>=0;i--){const k=j*w+i;if(i<w-1)d[k]=Math.min(d[k],d[k+1]+1);if(j<h-1)d[k]=Math.min(d[k],d[k+w]+1);if(i<w-1&&j<h-1)d[k]=Math.min(d[k],d[k+w+1]+1.414);if(i>0&&j<h-1)d[k]=Math.min(d[k],d[k+w-1]+1.414)}return d};
+ const dIn=dt(1),dOut=dt(0),s=new Float32Array(w*h);for(let k=0;k<w*h;k++)s[k]=ins[k]?dIn[k]*SG:-dOut[k]*SG;SDF={w,h,s}}
+function sdfAt(x,y){const{w,h,s}=SDF,i=Math.max(0,Math.min(w-1,Math.round(x/SG))),j=Math.max(0,Math.min(h-1,Math.round(y/SG)));return s[j*w+i]}
+function clampSDF(p){const d=sdfAt(p.x,p.y),need=p.r+1.5;if(d>=need)return;const e=2,gx=sdfAt(p.x+e,p.y)-sdfAt(p.x-e,p.y),gy=sdfAt(p.x,p.y+e)-sdfAt(p.x,p.y-e),L=Math.hypot(gx,gy)||1,nx=gx/L,ny=gy/L,push=Math.min(need-d,40);
+ p.x+=nx*push;p.y+=ny*push;const vn=p.vx*nx+p.vy*ny;if(vn<0){p.vx-=1.4*vn*nx;p.vy-=1.4*vn*ny}}
+/* ---------- bottle shapes, in bottle units (200 wide, 400 tall) ---------- */
+const W=200,H=400;
+function geo(){const s=C.shape;if(PSHAPES[s]){const d=PSHAPES[s];return{body:{t:"p",path:d.path},neck:d.neck,cap:d.cap,capStyle:d.capStyle,shine:d.shine,markX:d.markX,base:d.base,center:[100,240]}}
+ if(s==="round")return{body:{t:"c",cx:100,cy:258,R:94},neck:[78,122,128,170],cap:[72,128,98,130],center:[100,250]};
+ if(s==="jar")return{body:{t:"r",x0:16,x1:184,y0:92,y1:392,R:26},neck:[30,170,70,96],cap:[24,176,44,72],center:[100,240]};
+ if(s==="soda")return{body:{t:"r",x0:40,x1:160,y0:100,y1:392,R:34},neck:[82,118,40,104],cap:[78,122,18,42],center:[100,240]};
+ return{body:{t:"r",x0:34,x1:166,y0:84,y1:392,R:30},neck:[74,126,40,88],cap:[70,130,14,42],center:[100,236]}}
+let G=geo();
+function clampIn(p){const b=G.body;if(b.t==="p"){if(SDF)clampSDF(p);return}let qx,qy,R;
+ if(b.t==="c"){qx=b.cx;qy=b.cy;R=b.R}else{R=b.R;qx=Math.max(b.x0+R,Math.min(b.x1-R,p.x));qy=Math.max(b.y0+R,Math.min(b.y1-R,p.y))}
+ const dx=p.x-qx,dy=p.y-qy,d=Math.hypot(dx,dy),lim=R-p.r-2;
+ if(d>lim&&d>0){const nx=dx/d,ny=dy/d;p.x=qx+nx*lim;p.y=qy+ny*lim;const vn=p.vx*nx+p.vy*ny;if(vn>0){p.vx-=1.4*vn*nx;p.vy-=1.4*vn*ny}}}
+function randIn(r){const b=G.body;if(b.t==="p"){if(!SDF)buildSDF();for(let i=0;i<80;i++){const x=10+Math.random()*180,y=G.neck[3]+Math.random()*(392-G.neck[3]);if(SDF&&sdfAt(x,y)>r+3)return[x,y]}return[100,300]}for(let i=0;i<50;i++){let x,y;if(b.t==="c"){const a=Math.random()*6.283,rr=Math.sqrt(Math.random())*(b.R-r-4);x=b.cx+Math.cos(a)*rr;y=b.cy+Math.sin(a)*rr}else{x=b.x0+r+4+Math.random()*(b.x1-b.x0-2*r-8);y=b.y0+r+4+Math.random()*(b.y1-b.y0-2*r-8)}const p={x,y,r};const ox=x,oy=y;clampIn(Object.assign(p,{vx:0,vy:0}));if(p.x===ox&&p.y===oy)return[x,y]}return G.center}
+
+/* ---------- particles ---------- */
+let P=[];
+const HUES=["#ff5e5e","#ff9f43","#ffe14d","#58c96b","#2bb3a3","#4d96ff","#9b6fd1","#ff5e9b"];
+function build(){G=geo();norm();samples();buildSDF();P=[];for(const [k,v] of Object.entries(C.items||{})){const A=ADD[k];if(!A)continue;const n=Math.min(A.max,Math.max(0,v.n|0));
+  for(let i=0;i<n;i++){const r=A.r[0]+Math.random()*(A.r[1]-A.r[0]);const [x,y]=randIn(r);const col=(v.col||A.col)==="rainbow"?HUES[(Math.random()*HUES.length)|0]:(v.col||A.col);
+   P.push({k,A,x,y,vx:0,vy:0,r,col,a:Math.random()*6.28,va:(Math.random()-.5)*4,ph:Math.random()*6.28,emoji:v.emoji||A.emoji,dens:A.dens*(.85+Math.random()*.3)})}}
+ P.sort((a,b)=>(a.A.hit?1:0)-(b.A.hit?1:0));save()}
+function save(){try{localStorage.setItem("vs:bottleNow",JSON.stringify(C))}catch(e){}}
+/* ---------- the liquid: pours you add, in layers, that mix when shaken ---------- */
+const MISC=l=>l!=="oil"&&l!=="dye";
+function norm(){if(!Array.isArray(C.pours)){C.pours=C.liq?[{l:C.liq,c:C.lc||"clear",a:.92,m:1}]:[]}delete C.liq;delete C.lc}
+let SAMP=[];
+function samples(){const oc=document.createElement("canvas").getContext("2d");bottlePath(oc);const pts=[];for(let y=G.neck[2]+3;y<400;y+=4)for(let x=2;x<200;x+=4)if(oc.isPointInPath(x,y))pts.push([x,y]);SAMP=pts}
+function vols(){let w=0,o=0;for(const p of C.pours||[]){if(p.l==="oil")o+=p.a;else if(MISC(p.l))w+=p.a}return{w,o}}
+const rgb=h=>{const n=parseInt((h||"#ffffff").slice(1),16);return[n>>16,n>>8&255,n&255]},hex=a=>"#"+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,"0")).join("");
+/* the mixed color and how strong it shows, for water-based pours or for oil */
+function blend(oil){let cw=0,acc=[0,0,0],vol=0;for(const p of C.pours||[]){const ok=oil?p.l==="oil":(MISC(p.l)||p.l==="dye");if(!ok)continue;if(p.l!=="dye")vol+=p.a;if(p.c&&p.c!=="clear"){const w=p.l==="dye"?(p.w||.06):p.a;cw+=w;const c=rgb(p.c);acc=acc.map((v,i)=>v+c[i]*w)}}
+ const col=cw?hex(acc.map(v=>v/cw)):(oil?"#ffe9a8":"#dff3ff");const k=C.tint??.5;const str=cw?Math.min(.9,.15+.8*k*Math.min(1,cw/Math.max(vol,.04)*1.2)):(oil?.35:.22);return{col,str}}
+function mixParams(){let a=0,d=0,g=0;for(const p of C.pours||[])if(MISC(p.l)){const L=LIQ[p.l]||LIQ.water;a+=p.a;d+=p.a*L.drag;g+=p.a*L.g}return a?{drag:d/a,g:g/a}:{drag:LIQ.water.drag,g:1}}
+let thrW=1e9,thrO=1e9,bands=[],YS=[];
+function levels(){const s=Math.sin(ang),c=Math.cos(ang);YS=SAMP.map(([x,y])=>s*(x-100)+c*(y-205)).sort((a,b)=>b-a);const N=YS.length,at=f=>f<=0?1e9:YS[Math.min(N-1,Math.floor(f*N))];
+ const v=vols();thrW=at(v.w);thrO=at(v.w+v.o);bands=[];let cum=0;for(const p of C.pours||[])if(MISC(p.l)&&p.a>0){const lo=at(cum);cum+=p.a;bands.push({p,lo,hi:at(cum)})}}
+const yw=p=>Math.sin(ang)*(p.x-100)+Math.cos(ang)*(p.y-205);
+let pouring=null,capOffUntil=0,dumping=0,dumpAll=false,cup={l:"water",c:"#5cc4f0"},picked=false;
+/* the picked bottle: you drag it, and turn its ↻ knob to tip it. Tip more = faster pour */
+let PB={x:W+58,y:H-92,a:0},pbGrab=null,pourHit=false,bFull=false;const pbRest=()=>{PB={x:W+58,y:H-92,a:0};pbGrab=null};
+/* the ↻ handle sits on the cup's side, like a pitcher handle */
+const KX=44,KY=-8,KA=Math.atan2(KX,-KY);
+const pbFlow=()=>Math.max(0,Math.min(1,(Math.abs(PB.a)-.85)/1.25));
+function pbOverNeck(Q){const nx=(G.neck[0]+G.neck[1])/2,hw=Math.max(16,(G.neck[1]-G.neck[0])/2+8);return Math.abs(Q.mx-nx)<hw&&Q.my<G.neck[2]+10}
+function capacityLeft(){const v=vols();return Math.max(0,1-(v.w+v.o))}
+function pourStep(dt){const f=picked&&showPB()?pbFlow():0;if(!f){if(pouring){pouring=null;pourHit=false;bFull=false;save();side()}return}
+ if(!pouring){pouring={acc:0};angT=Math.round(angT/(2*Math.PI))*2*Math.PI}
+ capOffUntil=performance.now()+1200;pourHit=pbOverNeck(pbPose());
+ /* let go while missing the bottle: the cup stands itself back up so it stops spilling */
+ if(!pourHit){if(!pbGrab)PB.a*=Math.exp(-5*dt);return}
+ if(cup.l==="dye"){pouring.acc+=dt*(.4+f);if(pouring.acc>.5){pouring.acc=0;C.pours.push({l:"dye",c:cup.c,a:0,w:.05,m:0,born:performance.now()})}return}
+ const add=Math.min(capacityLeft(),.24*f*dt);bFull=add<=0;if(bFull)return;
+ const last=C.pours[C.pours.length-1];if(last&&last.l===cup.l&&last.c===cup.c&&last.m<.5)last.a+=add;else C.pours.push({l:cup.l,c:cup.c,a:add,m:0});
+ for(const p of P){if(yw(p)>thrW-30){p.vx+=(Math.random()-.5)*120*dt*6;p.vy+=(Math.random()-.5)*120*dt*6}}}
+
+
+/* ---------- motion ---------- */
+let ang=0,angT=0,tiltA=0,offX=0,offY=0,vOffX=0,vOffY=0,lastShake=0,useTilt=false;
+function step(dt){const MP=mixParams(),Lo=LIQ.oil;
+ if(dumping){dumping-=dt;angT=Math.round(angT/(2*Math.PI))*2*Math.PI+2.3;capOffUntil=performance.now()+1500;
+  for(const p of C.pours)p.a*=Math.exp(-2.4*dt);if(dumpAll){for(let i=P.length-1;i>=0;i--)if(Math.random()<dt*2.2)P.splice(i,1)}
+  if(dumping<=0){dumping=0;C.pours=[];if(dumpAll){C.items={};P=[]}angT=Math.round(angT/(2*Math.PI))*2*Math.PI;save();side()}}
+ pourStep(dt);
+ ang+=(angT+tiltA-ang)*Math.min(1,dt*5);levels();
+ const sa=Math.sin(ang),ca=Math.cos(ang);
+ let motion=0;
+ for(const p of P){const y=yw(p),inW=y>=thrW,inO=!inW&&y>=thrO,inAir=!inW&&!inO;
+  let g,b,drag;if(inW){g=MP.g;b=p.dens;drag=MP.drag}else if(inO){g=Lo.g;b=p.k==="oil"?0:p.dens+.2;drag=Lo.drag}else{g=1;b=p.k==="air"?0:1;drag=p.k==="air"?8:.7}
+  p.vx+=sa*600*g*b*dt;p.vy+=ca*600*g*b*dt;
+  if(!inAir&&(p.k==="glitter"||p.k==="chunky")){p.vx+=(Math.random()-.5)*40*dt;p.vy+=(Math.random()-.5)*40*dt}
+  const dr=Math.exp(-drag*dt);p.vx*=dr;p.vy*=dr;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.va*dt*(.3+Math.min(3,Math.hypot(p.vx,p.vy)/30));clampIn(p);motion+=Math.hypot(p.vx,p.vy)}
+ const B=P.filter(p=>p.A.hit);for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),m=a.r+b.r-(a.k==="oil"&&b.k==="oil"?a.r*.8:0);
+  if(d<m&&d>0){const o=(m-d)/2,nx=dx/d,ny=dy/d;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o;const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){a.vx+=rv*nx*.5;a.vy+=rv*ny*.5;b.vx-=rv*nx*.5;b.vy-=rv*ny*.5}}}
+ /* colors blend: slowly on their own, fast when you shake, flip or slosh it */
+ const stir=.04+Math.min(2,(Math.abs(vOffX)+Math.abs(vOffY))/250+Math.abs(angT+tiltA-ang)*2+(P.length?motion/P.length/150:0)+(pouring?.35:0));
+ let merged=false;for(const p of C.pours){p.m=Math.min(1,(p.m||0)+stir*dt*(p.l==="dye"?1.4:1));}
+ /* fully mixed pours of the same kind join into one */
+ for(let i=C.pours.length-1;i>0;i--){const a=C.pours[i-1],b=C.pours[i];if(a.m>=1&&b.m>=1&&MISC(a.l)===MISC(b.l)&&a.l!=="dye"&&b.l!=="dye"&&a.l===b.l&&a.c===b.c){a.a+=b.a;C.pours.splice(i,1);merged=true}}
+ vOffX+=(-offX*90-vOffX*10)*dt;vOffY+=(-offY*90-vOffY*10)*dt;offX+=vOffX*dt;offY+=vOffY*dt;
+ status()}
+function jolt(sx,sy){for(const p of P){p.vx+=sx*(.6+Math.random()*.8)*(1/(1+p.A.dens*.4));p.vy+=sy*(.6+Math.random()*.8)}}
+function shake(){lastShake=performance.now();for(const p of P){p.vx+=(Math.random()-.5)*900;p.vy+=(Math.random()-.5)*900}vOffX+=300;}
+let stT=0;function status(){const now=performance.now();if(now-stT<300)return;stT=now;const V=vols(),full=Math.round((V.w+V.o)*100);$('#fillPct')&&($('#fillPct').textContent=full+'% full',$('#fillBar').style.width=full+'%');if(pouring){$('#st').textContent=!pourHit?'Oops, missing the bottle! Move the cup over the top.':bFull?'The bottle is full! Tip the cup back up.':cup.l==='dye'?'Adding drops of color…':`Pouring… ${full}% full (tip more to pour faster)`;return}if(dumping){$('#st').textContent='Dumping it out…';return}if(!V.w&&!V.o){$('#st').textContent=P.length?'No liquid yet. Pour some in →':'Empty bottle. Pour in a liquid and drop in add-ins →';return}if(!P.length){$('#st').textContent='Now drop in some add-ins →';return}
+ const mov=P.filter(p=>p.k!=="air");const sp=mov.length?mov.reduce((s,p)=>s+Math.hypot(p.vx,p.vy),0)/mov.length:0;
+ const L={g:mixParams().g},secs=lastShake?((now-lastShake)/1000):0;
+ $("#st").textContent=!P.length?"Add something to the bottle →":L.g<.2&&sp<4?"Floating in place. Shake it to stir it up.":sp>6?`Settling… ${lastShake?Math.round(secs)+"s":""}`:lastShake?`Settled ✓ (took about ${Math.round(secs)} seconds)`:"All settled. Shake, flip or drag it."}
+
+/* ---------- drawing ---------- */
+const cv=$("#cv"),cx=cv.getContext("2d");let SC=1,OX=0,OY=0;
+function fit(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.max(10,r.width*d);cv.height=Math.max(10,r.height*d);const rows=Math.max(1,Math.floor((r.height-16)/76)),sw=(Math.ceil(SHELF.length/rows)*64+14)*d;SC=Math.min((cv.width-sw)/(W+150),cv.height/(H+70));OX=sw+(cv.width-sw-(W+100)*SC)/2;OY=(cv.height-H*SC)/2+26*SC}
+function bottlePath(c){const b=G.body,n=G.neck;c.beginPath();if(b.t==="p"){b.path(c);return}
+ if(b.t==="c"){const a=Math.asin((n[1]-n[0])/2/b.R);c.moveTo(n[0],n[2]);c.lineTo(n[0],b.cy-b.R*Math.cos(a));c.arc(b.cx,b.cy,b.R,-Math.PI/2-a,-Math.PI/2+a,true);c.lineTo(n[1],n[2]);c.closePath();return}
+ const R=b.R,sh=Math.min(36,b.y0-n[3]+30);c.moveTo(n[0],n[2]);c.lineTo(n[0],n[3]);c.quadraticCurveTo(n[0],b.y0,b.x0+R,b.y0);c.quadraticCurveTo(b.x0,b.y0,b.x0,b.y0+R);c.lineTo(b.x0,b.y1-R);c.quadraticCurveTo(b.x0,b.y1,b.x0+R,b.y1);c.lineTo(b.x1-R,b.y1);c.quadraticCurveTo(b.x1,b.y1,b.x1,b.y1-R);c.lineTo(b.x1,b.y0+R);c.quadraticCurveTo(b.x1,b.y0,b.x1-R,b.y0);c.quadraticCurveTo(n[1],b.y0,n[1],n[3]);c.lineTo(n[1],n[2]);c.closePath()}
+function star(c,r){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}c.closePath()}
+function heart(c,r){c.beginPath();c.moveTo(0,r*.9);c.bezierCurveTo(-r*1.4,-r*.1,-r*.6,-r*1.2,0,-r*.35);c.bezierCurveTo(r*.6,-r*1.2,r*1.4,-r*.1,0,r*.9);c.closePath()}
+function drawP(c,p,t){c.save();c.translate(p.x,p.y);const k=p.A.kind;
+ if(k==="glitter"){const s=.4+.6*Math.abs(Math.sin(p.a*3+t*2+p.ph));c.rotate(p.a);c.globalAlpha=.55+.45*s;c.fillStyle=s>.92?"#fff":p.col;c.fillRect(-p.r,-p.r*.6,p.r*2,p.r*1.2)}
+ else if(k==="flake"){c.rotate(p.a);const s=Math.abs(Math.cos(p.a*2+t+p.ph));c.fillStyle=p.col;c.globalAlpha=.85;c.beginPath();c.moveTo(-p.r,0);c.lineTo(0,-p.r);c.lineTo(p.r,0);c.lineTo(0,p.r);c.fill();if(s>.85){c.fillStyle="#fff";c.globalAlpha=s;c.fillRect(-1,-1,2,2)}}
+ else if(k==="sequin"){c.rotate(p.a);c.scale(Math.max(.15,Math.abs(Math.cos(p.a*1.5+p.ph))),1);c.fillStyle=p.col;c.beginPath();c.arc(0,0,p.r,0,7);c.fill();c.fillStyle="rgba(255,255,255,.55)";c.beginPath();c.arc(-p.r*.3,-p.r*.3,p.r*.35,0,7);c.fill()}
+ else if(k==="star"){c.rotate(p.a);c.fillStyle=p.col;star(c,p.r);c.fill();c.strokeStyle="rgba(255,255,255,.6)";c.lineWidth=1;c.stroke()}
+ else if(k==="heart"){c.rotate(Math.sin(p.a)*.6);c.fillStyle=p.col;heart(c,p.r);c.fill()}
+ else if(k==="pom"){const g=c.createRadialGradient(-p.r*.3,-p.r*.3,1,0,0,p.r);g.addColorStop(0,"#fff");g.addColorStop(.35,p.col);g.addColorStop(1,p.col);c.fillStyle=g;c.beginPath();c.arc(0,0,p.r,0,7);c.fill();c.rotate(p.a);c.fillStyle=p.col;for(let i=0;i<14;i++){const a=i/14*6.28;c.beginPath();c.arc(Math.cos(a)*p.r,Math.sin(a)*p.r,2.2,0,7);c.fill()}}
+ else if(k==="bead"){c.fillStyle=p.col;c.beginPath();c.arc(0,0,p.r,0,7);c.fill();c.fillStyle="rgba(0,0,0,.25)";c.beginPath();c.arc(0,0,p.r*.35,0,7);c.fill();c.fillStyle="rgba(255,255,255,.6)";c.beginPath();c.arc(-p.r*.45,-p.r*.45,p.r*.25,0,7);c.fill()}
+ else if(k==="wbead"){c.globalAlpha=.55;c.fillStyle=p.col;c.beginPath();c.arc(0,0,p.r,0,7);c.fill();c.globalAlpha=.9;c.strokeStyle="rgba(255,255,255,.8)";c.lineWidth=1.5;c.beginPath();c.arc(0,0,p.r-1,3.6,4.8);c.stroke()}
+ else if(k==="marble"){const g=c.createRadialGradient(-p.r*.4,-p.r*.4,1,0,0,p.r);g.addColorStop(0,"#fff");g.addColorStop(.5,"rgba(220,240,255,.7)");g.addColorStop(1,"rgba(150,190,220,.8)");c.fillStyle=g;c.beginPath();c.arc(0,0,p.r,0,7);c.fill();c.rotate(p.a);c.strokeStyle=p.col;c.lineWidth=3;c.beginPath();c.arc(0,0,p.r*.5,0,3.5);c.stroke()}
+ else if(k==="foam"){c.fillStyle=p.col;c.beginPath();c.arc(0,0,p.r,0,7);c.fill();c.strokeStyle="rgba(0,0,0,.12)";c.stroke()}
+ else if(k==="oil"){c.globalAlpha=.85;const g=c.createRadialGradient(-p.r*.3,-p.r*.3,1,0,0,p.r*1.1);g.addColorStop(0,"#fff6");g.addColorStop(.3,p.col);g.addColorStop(1,p.col);c.fillStyle=g;c.beginPath();c.ellipse(0,0,p.r*(1+.08*Math.sin(t*2+p.ph)),p.r*(1-.08*Math.sin(t*2+p.ph)),0,0,7);c.fill()}
+ else if(k==="emoji"){c.rotate(Math.sin(p.a)*.5);if(window.VSThemes&&VSThemes.isPic(p.emoji)){VSThemes.draw(c,p.emoji,p.r*2.2);c.restore();return}c.font=`${p.r*2}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;c.textAlign="center";c.textBaseline="middle";c.fillText(p.emoji||"🦆",0,0)}
+ else if(k==="air"){c.strokeStyle="rgba(255,255,255,.95)";c.lineWidth=2;c.fillStyle="rgba(255,255,255,.25)";c.beginPath();c.ellipse(0,0,p.r*1.1,p.r*.9,0,0,7);c.fill();c.stroke();c.fillStyle="#fff";c.beginPath();c.arc(-p.r*.4,-p.r*.3,2.5,0,7);c.fill()}
+ c.restore()}
+function draw(t){const c=cx,d=window.devicePixelRatio||1;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
+ c.setTransform(SC,0,0,SC,OX+offX*SC,OY+offY*SC);c.fillStyle="rgba(0,0,0,.08)";c.beginPath();c.ellipse(100,H+4,80*Math.abs(Math.cos(ang)),8,0,0,7);c.fill();
+ const mx=100,my=205;c.translate(mx,my);c.rotate(ang);c.translate(-mx,-my);
+ /* liquid: drawn level with the ground, wherever gravity puts it */
+ c.save();bottlePath(c);c.clip();c.fillStyle="#fff";c.fillRect(-60,-60,W+120,H+120);
+ const surf=Math.max(-12,Math.min(12,-vOffX*.03)),fillBand=(lo,hi,col,al)=>{if(hi>=1e8)return;c.save();c.translate(mx,my);c.rotate(-ang);c.translate(-mx,-my);
+   c.globalAlpha=al;c.fillStyle=col;c.beginPath();c.moveTo(-300,my+hi+surf);c.quadraticCurveTo(mx,my+hi+Math.sin(t*3)*2*(pouring?1:Math.min(1,Math.abs(vOffX)/80)),500,my+hi-surf);c.lineTo(500,my+(lo>=1e8?900:lo)-surf);c.lineTo(-300,my+(lo>=1e8?900:lo)+surf);c.closePath();c.fill();c.restore()};
+ const BW=blend(false),BO=blend(true);
+ if(thrW<1e8){for(const b of bands){const own=b.p.c==="clear"?"#dff3ff":b.p.c,m=b.p.m||0,cA=rgb(own),cB=rgb(BW.col),col=hex(cA.map((v,i)=>v+(cB[i]-v)*m));const al=b.p.c==="clear"?(.22+(BW.str-.22)*m):(BW.str*(m)+.55*(1-m));fillBand(b.lo>=1e8?1e8-1:b.lo,b.hi,col,al)}
+  /* food coloring that hasn't mixed in yet: a cloud near the top */
+  for(const p of C.pours)if(p.l==="dye"&&p.m<1){c.save();c.translate(mx,my);c.rotate(-ang);c.translate(-mx,-my);const yy=my+thrW+18+(1-p.m)*10+((p.born||0)%40);const g=c.createRadialGradient(mx+((p.born||0)%60)-30,yy,2,mx,yy,30+60*p.m);g.addColorStop(0,p.c);g.addColorStop(1,p.c+"00");c.globalAlpha=(1-p.m)*.8;c.fillStyle=g;c.fillRect(-50,yy-120,320,240);c.restore()}}
+ if(thrO<1e8)fillBand(thrW>=1e8?1e8-1:thrW,thrO,BO.col,BO.str+.1);
+ /* measuring marks */
+ c.save();c.globalAlpha=.35;c.strokeStyle="#1d1626";c.lineWidth=1.2;c.font="9px Nunito,sans-serif";c.fillStyle="#1d1626";const xm=G.body.t==="p"?G.markX:G.body.t==="c"?150:G.body.x1-10;
+ if(YS.length&&Math.abs(Math.sin(ang))<.2&&Math.cos(ang)>0){[.25,.5,.75].forEach(f=>{const yy=205+YS[Math.floor(f*YS.length)];c.beginPath();c.moveTo(xm-10,yy);c.lineTo(xm,yy);c.stroke();c.fillText(f===.5?"½":f===.25?"¼":"¾",xm-22,yy+3)})}c.restore();
+ for(const p of P)drawP(c,p,t);
+ /* glass shine */
+ c.fillStyle="rgba(255,255,255,.35)";const shx=G.body.t==="p"?G.shine:G.body.t==="c"?40:G.body.x0+10;c.fillRect(shx,0,10,H);c.fillStyle="rgba(255,255,255,.18)";c.fillRect(shx+14,0,5,H);c.restore();
+ bottlePath(c);c.lineWidth=4;c.strokeStyle="rgba(60,70,90,.55)";c.stroke();
+ if(G.base){const b=G.base;c.fillStyle="#a4532c";c.beginPath();c.moveTo(b[0]+22,b[2]);c.lineTo(b[1]-22,b[2]);c.lineTo(b[1],b[3]);c.lineTo(b[0],b[3]);c.closePath();c.fill();c.fillStyle="rgba(255,255,255,.18)";c.fillRect(b[0]+30,b[2]+10,b[1]-b[0]-60,6);c.strokeStyle="rgba(0,0,0,.25)";c.lineWidth=2;c.stroke()}
+ /* cap (off while pouring) */
+ const capOn=performance.now()>capOffUntil;const cp=G.cap;if(!capOn){c.save();c.translate(78,-12);c.rotate(.5)}const rr=(x,y,w,h,r)=>{c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)};
+ if(G.capStyle==="cork"){c.fillStyle="#c08a55";rr(cp[0]+4,cp[2],cp[1]-cp[0]-8,cp[3]-cp[2],[10,10,4,4]);c.fill();c.strokeStyle="rgba(80,40,10,.4)";c.lineWidth=2;c.stroke();c.fillStyle="rgba(80,40,10,.25)";for(let i=0;i<8;i++){c.beginPath();c.arc(cp[0]+10+((i*37)%(cp[1]-cp[0]-20)),cp[2]+6+((i*23)%(cp[3]-cp[2]-10)),1.6,0,7);c.fill()}}
+ else if(G.capStyle==="lid"){c.fillStyle="#c9ccd6";rr(cp[0],cp[2]+10,cp[1]-cp[0],cp[3]-cp[2]-10,4);c.fill();c.strokeStyle="rgba(0,0,0,.25)";c.lineWidth=2;c.stroke();for(let y=cp[2]+14;y<cp[3]-2;y+=5){c.strokeStyle="rgba(0,0,0,.15)";c.beginPath();c.moveTo(cp[0]+2,y);c.lineTo(cp[1]-2,y);c.stroke()}c.fillStyle=C.cap||"#ffd23f";rr(cp[0]-3,cp[2],cp[1]-cp[0]+6,12,5);c.fill();c.strokeStyle="rgba(0,0,0,.25)";c.stroke()}
+ else{c.fillStyle=C.cap||"#4d96ff";rr(cp[0],cp[2],cp[1]-cp[0],cp[3]-cp[2],6);c.fill();c.strokeStyle="rgba(0,0,0,.25)";c.lineWidth=2;c.stroke()}
+ if(!G.capStyle)for(let x=cp[0]+6;x<cp[1]-3;x+=7){c.beginPath();c.moveTo(x,cp[2]+4);c.lineTo(x,cp[3]-4);c.strokeStyle="rgba(0,0,0,.18)";c.stroke()}if(!capOn)c.restore();
+ /* the picked bottle: stands beside the big bottle, hold it to tip it in */
+ if(picked&&showPB()){c.setTransform(SC,0,0,SC,OX+offX*SC,OY+offY*SC);const Q=pbPose(),col=cup.c==="clear"?"#bfe6ff":cup.c,dye=cup.l==="dye";
+  if(pouring){const f=pbFlow(),nx=(G.neck[0]+G.neck[1])/2,ny=G.neck[2],y2=pourHit?Math.max(ny+6,205+Math.min(thrW,thrO,1e3)):H+40;c.strokeStyle=col;c.lineWidth=dye?3:2+6*f;c.lineCap="round";c.globalAlpha=.85;c.setLineDash(dye?[3,12]:[]);c.lineDashOffset=-t*80;c.beginPath();c.moveTo(Q.mx,Q.my);c.quadraticCurveTo(Q.mx,Q.my+25,pourHit?nx:Q.mx+6,y2);c.stroke();c.setLineDash([]);c.globalAlpha=1;if(!pourHit&&!dye){c.fillStyle=col;c.globalAlpha=.5;c.beginPath();c.ellipse(Q.mx+6,H+40,18+10*f,5,0,0,7);c.fill();c.globalAlpha=1}}
+  c.save();c.translate(Q.x,Q.y);c.rotate(Q.a);const rr=(x,y,w,h,r)=>{c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)};
+  const body=()=>{if(dye){rr(-15,-22,30,62,9)}else{c.beginPath();c.moveTo(-9,-55);c.lineTo(-9,-42);c.quadraticCurveTo(-24,-38,-24,-24);c.lineTo(-24,32);c.quadraticCurveTo(-24,40,-16,40);c.lineTo(16,40);c.quadraticCurveTo(24,40,24,32);c.lineTo(24,-24);c.quadraticCurveTo(24,-38,9,-42);c.lineTo(9,-55);c.closePath()}};
+  if(dye){c.fillStyle="#fff";c.strokeStyle="#666";c.lineWidth=2.5;c.beginPath();c.moveTo(-7,-22);c.lineTo(0,-52);c.lineTo(7,-22);c.closePath();c.fill();c.stroke()}
+  body();c.fillStyle="rgba(255,255,255,.92)";c.fill();c.save();body();c.clip();c.rotate(-Q.a);c.fillStyle=col;c.globalAlpha=.8;c.fillRect(-120,dye?-30:-6+10*Q.k,240,240);c.restore();
+  c.save();body();c.clip();c.fillStyle="rgba(255,255,255,.45)";c.fillRect(-18,-40,6,78);c.restore();
+  body();c.strokeStyle="#7d8b99";c.lineWidth=3;c.stroke();
+  /* tip knob: turn it to pour */
+  c.strokeStyle="#7d8b99";c.lineWidth=4;c.beginPath();c.moveTo(dye?15:24,-8);c.lineTo(KX-10,KY);c.stroke();c.beginPath();c.arc(KX,KY,14,0,7);c.fillStyle=pbGrab&&pbGrab.knob?"#ffb703":"#ffd23f";c.fill();c.strokeStyle="#1d1626";c.lineWidth=2;c.stroke();c.save();c.translate(KX,KY);c.rotate(-Q.a);c.fillStyle="#1d1626";c.font="900 15px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("↻",0,1);c.textBaseline="alphabetic";c.restore();
+  if(!dye){c.fillStyle="#fff";rr(-17,-2,34,22,6);c.fill();c.strokeStyle="rgba(0,0,0,.2)";c.lineWidth=1.5;c.stroke();c.font="15px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillStyle="#1d1626";c.fillText((LIQ[cup.l]||{}).e||"",0,10);c.textBaseline="alphabetic"}
+  c.restore();
+  if(!pouring){c.font="900 13px Nunito,sans-serif";c.textAlign="center";c.fillStyle="#1d1626";c.globalAlpha=.55+.45*Math.abs(Math.sin(t*2.4));c.fillText(pbGrab?"Turn ↻":"Drag me over,",Q.x,Q.y+60);c.fillText(pbGrab?"to tip":"turn ↻ to pour",Q.x,Q.y+76);c.globalAlpha=1}
+  if(Q.k<.05&&!pbGrab){c.fillStyle="#1d1626";c.font="800 11px Nunito,sans-serif";c.textAlign="center";c.fillText(SNAME[cup.l]||"",Q.x,Q.y-64)}}}
+const SNAME={water:"Water",gluewater:"Glue mix",oil:"Baby oil",glue:"Glue",syrup:"Syrup",gel:"Hair gel",dye:"Color"};
+function showPB(){const b=document.body.classList;return !b.contains("scr-pick")&&!b.contains("scr-play")&&!b.contains("view")}
+/* where the picked bottle is: resting beside the big one, or lifted and tipped over its neck */
+function pbPose(){const a=PB.a;return{x:PB.x,y:PB.y,a,k:Math.min(1,Math.abs(a)/1.6),mx:PB.x+55*Math.sin(a),my:PB.y-55*Math.cos(a)}}
+function pbLocal(e){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;return{x:((e.clientX-r.left)*d-OX-offX*SC)/SC,y:((e.clientY-r.top)*d-OY-offY*SC)/SC}}
+/* "knob" = the ↻ on top (turn to tip), "body" = the cup (drag to move), or false */
+function hitPB(e){if(!picked||!showPB())return false;const p=pbLocal(e),Q=pbPose(),dx=p.x-Q.x,dy=p.y-Q.y,ca=Math.cos(-Q.a),sa=Math.sin(-Q.a),lx=dx*ca-dy*sa,ly=dx*sa+dy*ca;if(Math.hypot(lx-KX,ly-KY)<26)return "knob";return lx>-36&&lx<36&&ly>-66&&ly<82?"body":false}
+function pbMove(e){const p=pbLocal(e);if(pbGrab.knob){let a=Math.atan2(p.x-PB.x,-(p.y-PB.y))-KA;a=Math.atan2(Math.sin(a),Math.cos(a));PB.a=Math.max(-2.5,Math.min(2.5,a))}else{PB.x=Math.max(-70,Math.min(W+140,p.x-pbGrab.dx));PB.y=Math.max(-40,Math.min(H-40,p.y-pbGrab.dy))}}
+let last=performance.now();function loop(now){requestAnimationFrame(loop);try{const dt=Math.min(.033,(now-last)/1000);last=now;step(dt/2);step(dt/2);draw(now/1000);drawShelf(now/1000);}catch(err){console.warn(err)}}
+
+/* ---------- the cup shelf: hold a cup to pour it in ---------- */
+const CUPC={water:"clear",gluewater:"clear",oil:"#ffe14d",glue:"clear",syrup:"#ff9f43",gel:"#58c96b",dye:"#4d96ff"};
+const SHELF=[...Object.keys(LIQ),"dye"];
+function shelfRects(){const r=cv.getBoundingClientRect(),cw=58,ch=70,g=6,n=SHELF.length,rows=Math.max(1,Math.floor((r.height-16)/(ch+g))),cols=Math.ceil(n/rows);
+ return SHELF.map((l,i)=>({l,x:10+Math.floor(i/rows)*(cw+g),y:10+(i%rows)*(ch+g),w:cw,h:ch}))}
+function hitShelf(e){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;for(const s of shelfRects()){if(x>=s.x&&x<=s.x+s.w&&y>=s.y&&y<=s.y+s.h)return Object.assign({dot:y>s.y+s.h-18&&x>s.x+s.w-22},s)}return null}
+function drawShelf(t){if(document.body.classList.contains("scr-pick"))return;const c=cx,d=window.devicePixelRatio||1;c.setTransform(d,0,0,d,0,0);
+ for(const s of shelfRects()){const on=picked&&cup.l===s.l,col=CUPC[s.l]==="clear"?"#d6efff":CUPC[s.l];
+  c.globalAlpha=on?.35:1;c.fillStyle="rgba(255,255,255,.92)";c.strokeStyle=on?"#1d1626":"#c9bfd8";c.lineWidth=on?3:2;c.beginPath();c.roundRect?c.roundRect(s.x,s.y,s.w,s.h,12):c.rect(s.x,s.y,s.w,s.h);c.fill();c.stroke();
+  if(s.l==="dye"){c.fillStyle="#fff";c.strokeStyle="#888";c.lineWidth=2;c.beginPath();c.roundRect?c.roundRect(s.x+21,s.y+8,16,30,5):c.rect(s.x+21,s.y+8,16,30);c.fill();c.stroke();c.fillStyle=col;c.fillRect(s.x+23,s.y+22,12,14);c.beginPath();c.moveTo(s.x+24,s.y+38);c.lineTo(s.x+34,s.y+38);c.lineTo(s.x+29,s.y+46);c.fill()}
+  else{c.fillStyle="#fff";c.strokeStyle="#9aa6b2";c.lineWidth=2;c.beginPath();c.moveTo(s.x+14,s.y+8);c.lineTo(s.x+44,s.y+8);c.lineTo(s.x+41,s.y+46);c.lineTo(s.x+17,s.y+46);c.closePath();c.fill();c.stroke();c.globalAlpha=(on?.35:1)*.85;c.fillStyle=col;c.beginPath();c.moveTo(s.x+15.5,s.y+20);c.lineTo(s.x+42.5,s.y+20);c.lineTo(s.x+40.6,s.y+45);c.lineTo(s.x+17.4,s.y+45);c.closePath();c.fill();c.globalAlpha=on?.35:1;
+   c.font="13px sans-serif";c.textAlign="center";c.fillText(LIQ[s.l].e,s.x+29,s.y+38)}
+  c.fillStyle="#1d1626";c.font="800 9.5px Nunito,sans-serif";c.textAlign="left";const nm={water:"Water",gluewater:"Glue mix",oil:"Baby oil",glue:"Glue",syrup:"Syrup",gel:"Hair gel",dye:"Color"}[s.l]||s.l;c.fillText(nm,s.x+5,s.y+s.h-6);
+  /* color dot: tap to change */
+  c.beginPath();c.arc(s.x+s.w-10,s.y+s.h-9,6.5,0,7);c.fillStyle=CUPC[s.l]==="clear"?"#fff":CUPC[s.l];c.fill();c.strokeStyle="#1d1626";c.lineWidth=1.5;c.stroke();c.globalAlpha=1}
+ const V=vols();if(!picked&&V.w+V.o<.02){const r0=shelfRects()[0];c.font="900 13px Nunito,sans-serif";c.fillStyle="#1d1626";c.textAlign="left";const hx=r0.x+(Math.ceil(SHELF.length/Math.max(1,Math.floor((cv.getBoundingClientRect().height-16)/76))))*64+6;
+  c.globalAlpha=.6+.4*Math.abs(Math.sin(t*2));c.fillText("← Tap a cup to pick it",hx,r0.y+38);c.globalAlpha=1}}
+/* ---------- drag / fling the bottle ---------- */
+let drag=null;
+cv.addEventListener("pointerdown",e=>{const s=hitShelf(e);cv.setPointerCapture(e.pointerId);
+ const hz=!s&&hitPB(e);if(hz){const p=pbLocal(e);pbGrab=hz==="knob"?{knob:1}:{dx:p.x-PB.x,dy:p.y-PB.y};lastShake=performance.now();return}
+ if(s){if(s.dot){const L=(s.l==="dye"?LCOL.filter(x=>x[0]!=="clear"):LCOL).map(x=>x[0]);CUPC[s.l]=L[(L.indexOf(CUPC[s.l])+1)%L.length];cup.l=s.l;cup.c=CUPC[s.l];picked=true;side();return}
+  if(picked&&cup.l===s.l){picked=false;pouring=null;pbRest()}else{cup.l=s.l;cup.c=CUPC[s.l];picked=true;pbRest()}side();return}
+ drag={x:e.clientX,y:e.clientY,t:performance.now()}});
+let shelfPour=false;const endShelf=()=>{if(shelfPour){shelfPour=false;if(pouring){pouring=null;save();side()}}};
+cv.addEventListener("pointermove",e=>{if(pbGrab){pbMove(e);return}if(!drag)return;const d=window.devicePixelRatio||1,dx=(e.clientX-drag.x)*d/SC,dy=(e.clientY-drag.y)*d/SC,now=performance.now(),dt=Math.max(8,now-drag.t)/1000;
+ offX+=dx;offY+=dy;offX=Math.max(-90,Math.min(90,offX));offY=Math.max(-60,Math.min(60,offY));jolt(-dx/dt*.35,-dy/dt*.35);if(Math.abs(dx)+Math.abs(dy)>3)lastShake=now;drag={x:e.clientX,y:e.clientY,t:now}});
+cv.addEventListener("pointerup",()=>{drag=null;pbGrab=null;endShelf()});cv.addEventListener("pointercancel",()=>{drag=null;pbGrab=null;endShelf()});
+/* mouse wheel over the cup tips it too */
+cv.addEventListener("wheel",e=>{if(!hitPB(e))return;e.preventDefault();PB.a=Math.max(-2.5,Math.min(2.5,PB.a-e.deltaY*.004))},{passive:false});
+$("#shake").onclick=shake;
+$("#flip").onclick=()=>{angT+=Math.PI;lastShake=performance.now()};
+$("#tilt").onclick=async()=>{if(useTilt){useTilt=false;tiltA=0;$("#tilt").textContent="📱 Tilt";return}
+ try{if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted")return}}catch(e){return}
+ useTilt=true;$("#tilt").textContent="📱 Tilt: on"};
+addEventListener("deviceorientation",e=>{if(!useTilt||e.gamma==null)return;tiltA=-(e.gamma||0)*Math.PI/180;if(e.beta!=null&&e.beta<0)tiltA+=Math.PI});
+addEventListener("devicemotion",e=>{if(!useTilt)return;const a=e.acceleration||{};const m=Math.hypot(a.x||0,a.y||0);if(m>12){jolt((a.x||0)*20,-(a.y||0)*20);lastShake=performance.now()}});
+let dark=false;$("#dark").onclick=()=>{dark=!dark;$("#stagebox").classList.toggle("dark",dark)};
+$("#fs").onclick=()=>{if(window.VSLock)VSLock.full();else{const el=$("#stagebox");(el.requestFullscreen||el.webkitRequestFullscreen||(()=>{})).call(el)}};
+function link(view){const s=btoa(unescape(encodeURIComponent(JSON.stringify(C)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");return (view&&window.VSLock?VSLock.link(location.origin+location.pathname+"?view=1"):location.origin+location.pathname+(view?"?view=1":""))+"#c="+s}
+$("#link").onclick=()=>{const u=link(true);(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$("#st").textContent="✓ Personal link copied. It opens just the bottle."}).catch(()=>prompt("Copy this link:",u))};
+addEventListener("resize",fit);
+
+/* ---------- the builder panel ---------- */
+const sw=(list,cur,key,extra)=>`<div class="sw">${list.map(v=>{const val=Array.isArray(v)?v[0]:v,n=Array.isArray(v)?v[1]:v;return `<button data-${key}="${esc(val)}" aria-pressed="${cur===val}" title="${esc(n)}" class="${val==="rainbow"?"rb":val==="clear"?"clr":""}" style="${val!=="rainbow"&&val!=="clear"?"background:"+val:""}"></button>`}).join("")}${extra||""}</div>`;
+let open=null,edTab="bottle";try{edTab=sessionStorage.getItem("vs:bottleTab")||"bottle"}catch(e){}
+const CUPS=(a)=>{const q=Math.round(a*2*4);if(q<=0)return "a splash of";const w=Math.floor(q/4),r=q%4;return (w?w+" ":"")+(r?["","¼","½","¾"][r]+" ":"")+(w>1||(w===1&&r)?"cups":"cup")};
+const cname=c=>c==="clear"?"":(LCOL.find(x=>x[0]===c)||[0,"colored"])[1].toLowerCase()+" ";
+function side(){const items=C.items||{},V=vols();
+ const inB=(C.pours||[]).filter(p=>p.a>.004||p.l==="dye"),dyes={};inB.filter(p=>p.l==="dye").forEach(p=>dyes[p.c]=(dyes[p.c]||0)+1);
+ const agg={};inB.filter(p=>p.l!=="dye").forEach(p=>{const k=p.l+"|"+p.c;agg[k]=(agg[k]||0)+p.a});
+ const inList=[...Object.entries(agg).map(([k,a])=>{const [l,c]=k.split("|");return `${CUPS(a)} ${cname(c)}${(LIQ[l]||{n:l}).n.toLowerCase()}`}),...Object.entries(dyes).map(([c,n])=>`${n} drop${n>1?"s":""} of ${cname(c)}food coloring`)];
+ const recipe=`<div class="recipe"><b>🧾 Make it for real</b><ul><li>A clear plastic bottle (${esc(SHAPES[C.shape][0].toLowerCase())})</li>${inList.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>Warm water</li>"}${Object.entries(items).filter(([k,v])=>v.n>0&&ADD[k]).map(([k,v])=>`<li>${k==="toys"?esc(v.emoji||"🦆")+" small toys":esc(ADD[k].n.toLowerCase())}${k==="glitter"?" (about 1 spoonful)":k==="bubble"?" (leave a little space at the top)":` (about ${v.n})`}</li>`).join("")}</ul><div class="note" style="margin:0">Grown-up step: glue or tape the cap shut. Water beads and small parts are choking hazards outside the bottle.</div><button class="btn sm" id="prRec" style="margin-top:6px">🖨️ Print recipe</button></div>`;
+ const TABS=[["bottle","🧪 Bottle"],["liquid","🫗 Liquid"],["addins","✨ Add-ins"],["recipe","🧾 Recipe"]],ti=TABS.findIndex(x=>x[0]===edTab),nxt=TABS[ti+1];
+ const cupD=cup.l==="dye"?"Drops of color to mix in.":(LIQ[cup.l]||{}).d||"";
+ const body=edTab==="bottle"?`<p class="note">Pick a bottle, then a cap color.</p>
+ <div class="tiles">${Object.entries(SHAPES).map(([k,[n,e]])=>`<button data-shape="${k}" aria-pressed="${C.shape===k}"><span class="te">${e}</span>${n}</button>`).join("")}</div>
+ <h3>Cap color</h3>${sw(["#4d96ff","#e2453c","#ffd23f","#58c96b","#9b6fd1","#ff5e9b","#a4532c","#1d1626","#ffffff"],C.cap,"cap")}
+ <div class="row" style="margin-top:12px"><button class="btn sm" data-pre="empty">🧼 Start over with an empty bottle</button></div>`
+ :edTab==="liquid"?`<div class="meter"><i id="fillBar" style="width:${Math.round((V.w+V.o)*100)}%"></i></div><div class="row" style="justify-content:space-between"><b id="fillPct">${Math.round((V.w+V.o)*100)}% full</b><span class="note" style="margin:0">Holds about 2 cups</span></div>
+ <p class="note"><b>1.</b> Pick a liquid. <b>2.</b> Drag its bottle over yours. <b>3.</b> Turn its ↻ handle to tip it. Tip more to pour faster, tip back to stop.</p>
+ <div class="tiles">${Object.entries(LIQ).map(([k,l])=>`<button data-cup="${k}" aria-pressed="${picked&&cup.l===k}"><span class="te">${l.e}</span>${l.n}</button>`).join("")}<button data-cup="dye" aria-pressed="${picked&&cup.l==="dye"}"><span class="te">🎨</span>Food coloring</button></div>
+ ${picked?`<div class="pickd"><b>${cup.l==="dye"?"🎨 Food coloring":esc((LIQ[cup.l]||{}).e+" "+(LIQ[cup.l]||{}).n)}</b> <span class="note" style="margin:0">${esc(cupD)}</span>
+ <div class="note" style="margin-top:6px">${cup.l==="dye"?"Color of the drops":"Color in the cup"}</div>${sw(cup.l==="dye"?LCOL.filter(x=>x[0]!=="clear"):LCOL,cup.c,"cupc")}
+ <div class="row" style="margin-top:6px">${picked?`<span class="note" style="flex:1;margin:0">👉 Drag the ${esc((SNAME[cup.l]||"").toLowerCase())} bottle over yours, then turn its ↻ handle to pour.</span><button class="btn" id="pourQ">${cup.l==="dye"?"＋1 drop":"＋¼ cup"}</button><button class="btn sm" id="putAway">↩️ Put away</button>`:`<span class="note" style="margin:0">Pick a liquid above to bring out its bottle.</span>`}</div></div>`:""}
+ <h3>Mix and empty</h3>
+ <div class="row" style="margin-top:8px"><button class="btn sm" id="stir">🥄 Stir</button><button class="btn sm" id="dumpL">💧 Pour out the liquid</button><button class="btn sm" id="dumpA">🗑️ Dump everything</button></div>
+ <div class="note" style="margin-top:8px"><b>In the bottle:</b> ${inList.length?esc(inList.join(", ")):"nothing yet"}</div>
+ <div class="row"><span class="note" style="margin:0">Pale</span><input type="range" id="tint" min=".1" max="1" step=".05" value="${C.tint??.5}" style="flex:1" aria-label="Color strength"><span class="note" style="margin:0">Bold</span></div>`
+ :edTab==="addins"?`<p class="note">Tap ＋ to drop things in. Tap a name to change its color.</p>
+ ${Object.entries(ADD).map(([k,A])=>{const v=items[k]||{n:0},on=v.n>0;return `<div class="add ${on?"on":""}"><div class="top"><span class="e">${k==="toys"?(window.VSThemes?VSThemes.chip(v.emoji||A.emoji):esc(v.emoji||A.emoji)):A.e}</span><b data-open="${k}" style="cursor:pointer">${A.n}</b><div class="step"><button data-dn="${k}" aria-label="Fewer ${A.n}">−</button><span>${v.n}</span><button data-up="${k}" aria-label="More ${A.n}">＋</button></div></div>
+  ${open===k||(on&&k==="toys")?`<div class="more">${k==="toys"?`<div class="emo">${TOYS.map(e=>`<button data-toy="${esc(e)}" aria-pressed="${(v.emoji||A.emoji)===e}">${window.VSThemes?VSThemes.chip(e):e}</button>`).join("")}</div>`:k==="bubble"?"":sw(ICOL,v.col||A.col,"ic",`<input type="hidden" data-icfor="${k}">`).replace(/data-ic=/g,`data-icfor="${k}" data-ic=`)}</div>`:""}</div>`}).join("")}`
+ :recipe;
+ $("#side").innerHTML=`<div class="edtabs" role="tablist">${TABS.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-pressed="${edTab===k}">${n}</button>`).join("")}</div>${body}${nxt?`<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn sm" data-tab="${nxt[0]}">Next: ${nxt[1]} →</button></div>`:""}`;
+ $("#bName").textContent="🧪 "+(C.name||"Sensory bottle");wire()}
+function mine(){try{return JSON.parse(localStorage.getItem("vs:bottles")||"[]")}catch(e){return[]}}
+function setMine(l){try{localStorage.setItem("vs:bottles",JSON.stringify(l))}catch(e){}}
+function changed(rebuild){if(rebuild)build();else save();side()}
+function wire(){const S=$("#side");
+ S.querySelectorAll("[data-pre]").forEach(b=>b.onclick=()=>{const k=b.dataset.pre;C=k==="empty"?{name:"My bottle",shape:C.shape,pours:[],tint:.5,cap:C.cap,items:{}}:JSON.parse(JSON.stringify(PRESETS[k]));angT=Math.round(angT/(2*Math.PI))*2*Math.PI;changed(true)});
+ S.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{edTab=b.dataset.tab;try{sessionStorage.setItem("vs:bottleTab",edTab)}catch(e){}side();S.scrollTop=0});
+ S.querySelectorAll("[data-shape]").forEach(b=>b.onclick=()=>{C.shape=b.dataset.shape;changed(true)});
+ S.querySelectorAll("[data-cap]").forEach(b=>b.onclick=()=>{C.cap=b.dataset.cap;changed(false)});
+ S.querySelectorAll("[data-cup]").forEach(b=>b.onclick=()=>{if(picked&&cup.l===b.dataset.cup){picked=false;pouring=null;pbRest()}else{cup.l=b.dataset.cup;cup.c=CUPC[cup.l];picked=true;pbRest()}side()});
+ S.querySelectorAll("[data-cupc]").forEach(b=>b.onclick=()=>{cup.c=b.dataset.cupc;CUPC[cup.l]=cup.c;picked=true;side()});
+ const pa=S.querySelector("#putAway");if(pa)pa.onclick=()=>{picked=false;pouring=null;pbRest();side()};
+ const pq=S.querySelector("#pourQ");if(pq)pq.onclick=()=>{angT=Math.round(angT/(2*Math.PI))*2*Math.PI;capOffUntil=performance.now()+1200;if(cup.l==="dye")C.pours.push({l:"dye",c:cup.c,a:0,w:.05,m:0,born:performance.now()});else{const add=Math.min(capacityLeft(),.125);if(add>0)C.pours.push({l:cup.l,c:cup.c,a:add,m:0})}save();side()};
+ if(S.querySelector("#stir"))S.querySelector("#stir").onclick=()=>{for(const p of C.pours)p.m=Math.min(1,(p.m||0)+.5);for(const q of P){q.vx+=(Math.random()-.5)*300;q.vy+=(Math.random()-.5)*300}lastShake=performance.now();save()};
+ if(S.querySelector("#dumpL"))S.querySelector("#dumpL").onclick=()=>{dumping=1.6;dumpAll=false};
+ if(S.querySelector("#dumpA"))S.querySelector("#dumpA").onclick=()=>{dumping=1.6;dumpAll=true};
+ const tn=S.querySelector("#tint");if(tn)tn.oninput=()=>{C.tint=+tn.value;save()};
+ S.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{open=open===b.dataset.open?null:b.dataset.open;side()});
+ const bump=(k,dir)=>{C.items=C.items||{};const A=ADD[k],v=C.items[k]||(C.items[k]={n:0,col:A.col});const n=Math.max(0,Math.min(A.max,v.n+dir*A.step));
+  if(n>v.n){for(let i=v.n;i<n;i++){const r=A.r[0]+Math.random()*(A.r[1]-A.r[0]);const col=(v.col||A.col)==="rainbow"?HUES[(Math.random()*HUES.length)|0]:(v.col||A.col);const b=G.body,x=b.t==="c"?b.cx:100,y=b.t==="c"?b.cy-b.R+r+6:b.y0+r+6;
+    P.push({k,A,x:x+(Math.random()-.5)*30,y,vx:(Math.random()-.5)*60,vy:60,r,col,a:Math.random()*6.28,va:(Math.random()-.5)*4,ph:Math.random()*6.28,emoji:v.emoji||A.emoji,dens:A.dens*(.85+Math.random()*.3)})}lastShake=performance.now()}
+  else{let rm=v.n-n;for(let i=P.length-1;i>=0&&rm>0;i--)if(P[i].k===k){P.splice(i,1);rm--}}
+  v.n=n;open=k;changed(false)};
+ S.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>bump(b.dataset.up,1));
+ S.querySelectorAll("[data-dn]").forEach(b=>b.onclick=()=>bump(b.dataset.dn,-1));
+ S.querySelectorAll("[data-ic]").forEach(b=>b.onclick=()=>{const k=b.dataset.icfor,A=ADD[k];C.items[k]=C.items[k]||{n:0};C.items[k].col=b.dataset.ic;for(const p of P)if(p.k===k)p.col=b.dataset.ic==="rainbow"?HUES[(Math.random()*HUES.length)|0]:b.dataset.ic;changed(false)});
+ S.querySelectorAll("[data-toy]").forEach(b=>b.onclick=()=>{C.items.toys=C.items.toys||{n:0};C.items.toys.emoji=b.dataset.toy;for(const p of P)if(p.k==="toys")p.emoji=b.dataset.toy;changed(false)});
+ const pr=S.querySelector("#prRec");if(pr)pr.onclick=()=>{try{window.print()}catch(e){}}}
+fit();build();side();requestAnimationFrame(loop);
+/* 🎒 Pick · 🛠️ Build · ▶ Play */
+const pickR=a=>a[Math.floor(Math.random()*a.length)];
+function randomBottle(){const sh=pickR(Object.keys(SHAPES)),liq=pickR(["water","gluewater","glue","syrup","gel","oil"]),cols=LCOL.map(x=>x[0]),items={},keys=Object.keys(ADD).filter(k=>k!=="bubble");
+ for(let i=0;i<2+Math.floor(Math.random()*3);i++){const k=pickR(keys),A=ADD[k];items[k]={n:Math.max(A.step,Math.round(A.c*(.6+Math.random()*.9))),col:pickR(ICOL),emoji:pickR(TOYS)}}if(Math.random()<.5)items.bubble={n:1};
+ const pours=[{l:liq,c:pickR(cols),a:.55+Math.random()*.35,m:1}];if(Math.random()<.3)pours.push({l:"oil",c:pickR(cols),a:.15,m:1});
+ return{name:"Surprise bottle",shape:sh,pours,tint:.35+Math.random()*.4,cap:pickR(["#4d96ff","#e2453c","#ffd23f","#58c96b","#9b6fd1","#ff5e9b"]),items}}
+const SHELL=VSShell({title:"Sensory bottle",icon:"🧪",savedKey:"vs:bottles",presets:PRESETS,
+ emoji:p=>(SHAPES[p.shape]||["","🧪"])[1],chips:p=>[p.cap,...(p.pours||[]).map(x=>x.c),p.lc,...Object.values(p.items||{}).map(v=>v.col)].filter(c=>c&&c!=="clear"&&c!=="rainbow").slice(0,5),
+ load:o=>{C=o;angT=Math.round(angT/(2*Math.PI))*2*Math.PI;build();side()},current:()=>C,random:randomBottle,named:n=>{C.name=n;save();$("#bName").textContent="🧪 "+n}});
+/* 🖼️ pictures from My themes can go in as toys */
+if(window.VSThemes)VSThemes.load().then(ts=>{const add=[];ts.forEach(t=>t.pics.forEach(p=>add.push(p.src)));if(!add.length)return;TOYS.push(...add);VSThemes.preload(add).then(()=>side())});
+</script>
+</body>
+</html>

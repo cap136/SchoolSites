@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="https://cap136.pages.dev/ControlCenter/cc.js"></script><script src="../shared/scope.js"></script>
+<script>document.write('<script src="../settings/site.js?v='+Math.floor(Date.now()/60000)+'" onerror="this.remove()"><\/script>');</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ETR Builder · A (guided)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@500;600;700&family=Lilita+One&family=Patrick+Hand&family=Nunito:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../shared/style.css?v=fit2">
+<link rel="stylesheet" href="../shared/editor.css">
+<style>
+/* A: guided, one step at a time */
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start}
+.rail{position:sticky;top:12px;display:flex;flex-direction:column;gap:4px;list-style:none;margin:0;padding:0}
+.rail button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid transparent;background:transparent;color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;cursor:pointer}
+.rail button:hover{background:var(--surface);border-color:var(--line)}
+.rail .n{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);color:var(--muted);font:700 .85rem var(--font-display)}
+.rail .t{display:flex;flex-direction:column;min-width:0}
+.rail .t b{font-weight:700;font-size:.92rem}
+.rail .t small{color:var(--muted);font-size:.75rem}
+.rail li.done .n{background:var(--accent-soft);color:var(--accent);font-size:0}.rail li.done .n::before{content:"✓";font-size:.9rem}
+.rail li.now button{background:var(--surface);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.rail li.now .n{background:var(--accent);color:var(--accent-ink)}
+.rail .home button{margin-bottom:6px;font-weight:700}
+.stephead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.stephead .of{font-size:.8rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+.whotag{font-size:.82rem;color:var(--muted);margin:0 0 14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+.panel .acard,.panel .ecard{background:var(--bg)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.hero{padding:24px;border-radius:16px;background:linear-gradient(135deg,var(--accent-soft),var(--surface));border:1px solid var(--line);margin-bottom:18px}
+.hero h1{font-size:1.7rem;margin-bottom:6px}
+.hero p{color:var(--muted);max-width:70ch;margin:0}
+.path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 22px}
+.path div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.path b{display:block;font-family:var(--font-display);font-weight:600}
+.path small{color:var(--muted)}
+.areajump{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.layout{grid-template-columns:clamp(200px,17vw,290px) minmax(0,1fr);gap:clamp(14px,2vw,32px)}
+.rail{max-height:calc(100vh - 24px);overflow-y:auto}
+.hero h1{font-size:clamp(1.3rem,1rem + 1.2vw,2.1rem)}
+@media (max-width:860px){.layout{grid-template-columns:1fr}.rail{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0;max-height:none;flex-direction:row;overflow-x:auto;overflow-y:hidden;gap:4px;-webkit-overflow-scrolling:touch}.rail li{flex:0 0 auto}.rail .t small{display:none}.rail .t b{font-size:.8rem;white-space:nowrap}.path{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.hero{padding:16px}.panel{padding:12px;border-radius:12px}.path{grid-template-columns:1fr}.nav{flex-wrap:wrap}.nav .btn{flex:1 1 100%;white-space:normal}.rail button{padding:6px 8px}.rail .home button{margin-bottom:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="../"><b>ETR Builder</b><span class="ver">A: Guided</span></a>
+  <nav class="tabs" aria-label="Site">
+    <span class="saved-tag" aria-live="polite"></span>
+    <a href="../b/">Try version B</a>
+    <a href="https://cap136.pages.dev/IEPGoalBank/" target="_blank" rel="noopener">IEP Goal Bank</a>
+  </nav>
+</header>
+<div id="view">
+  <div class="layout">
+    <ol class="rail" id="rail"></ol>
+    <main id="main"></main>
+  </div>
+</div>
+</div>
+
+<script src="../shared/data.js"></script>
+<script src="../shared/core.js"></script>
+<script>
+(function(){
+const E = ETR, D = ETR_DATA, esc = E.esc, $ = E.$;
+let step = (()=>{ try{ const v = localStorage.getItem("etr:aStep"); return v===null ? -1 : +v; }catch(e){ return -1 } })();
+if(isNaN(step) || step<-1 || step>=E.ORDER.length) step = -1;
+window.IGB_PAGE = ()=> step<0 ? "a-home" : "a-"+E.ORDER[step];
+function setStep(n){ step = n; try{ localStorage.setItem("etr:aStep", n); }catch(e){} drawRail(); drawMain(); window.scrollTo({top:0}); if(window.PageEditor){ window.dispatchEvent(new Event("hashchange")); window.PageEditor.apply(); } }
+function nowIndex(){ const i = E.ORDER.findIndex(id=>id!=="report" && !E.SEC[id].done()); return i<0 ? E.ORDER.length-1 : i; }
+function drawRail(){
+  const now = nowIndex();
+  $("#rail").innerHTML = `<li class="home"><button type="button" data-step="-1"><span class="n">⌂</span><span class="t"><b>Start</b><small>Drafts and how it works</small></span></button></li>` +
+    E.ORDER.map((id,i)=>{ const s = E.SEC[id]; return `<li class="${s.done()?"done":""} ${i===step?"now":""}"><button type="button" data-step="${i}"><span class="n">${i+1}</span><span class="t"><b>${esc(s.title)}</b><small>${esc(s.roles.slice(0,3).map(r=>D.ROLES[r].short).join(", "))}</small></span></button></li>`; }).join("");
+}
+$("#rail").onclick = e=>{ const b = e.target.closest("[data-step]"); if(b) setStep(+b.dataset.step); };
+function homeHTML(){
+  const recs = E.records(), cur = E.S();
+  return `<div class="hero"><h1>Write the ETR together, one step at a time</h1><p>Plan the evaluation, write each evaluator's section with a statement bank, go through the Ohio eligibility checklists, and turn educational needs into IEP goals. Everything saves in this browser, and copies leave the student's name out.</p></div>
+  <div class="path"><div><b>1. Plan</b><small>Student, suspected disability, and who assesses which areas</small></div><div><b>2. Assess</b><small>Each evaluator's Part 1, with scores and plain-language sentences</small></div><div><b>3. Decide</b><small>Parent input, team summary and eligibility checklists</small></div><div><b>4. Goals and report</b><small>Needs to IEP goals, then copy or print the draft</small></div></div>
+  <h2>Your ETR drafts</h2><p class="help">Drafts are saved only in this browser. Use initials or a code.</p>
+  <div class="drafts">${recs.map(r=>`<button type="button" class="draft${r.id===cur.id?" cur":""}" data-open="${r.id}"><b>${esc(r.info.student||"New ETR")}</b><small>${esc(r.info.type==="re"?"Reevaluation":"Initial")}${r.info.cats.length?" · "+r.info.cats.map(c=>D.CATS[c].label).join(", "):""}</small><small>Updated ${new Date(r.updated).toLocaleDateString()}</small></button>`).join("")}</div>
+  <div class="row"><button type="button" class="btn primary" data-start>${cur.info.student ? "Continue "+esc(cur.info.student) : "Start"}</button><button type="button" class="btn ghost" data-new>Start a new ETR</button>${recs.length>1?`<button type="button" class="btn ghost" data-del>Delete the selected draft</button>`:""}</div>`;
+}
+function drawMain(){
+  const m = $("#main");
+  if(step<0){ m.innerHTML = homeHTML(); return; }
+  const id = E.ORDER[step], s = E.SEC[id];
+  m.innerHTML = `<div class="stephead"><div><div class="of">Step ${step+1} of ${E.ORDER.length}</div><h2>${esc(s.title)}</h2></div></div>
+    <p class="whotag">Usually filled in by: ${esc(s.roles.map(r=>D.ROLES[r].label).join(", "))}</p>
+    ${id==="assess" && E.planned().length>1 ? `<div class="areajump">${E.planned().map(k=>`<button type="button" class="chip" data-jump="${k}">${esc(E.areaShort(k))}</button>`).join("")}</div>` : ""}
+    <div class="panel" id="secBody"></div>
+    <div class="nav"><button type="button" class="btn ghost" data-prev>${step>0?"Back: "+esc(E.SEC[E.ORDER[step-1]].short):"Back to start"}</button>${step<E.ORDER.length-1?`<button type="button" class="btn primary" data-next>Next: ${esc(E.SEC[E.ORDER[step+1]].short)}</button>`:""}</div>`;
+  s.render($("#secBody"), {});
+}
+$("#main").addEventListener("click", e=>{
+  if(e.target.closest("[data-start]")) return setStep(nowIndex());
+  if(e.target.closest("[data-new]")){ E.newRecord(); return setStep(0); }
+  const o = e.target.closest("[data-open]"); if(o){ E.open(o.dataset.open); return; }
+  const d = e.target.closest("[data-del]"); if(d){ if(!d._armed){ d._armed = true; d.textContent = "Tap again to delete it"; setTimeout(()=>{ d._armed=false; d.textContent = "Delete the selected draft"; }, 3000); return; } E.remove(E.S().id); return; }
+  if(e.target.closest("[data-prev]")) return setStep(step-1);
+  if(e.target.closest("[data-next]")) return setStep(step+1);
+  const j = e.target.closest("[data-jump]"); if(j){ const c = document.querySelector(`.acard[data-area="${j.dataset.jump}"]`); if(c) c.scrollIntoView({block:"start"}); }
+});
+E.onChange(ev=>{ drawRail(); if(ev==="open") drawMain(); });
+drawRail(); drawMain();
+})();
+</script>
+<script src="../shared/publish.js"></script>
+<script>window.ETR_ROOT = "../";</script>
+<script src="../shared/editor.js"></script>
+</body>
+</html>

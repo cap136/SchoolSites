@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brain Team Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, goofy early-2000s quiz site — but the brain science stays accurate
+   IDEA: a 2007 quiz portal: tabs, starburst "NEW!" stickers, chunky bordered cards, result badges
+   PICTURE: the game card itself, big and front and centre, with coloured brain-part badges
+   COLOUR and TYPE: tomato red + highlighter yellow + ink; nine part colours; Lilita One + Nunito
+   LAYOUT: modest masthead, tab row, one game card at a time, 760px column */
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdf2,#16121d);--card:light-dark(#ffffff,#221b2c);--ink:light-dark(#17131c,#f6f1ff);
+--mute:light-dark(#5b5463,#b9b0c6);--line:light-dark(#17131c,#f6f1ff);--red:#ee3322;--yel:#ffe500;--soft:light-dark(#fff6b8,#3a3020)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Lilita One",Impact,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+.mast{background:var(--red);color:#fff;padding:22px max(5vw,16px) 18px;border-bottom:4px solid #17131c;position:relative}
+.mast h1{font-size:clamp(32px,6vw,50px);text-shadow:3px 3px 0 #17131c}
+.mast p{margin:6px 0 0;font-weight:700;max-width:60ch}
+.burst{position:absolute;right:max(5vw,16px);top:14px;width:84px;height:84px;display:grid;place-items:center;transform:rotate(12deg)}
+.burst svg{position:absolute;inset:0}.burst b{position:relative;font-family:"Lilita One";color:#17131c;font-size:20px;font-weight:400}
+@media(max-width:600px){.burst{display:none}}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:14px max(5vw,16px) 0;border-bottom:4px solid var(--line)}
+.tabs a{flex:none;text-decoration:none;color:var(--ink);font-weight:900;padding:10px 16px;border:3px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:var(--card);min-height:44px}
+.tabs a[aria-current=page]{background:var(--yel);color:#17131c}
+main{max-width:780px;margin:0 auto;padding:24px 16px 60px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:18px;box-shadow:6px 6px 0 var(--line);padding:clamp(18px,4vw,32px)}
+.card h2{font-size:clamp(28px,5vw,40px)}
+.kicker{display:inline-block;background:var(--yel);color:#17131c;font-weight:900;padding:2px 10px;border-radius:999px;border:2px solid #17131c;margin-bottom:10px;font-size:14px}
+.lede{color:var(--mute);margin:8px 0 18px}
+.q{font-size:20px;font-weight:900;margin:0 0 14px}
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+button{font:inherit;color:inherit;cursor:pointer}
+.opt{text-align:left;background:var(--bg);border:3px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:700;min-height:48px;transition:transform .12s}
+.opt:hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--line)}
+.opt:focus-visible,.btn:focus-visible,.tabs a:focus-visible{outline:4px solid #2a7fff;outline-offset:2px}
+.opt.right{background:#c9f7c1;color:#17131c}.opt.wrong{background:#ffc9c2;color:#17131c}
+.opt[disabled]{cursor:default;transform:none;box-shadow:none}
+.btn{background:var(--red);color:#fff;border:3px solid #17131c;border-radius:999px;padding:10px 22px;font-weight:900;min-height:46px;box-shadow:3px 3px 0 #17131c}
+.btn.alt{background:var(--yel);color:#17131c}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.bar{height:14px;border:3px solid var(--line);border-radius:999px;overflow:hidden;margin:0 0 18px;background:var(--bg)}
+.bar i{display:block;height:100%;background:var(--red);transition:width .3s}
+.meta{display:flex;justify-content:space-between;gap:10px;font-weight:900;color:var(--mute);font-size:14px;margin-bottom:6px}
+.badge{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;border:3px solid #17131c;font-family:"Lilita One";color:#17131c;font-size:17px;flex:none}
+.res{display:grid;gap:14px}
+.reshead{display:flex;gap:16px;align-items:center}
+.reshead .badge{width:88px;height:88px;font-size:30px;box-shadow:4px 4px 0 var(--line)}
+.reshead h3{font-size:clamp(28px,5vw,40px)}
+.pill{display:inline-block;border:2px solid var(--line);border-radius:999px;padding:3px 11px;margin:3px 4px 3px 0;font-weight:700;font-size:14px;background:var(--soft)}
+.box{border:3px dashed var(--line);border-radius:14px;padding:12px 14px}
+.box b{display:block;font-weight:900}
+.clues{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.clues li{border:3px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--soft);font-weight:700;animation:pop .25s ease-out}
+.clues li span{display:block;font-size:13px;color:var(--mute);font-weight:900}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.parts .opt{display:flex;gap:8px;align-items:center;font-size:14px;padding:8px}
+.parts .badge{width:34px;height:34px;font-size:13px}
+.scene{font-size:18px;font-weight:700;border-left:8px solid var(--red);padding:4px 0 4px 14px;margin:0 0 16px}
+.scene em{display:block;font-style:normal;font-size:14px;color:var(--mute);font-weight:900}
+.fb{margin-top:14px;font-weight:700}
+.order .opt b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--yel);color:#17131c;border:2px solid #17131c;margin-right:8px}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.steps3 div{border:3px solid var(--line);border-radius:14px;padding:8px;text-align:center;font-weight:900;font-size:14px}
+.steps3 div.on{background:var(--yel);color:#17131c}
+.foot{max-width:780px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:14px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr));gap:10px}.mcard{min-height:110px;border:3px solid var(--line);border-radius:16px;background:#ee3322;color:#fff;font-weight:900;padding:8px;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;text-align:center;font-size:15px;line-height:1.25}.mcard .q{font-size:40px}.mcard.up{background:var(--card);color:var(--ink)}.mcard.done{background:#c9f7c1;color:#17131c}.mcard .badge{width:38px;height:38px;font-size:13px}.mcard:focus-visible{outline:4px solid #2a7fff;outline-offset:2px}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <h1>Meet the Brain's Team: The Games</h1>
+  <p>Four quizzes starring the parts of the brain and their TV and movie twins from <i>Relaxed &amp; Regulated</i>.</p>
+  <div class="burst" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon fill="#ffe500" stroke="#17131c" stroke-width="3" points="50,2 60,22 82,12 78,36 98,46 80,60 90,82 66,80 58,98 46,80 24,92 24,68 2,58 20,44 8,22 32,24 40,4"/></svg><b>NEW!</b></div>
+</header>
+<nav class="tabs" id="tabs">
+  <a href="#quiz">Which part are you?</a>
+  <a href="#purpose">What's my purpose?</a>
+  <a href="#driving">Who's driving?</a>
+  <a href="#order">Regulate, Relate, Reason</a>
+  <a href="#match">Match-up</a>
+  <a href="#helper">Which helper helps?</a>
+  <a href="#myth">Myth or fact?</a>
+</nav>
+<main id="app" aria-live="polite"></main>
+<p class="foot">Characters and scenes come from the On Screen examples in your Regulated Brain deck. Sources: Harvard Center on the Developing Child; Nagoski &amp; Nagoski, <i>Burnout</i>; Siegel &amp; Bryson, <i>The Whole-Brain Child</i>; Fletcher, <i>Wonderworks</i>; Mahler, <i>Interoception</i>; Perry &amp; Winfrey, <i>What Happened to You?</i></p>
+
+<script>
+{
+const P={
+ pfc:{n:"Prefrontal Cortex",nick:"The Executive Director",ab:"PFC",c:"#ff8a3d",
+  blurb:"You run the show: planning, working memory, impulse control and switching gears. You're the last one on the team to fully mature (mid 20s), and when stress gets high you go offline.",
+  twins:["Malcolm (Malcolm in the Middle)","Jimmy Neutron","Dexter","Nick Miller (New Girl)"],
+  tip:"Visuals, checklists, chunked steps and a calm adult nearby."},
+ acc:{n:"Anterior Cingulate Cortex",nick:"The Monitor",ab:"ACC",c:"#ffd23f",
+  blurb:"You track the goal, the effort and the progress, and you decide when to keep going and when to let go. High effort with low progress? That's when you get frustrated.",
+  twins:["Mindy Lahiri (The Mindy Project)","Claire Dunphy (Modern Family)","Marge Simpson","Ben Wyatt & Leslie Knope (Parks and Rec)","Joy (Inside Out)"],
+  tip:"Realistic goals, progress you can see, and permission to adjust."},
+ amy:{n:"Amygdala",nick:"The Alarm System",ab:"AMY",c:"#ff5a5f",
+  blurb:"Two almond-shaped scanners on danger patrol. You trigger fight, flight or freeze, and when you fire the thinking brain loses access. Hello, flipped lid.",
+  twins:["Anxiety (Inside Out 2)","Suzanne (Orange Is the New Black)","Elsa (Frozen)","Izzy Richardson (Little Fires Everywhere)","Skyler White (Breaking Bad)"],
+  tip:"Co-regulation, predictability and felt safety."},
+ ins:{n:"Insula",nick:"The Body Reader",ab:"INS",c:"#f78fb3",
+  blurb:"You read the inside of the body: heartbeat, hunger, tension, needing the bathroom. Then you help turn those signals into named feelings.",
+  twins:["Nicky (Orange Is the New Black)","Sabrina (\"Through the Looking Glass\")","Elsa (Frozen)"],
+  tip:"Body check-ins, feelings thermometers and interoception activities."},
+ hip:{n:"Hippocampus",nick:"The Memory Maker",ab:"HIP",c:"#3dc1d3",
+  blurb:"Seahorse-shaped memory keeper. You link memories to place and context and tell the brain when a past threat is over. Long-term stress makes your job harder.",
+  twins:["Carmy (The Bear)","Daya & Taystee (Orange Is the New Black)","John Bender (The Breakfast Club)","Will Hunting (Good Will Hunting)"],
+  tip:"Safe routines, repetition and positive experiences."},
+ hyp:{n:"Hypothalamus + Brainstem",nick:"The Stress Cycle Engine",ab:"H+B",c:"#a3cb38",
+  blurb:"You send out adrenaline and cortisol and run heart rate and breathing. You know that dealing with the stressor isn't the same as dealing with the stress: the cycle has to finish.",
+  twins:["Michael Scott (The Office, \"Branch Closing\")","Donna, Tom & Ben at Treat Yo' Self (Parks and Rec)","The riot after Poussey's death (Orange Is the New Black)"],
+  tip:"Movement, breathing, laughter, affection, a good cry and creative expression."},
+ rew:{n:"Reward System",nick:"The Motivation Engine",ab:"REW",c:"#9b6bff",
+  blurb:"VTA and nucleus accumbens, running on dopamine. You power anticipation and wanting to try again. Choice, interest and a little wonder are your fuel.",
+  twins:["Phineas and Ferb","Andy (What's with Andy?)","Elle Woods (Legally Blonde)","Steve Harrington (Stranger Things)","The Halloween Heist crew (Brooklyn Nine-Nine)"],
+  tip:"Meaningful reinforcement, choice and celebrating small wins."},
+ soc:{n:"Social Brain",nick:"The Connector",ab:"SOC",c:"#4b8bff",
+  blurb:"You imagine what other people think and feel (theory of mind), with oxytocin helping bonding and trust. Connection is also one of the best ways to finish a stress cycle.",
+  twins:["Lizzie McGuire","Mia Warren (Little Fires Everywhere)","Ted Lasso","Alberto (Luca)","Taystee & Poussey (Orange Is the New Black)"],
+  tip:"Curiosity about the person under the behavior, plus rituals that build belonging."},
+ dmn:{n:"Default Mode Network",nick:"The Imaginer",ab:"DMN",c:"#26de81",
+  blurb:"You light up when you daydream, reflect, remember and picture the future. Creativity and meaning-making live here, and you need rest to recover. Rest isn't lazy.",
+  twins:["Evelyn (Everything Everywhere All at Once)","Fleabag","Zuko (Avatar)","Eleanor (The Good Place)","Sabrina (\"As Westbridge Turns\")"],
+  tip:"Breaks, reflection time and creative play."}
+};
+const K=Object.keys(P);
+const badge=(k,cls="")=>`<span class="badge ${cls}" style="background:${P[k].c}">${P[k].ab}</span>`;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const app=document.getElementById('app');
+
+/* ---------- Game 1: personality quiz ---------- */
+const QZ=[
+ {q:"It's Friday at 3:15 and the staff meeting is running long. You are…",a:[
+  ["Already colour-coding Monday's to-do list","pfc"],["Silently asking if this meeting is worth the effort","acc"],
+  ["Mentally in a cabin in the woods, writing your novel","dmn"],["Scanning the room for who's about to lose it","amy"]]},
+ {q:"Your go-to classroom move is…",a:[
+  ["A visual schedule with chunked steps","pfc"],["A quick body check-in on the feelings thermometer","ins"],
+  ["A choice board and a prize box","rew"],["Morning meeting so everyone feels seen","soc"]]},
+ {q:"Pick the TV moment that feels most like you:",a:[
+  ["Leslie Knope pep-talking herself after the recall vote","acc"],["Michael Scott throwing a game day while the branch might close","hyp"],
+  ["Phineas and Ferb building a rollercoaster because summer is boring","rew"],["Cartoon Lizzie McGuire narrating what everyone is thinking","soc"]]},
+ {q:"Stress hits. What happens first?",a:[
+  ["I need to walk it off, or have a good cry","hyp"],["I replay the last time this happened","hip"],
+  ["My shoulders are suddenly up by my ears","ins"],["Fight, flight or freeze. Instantly.","amy"]]},
+ {q:"Your secret superpower:",a:[
+  ["Remembering what worked with every kid last year","hip"],["Knowing how someone feels before they say a word","soc"],
+  ["Turning literally anything into a game","rew"],["Imagining what could be, ten years out","dmn"]]},
+ {q:"In the group chat, you're the one who…",a:[
+  ["Makes the plan and sends the calendar invite","pfc"],["Asks \"wait, are we sure this is worth it?\"","acc"],
+  ["Sends the hype GIFs","rew"],["Reads \"ok.\" as a threat","amy"]]},
+ {q:"Pick a snack-break vibe:",a:[
+  ["\"Wait, I'm STARVING?\" (didn't notice until now)","ins"],["Same snack, same time, every single day","hip"],
+  ["Snack, stretch, three deep breaths","hyp"],["Snack while staring out the window, daydreaming","dmn"]]}
+];
+let qi=0,tally={},last=null;
+function quiz(){
+ if(qi>=QZ.length)return quizResult();
+ const q=QZ[qi];
+ app.innerHTML=`<section class="card"><span class="kicker">Personality quiz</span>
+ <h2>Which Part of the Brain's Team Are You?</h2><p class="lede">Seven questions. No wrong answers. Very scientific (sort of).</p>
+ <div class="meta"><span>Question ${qi+1} of ${QZ.length}</span></div><div class="bar"><i style="width:${qi/QZ.length*100}%"></i></div>
+ <p class="q">${q.q}</p><div class="opts">${shuffle(q.a).map(([t,k])=>`<button class="opt" data-k="${k}">${t}</button>`).join('')}</div></section>`;
+ app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=b.dataset.k;tally[k]=(tally[k]||0)+1;last=k;qi++;quiz()});
+}
+function quizResult(){
+ let best=last,max=0;for(const k of K){if((tally[k]||0)>max||((tally[k]||0)===max&&k===last)){max=tally[k]||0;best=k}}
+ const p=P[best];
+ const share=`I got ${p.nick} (${p.n}) on the Brain's Team quiz! My on-screen twin: ${p.twins[0]}.`;
+ app.innerHTML=`<section class="card res"><span class="kicker">Your result</span>
+ <div class="reshead">${badge(best)}<div><p style="margin:0;font-weight:900;color:var(--mute)">You got…</p><h3>${p.nick}</h3><p style="margin:2px 0 0;font-weight:900">${p.n}</p></div></div>
+ <p style="margin:0">${p.blurb}</p>
+ <div><b>Your on-screen twins</b><br>${p.twins.map(t=>`<span class="pill">${t}</span>`).join('')}</div>
+ <div class="box"><b>How to support your brain</b>${p.tip}</div>
+ <div class="row"><button class="btn" id="again">Take it again</button><button class="btn alt" id="copy">Copy my result</button><span id="cmsg" style="font-weight:900"></span></div></section>`;
+ document.getElementById('again').onclick=()=>{qi=0;tally={};last=null;quiz()};
+ document.getElementById('copy').onclick=async()=>{const m=document.getElementById('cmsg');try{await navigator.clipboard.writeText(share);m.textContent='Copied!'}catch(e){m.textContent=share}};
+}
+
+/* ---------- Game 2: What's my purpose? ---------- */
+const CL={
+ pfc:["I'm the last one on the team to finish growing up. I'm not done until your mid 20s.","I hold your working memory, put the brakes on impulses, and help you switch plans.","Under high stress I go offline, so problem solving gets harder.","On screen: Malcolm and Jimmy Neutron. Genius ideas, but my brakes are still growing."],
+ acc:["I live deep in the front middle of the brain.","I notice errors, conflict, and when things aren't going as planned.","High effort plus low progress? That's frustration, and I decide whether to keep going or let go.","On screen: Mindy chases the elite preschool until I ask whether it fits the real goal."],
+ amy:["There are two of me, and we're shaped like almonds.","I scan constantly for danger.","When I fire, the thinking brain loses access. Some people call it flipping your lid.","On screen: Anxiety grabs the controls and runs every \"what if\" in Inside Out 2."],
+ ins:["I'm folded deep inside, between the frontal and temporal lobes.","I read heartbeat, hunger, tension and needing the bathroom.","I turn body signals into named feelings, and lots of students need me taught directly.","On screen: in \"Through the Looking Glass,\" Sabrina's bad mood takes over before she can name it."],
+ hip:["I'm shaped like a seahorse.","I make new memories and tie them to place and context.","I help the brain know a past threat is over, but long-term cortisol makes my job harder.","On screen: Carmy can't tell today's kitchen apart from the memories he carries."],
+ hyp:["We're a duo. One of us sends out adrenaline and cortisol; the other runs heart rate and breathing.","Dealing with the stressor is not the same as dealing with the stress.","Movement, breathing, laughter, affection or a good cry help us complete the cycle.","On screen: Michael Scott's game day in \"Branch Closing\" was secretly helping everyone finish the cycle."],
+ rew:["I include the VTA and the nucleus accumbens.","Dopamine is my fuel: anticipation, and wanting to try again.","Reinforcement, choice and interest are my love languages. Wonder and awe prime me too.","On screen: Phineas and Ferb invent huge projects because their brains want novelty."],
+ soc:["I'm a network across the medial prefrontal cortex and the temporoparietal junction.","I help you imagine what other people think and feel.","Oxytocin helps me with bonding and trust, and connection helps finish a stress cycle.","On screen: cartoon Lizzie McGuire guesses what Kate and Ethan are thinking, and she's often wrong."],
+ dmn:["I'm most active when you are NOT focused on a task.","Daydreaming, reflecting, remembering and imagining the future are my thing.","Rest isn't lazy. I need downtime to recover.","On screen: Everything Everywhere All at Once, learning to watch thoughts flow by from the riverbank."]
+};
+let pr=[],pi=0,pc=0,pscore=0,pdone=false;
+function purposeStart(){pr=shuffle(K);pi=0;pscore=0;purposeRound()}
+function purposeRound(){pc=1;pdone=false;purposeDraw()}
+function purposeDraw(msg=""){
+ if(pi>=pr.length){
+  app.innerHTML=`<section class="card res"><span class="kicker">Final score</span><h2>${pscore} / ${pr.length*4} points</h2>
+  <p class="lede">${pscore>=30?"Certified brain whisperer. Put it on your MySpace.":pscore>=20?"Solid! The team trusts you.":"The Monitor says: adjust the goal and try again."}</p>
+  <div class="row"><button class="btn" id="pa">Play again</button></div></section>`;
+  document.getElementById('pa').onclick=purposeStart;return}
+ const k=pr[pi];
+ app.innerHTML=`<section class="card"><span class="kicker">Guess who</span><h2>What's My Purpose?</h2>
+ <p class="lede">A brain part describes itself, one clue at a time. Guess early for more points: 4, 3, 2 or 1.</p>
+ <div class="meta"><span>Mystery part ${pi+1} of ${pr.length}</span><span>Score: ${pscore}</span></div><div class="bar"><i style="width:${pi/pr.length*100}%"></i></div>
+ <ol class="clues">${CL[k].slice(0,pc).map((c,i)=>`<li><span>Clue ${i+1}${i===3?' · on screen':''}</span>${c}</li>`).join('')}</ol>
+ <div class="parts">${K.map(x=>`<button class="opt" data-k="${x}" ${pdone?'disabled':''}>${badge(x)}${P[x].n}</button>`).join('')}</div>
+ <p class="fb">${msg}</p>
+ <div class="row">${pdone?`<button class="btn" id="pn">Next mystery</button>`:pc<4?`<button class="btn alt" id="pm">Give me another clue</button>`:''}</div></section>`;
+ app.querySelectorAll('.parts .opt').forEach(b=>b.onclick=()=>{
+  const g=b.dataset.k;
+  if(g===k){const pts=5-pc;pscore+=pts;pdone=true;purposeDraw(`Yes! It's ${P[k].nick}, the ${P[k].n}. +${pts}`);mark(k,true)}
+  else if(pc<4){pc++;purposeDraw(`Not ${P[g].n}. Here's another clue.`)}
+  else{pdone=true;purposeDraw(`It was ${P[k].nick}, the ${P[k].n}.`);mark(k,true);mark(g,false)}
+ });
+ const m=document.getElementById('pm');if(m)m.onclick=()=>{pc++;purposeDraw()};
+ const n=document.getElementById('pn');if(n)n.onclick=()=>{pi++;purposeRound()};
+}
+function mark(k,ok){const b=app.querySelector(`.parts .opt[data-k="${k}"]`);if(b)b.classList.add(ok?'right':'wrong')}
+
+/* ---------- Game 3: Who's driving? ---------- */
+const SC=[
+ {w:"Frozen",t:"Elsa is taught \"conceal, don't feel,\" so she learns to fear her emotions, and her powers flare whenever she's scared.",k:"amy",x:"The alarm is in charge. Suppression isn't regulation: hiding the alarm doesn't switch it off."},
+ {w:"Breaking Bad",t:"Skyler's alarm keeps getting treated as the problem, while the real threat is Walt's secrecy.",k:"amy",x:"Her Alarm System is doing its job. Ask: is this behavior the problem, or a clue to the problem?"},
+ {w:"The Breakfast Club",t:"John Bender's home life follows him into detention, and the sarcasm protects him from old hurt.",k:"hip",x:"The Memory Maker learned what to expect from adults, so old threats show up in a new room."},
+ {w:"Good Will Hunting",t:"Will meets every caring adult with avoidance and defensiveness he learned to survive the past.",k:"hip",x:"Past experience shapes what the Memory Maker expects. Safe, repeated experiences rewrite it slowly."},
+ {w:"New Girl",t:"Nick Miller has real trouble with planning and follow-through, and \"I'm a mess\" turns into avoidance.",k:"pfc",x:"An Executive Director skill gap. Shame makes it worse; external supports make it better."},
+ {w:"Full House",t:"A talking-stick rule makes \"wait your turn, don't interrupt\" something everyone can see.",k:"pfc",x:"The object is an external support for inhibition, a Prefrontal Cortex job. Adults need it too."},
+ {w:"Modern Family",t:"Claire Dunphy puts in huge effort, gets little shared progress, and her frustration gets labeled as the problem.",k:"acc",x:"The Monitor tracks effort against progress. The frustration is a signal worth listening to."},
+ {w:"Parks and Recreation",t:"After a very public failure, Ben Wyatt rebuilds by adjusting the goal instead of giving up.",k:"acc",x:"That's the Monitor deciding to adjust rather than quit."},
+ {w:"Orange Is the New Black",t:"Nicky uses substances to change how her body feels inside.",k:"ins",x:"The Body Reader is overwhelmed. The real need underneath is regulation."},
+ {w:"Orange Is the New Black",t:"After Poussey's death, months of stress with no outlet boil over into the riot.",k:"hyp",x:"The stressor was never dealt with, and neither was the stress. The cycle never got to finish."},
+ {w:"Parks and Recreation",t:"Donna and Tom bring a lonely Ben to Treat Yo' Self.",k:"hyp",x:"Positive social contact and laughter help the Stress Cycle Engine complete the cycle."},
+ {w:"Legally Blonde",t:"Elle starts out chasing Warner's approval, then discovers she actually loves law.",k:"rew",x:"The Motivation Engine switches from status to real interest, and real interest lasts."},
+ {w:"Stranger Things",t:"Steve Harrington's reward shifts from popularity to caring for Dustin and the kids.",k:"rew",x:"Same dopamine system, much better target."},
+ {w:"The Suite Life of Zack & Cody",t:"\"You think I'm stupid.\" A kid refuses help to protect how others see him.",k:"soc",x:"The Social Brain is guessing what you think of him. Refusing help can protect an identity."},
+ {w:"Ted Lasso",t:"Team rituals help the players feel safe enough to rely on each other.",k:"soc",x:"Belonging and trust are Connector jobs, with oxytocin backing them up."},
+ {w:"Avatar: The Last Airbender",t:"Zuko imagines who he wants to become, and separates \"I did something wrong\" from \"I am bad.\"",k:"dmn",x:"Imagining a future self is the Default Mode Network at its best."},
+ {w:"Friends vs. Parks and Rec",t:"Ross gets stuck on everything that's wrong; Ron Swanson lets it pass.",k:"dmn",x:"Same Imaginer, different habits: ruminating vs. watching thoughts float by."}
+];
+let ds=[],di=0,dscore=0;
+function drivingStart(){ds=shuffle(SC).slice(0,10).map(s=>({...s,o:shuffle([s.k,...shuffle(K.filter(x=>x!==s.k)).slice(0,3)])}));di=0;dscore=0;drivingDraw()}
+function drivingDraw(ans){
+ if(di>=ds.length){
+  app.innerHTML=`<section class="card res"><span class="kicker">Final score</span><h2>${dscore} / ${ds.length} scenes</h2>
+  <p class="lede">${dscore>=8?"You could teach this PD.":dscore>=5?"Nice! A few of those sneak up on everyone.":"Lid flipped? Regulate, then try again."}</p>
+  <div class="row"><button class="btn" id="da">New set of scenes</button></div></section>`;
+  document.getElementById('da').onclick=drivingStart;return}
+ const s=ds[di],done=ans!==undefined;
+ app.innerHTML=`<section class="card"><span class="kicker">On screen</span><h2>Who's Driving?</h2>
+ <p class="lede">Read the scene. Which part of the brain's team has the controls?</p>
+ <div class="meta"><span>Scene ${di+1} of ${ds.length}</span><span>Score: ${dscore}</span></div><div class="bar"><i style="width:${di/ds.length*100}%"></i></div>
+ <p class="scene"><em>${s.w}</em>${s.t}</p>
+ <div class="opts two">${s.o.map(k=>`<button class="opt ${done&&k===s.k?'right':done&&k===ans?'wrong':''}" data-k="${k}" ${done?'disabled':''} style="display:flex;gap:10px;align-items:center">${badge(k)}<span>${P[k].nick}<br><small>${P[k].n}</small></span></button>`).join('')}</div>
+ ${done?`<p class="fb">${ans===s.k?'Correct!':'Not quite.'} ${s.x}</p><div class="row"><button class="btn" id="dn">Next scene</button></div>`:''}</section>`;
+ if(!done)app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const g=b.dataset.k;if(g===s.k)dscore++;drivingDraw(g)});
+ else document.getElementById('dn').onclick=()=>{di++;drivingDraw()};
+}
+
+/* ---------- Game 4: Regulate, Relate, Reason ---------- */
+const OR=[
+ {w:"Orange Is the New Black",t:"Suzanne is escalating. Reasoning with her isn't working.",s:["She gets calm and safe first","Poussey and Taystee, people who get her, are with her","Now she can talk through what happened"]},
+ {w:"Your classroom",t:"A student flips their lid after a surprise fire drill.",s:["Lower the lights, offer the break space, breathe together","Sit nearby and say: \"That was loud. I'm right here.\"","Later, make a plan together for the next drill"]},
+ {w:"Your own adult brain",t:"You walk out of a really hard IEP meeting.",s:["Take a lap and shake it out to finish the stress cycle","Vent to a coworker who gets it","Draft the follow-up email and next steps"]},
+ {w:"Little Fires Everywhere",t:"Izzy is angry and pushing back on every adult in her life.",s:["Give her space to settle before anything else","Mia starts with curiosity about the person under the behavior","Then they can talk through what's really going on"]}
+];
+const LBL=["Regulate","Relate","Reason"];
+let oi=0,picked=[],oscore=0,omsg="";
+function orderDraw(){
+ if(oi>=OR.length){
+  app.innerHTML=`<section class="card res"><span class="kicker">Final score</span><h2>${oscore} / ${OR.length} in perfect order</h2>
+  <p class="lede">Remember the order: calm the body, connect with a caring adult, then think, talk and solve problems.</p>
+  <div class="row"><button class="btn" id="oa">Play again</button></div></section>`;
+  document.getElementById('oa').onclick=()=>{oi=0;oscore=0;picked=[];omsg="";orderDraw()};return}
+ const r=OR[oi];if(!r.sh)r.sh=shuffle([0,1,2]);
+ const done=picked.length===3||omsg.startsWith('Oops');
+ app.innerHTML=`<section class="card"><span class="kicker">Put it in order</span><h2>Regulate, Relate, Reason</h2>
+ <p class="lede">Tap the steps in the order the brain needs them.</p>
+ <div class="meta"><span>Round ${oi+1} of ${OR.length}</span><span>Score: ${oscore}</span></div><div class="bar"><i style="width:${oi/OR.length*100}%"></i></div>
+ <p class="scene"><em>${r.w}</em>${r.t}</p>
+ <div class="steps3">${LBL.map((l,i)=>`<div class="${picked.length>i?'on':''}">${i+1}. ${l}</div>`).join('')}</div>
+ <div class="opts order">${r.sh.map(i=>{const pos=picked.indexOf(i);return `<button class="opt ${pos>-1?'right':''}" data-i="${i}" ${pos>-1||done?'disabled':''}>${pos>-1?`<b>${pos+1}</b>`:''}${r.s[i]}</button>`}).join('')}</div>
+ <p class="fb">${omsg}</p>${done?`<div class="row"><button class="btn" id="on">Next round</button></div>`:''}</section>`;
+ if(!done)app.querySelectorAll('.order .opt').forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.i;
+  if(i===picked.length){picked.push(i);if(picked.length===3){oscore++;omsg="Perfect order! Regulate first, then relate, then reason."}orderDraw()}
+  else{omsg=`Oops! Step ${picked.length+1} is ${LBL[picked.length]}: "${r.s[picked.length]}"`;orderDraw();const w=app.querySelector(`.order .opt[data-i="${i}"]`);if(w)w.classList.add('wrong')}
+ });
+ else document.getElementById('on').onclick=()=>{oi++;picked=[];omsg="";orderDraw()};
+}
+
+
+const TX={mk:"Memory game",mt:"Match-Up",ml:"Flip two cards at a time. Match each brain part with its on-screen twin.",moves:"Moves",again:"Play again",myes:"Match!",mno:"No match. Remember where those were…",
+ mfin:m=>`All matched in ${m} moves. ${m<=9?"Your hippocampus is showing off.":"Nice! Repetition makes memories stick."}`,
+ hk:"Support plan",ht:"Which Helper Helps?",hl:"Read the situation. Pick the support that fits what the brain needs.",pts:"Score",next:"Next",done:"Final score",right:"Yes!",wrong:"Not quite.",
+ hfin:(s,n)=>s>=n-1?"You could write the BIP in your sleep.":s>=n/2?"Solid. Your Monitor says keep going.":"Regulate, relate, then try again.",
+ fk:"Myth busters",ft:"Myth or Fact?",fl:"Is the statement true, or a common myth?",fy:"Fact",fn:"Myth",isF:"It's a fact.",isM:"It's a myth.",
+ ffin:(s,n)=>s>=n-1?"Myth-busting expert.":s>=n/2?"Nice work. A few of those trip everybody up.":"Good news: now you know."};
+const MP=[
+ ["pfc","Jimmy Neutron","Genius ideas, but the brakes are still growing."],
+ ["acc","Mindy Lahiri (The Mindy Project)","Her Monitor finally asks whether all that effort fits the real goal."],
+ ["amy","Anxiety (Inside Out 2)","Grabs the controls and runs every \"what if.\""],
+ ["ins","Sabrina, \"Through the Looking Glass\"","A bad mood takes over before she can name it."],
+ ["hip","Carmy (The Bear)","Can't tell today's kitchen apart from the memories he carries."],
+ ["hyp","Michael Scott's game day","Fun during uncertainty helps everyone complete the stress cycle."],
+ ["rew","Phineas and Ferb","Kids inventing big projects for the novelty their brains want."],
+ ["soc","Lizzie McGuire","Her cartoon self guesses what Kate and Ethan think, and often guesses wrong."],
+ ["dmn","Everything Everywhere All at Once","Learning to watch thoughts flow by from the riverbank."]
+];
+const HL=[
+ {s:"A student freezes at the start of every multi-step worksheet.",o:["Chunk it: a visual checklist with one step at a time","Remind him he knows how to do this","Take away recess until it's done","Give the directions again, louder"],k:"pfc",x:"Planning and starting tasks are executive functions. Visuals and chunked steps hold the plan so the brain doesn't have to."},
+ {s:"A student melts down whenever the schedule changes without warning.",o:["Preview changes ahead of time on a visual schedule","Never change the schedule again","Tell her she needs to be more flexible","Wait until the meltdown, then explain"],k:"amy",x:"Surprises read as danger to the Alarm System. Predictability builds felt safety."},
+ {s:"A student doesn't notice he's hungry or needs the bathroom until it's an emergency.",o:["Teach body check-ins and practice noticing signals","Only allow bathroom breaks at set times","Assume he's doing it for attention","Ignore it, he'll figure it out"],k:"ins",x:"Many students need direct teaching to notice and name body signals."},
+ {s:"A student with a hard history reacts to a raised voice in the hallway like it's a real threat.",o:["Build safe routines and lots of positive, repeated experiences","Tell her that nothing bad is happening","Practice raising voices so she gets used to it","Move her seat and move on"],k:"hip",x:"The Memory Maker learns a past threat is over through safe, repeated experience, not through being told."},
+ {s:"The fire drill is over, but the whole class is still wound up 20 minutes later.",o:["Move, stretch and breathe together to finish the stress cycle","Jump straight into the math lesson","Tell everyone to calm down","Take points off for noise"],k:"hyp",x:"The stressor is gone, but the stress isn't. Movement, breathing and laughter help the body finish the cycle."},
+ {s:"A bright student acts out during work that's too easy.",o:["Add challenge, choice and a tie to his interests","Give him more of the same worksheet","Send him to the office","Ignore it, it's not a real problem"],k:"rew",x:"Bored, bright kids need challenge, not just consequences. Choice and interest fuel dopamine."},
+ {s:"A student refuses help and says, \"You think I'm stupid.\"",o:["Get curious: ask what he's thinking, and share what you meant","Insist that you're only trying to help","Let him fail so he learns","Tell him that's not a nice thing to say"],k:"soc",x:"He's guessing what you think of him. An unanswered question isn't an answer, so ask."},
+ {s:"A student works hard, keeps getting it wrong, and wants to quit.",o:["Set a smaller goal and make her progress visible","Tell her to try harder","Give her the answers","Move on to a new unit"],k:"acc",x:"High effort with low progress feels terrible. Realistic goals and visible progress help the Monitor keep going."},
+ {s:"Staff are running from task to task all day with no break.",o:["Protect real breaks and some reflection time","Add a motivational poster","Schedule a working lunch","Ask them to push through until break"],k:"dmn",x:"Rest isn't lazy. The brain needs downtime to recover."},
+ {s:"A student is mid-escalation. You want to talk about the choice he made.",o:["Calm first, then connect, then talk it through later","Explain the consequence right now","Ask why he did it","List the rules he broke"],k:"pfc",x:"His thinking brain is offline right now. Regulate, then relate, then reason."}
+];
+const MF=[
+ ["The prefrontal cortex is fully mature by the end of high school.",false,"It's the last area to fully mature, around the mid 20s.","pfc"],
+ ["When the amygdala fires, the prefrontal cortex gets less access.",true,"That's the \"flipped lid\" moment.","amy"],
+ ["Dealing with the stressor completes the stress cycle.",false,"Dealing with the stressor isn't the same as dealing with the stress. The body needs to complete the cycle.","hyp"],
+ ["Rest is lazy. The brain isn't doing much during downtime.",false,"The default mode network is busy when we rest, and the brain needs downtime to recover.","dmn"],
+ ["Many students need direct teaching to notice and name body signals.",true,"Interoception is a skill that can be taught.","ins"],
+ ["Long-term stress and high cortisol can make learning and remembering harder.",true,"Chronic stress takes a toll on the hippocampus.","hip"],
+ ["Reasoning with a dysregulated student is the fastest way to calm them down.",false,"Regulate first, then relate, then reason.","pfc"],
+ ["Dopamine drives motivation, anticipation and wanting to try again.",true,"That's why reinforcement, choice and interest matter for learning.","rew"],
+ ["Frustration is linked to high effort with low progress.",true,"The Monitor tracks goal, effort and progress.","acc"],
+ ["Connection with others is one of the best ways to complete the stress cycle.",true,"Positive social contact helps the body feel safe again.","soc"],
+ ["Suppressing a feeling (\"conceal, don't feel\") is the same as regulating it.",false,"Suppression isn't regulation. Hiding the alarm doesn't switch it off.","amy"],
+ ["The hippocampus helps the brain recognize when a past threat is over.",true,"It connects memories to place and context.","hip"]
+];
+
+/* ---------- Game 5: memory match ---------- */
+const NM=k=>P[k].nick||P[k].n;
+let mcards=[],mflip=[],mmoves=0,mlock=false,mmsg="";
+function matchStart(){mcards=shuffle(shuffle(MP).slice(0,6).flatMap(([k,c,w])=>[{k,t:NM(k),kind:"part"},{k,t:c,w,kind:"char"}]));mflip=[];mmoves=0;mlock=false;mmsg="";matchDraw()}
+function matchDraw(){
+ const done=mcards.every(c=>c.m),got=mcards.filter(c=>c.m).length/2;
+ app.innerHTML=`<section class="card"><span class="kicker">${TX.mk}</span><h2>${TX.mt}</h2><p class="lede">${TX.ml}</p>
+ <div class="meta"><span>${TX.moves}: ${mmoves}</span><span>${got} / ${mcards.length/2}</span></div>
+ <div class="mgrid">${mcards.map((c,i)=>{const up=c.m||mflip.includes(i);return `<button class="mcard ${c.m?'done':up?'up':''}" data-i="${i}" ${up?'disabled':''} aria-label="${up?c.t.replace(/"/g,'&quot;'):'Hidden card'}">${up?(c.kind==='part'?badge(c.k):'')+'<span>'+c.t+'</span>':'<span class="q">?</span>'}</button>`}).join('')}</div>
+ <p class="fb">${done?TX.mfin(mmoves):mmsg}</p>${done?`<div class="row"><button class="btn" id="ma">${TX.again}</button></div>`:''}</section>`;
+ if(done){document.getElementById('ma').onclick=matchStart;return}
+ app.querySelectorAll('.mcard:not([disabled])').forEach(b=>b.onclick=()=>{
+  if(mlock)return;const i=+b.dataset.i;mflip.push(i);
+  if(mflip.length===2){mmoves++;const[a,c]=mflip.map(j=>mcards[j]);
+   if(a.k===c.k&&a.kind!==c.kind){a.m=c.m=true;mflip=[];const ch=a.kind==="char"?a:c;mmsg=`${TX.myes} <b>${NM(a.k)}</b> + ${ch.t}: ${ch.w}`;matchDraw()}
+   else{mlock=true;mmsg=TX.mno;matchDraw();setTimeout(()=>{mflip=[];mlock=false;mmsg="";matchDraw()},1100)}
+  }else{mmsg="";matchDraw()}
+ });
+}
+
+/* ---------- Game 6: which helper helps? ---------- */
+let hs=[],hi=0,hscore=0;
+function helperStart(){hs=shuffle(HL).map(h=>({...h,sh:shuffle(h.o.map((t,i)=>({t,ok:i===0})))}));hi=0;hscore=0;helperDraw()}
+function helperDraw(ans){
+ if(hi>=hs.length){
+  app.innerHTML=`<section class="card res"><span class="kicker">${TX.done}</span><h2>${hscore} / ${hs.length}</h2><p class="lede">${TX.hfin(hscore,hs.length)}</p><div class="row"><button class="btn" id="ha">${TX.again}</button></div></section>`;
+  document.getElementById('ha').onclick=helperStart;return}
+ const h=hs[hi],done=ans!==undefined;
+ app.innerHTML=`<section class="card"><span class="kicker">${TX.hk}</span><h2>${TX.ht}</h2><p class="lede">${TX.hl}</p>
+ <div class="meta"><span>${hi+1} / ${hs.length}</span><span>${TX.pts}: ${hscore}</span></div><div class="bar"><i style="width:${hi/hs.length*100}%"></i></div>
+ <p class="scene">${h.s}</p>
+ <div class="opts">${h.sh.map((o,i)=>`<button class="opt ${done&&o.ok?'right':done&&i===ans?'wrong':''}" data-i="${i}" ${done?'disabled':''}>${o.t}</button>`).join('')}</div>
+ ${done?`<p class="fb" style="display:flex;gap:10px;align-items:flex-start">${badge(h.k)}<span>${h.sh[ans].ok?TX.right:TX.wrong} <b>${NM(h.k)}:</b> ${h.x}</span></p><div class="row"><button class="btn" id="hn">${TX.next}</button></div>`:''}</section>`;
+ if(!done)app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(h.sh[i].ok)hscore++;helperDraw(i)});
+ else document.getElementById('hn').onclick=()=>{hi++;helperDraw()};
+}
+
+/* ---------- Game 7: myth or fact ---------- */
+let fs=[],fi=0,fscore=0;
+function factStart(){fs=shuffle(MF);fi=0;fscore=0;factDraw()}
+function factDraw(ans){
+ if(fi>=fs.length){
+  app.innerHTML=`<section class="card res"><span class="kicker">${TX.done}</span><h2>${fscore} / ${fs.length}</h2><p class="lede">${TX.ffin(fscore,fs.length)}</p><div class="row"><button class="btn" id="fa">${TX.again}</button></div></section>`;
+  document.getElementById('fa').onclick=factStart;return}
+ const [st,truth,x,k]=fs[fi],done=ans!==undefined;
+ app.innerHTML=`<section class="card"><span class="kicker">${TX.fk}</span><h2>${TX.ft}</h2><p class="lede">${TX.fl}</p>
+ <div class="meta"><span>${fi+1} / ${fs.length}</span><span>${TX.pts}: ${fscore}</span></div><div class="bar"><i style="width:${fi/fs.length*100}%"></i></div>
+ <p class="q" style="font-size:24px">"${st}"</p>
+ <div class="opts two"><button class="opt ${done&&truth?'right':done&&ans===true?'wrong':''}" data-v="1" ${done?'disabled':''} style="text-align:center;font-size:20px">${TX.fy}</button><button class="opt ${done&&!truth?'right':done&&ans===false?'wrong':''}" data-v="0" ${done?'disabled':''} style="text-align:center;font-size:20px">${TX.fn}</button></div>
+ ${done?`<p class="fb" style="display:flex;gap:10px;align-items:flex-start">${badge(k)}<span>${ans===truth?TX.right:TX.wrong} ${truth?TX.isF:TX.isM} ${x}</span></p><div class="row"><button class="btn" id="fn">${TX.next}</button></div>`:''}</section>`;
+ if(!done)app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const v=b.dataset.v==="1";if(v===truth)fscore++;factDraw(v)});
+ else document.getElementById('fn').onclick=()=>{fi++;factDraw()};
+}
+
+/* ---------- routing ---------- */
+const R={match:matchStart,helper:helperStart,myth:factStart,quiz:()=>{qi=0;tally={};last=null;quiz()},purpose:purposeStart,driving:drivingStart,order:()=>{oi=0;oscore=0;picked=[];omsg="";OR.forEach(r=>delete r.sh);orderDraw()}};
+function route(){const h=(location.hash||'#quiz').slice(1);const key=R[h]?h:'quiz';
+ document.querySelectorAll('#tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+key?'page':'false'));R[key]()}
+window.addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>

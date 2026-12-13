@@ -1,0 +1,2703 @@
+[
+{
+"id": "1",
+"name": "Collaborative Community Mural",
+"section": "Art & Creative Expression",
+"supplies": [
+"Butcher paper",
+"Markers",
+"Crayons",
+"Washable paint"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "30–60 minutes",
+"group": "5–30",
+"cost": "$",
+"instructions": "Give each participant a section of a large mural. Choose a shared theme, such as community, kindness, summer, or what makes us unique. Connect everyone's work into one display.",
+"adapt": "Offer stamps, stickers, pre-drawn shapes, adaptive grips, or larger painting tools.",
+"challenge": "Have participants design a mural representing a community issue or shared goal.",
+"safety": ""
+},
+{
+"id": "2",
+"name": "Watercolor Resist Art",
+"section": "Art & Creative Expression",
+"supplies": [
+"Watercolors",
+"Crayons",
+"Watercolor paper",
+"Paintbrushes"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "20–40 minutes",
+"group": "1–10",
+"cost": "$",
+"instructions": "Draw designs with white crayons, then paint over the paper to reveal hidden patterns.",
+"adapt": "Provide pre-drawn designs, large brushes, or sponge applicators.",
+"challenge": "Experiment with color blending and layered patterns.",
+"safety": ""
+},
+{
+"id": "3",
+"name": "Texture Printing",
+"section": "Art & Creative Expression",
+"supplies": [
+"Washable paint",
+"Paper",
+"Sponges",
+"Leaves & grasses",
+"Textured objects"
+],
+"ages": "5–12",
+"ability": "Beginning–Advanced",
+"time": "20–35 minutes",
+"group": "2–10",
+"cost": "$",
+"instructions": "Apply paint to objects and press them onto paper to create prints.",
+"adapt": "Use large objects and stamp handles; offer pre-inked stamps.",
+"challenge": "Create a repeating pattern or nature-inspired composition.",
+"safety": ""
+},
+{
+"id": "4",
+"name": "DIY Stained Glass",
+"section": "Art & Creative Expression",
+"supplies": [
+"Clear contact paper",
+"Tissue paper",
+"Scissors"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "1–10",
+"cost": "$",
+"instructions": "Place tissue paper pieces on sticky contact paper. Cover with another sheet and display in a window.",
+"adapt": "Pre-cut tissue paper, larger pieces, or pre-opened contact paper.",
+"challenge": "Create geometric designs or recognizable images.",
+"safety": ""
+},
+{
+"id": "5",
+"name": "Rock Painting",
+"section": "Art & Creative Expression",
+"supplies": [
+"Rocks",
+"Acrylic paint",
+"Paintbrushes",
+"Sealant"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "30–45 minutes",
+"group": "1–15",
+"cost": "$$",
+"instructions": "Clean and dry rocks, paint designs, and allow them to dry.",
+"adapt": "Use larger rocks, paint pens, or stencils.",
+"challenge": "Create a collection of themed rocks or inspirational messages.",
+"safety": ""
+},
+{
+"id": "6",
+"name": "Magazine Collage",
+"section": "Art & Creative Expression",
+"supplies": [
+"Old magazines",
+"Paper",
+"Scissors",
+"Glue"
+],
+"ages": "7–17",
+"ability": "All levels",
+"time": "30–45 minutes",
+"group": "1–10",
+"cost": "$",
+"instructions": "Cut or tear images and arrange them into a collage around a theme.",
+"adapt": "Provide pre-cut images, glue sticks, or picture choices.",
+"challenge": "Create a visual representation of a future goal or fictional character.",
+"safety": ""
+},
+{
+"id": "7",
+"name": "Abstract Spin Painting",
+"section": "Art & Creative Expression",
+"supplies": [
+"Paper",
+"Washable paint",
+"Craft salad spinner"
+],
+"ages": "5–12",
+"ability": "Beginning–Developing",
+"time": "20–30 minutes",
+"group": "2–8",
+"cost": "$$",
+"instructions": "Place paper inside the spinner, add small drops of paint, close, spin, and reveal the design.",
+"adapt": "Staff can operate the spinner while children choose colors.",
+"challenge": "Experiment with color combinations and rotation speed.",
+"safety": ""
+},
+{
+"id": "8",
+"name": "Cardboard Sculpture",
+"section": "Art & Creative Expression",
+"supplies": [
+"Cardboard",
+"Tape",
+"Markers",
+"Scissors"
+],
+"ages": "7–17",
+"ability": "Developing–Advanced",
+"time": "45–60 minutes",
+"group": "1–8",
+"cost": "$",
+"instructions": "Challenge participants to construct a sculpture, animal, building, or imaginary object.",
+"adapt": "Pre-cut cardboard pieces and provide visual examples.",
+"challenge": "Build a freestanding sculpture without adult assistance.",
+"safety": ""
+},
+{
+"id": "9",
+"name": "DIY Stamps",
+"section": "Art & Creative Expression",
+"supplies": [
+"Craft foam",
+"Cardboard",
+"Washable paint",
+"Glue"
+],
+"ages": "5–12",
+"ability": "All levels",
+"time": "20–40 minutes",
+"group": "2–10",
+"cost": "$",
+"instructions": "Attach foam shapes to cardboard handles. Dip into paint and stamp patterns.",
+"adapt": "Provide premade stamps and larger handles.",
+"challenge": "Create a personal stamp collection and repeating print design.",
+"safety": ""
+},
+{
+"id": "10",
+"name": "Canvas Painting Workshop",
+"section": "Art & Creative Expression",
+"supplies": [
+"Small canvases",
+"Acrylic paint",
+"Paintbrushes",
+"Plastic cups"
+],
+"ages": "8–17",
+"ability": "All levels",
+"time": "45–60 minutes",
+"group": "1–10",
+"cost": "$$$",
+"instructions": "Select a theme, demonstrate a few painting techniques, and let participants create their own work.",
+"adapt": "Offer stencils, sponge brushes, visual examples, or step-by-step demonstrations.",
+"challenge": "Create a series of connected paintings for an exhibit.",
+"safety": ""
+},
+{
+"id": "11",
+"name": "Marshmallow Tower Challenge",
+"section": "STEM, Engineering & Building",
+"supplies": [
+"Mini marshmallows",
+"Spaghetti",
+"Ruler / measuring tape"
+],
+"ages": "5–12",
+"ability": "Developing–Advanced",
+"time": "20–30 minutes",
+"group": "2–5 per team",
+"cost": "$",
+"instructions": "Teams build the tallest freestanding tower using a limited number of materials.",
+"adapt": "Use larger building materials and provide a sample structure.",
+"challenge": "Add a time limit or require the tower to support a small object.",
+"safety": ""
+},
+{
+"id": "12",
+"name": "Paper Airplane Lab",
+"section": "STEM, Engineering & Building",
+"supplies": [
+"Paper",
+"Markers",
+"Ruler / measuring tape"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "20–40 minutes",
+"group": "1–15",
+"cost": "$",
+"instructions": "Fold different airplane designs, test their distance, and record results.",
+"adapt": "Provide folding templates and pre-folded options.",
+"challenge": "Investigate how wing shape affects flight distance.",
+"safety": ""
+},
+{
+"id": "13",
+"name": "LEGO Design Challenge",
+"section": "STEM, Engineering & Building",
+"supplies": [
+"LEGO / building blocks"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "20–45 minutes",
+"group": "1–10",
+"cost": "$",
+"instructions": "Give participants a challenge: build a playground, dream house, bridge, or vehicle.",
+"adapt": "Larger blocks, picture prompts, sorting trays, and partner building.",
+"challenge": "Design something that solves a real-world problem.",
+"safety": ""
+},
+{
+"id": "14",
+"name": "Marble Run Engineering",
+"section": "STEM, Engineering & Building",
+"supplies": [
+"Cardboard tubes",
+"Tape",
+"Cardboard",
+"Marbles"
+],
+"ages": "6–17",
+"ability": "Developing–Advanced",
+"time": "30–60 minutes",
+"group": "1–6",
+"cost": "$",
+"instructions": "Construct a track that guides a marble from start to finish.",
+"adapt": "Pre-cut tubes, larger balls, and partially assembled tracks.",
+"challenge": "Add obstacles and multiple routes.",
+"safety": ""
+},
+{
+"id": "15",
+"name": "Build a Bridge",
+"section": "STEM, Engineering & Building",
+"supplies": [
+"Craft sticks",
+"Tape",
+"Cardboard",
+"Small weights"
+],
+"ages": "7–17",
+"ability": "Developing–Advanced",
+"time": "30–45 minutes",
+"group": "2–5",
+"cost": "$",
+"instructions": "Build a bridge between two supports and test how much weight it holds.",
+"adapt": "Provide bridge examples and preassembled support structures.",
+"challenge": "Compare different designs based on strength and material use.",
+"safety": ""
+},
+{
+"id": "16",
+"name": "Paper Circuits",
+"section": "STEM, Engineering & Building",
+"supplies": [
+"Copper tape",
+"Coin-cell batteries",
+"LED lights",
+"Cardstock"
+],
+"ages": "9–17",
+"ability": "Developing–Advanced",
+"time": "30–45 minutes",
+"group": "1–5",
+"cost": "$$",
+"instructions": "Create a paper design with a simple electrical circuit that lights an LED.",
+"adapt": "Provide preassembled circuits for participants to decorate.",
+"challenge": "Design switches and multiple lighting elements.",
+"safety": "Staff supervise batteries; prevent access to loose coin cells."
+},
+{
+"id": "17",
+"name": "Egg Drop Challenge",
+"section": "STEM, Engineering & Building",
+"supplies": [
+"Cardboard",
+"Paper",
+"Cotton balls",
+"Tape",
+"Plastic bags",
+"Eggs"
+],
+"ages": "8–17",
+"ability": "Developing–Advanced",
+"time": "45–60 minutes",
+"group": "2–5",
+"cost": "$",
+"instructions": "Design protective packaging for an egg, then test it from a controlled height.",
+"adapt": "Provide a materials menu and construction templates.",
+"challenge": "Limit materials or compare impact protection designs.",
+"safety": "Staff conduct drops in a designated area."
+},
+{
+"id": "18",
+"name": "Magnetic Maze",
+"section": "STEM, Engineering & Building",
+"supplies": [
+"Cardboard",
+"Paper clips",
+"Magnets",
+"Markers"
+],
+"ages": "5–12",
+"ability": "Beginning–Developing",
+"time": "20–30 minutes",
+"group": "1–4",
+"cost": "$",
+"instructions": "Draw a maze on cardboard and guide a paper clip through it using a magnet underneath.",
+"adapt": "Simplify the maze and use larger magnetic pieces.",
+"challenge": "Add multiple paths and timed challenges.",
+"safety": "Keep small magnets away from children who may mouth objects."
+},
+{
+"id": "19",
+"name": "Straw Roller Coaster",
+"section": "STEM, Engineering & Building",
+"supplies": [
+"Straws",
+"Tape",
+"Cardboard",
+"Small balls"
+],
+"ages": "8–17",
+"ability": "Developing–Advanced",
+"time": "45–60 minutes",
+"group": "2–5",
+"cost": "$",
+"instructions": "Construct a track that allows a ball to travel through turns and slopes.",
+"adapt": "Supply partially completed track sections.",
+"challenge": "Add loops, multiple tracks, and speed measurements.",
+"safety": ""
+},
+{
+"id": "20",
+"name": "Design Your Own Board Game",
+"section": "STEM, Engineering & Building",
+"supplies": [
+"Cardboard",
+"Markers",
+"Dice",
+"Game pieces"
+],
+"ages": "7–17",
+"ability": "All levels",
+"time": "45–60 minutes",
+"group": "1–5",
+"cost": "$",
+"instructions": "Create a game board, rules, objective, and playing pieces. Have another group test it.",
+"adapt": "Use picture-based directions and simplified game rules.",
+"challenge": "Add strategy, scoring systems, or cooperative gameplay.",
+"safety": ""
+},
+{
+"id": "21",
+"name": "Homemade Playdough",
+"section": "Sensory & Hands-On Exploration",
+"supplies": [
+"Flour",
+"Salt",
+"Water",
+"Cooking oil",
+"Food coloring"
+],
+"ages": "3–12",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "1–10",
+"cost": "$",
+"instructions": "Mix ingredients into a dough; an adult can prepare cooked recipes in advance. Explore rolling, shaping, and cutting.",
+"adapt": "Larger tools, textured rollers, and visual modeling.",
+"challenge": "Make miniature sculptures or themed creations.",
+"safety": "Check ingredient allergies; do not eat."
+},
+{
+"id": "22",
+"name": "Sensory Sorting Station",
+"section": "Sensory & Hands-On Exploration",
+"supplies": [
+"Large pom-poms",
+"Plastic cups",
+"Tongs",
+"Trays"
+],
+"ages": "3–12",
+"ability": "All levels",
+"time": "15–30 minutes",
+"group": "1–5",
+"cost": "$",
+"instructions": "Sort objects by color, size, texture, or another chosen feature.",
+"adapt": "Use hands instead of tongs, larger items, or fewer categories.",
+"challenge": "Introduce patterns, counting, and sorting rules.",
+"safety": ""
+},
+{
+"id": "23",
+"name": "Oobleck Science",
+"section": "Sensory & Hands-On Exploration",
+"supplies": [
+"Cornstarch",
+"Water",
+"Trays"
+],
+"ages": "5–12",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "2–8",
+"cost": "$",
+"instructions": "Combine cornstarch and water. Explore how the mixture behaves when pressed, squeezed, or poured.",
+"adapt": "Offer tools for participants who prefer not to touch it.",
+"challenge": "Investigate how different amounts of water change the mixture.",
+"safety": "Avoid drains; supervise use and clean spills promptly."
+},
+{
+"id": "24",
+"name": "Ice Excavation",
+"section": "Sensory & Hands-On Exploration",
+"supplies": [
+"Small toys to freeze",
+"Water",
+"Trays",
+"Squeeze bottles"
+],
+"ages": "5–12",
+"ability": "All levels",
+"time": "20–40 minutes",
+"group": "1–6",
+"cost": "$",
+"instructions": "Freeze large toys inside containers of water. Participants use warm water and squeeze bottles to release them.",
+"adapt": "Provide partially melted blocks and larger squeeze bottles.",
+"challenge": "Compare different melting methods.",
+"safety": "Use age-appropriate objects; no sharp tools."
+},
+{
+"id": "25",
+"name": "Texture Exploration Boards",
+"section": "Sensory & Hands-On Exploration",
+"supplies": [
+"Cardboard",
+"Fabric scraps",
+"Felt",
+"Craft foam",
+"Textured paper"
+],
+"ages": "3–12",
+"ability": "All levels",
+"time": "15–30 minutes",
+"group": "1–5",
+"cost": "$",
+"instructions": "Attach different textures to boards and explore similarities and differences.",
+"adapt": "Offer visual choices and avoid unwanted textures.",
+"challenge": "Create a texture matching game.",
+"safety": ""
+},
+{
+"id": "26",
+"name": "Bubble Science",
+"section": "Sensory & Hands-On Exploration",
+"supplies": [
+"Bubble solution",
+"Bubble wands",
+"Trays"
+],
+"ages": "3–12",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "2–10",
+"cost": "$",
+"instructions": "Test different bubble wand shapes and observe bubble sizes.",
+"adapt": "Provide large wands and bubble machines.",
+"challenge": "Investigate which shapes create the most interesting bubbles.",
+"safety": "Keep solution away from eyes and clean slippery surfaces."
+},
+{
+"id": "27",
+"name": "Kinetic Sand Construction",
+"section": "Sensory & Hands-On Exploration",
+"supplies": [
+"Kinetic sand",
+"Scoops & molds",
+"Trays"
+],
+"ages": "5–12",
+"ability": "All levels",
+"time": "20–40 minutes",
+"group": "1–6",
+"cost": "$$",
+"instructions": "Create structures, patterns, and miniature landscapes.",
+"adapt": "Larger molds and scoop tools.",
+"challenge": "Design a miniature town or architectural structure.",
+"safety": ""
+},
+{
+"id": "28",
+"name": "DIY Sensory Bottles",
+"section": "Sensory & Hands-On Exploration",
+"supplies": [
+"Clear plastic bottles",
+"Water",
+"Glitter",
+"Large decorative pieces"
+],
+"ages": "5–12",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "1–8",
+"cost": "$$",
+"instructions": "Fill bottles with selected materials and water. Adults securely seal lids.",
+"adapt": "Pre-fill bottles and let participants select colors and objects.",
+"challenge": "Create themed bottles or compare how different contents move.",
+"safety": "Use non-glass containers and securely seal bottles."
+},
+{
+"id": "29",
+"name": "Scent Exploration",
+"section": "Sensory & Hands-On Exploration",
+"supplies": [
+"Small containers with lids",
+"Scented items",
+"Prompt / picture cards"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "15–25 minutes",
+"group": "2–8",
+"cost": "$",
+"instructions": "Invite participants to identify or describe different scents.",
+"adapt": "Make participation optional and offer visual matching instead.",
+"challenge": "Create categories or scent associations.",
+"safety": "Check allergies and sensitivities; avoid direct skin application or ingestion."
+},
+{
+"id": "30",
+"name": "Water Transfer Challenge",
+"section": "Sensory & Hands-On Exploration",
+"supplies": [
+"Water",
+"Plastic cups",
+"Sponges",
+"Funnels",
+"Trays"
+],
+"ages": "3–10",
+"ability": "All levels",
+"time": "15–30 minutes",
+"group": "1–6",
+"cost": "$",
+"instructions": "Move water between containers using different tools.",
+"adapt": "Large handles, shallow containers, and tabletop options.",
+"challenge": "Predict which tool moves water fastest.",
+"safety": "Supervise water play and promptly clean wet floors."
+},
+{
+"id": "31",
+"name": "Nature Scavenger Hunt",
+"section": "Nature & Outdoor Activities",
+"supplies": [
+"Worksheets / checklists",
+"Pencils",
+"Paper bags"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "20–40 minutes",
+"group": "2–15",
+"cost": "$",
+"instructions": "Find items such as a leaf, something rough, a bird, or three different colors.",
+"adapt": "Use picture-based lists, partner participation, or seated observation.",
+"challenge": "Add photography or nature identification.",
+"safety": ""
+},
+{
+"id": "32",
+"name": "Leaf Rubbing Art",
+"section": "Nature & Outdoor Activities",
+"supplies": [
+"Leaves & grasses",
+"Paper",
+"Crayons"
+],
+"ages": "5–12",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "1–10",
+"cost": "$",
+"instructions": "Place leaves beneath paper and rub crayons across the surface.",
+"adapt": "Tape leaves down and use larger crayons.",
+"challenge": "Compare leaf shapes and create botanical artwork.",
+"safety": ""
+},
+{
+"id": "33",
+"name": "Plant a Mini Garden",
+"section": "Nature & Outdoor Activities",
+"supplies": [
+"Pots",
+"Potting soil",
+"Seeds",
+"Water",
+"Labels"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "30–45 minutes",
+"group": "1–10",
+"cost": "$$",
+"instructions": "Fill containers, plant seeds, water, and create a care schedule.",
+"adapt": "Larger seeds, prefilled containers, and adapted scoops.",
+"challenge": "Track growth and compare plant conditions.",
+"safety": ""
+},
+{
+"id": "34",
+"name": "Bird Feeder Workshop",
+"section": "Nature & Outdoor Activities",
+"supplies": [
+"Cardboard tubes",
+"Birdseed",
+"String",
+"Allergy-safe spread / binder"
+],
+"ages": "7–17",
+"ability": "Developing–Advanced",
+"time": "30–45 minutes",
+"group": "2–8",
+"cost": "$",
+"instructions": "Create a simple feeder using a cardboard tube and suitable birdseed.",
+"adapt": "Pre-cut materials and adult assistance with assembly.",
+"challenge": "Observe visiting birds and keep a bird journal.",
+"safety": "Check local wildlife guidance and supervise food handling."
+},
+{
+"id": "35",
+"name": "Nature Weaving",
+"section": "Nature & Outdoor Activities",
+"supplies": [
+"Cardboard",
+"Yarn",
+"Leaves & grasses"
+],
+"ages": "7–17",
+"ability": "Developing–Advanced",
+"time": "30–45 minutes",
+"group": "1–8",
+"cost": "$",
+"instructions": "Weave natural materials through a cardboard loom.",
+"adapt": "Larger openings and thicker yarn.",
+"challenge": "Create a seasonal nature tapestry.",
+"safety": ""
+},
+{
+"id": "36",
+"name": "Outdoor Chalk Art",
+"section": "Nature & Outdoor Activities",
+"supplies": [
+"Sidewalk chalk"
+],
+"ages": "3–17",
+"ability": "All levels",
+"time": "20–45 minutes",
+"group": "1–20",
+"cost": "$",
+"instructions": "Draw murals, hopscotch, obstacle courses, or collaborative designs.",
+"adapt": "Large chalk holders and seated drawing options.",
+"challenge": "Design a giant interactive game.",
+"safety": ""
+},
+{
+"id": "37",
+"name": "Nature Photography",
+"section": "Nature & Outdoor Activities",
+"supplies": [
+"Camera / tablet"
+],
+"ages": "8–17",
+"ability": "Developing–Advanced",
+"time": "30–45 minutes",
+"group": "1–8",
+"cost": "$",
+"instructions": "Photograph nature from different perspectives and create a photo collection.",
+"adapt": "Offer simple camera settings and picture prompts.",
+"challenge": "Create a themed photo exhibition.",
+"safety": ""
+},
+{
+"id": "38",
+"name": "Rock and Mineral Investigation",
+"section": "Nature & Outdoor Activities",
+"supplies": [
+"Rocks",
+"Magnifiers",
+"Trays",
+"Worksheets / checklists"
+],
+"ages": "6–17",
+"ability": "All levels",
+"time": "20–40 minutes",
+"group": "1–8",
+"cost": "$",
+"instructions": "Examine and sort rocks by shape, color, size, and texture.",
+"adapt": "Picture matching and large magnifiers.",
+"challenge": "Research rock types and create an identification guide.",
+"safety": ""
+},
+{
+"id": "39",
+"name": "Outdoor Obstacle Course",
+"section": "Nature & Outdoor Activities",
+"supplies": [
+"Cones",
+"Hoops",
+"Sidewalk chalk",
+"Beanbags"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "20–40 minutes",
+"group": "2–15",
+"cost": "$",
+"instructions": "Create stations involving balancing, tossing, walking, and navigating.",
+"adapt": "Seated challenges, alternate routes, and different movement options.",
+"challenge": "Let participants design their own course.",
+"safety": ""
+},
+{
+"id": "40",
+"name": "Nature Journaling",
+"section": "Nature & Outdoor Activities",
+"supplies": [
+"Notebooks",
+"Pencils",
+"Crayons"
+],
+"ages": "7–17",
+"ability": "All levels",
+"time": "20–40 minutes",
+"group": "1–10",
+"cost": "$",
+"instructions": "Observe and document something outdoors through drawing, writing, or collecting observations.",
+"adapt": "Picture prompts and dictation.",
+"challenge": "Keep a weekly journal and compare seasonal changes.",
+"safety": ""
+},
+{
+"id": "41",
+"name": "Minute-to-Win-It",
+"section": "Games, Movement & Team Building",
+"supplies": [
+"Plastic cups",
+"Cotton balls",
+"Spoons",
+"Timer"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "20–40 minutes",
+"group": "4–20",
+"cost": "$",
+"instructions": "Set up short challenges, such as stacking cups or moving objects between containers.",
+"adapt": "Remove time limits or offer alternate ways to complete challenges.",
+"challenge": "Create a tournament with team points.",
+"safety": ""
+},
+{
+"id": "42",
+"name": "Human Bingo",
+"section": "Games, Movement & Team Building",
+"supplies": [
+"Worksheets / checklists",
+"Pencils"
+],
+"ages": "7–17",
+"ability": "All levels",
+"time": "15–25 minutes",
+"group": "6–25",
+"cost": "$",
+"instructions": "Find people who match statements such as \"has a pet\" or \"likes to draw.\"",
+"adapt": "Picture-based cards and opportunities to participate without approaching others.",
+"challenge": "Create custom bingo cards for the group.",
+"safety": ""
+},
+{
+"id": "43",
+"name": "Cooperative Puzzle Challenge",
+"section": "Games, Movement & Team Building",
+"supplies": [
+"Puzzles"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "20–45 minutes",
+"group": "2–10",
+"cost": "$",
+"instructions": "Work together to complete a puzzle, assigning optional roles such as sorting, finding edges, and assembling.",
+"adapt": "Larger puzzle pieces and reduced piece counts.",
+"challenge": "Complete multiple puzzles in a relay.",
+"safety": ""
+},
+{
+"id": "44",
+"name": "DIY Escape Room",
+"section": "Games, Movement & Team Building",
+"supplies": [
+"Envelopes",
+"Prompt / picture cards",
+"Combination locks",
+"Boxes / shoeboxes"
+],
+"ages": "9–17",
+"ability": "Developing–Advanced",
+"time": "30–60 minutes",
+"group": "3–8",
+"cost": "$$",
+"instructions": "Create a sequence of puzzles that participants solve to reach a final goal.",
+"adapt": "Picture clues, hints, and multiple difficulty levels.",
+"challenge": "Have participants design an escape room for another group.",
+"safety": ""
+},
+{
+"id": "45",
+"name": "Charades",
+"section": "Games, Movement & Team Building",
+"supplies": [
+"Prompt / picture cards"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "15–30 minutes",
+"group": "4–20",
+"cost": "$",
+"instructions": "Participants act out words or scenarios while others guess.",
+"adapt": "Allow drawing, verbal clues, gestures, or partner participation.",
+"challenge": "Introduce themes or more complex scenarios.",
+"safety": ""
+},
+{
+"id": "46",
+"name": "Team Building Cup Stack",
+"section": "Games, Movement & Team Building",
+"supplies": [
+"Plastic cups",
+"String",
+"Rubber bands"
+],
+"ages": "6–17",
+"ability": "All levels",
+"time": "15–30 minutes",
+"group": "2–5 per team",
+"cost": "$",
+"instructions": "Teams use a shared string-and-rubber-band tool to stack cups without directly touching them.",
+"adapt": "Use larger cups or allow direct handling.",
+"challenge": "Build a specific structure under a time limit.",
+"safety": ""
+},
+{
+"id": "47",
+"name": "Human Knot Alternative",
+"section": "Games, Movement & Team Building",
+"supplies": [
+"Yarn"
+],
+"ages": "8–17",
+"ability": "All levels",
+"time": "15–25 minutes",
+"group": "4–10",
+"cost": "$",
+"instructions": "Each participant holds a section of a rope circle. Work together to rearrange positions without letting go.",
+"adapt": "Use tabletop string versions or seated participation.",
+"challenge": "Add communication restrictions, such as no verbal instructions.",
+"safety": ""
+},
+{
+"id": "48",
+"name": "Indoor Scavenger Hunt",
+"section": "Games, Movement & Team Building",
+"supplies": [
+"Prompt / picture cards",
+"Worksheets / checklists"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "15–30 minutes",
+"group": "2–15",
+"cost": "$",
+"instructions": "Hide objects or clues around an approved space and invite participants to locate them.",
+"adapt": "Picture clues, fewer items, or partner searching.",
+"challenge": "Create riddles and multi-step clues.",
+"safety": ""
+},
+{
+"id": "49",
+"name": "Dance Creation Workshop",
+"section": "Games, Movement & Team Building",
+"supplies": [
+"Music playlist",
+"Speaker"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "20–40 minutes",
+"group": "2–15",
+"cost": "$",
+"instructions": "Participants create a short dance sequence using their preferred movements.",
+"adapt": "Seated dance, gestures, rhythm instruments, and individual movement choices.",
+"challenge": "Create and teach a group choreography.",
+"safety": ""
+},
+{
+"id": "50",
+"name": "Mystery Bag Challenge",
+"section": "Games, Movement & Team Building",
+"supplies": [
+"Paper bags",
+"Assorted craft supplies"
+],
+"ages": "6–17",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "2–5",
+"cost": "$",
+"instructions": "Give each team a bag of random materials and a challenge to create something useful or imaginative.",
+"adapt": "Offer visual examples and structured prompts.",
+"challenge": "Add a presentation explaining the design.",
+"safety": ""
+},
+{
+"id": "51",
+"name": "Build-Your-Own Trail Mix",
+"section": "Cooking, Baking & Life Skills",
+"supplies": [
+"Cereal",
+"Dried fruit",
+"Pretzels",
+"Plastic cups"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "15–25 minutes",
+"group": "1–10",
+"cost": "$$",
+"instructions": "Offer several ingredients and let participants create their own combination.",
+"adapt": "Pre-portioned ingredients, larger scoops, picture menus.",
+"challenge": "Design a themed mix and create a recipe card.",
+"safety": "Check allergies and dietary restrictions; avoid cross-contact."
+},
+{
+"id": "52",
+"name": "No-Bake Energy Bites",
+"section": "Cooking, Baking & Life Skills",
+"supplies": [
+"Oats",
+"Allergy-safe spread / binder",
+"Dried fruit"
+],
+"ages": "8–17",
+"ability": "Developing–Advanced",
+"time": "25–35 minutes",
+"group": "2–8",
+"cost": "$$",
+"instructions": "Combine ingredients, shape into balls, and refrigerate.",
+"adapt": "Pre-measured ingredients and scoops instead of hand shaping.",
+"challenge": "Develop and document a new recipe.",
+"safety": "Check all ingredient labels and avoid allergens."
+},
+{
+"id": "53",
+"name": "Decorate Your Own Cupcake",
+"section": "Cooking, Baking & Life Skills",
+"supplies": [
+"Plain cupcakes",
+"Frosting",
+"Cupcake decorations"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "1–10",
+"cost": "$$",
+"instructions": "Provide frosting and decorations for participants to design their own cupcake.",
+"adapt": "Larger decorating tools and pre-filled piping bags.",
+"challenge": "Create a themed cupcake design.",
+"safety": "Check allergies and dietary needs."
+},
+{
+"id": "54",
+"name": "Personal Pizza Workshop",
+"section": "Cooking, Baking & Life Skills",
+"supplies": [
+"Pizza bases",
+"Pizza sauce",
+"Shredded cheese",
+"Pizza toppings"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "30–45 minutes",
+"group": "1–10",
+"cost": "$$",
+"instructions": "Assemble individual pizzas and have staff supervise cooking.",
+"adapt": "Pre-portioned toppings and visual recipe steps.",
+"challenge": "Design a unique flavor combination.",
+"safety": "Staff handle ovens and hot surfaces."
+},
+{
+"id": "55",
+"name": "Fruit Art",
+"section": "Cooking, Baking & Life Skills",
+"supplies": [
+"Fresh fruit (prepped)",
+"Paper plates",
+"Child-safe utensils"
+],
+"ages": "5–12",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "1–8",
+"cost": "$$",
+"instructions": "Arrange fruit into animals, patterns, faces, or landscapes.",
+"adapt": "Pre-cut fruit and larger utensils.",
+"challenge": "Create a themed food-art display.",
+"safety": "Staff handle cutting; check allergies and choking risks."
+},
+{
+"id": "56",
+"name": "Laundry Skills Challenge",
+"section": "Cooking, Baking & Life Skills",
+"supplies": [
+"Clean clothing",
+"Baskets"
+],
+"ages": "9–17",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "1–8",
+"cost": "$",
+"instructions": "Practice sorting, matching, folding, and organizing clothing.",
+"adapt": "Picture instructions and simpler folding techniques.",
+"challenge": "Learn clothing-care symbols and create a laundry checklist.",
+"safety": ""
+},
+{
+"id": "57",
+"name": "Budgeting Grocery Game",
+"section": "Cooking, Baking & Life Skills",
+"supplies": [
+"Store ads / catalogs",
+"Pretend money",
+"Worksheets / checklists"
+],
+"ages": "9–17",
+"ability": "Developing–Advanced",
+"time": "30–45 minutes",
+"group": "2–8",
+"cost": "$",
+"instructions": "Give teams a pretend budget and a shopping goal. Compare choices and totals.",
+"adapt": "Use picture-based price lists and simplified amounts.",
+"challenge": "Plan a week's meals within a budget.",
+"safety": ""
+},
+{
+"id": "58",
+"name": "DIY Cleaning Caddy",
+"section": "Cooking, Baking & Life Skills",
+"supplies": [
+"Baskets",
+"Cleaning cloths",
+"Labels",
+"Safe cleaning supplies"
+],
+"ages": "8–17",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "1–8",
+"cost": "$$",
+"instructions": "Assemble a cleaning caddy and identify what each item is used for.",
+"adapt": "Color-coded labels and picture instructions.",
+"challenge": "Create a room-cleaning checklist.",
+"safety": "Use only approved products; never mix cleaning chemicals."
+},
+{
+"id": "59",
+"name": "Plan a Party",
+"section": "Cooking, Baking & Life Skills",
+"supplies": [
+"Paper",
+"Markers",
+"Pretend money",
+"Store ads / catalogs"
+],
+"ages": "9–17",
+"ability": "Developing–Advanced",
+"time": "30–45 minutes",
+"group": "2–8",
+"cost": "$",
+"instructions": "Teams plan a pretend event, including activities, food, decorations, and a budget.",
+"adapt": "Provide templates and a limited choice menu.",
+"challenge": "Present a complete event plan within a fixed budget.",
+"safety": ""
+},
+{
+"id": "60",
+"name": "Sewing Basics",
+"section": "Cooking, Baking & Life Skills",
+"supplies": [
+"Felt",
+"Blunt plastic needles",
+"Yarn",
+"Fabric scraps"
+],
+"ages": "9–17",
+"ability": "Developing–Advanced",
+"time": "30–60 minutes",
+"group": "1–6",
+"cost": "$$",
+"instructions": "Practice threading and simple stitches before creating a small felt project.",
+"adapt": "Pre-punched holes and thick yarn.",
+"challenge": "Make a small pouch or decorative item.",
+"safety": "Staff supervise tools and use age-appropriate materials."
+},
+{
+"id": "61",
+"name": "Cardboard Arcade",
+"section": "Building, Making & Upcycling",
+"supplies": [
+"Cardboard",
+"Tape",
+"Markers",
+"Plastic cups",
+"Small balls"
+],
+"ages": "8–17",
+"ability": "Developing–Advanced",
+"time": "60–90 minutes",
+"group": "2–10",
+"cost": "$",
+"instructions": "Design simple arcade games from recycled materials and let others play.",
+"adapt": "Provide prepared cardboard shapes and simple game templates.",
+"challenge": "Create a complete arcade with scores and tickets.",
+"safety": ""
+},
+{
+"id": "62",
+"name": "Recycled Robot Creations",
+"section": "Building, Making & Upcycling",
+"supplies": [
+"Cardboard tubes",
+"Boxes / shoeboxes",
+"Aluminum foil",
+"Bottle caps",
+"Glue"
+],
+"ages": "5–12",
+"ability": "All levels",
+"time": "30–45 minutes",
+"group": "1–10",
+"cost": "$",
+"instructions": "Build robots using recycled materials.",
+"adapt": "Pre-cut materials and large attachment pieces.",
+"challenge": "Give the robot a name, purpose, and backstory.",
+"safety": ""
+},
+{
+"id": "63",
+"name": "T-Shirt Upcycling",
+"section": "Building, Making & Upcycling",
+"supplies": [
+"Old T-shirts",
+"Fabric markers",
+"Scissors"
+],
+"ages": "10–17",
+"ability": "Developing–Advanced",
+"time": "45–60 minutes",
+"group": "1–8",
+"cost": "$$",
+"instructions": "Transform old shirts into bags, decorated shirts, or other projects.",
+"adapt": "Pre-cut fabric and no-sew alternatives.",
+"challenge": "Design a wearable collection.",
+"safety": "Staff supervise cutting."
+},
+{
+"id": "64",
+"name": "DIY Bookmarks",
+"section": "Building, Making & Upcycling",
+"supplies": [
+"Cardstock",
+"Markers",
+"Stickers",
+"Ribbon"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "15–30 minutes",
+"group": "1–10",
+"cost": "$",
+"instructions": "Create personalized bookmarks using colors, designs, and favorite characters.",
+"adapt": "Large templates and pre-cut shapes.",
+"challenge": "Create a bookmark collection for a book exchange.",
+"safety": ""
+},
+{
+"id": "65",
+"name": "Popsicle Stick Structures",
+"section": "Building, Making & Upcycling",
+"supplies": [
+"Craft sticks",
+"Glue",
+"Cardboard"
+],
+"ages": "6–17",
+"ability": "All levels",
+"time": "30–45 minutes",
+"group": "1–8",
+"cost": "$",
+"instructions": "Build houses, towers, bridges, or abstract structures.",
+"adapt": "Larger craft sticks and premade connectors.",
+"challenge": "Design a structure that can hold weight.",
+"safety": ""
+},
+{
+"id": "66",
+"name": "DIY Friendship Bracelets",
+"section": "Building, Making & Upcycling",
+"supplies": [
+"Embroidery floss",
+"Beads (small)",
+"Scissors"
+],
+"ages": "8–17",
+"ability": "Developing–Advanced",
+"time": "30–60 minutes",
+"group": "1–10",
+"cost": "$",
+"instructions": "Teach simple knotting patterns and allow participants to make bracelets.",
+"adapt": "Thick cords, large beads, and bracelet-making boards.",
+"challenge": "Learn complex patterns and create matching sets.",
+"safety": ""
+},
+{
+"id": "67",
+"name": "Miniature Room Design",
+"section": "Building, Making & Upcycling",
+"supplies": [
+"Boxes / shoeboxes",
+"Cardboard",
+"Fabric scraps",
+"Paper"
+],
+"ages": "9–17",
+"ability": "Developing–Advanced",
+"time": "45–60 minutes",
+"group": "1–6",
+"cost": "$",
+"instructions": "Design and decorate a miniature room using recycled materials.",
+"adapt": "Pre-cut furniture shapes and templates.",
+"challenge": "Design a functional room with a specific budget.",
+"safety": ""
+},
+{
+"id": "68",
+"name": "DIY Wind Chimes",
+"section": "Building, Making & Upcycling",
+"supplies": [
+"String",
+"Craft sticks",
+"Large decorative pieces"
+],
+"ages": "7–17",
+"ability": "All levels",
+"time": "30–45 minutes",
+"group": "1–8",
+"cost": "$$",
+"instructions": "Assemble a hanging decoration with materials that make gentle sounds.",
+"adapt": "Pre-cut string and larger threading pieces.",
+"challenge": "Experiment with different materials and sounds.",
+"safety": "Avoid sharp or breakable pieces; consider sound sensitivities."
+},
+{
+"id": "69",
+"name": "No-Sew Felt Plushies",
+"section": "Building, Making & Upcycling",
+"supplies": [
+"Felt",
+"Fabric glue",
+"Fiberfill stuffing",
+"Printable templates"
+],
+"ages": "8–17",
+"ability": "Developing–Advanced",
+"time": "30–60 minutes",
+"group": "1–8",
+"cost": "$$",
+"instructions": "Cut two matching felt shapes, glue around the edges, stuff, and seal.",
+"adapt": "Pre-cut templates and larger pieces.",
+"challenge": "Design original characters and create a collection.",
+"safety": ""
+},
+{
+"id": "70",
+"name": "Upcycled Magazine Beads",
+"section": "Building, Making & Upcycling",
+"supplies": [
+"Old magazines",
+"Glue",
+"String"
+],
+"ages": "9–17",
+"ability": "Developing–Advanced",
+"time": "30–45 minutes",
+"group": "1–8",
+"cost": "$",
+"instructions": "Cut paper strips, roll around a suitable form, and glue the ends.",
+"adapt": "Wider paper strips and premade beads.",
+"challenge": "Create jewelry or decorative patterns.",
+"safety": ""
+},
+{
+"id": "71",
+"name": "Puppet Theater",
+"section": "Dramatic Play, Music & Media",
+"supplies": [
+"Paper bags",
+"Assorted craft supplies",
+"Cardboard"
+],
+"ages": "5–12",
+"ability": "All levels",
+"time": "30–60 minutes",
+"group": "2–10",
+"cost": "$",
+"instructions": "Make puppets, develop characters, and perform a short story.",
+"adapt": "Pre-made puppets, visual story prompts, and behind-the-scenes roles.",
+"challenge": "Write and perform an original play.",
+"safety": ""
+},
+{
+"id": "72",
+"name": "Stop-Motion Animation",
+"section": "Dramatic Play, Music & Media",
+"supplies": [
+"Camera / tablet",
+"Stop-motion app",
+"LEGO / building blocks"
+],
+"ages": "9–17",
+"ability": "Developing–Advanced",
+"time": "45–60 minutes",
+"group": "1–5",
+"cost": "$",
+"instructions": "Create a sequence of photographs to make an animated video.",
+"adapt": "Provide a storyboard and prebuilt characters.",
+"challenge": "Add dialogue, music, and credits.",
+"safety": "Use approved devices and obtain appropriate permissions before sharing recordings."
+},
+{
+"id": "73",
+"name": "Make a Podcast",
+"section": "Dramatic Play, Music & Media",
+"supplies": [
+"Recording device",
+"Headphones",
+"Printable templates"
+],
+"ages": "11–17",
+"ability": "Developing–Advanced",
+"time": "45–60 minutes",
+"group": "2–6",
+"cost": "$",
+"instructions": "Choose a topic, plan discussion questions, and record a short episode.",
+"adapt": "Allow written contributions, sound effects, or interviewer roles.",
+"challenge": "Produce a multi-episode series.",
+"safety": ""
+},
+{
+"id": "74",
+"name": "DIY Musical Instruments",
+"section": "Dramatic Play, Music & Media",
+"supplies": [
+"Cardboard tubes",
+"Small containers with lids",
+"Paper",
+"Tape"
+],
+"ages": "5–12",
+"ability": "All levels",
+"time": "20–40 minutes",
+"group": "1–10",
+"cost": "$",
+"instructions": "Build shakers, drums, or other simple instruments.",
+"adapt": "Larger instruments and preassembled options.",
+"challenge": "Create a group rhythm performance.",
+"safety": "Avoid choking-sized loose objects."
+},
+{
+"id": "75",
+"name": "Lip Sync Battle",
+"section": "Dramatic Play, Music & Media",
+"supplies": [
+"Music playlist",
+"Speaker",
+"Props / dress-up items"
+],
+"ages": "8–17",
+"ability": "All levels",
+"time": "30–45 minutes",
+"group": "2–15",
+"cost": "$",
+"instructions": "Participants choose appropriate songs and perform individually or in groups.",
+"adapt": "Offer seated performances, group performances, or behind-the-scenes roles.",
+"challenge": "Create a themed performance.",
+"safety": ""
+},
+{
+"id": "76",
+"name": "Radio Commercial Challenge",
+"section": "Dramatic Play, Music & Media",
+"supplies": [
+"Recording device",
+"Paper",
+"Pencils"
+],
+"ages": "9–17",
+"ability": "Developing–Advanced",
+"time": "30–45 minutes",
+"group": "2–5",
+"cost": "$",
+"instructions": "Invent a product and record a 30-second advertisement.",
+"adapt": "Provide scripts and sentence starters.",
+"challenge": "Create multiple advertisements for the same product.",
+"safety": ""
+},
+{
+"id": "77",
+"name": "Costume Design",
+"section": "Dramatic Play, Music & Media",
+"supplies": [
+"Fabric scraps",
+"Paper",
+"Cardboard",
+"Tape",
+"Markers"
+],
+"ages": "7–17",
+"ability": "All levels",
+"time": "30–60 minutes",
+"group": "1–10",
+"cost": "$",
+"instructions": "Design a costume for an original character using available materials.",
+"adapt": "Paper templates and assistance assembling pieces.",
+"challenge": "Create a full character collection.",
+"safety": ""
+},
+{
+"id": "78",
+"name": "Story Dice",
+"section": "Dramatic Play, Music & Media",
+"supplies": [
+"Prompt / picture cards"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "15–30 minutes",
+"group": "2–8",
+"cost": "$",
+"instructions": "Roll or draw pictures and create a story connecting the images.",
+"adapt": "Allow drawing, AAC, dictation, or group storytelling.",
+"challenge": "Write and illustrate the finished story.",
+"safety": ""
+},
+{
+"id": "79",
+"name": "Photography Scavenger Story",
+"section": "Dramatic Play, Music & Media",
+"supplies": [
+"Camera / tablet"
+],
+"ages": "10–17",
+"ability": "Developing–Advanced",
+"time": "30–45 minutes",
+"group": "1–5",
+"cost": "$",
+"instructions": "Take a series of photographs that tell a story without words.",
+"adapt": "Provide a photo sequence template.",
+"challenge": "Create a photo exhibition or short slideshow.",
+"safety": ""
+},
+{
+"id": "80",
+"name": "Improv Games",
+"section": "Dramatic Play, Music & Media",
+"supplies": [
+"Prompt / picture cards"
+],
+"ages": "8–17",
+"ability": "All levels",
+"time": "20–40 minutes",
+"group": "3–15",
+"cost": "$",
+"instructions": "Use prompts to create spontaneous scenes, characters, or situations.",
+"adapt": "Allow participants to observe, narrate, or contribute one idea at a time.",
+"challenge": "Create a connected series of scenes.",
+"safety": ""
+},
+{
+"id": "81",
+"name": "Vision Board",
+"section": "Personal Projects, Hobbies & Self-Expression",
+"supplies": [
+"Old magazines",
+"Poster board",
+"Scissors",
+"Glue"
+],
+"ages": "9–17",
+"ability": "All levels",
+"time": "30–45 minutes",
+"group": "1–10",
+"cost": "$",
+"instructions": "Create a collage of interests, goals, places, activities, and ideas.",
+"adapt": "Picture choices and pre-cut images.",
+"challenge": "Create a board with short-term and long-term goals.",
+"safety": ""
+},
+{
+"id": "82",
+"name": "Personalized Tote Bags",
+"section": "Personal Projects, Hobbies & Self-Expression",
+"supplies": [
+"Canvas tote bags",
+"Fabric markers",
+"Stencils"
+],
+"ages": "8–17",
+"ability": "All levels",
+"time": "30–45 minutes",
+"group": "1–8",
+"cost": "$$$",
+"instructions": "Decorate a bag using personal designs and colors.",
+"adapt": "Large stencils and fabric stamps.",
+"challenge": "Create a coordinated collection.",
+"safety": ""
+},
+{
+"id": "83",
+"name": "Journaling Workshop",
+"section": "Personal Projects, Hobbies & Self-Expression",
+"supplies": [
+"Notebooks",
+"Markers",
+"Stickers",
+"Pencils"
+],
+"ages": "9–17",
+"ability": "All levels",
+"time": "20–40 minutes",
+"group": "1–10",
+"cost": "$",
+"instructions": "Offer optional prompts about interests, creativity, experiences, or imagination.",
+"adapt": "Drawing, sentence starters, voice recording, or private writing.",
+"challenge": "Create a themed journal.",
+"safety": "Personal sharing should always be optional."
+},
+{
+"id": "84",
+"name": "Crochet Basics",
+"section": "Personal Projects, Hobbies & Self-Expression",
+"supplies": [
+"Large crochet hooks",
+"Yarn"
+],
+"ages": "11–17",
+"ability": "Developing–Advanced",
+"time": "30–60 minutes",
+"group": "1–6",
+"cost": "$$",
+"instructions": "Demonstrate holding yarn and making a starting chain.",
+"adapt": "Larger hooks and thicker yarn.",
+"challenge": "Create a coaster, scarf, or small project.",
+"safety": ""
+},
+{
+"id": "85",
+"name": "Personalized Keychains",
+"section": "Personal Projects, Hobbies & Self-Expression",
+"supplies": [
+"Large beads",
+"Cord / lacing",
+"Keychain rings"
+],
+"ages": "8–17",
+"ability": "All levels",
+"time": "20–40 minutes",
+"group": "1–10",
+"cost": "$$",
+"instructions": "Choose colors and arrange beads to create a personalized keychain.",
+"adapt": "Larger beads and preassembled attachments.",
+"challenge": "Create themed sets or name designs.",
+"safety": "Avoid small components for children who may mouth objects."
+},
+{
+"id": "86",
+"name": "Comic Book Creation",
+"section": "Personal Projects, Hobbies & Self-Expression",
+"supplies": [
+"Paper",
+"Markers",
+"Printable templates"
+],
+"ages": "8–17",
+"ability": "All levels",
+"time": "30–60 minutes",
+"group": "1–8",
+"cost": "$",
+"instructions": "Create a character, setting, problem, and resolution in comic-strip form.",
+"adapt": "Pre-drawn panels and picture sequencing.",
+"challenge": "Develop a continuing comic series.",
+"safety": ""
+},
+{
+"id": "87",
+"name": "DIY Bath and Body Gift Sets",
+"section": "Personal Projects, Hobbies & Self-Expression",
+"supplies": [
+"Small containers with lids",
+"Gift bags",
+"Labels",
+"Unscented lotion / bath products"
+],
+"ages": "12–17",
+"ability": "Developing–Advanced",
+"time": "30–45 minutes",
+"group": "1–8",
+"cost": "$$$",
+"instructions": "Assemble a themed gift set using sealed, age-appropriate commercial products.",
+"adapt": "Offer preassembled components and label choices.",
+"challenge": "Design packaging and branding.",
+"safety": "Avoid homemade cosmetics, fragrance sensitizers, and unapproved skin products."
+},
+{
+"id": "88",
+"name": "Personalized Phone Stand",
+"section": "Personal Projects, Hobbies & Self-Expression",
+"supplies": [
+"Cardboard",
+"Craft sticks",
+"Tape",
+"Markers"
+],
+"ages": "10–17",
+"ability": "Developing–Advanced",
+"time": "30–45 minutes",
+"group": "1–8",
+"cost": "$",
+"instructions": "Build a stand that holds a phone or tablet at a comfortable viewing angle.",
+"adapt": "Provide pre-cut shapes and examples.",
+"challenge": "Create an adjustable stand.",
+"safety": ""
+},
+{
+"id": "89",
+"name": "Design Your Own Sneakers",
+"section": "Personal Projects, Hobbies & Self-Expression",
+"supplies": [
+"Printable templates",
+"Markers",
+"Colored pencils"
+],
+"ages": "10–17",
+"ability": "All levels",
+"time": "30–45 minutes",
+"group": "1–8",
+"cost": "$",
+"instructions": "Design a sneaker on paper using patterns, colors, and themes.",
+"adapt": "Preprinted outlines and stencils.",
+"challenge": "Develop a complete footwear brand and logo.",
+"safety": ""
+},
+{
+"id": "90",
+"name": "Personalized Calendar",
+"section": "Personal Projects, Hobbies & Self-Expression",
+"supplies": [
+"Printable templates",
+"Markers",
+"Stickers"
+],
+"ages": "8–17",
+"ability": "All levels",
+"time": "30–45 minutes",
+"group": "1–8",
+"cost": "$",
+"instructions": "Create a calendar with personal artwork, important dates, and interests.",
+"adapt": "Picture symbols and preprinted dates.",
+"challenge": "Add weekly goals and project deadlines.",
+"safety": ""
+},
+{
+"id": "91",
+"name": "Community Kindness Cards",
+"section": "Community, Leadership & Enrichment",
+"supplies": [
+"Cardstock",
+"Markers",
+"Stickers"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "1–15",
+"cost": "$",
+"instructions": "Create cards with encouraging messages for approved recipients.",
+"adapt": "Stamps, picture choices, and dictated messages.",
+"challenge": "Organize a community card-making campaign.",
+"safety": ""
+},
+{
+"id": "92",
+"name": "Plan a Community Service Project",
+"section": "Community, Leadership & Enrichment",
+"supplies": [
+"Paper",
+"Markers",
+"Printable templates"
+],
+"ages": "10–17",
+"ability": "Developing–Advanced",
+"time": "45–60 minutes",
+"group": "3–10",
+"cost": "$",
+"instructions": "Identify a community need, brainstorm possible solutions, and create a project plan.",
+"adapt": "Offer a list of community needs and structured roles.",
+"challenge": "Lead an approved service project.",
+"safety": ""
+},
+{
+"id": "93",
+"name": "Mini Business Challenge",
+"section": "Community, Leadership & Enrichment",
+"supplies": [
+"Paper",
+"Markers",
+"Pretend money",
+"Assorted craft supplies"
+],
+"ages": "10–17",
+"ability": "Developing–Advanced",
+"time": "45–60 minutes",
+"group": "2–6",
+"cost": "$",
+"instructions": "Invent a business, design a product, establish pricing, and create an advertisement.",
+"adapt": "Provide business templates and visual examples.",
+"challenge": "Run a pretend marketplace.",
+"safety": ""
+},
+{
+"id": "94",
+"name": "Cultural Art Exploration",
+"section": "Community, Leadership & Enrichment",
+"supplies": [
+"Assorted craft supplies",
+"Reference books / pictures"
+],
+"ages": "7–17",
+"ability": "All levels",
+"time": "30–45 minutes",
+"group": "1–10",
+"cost": "$$",
+"instructions": "Explore a specific artistic tradition with accurate cultural context, then create an original project inspired by a technique.",
+"adapt": "Demonstrations, picture instructions, and accessible materials.",
+"challenge": "Research the history and meaning of the artistic tradition.",
+"safety": "Avoid presenting sacred or culturally significant designs as generic decorations."
+},
+{
+"id": "95",
+"name": "Career Exploration Stations",
+"section": "Community, Leadership & Enrichment",
+"supplies": [
+"Prompt / picture cards",
+"Props / dress-up items",
+"Worksheets / checklists"
+],
+"ages": "9–17",
+"ability": "All levels",
+"time": "30–60 minutes",
+"group": "4–15",
+"cost": "$",
+"instructions": "Set up stations featuring careers such as healthcare, construction, art, education, and technology.",
+"adapt": "Picture-based career matching and simplified choices.",
+"challenge": "Research education pathways and create a career plan.",
+"safety": ""
+},
+{
+"id": "96",
+"name": "Mock Interview Workshop",
+"section": "Community, Leadership & Enrichment",
+"supplies": [
+"Prompt / picture cards",
+"Paper",
+"Pencils"
+],
+"ages": "13–17",
+"ability": "Developing–Advanced",
+"time": "30–45 minutes",
+"group": "2–8",
+"cost": "$",
+"instructions": "Practice introductions, answering common interview questions, and asking questions of an interviewer.",
+"adapt": "Written responses, practice scripts, and partner interviews.",
+"challenge": "Conduct a mock job interview and provide constructive feedback.",
+"safety": ""
+},
+{
+"id": "97",
+"name": "Design a Dream Playground",
+"section": "Community, Leadership & Enrichment",
+"supplies": [
+"Paper",
+"Cardboard",
+"LEGO / building blocks",
+"Markers"
+],
+"ages": "7–17",
+"ability": "All levels",
+"time": "30–45 minutes",
+"group": "2–8",
+"cost": "$",
+"instructions": "Design a playground that includes activities for people with different interests and abilities.",
+"adapt": "Picture prompts and building templates.",
+"challenge": "Include an accessibility plan and budget.",
+"safety": ""
+},
+{
+"id": "98",
+"name": "Community Recipe Book",
+"section": "Community, Leadership & Enrichment",
+"supplies": [
+"Paper",
+"Printable templates",
+"Markers"
+],
+"ages": "8–17",
+"ability": "All levels",
+"time": "30–45 minutes",
+"group": "1–10",
+"cost": "$",
+"instructions": "Create a recipe collection using original, approved, or volunteered family recipes.",
+"adapt": "Picture recipes and dictation.",
+"challenge": "Create a printed or digital cookbook.",
+"safety": "Sharing family recipes is optional."
+},
+{
+"id": "99",
+"name": "Youth-Led Activity Day",
+"section": "Community, Leadership & Enrichment",
+"supplies": [
+"Printable templates",
+"Assorted craft supplies"
+],
+"ages": "10–17",
+"ability": "All levels",
+"time": "45–90 minutes",
+"group": "3–15",
+"cost": "$–$$",
+"instructions": "Participants select, plan, and lead an activity for their peers.",
+"adapt": "Offer different leadership roles, including setup, demonstration, supplies, and welcoming participants.",
+"challenge": "Develop an entire afternoon schedule.",
+"safety": ""
+},
+{
+"id": "100",
+"name": "End-of-Session Showcase",
+"section": "Community, Leadership & Enrichment",
+"supplies": [
+"Poster board",
+"Participant projects"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "45–60 minutes",
+"group": "5–30",
+"cost": "$",
+"instructions": "Invite participants to display projects, demonstrate activities, perform, or share something they learned.",
+"adapt": "Offer private displays, written descriptions, recorded presentations, or participation without presenting.",
+"challenge": "Have participants curate the showcase and organize the event.",
+"safety": ""
+},
+{
+"id": "101",
+"name": "Kindness Flowers",
+"section": "SEL & Executive Function",
+"supplies": [
+"Cardstock",
+"Markers",
+"Scissors",
+"Glue",
+"Craft sticks"
+],
+"ages": "5–12",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "1–20",
+"cost": "$",
+"instructions": "Each petal gets one kind thing the child did or can do for someone. Glue the petals around a center that says 'I can be kind by...' and mount on a craft stick. Plant the flowers in a shared 'kindness garden' display.",
+"adapt": "Pre-cut petals, picture choices for kind acts, or dictate to an adult.",
+"challenge": "Add a petal each day of the week for a kind act they actually did.",
+"safety": ""
+},
+{
+"id": "102",
+"name": "Coping Critters",
+"section": "SEL & Executive Function",
+"supplies": [
+"Large pom-poms",
+"Craft foam",
+"Glue dots",
+"Markers",
+"Cardstock"
+],
+"ages": "5–12",
+"ability": "All levels",
+"time": "30–40 minutes",
+"group": "1–15",
+"cost": "$",
+"instructions": "Build a small critter, then write or draw one coping strategy on a card it 'holds' (deep breaths, squeeze, ask for help). Practice the strategy together before kids take the critter to their desk or calm-down spot.",
+"adapt": "Offer a picture menu of coping strategies; use larger pieces.",
+"challenge": "Make a family of critters, one per strategy, and sort them by when you'd use them.",
+"safety": "Pom-poms and small parts are a choking risk for kids who mouth items."
+},
+{
+"id": "103",
+"name": "Empathy Rainbow",
+"section": "SEL & Executive Function",
+"supplies": [
+"Paper",
+"Crayons",
+"Cotton balls",
+"Glue"
+],
+"ages": "5–10",
+"ability": "Beginning",
+"time": "20–30 minutes",
+"group": "1–20",
+"cost": "$",
+"instructions": "Each color band names a feeling and one thing a friend might need when they feel it (sad: a hug or space; mad: time to calm). Add cotton-ball clouds and share one band with a partner.",
+"adapt": "Use feeling faces instead of words; pre-drawn arcs.",
+"challenge": "Write a short scenario for each color and act it out.",
+"safety": ""
+},
+{
+"id": "104",
+"name": "Bucket Filler Craft",
+"section": "SEL & Executive Function",
+"supplies": [
+"Plastic cups",
+"Cardstock",
+"Markers",
+"Scissors",
+"Tape"
+],
+"ages": "5–10",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "1–25",
+"cost": "$",
+"instructions": "Decorate a cup 'bucket' with your name. Peers and staff write small compliment slips and drop them in other buckets during the week. Read slips together on Friday.",
+"adapt": "Picture compliment cards to choose from; adult scribes.",
+"challenge": "Track bucket-filling acts on a class chart and set a group goal.",
+"safety": ""
+},
+{
+"id": "105",
+"name": "Friendship Flower Partners",
+"section": "SEL & Executive Function",
+"supplies": [
+"Cardstock",
+"Markers",
+"Scissors",
+"Glue"
+],
+"ages": "5–12",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "2–20",
+"cost": "$",
+"instructions": "Partners interview each other (favorite food, color, game) and write the answers on petals of a flower for their partner. Present your partner's flower to the group.",
+"adapt": "Interview with picture question cards; answers by pointing.",
+"challenge": "Find three things you have in common and make them the center.",
+"safety": ""
+},
+{
+"id": "106",
+"name": "Blooming Affirmations",
+"section": "SEL & Executive Function",
+"supplies": [
+"Cardstock",
+"Markers",
+"Stickers",
+"Glue",
+"Craft sticks"
+],
+"ages": "6–17",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "1–20",
+"cost": "$",
+"instructions": "Write 'I am...' or 'I can...' statements on petals and assemble a flower. Read affirmations aloud as a morning or calm-down routine.",
+"adapt": "Choose from pre-written affirmation strips.",
+"challenge": "Write affirmations for the hard moments: 'When I'm frustrated, I can...'",
+"safety": ""
+},
+{
+"id": "107",
+"name": "One-of-a-Kind Snowflakes",
+"section": "SEL & Executive Function",
+"supplies": [
+"Paper",
+"Scissors",
+"Markers"
+],
+"ages": "6–17",
+"ability": "Beginning–Advanced",
+"time": "20–30 minutes",
+"group": "1–25",
+"cost": "$",
+"instructions": "Fold and cut paper snowflakes. Write one thing that makes you unique in the center. Display all snowflakes together and talk about how no two are the same.",
+"adapt": "Pre-folded paper, loop scissors, or tear-art snowflakes.",
+"challenge": "Find a peer whose snowflake shares one trait with yours.",
+"safety": ""
+},
+{
+"id": "108",
+"name": "Oh, the Places You'll Go Goal Balloons",
+"section": "SEL & Executive Function",
+"supplies": [
+"Paper",
+"Tissue paper",
+"Glue",
+"Markers",
+"String"
+],
+"ages": "6–17",
+"ability": "All levels",
+"time": "30–40 minutes",
+"group": "1–20",
+"cost": "$",
+"instructions": "Make a torn-paper hot air balloon. In the basket, write one goal; on the strings, write the steps to reach it. Revisit the balloon at the end of the month.",
+"adapt": "Goal picture choices; adult writes steps the child dictates.",
+"challenge": "Add a timeline and check-in dates for each step.",
+"safety": ""
+},
+{
+"id": "109",
+"name": "I Light Up the World",
+"section": "SEL & Executive Function",
+"supplies": [
+"Cardstock",
+"Markers",
+"Tissue paper",
+"Glue",
+"String"
+],
+"ages": "5–12",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "1–25",
+"cost": "$",
+"instructions": "Each child decorates a paper light bulb and finishes 'I light up the world by...'. String the bulbs together into a classroom light strand.",
+"adapt": "Sentence-starter choices with pictures.",
+"challenge": "Write one way to light up someone else's day and do it.",
+"safety": ""
+},
+{
+"id": "110",
+"name": "New Year's Wish Wands",
+"section": "SEL & Executive Function",
+"supplies": [
+"Cardstock",
+"Craft sticks",
+"Ribbon",
+"Glitter",
+"Glue",
+"Markers"
+],
+"ages": "5–12",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "1–20",
+"cost": "$",
+"instructions": "Decorate a star wand. On the back, write a goal or wish for the new year and one small step to start. Use wands to 'tap in' during goal check-ins.",
+"adapt": "Glitter glue instead of loose glitter; picture goals.",
+"challenge": "Write a 3-step plan and a date for each step.",
+"safety": "Loose glitter: avoid with kids who mouth or have eye sensitivity."
+},
+{
+"id": "111",
+"name": "Worry Monsters",
+"section": "SEL & Executive Function",
+"supplies": [
+"Paper bags",
+"Assorted craft supplies",
+"Glue",
+"Paper",
+"Pencils"
+],
+"ages": "5–12",
+"ability": "All levels",
+"time": "30–40 minutes",
+"group": "1–15",
+"cost": "$",
+"instructions": "Build a paper-bag monster that 'eats worries'. Kids draw or write a worry, feed it to the monster, and pair it with one thing they can do about it.",
+"adapt": "Picture worry cards; adult scribes.",
+"challenge": "Sort worries into 'can control' and 'can't control' piles.",
+"safety": ""
+},
+{
+"id": "112",
+"name": "Paper Bag Feelings Puppets",
+"section": "SEL & Executive Function",
+"supplies": [
+"Paper bags",
+"Markers",
+"Assorted craft supplies",
+"Glue"
+],
+"ages": "5–10",
+"ability": "Beginning",
+"time": "20–30 minutes",
+"group": "1–15",
+"cost": "$",
+"instructions": "Make puppets that show different feelings. Use them to act out a short problem and show how the puppet calms down and solves it.",
+"adapt": "Pre-cut face parts; feelings picture cards.",
+"challenge": "Write and perform a two-puppet script about a conflict.",
+"safety": ""
+},
+{
+"id": "113",
+"name": "Garden of Manners",
+"section": "SEL & Executive Function",
+"supplies": [
+"Cardstock",
+"Markers",
+"Scissors",
+"Glue",
+"Butcher paper"
+],
+"ages": "5–10",
+"ability": "Beginning",
+"time": "20–30 minutes",
+"group": "5–25",
+"cost": "$",
+"instructions": "Each flower names a manner (please, thank you, waiting, sharing). Build a class garden on butcher paper and add a flower each time someone is caught using that manner.",
+"adapt": "Picture manners cards; pre-cut flowers.",
+"challenge": "Role-play two manners and add a 'what it looks like' leaf.",
+"safety": ""
+},
+{
+"id": "114",
+"name": "Feelings Thermometer",
+"section": "SEL & Executive Function",
+"supplies": [
+"Cardstock",
+"Markers",
+"Craft sticks",
+"Glue"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "1–20",
+"cost": "$",
+"instructions": "Make a thermometer with 3–5 levels (calm to very upset). For each level, list what it feels like in your body and one tool to use. Add a sliding craft-stick marker to show 'where I am now'.",
+"adapt": "Color only (green/yellow/red) with picture tools.",
+"challenge": "Track your level at three times a day for a week and look for patterns.",
+"safety": ""
+},
+{
+"id": "115",
+"name": "Calm-Down Glitter Jars",
+"section": "SEL & Executive Function",
+"supplies": [
+"Clear plastic bottles",
+"Water",
+"Glitter",
+"Glue",
+"Tape"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "1–15",
+"cost": "$",
+"instructions": "Fill a bottle with water, glue and glitter, and seal the lid with glue and tape. Shake it and breathe slowly until the glitter settles. Practice when calm so it works when upset.",
+"adapt": "Adult seals lids; larger bottles for easier grip.",
+"challenge": "Time how long the glitter takes to settle and match it to a breathing count.",
+"safety": "Seal lids securely; glitter and water spills are slip hazards."
+},
+{
+"id": "116",
+"name": "Breathing Buddies & Pinwheels",
+"section": "SEL & Executive Function",
+"supplies": [
+"Paper",
+"Straws",
+"Pencils",
+"Scissors",
+"Tape"
+],
+"ages": "5–12",
+"ability": "All levels",
+"time": "15–25 minutes",
+"group": "1–25",
+"cost": "$",
+"instructions": "Make a paper pinwheel on a straw. Practice slow breaths to spin it gently, then a big breath to spin it fast. Talk about which breath helps your body calm down.",
+"adapt": "Pre-cut pinwheel squares; adult pins center.",
+"challenge": "Teach the breath to a younger buddy.",
+"safety": "Pencil-and-tape center avoids pins; supervise scissors."
+},
+{
+"id": "117",
+"name": "Visual Schedule Strip",
+"section": "SEL & Executive Function",
+"supplies": [
+"Cardstock",
+"Markers",
+"Clear contact paper",
+"Velcro dots"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "1–10",
+"cost": "$",
+"instructions": "Kids draw or choose pictures for their routine (arrive, snack, homework, play) and build a strip they can check off. Laminate with contact paper so it can be reused.",
+"adapt": "Use printed picture cards; fewer steps.",
+"challenge": "Add time estimates and compare planned vs actual.",
+"safety": ""
+},
+{
+"id": "118",
+"name": "First-Then Board Craft",
+"section": "SEL & Executive Function",
+"supplies": [
+"Cardstock",
+"Markers",
+"Clear contact paper",
+"Velcro dots"
+],
+"ages": "3–12",
+"ability": "Beginning",
+"time": "15–20 minutes",
+"group": "1–10",
+"cost": "$",
+"instructions": "Decorate a two-box board labeled 'First' and 'Then'. Add pictures of a task and a preferred activity. Use it to start non-preferred tasks.",
+"adapt": "Staff pre-make boards; child picks pictures.",
+"challenge": "Upgrade to First-Then-Next and plan three steps.",
+"safety": ""
+},
+{
+"id": "119",
+"name": "Memory Tray Game",
+"section": "SEL & Executive Function",
+"supplies": [
+"Trays",
+"Assorted craft supplies",
+"Timer"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "10–15 minutes",
+"group": "2–15",
+"cost": "$",
+"instructions": "Show a tray with 6–12 objects for 30 seconds, cover it, and remove one. Players name what's missing. Increase the number of objects as kids improve.",
+"adapt": "Start with 3 objects; use pictures to answer.",
+"challenge": "Recall all objects in order, or remove two at once.",
+"safety": "Use objects that are safe for mouthers in your group."
+},
+{
+"id": "120",
+"name": "Freeze Dance & Red Light Green Light",
+"section": "SEL & Executive Function",
+"supplies": [
+"Music playlist",
+"Speaker",
+"Cones"
+],
+"ages": "3–12",
+"ability": "All levels",
+"time": "10–20 minutes",
+"group": "5–30",
+"cost": "$",
+"instructions": "Play music and freeze when it stops. Switch to red/green light with cones as start and finish. Add a 'yellow light' for slow motion.",
+"adapt": "Visual stop/go signs; a buddy to model.",
+"challenge": "Kids lead the game and add new rules (opposite day).",
+"safety": "Clear the space of trip hazards."
+},
+{
+"id": "121",
+"name": "Goal Ladder",
+"section": "SEL & Executive Function",
+"supplies": [
+"Paper",
+"Craft sticks",
+"Glue",
+"Markers"
+],
+"ages": "7–17",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "1–20",
+"cost": "$",
+"instructions": "Glue craft sticks into a ladder. The top rung is the goal; each lower rung is a step. Move a paper clip up as each step is done.",
+"adapt": "Two- or three-rung ladders; picture goals.",
+"challenge": "Add a 'what might get in my way' and 'what I'll do' card.",
+"safety": ""
+},
+{
+"id": "122",
+"name": "Kindness Paper Chain",
+"section": "SEL & Executive Function",
+"supplies": [
+"Paper",
+"Markers",
+"Tape",
+"Scissors"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "10–15 minutes daily",
+"group": "5–30",
+"cost": "$",
+"instructions": "Each time someone does a kind act, write it on a strip and add a link. Set a group goal (e.g., reach the door) and celebrate when you get there.",
+"adapt": "Pictures or stickers instead of writing.",
+"challenge": "Graph links per day and predict when you'll hit the goal.",
+"safety": ""
+},
+{
+"id": "123",
+"name": "Problem-Solving Choice Wheel",
+"section": "SEL & Executive Function",
+"supplies": [
+"Paper plates",
+"Markers",
+"Paper clips",
+"Pencils"
+],
+"ages": "6–12",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "1–20",
+"cost": "$",
+"instructions": "Divide a plate into 6 problem-solving choices (talk it out, take turns, walk away, get help, share, say sorry). Use a paper clip and pencil as a spinner. Practice with scenario cards.",
+"adapt": "Picture choices; fewer sections.",
+"challenge": "Rate each choice for a scenario: is it safe, fair, and does it solve it?",
+"safety": ""
+},
+{
+"id": "124",
+"name": "Size of the Problem Sort",
+"section": "SEL & Executive Function",
+"supplies": [
+"Prompt / picture cards",
+"Paper",
+"Markers",
+"Glue"
+],
+"ages": "6–17",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "2–15",
+"cost": "$",
+"instructions": "Sort problem cards into small, medium and big. Match each with an expected-size reaction. Make a poster for the room.",
+"adapt": "Two categories only; picture cards.",
+"challenge": "Write your own problem cards from real situations.",
+"safety": ""
+},
+{
+"id": "125",
+"name": "All About Me Self-Portrait",
+"section": "SEL & Executive Function",
+"supplies": [
+"Paper",
+"Crayons",
+"Markers",
+"Old magazines",
+"Glue"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "30–45 minutes",
+"group": "1–25",
+"cost": "$",
+"instructions": "Draw a self-portrait and surround it with interests, strengths and favorite things (drawn or cut from magazines). Share one strength with the group.",
+"adapt": "Mirror and face template; magazine picture choices.",
+"challenge": "Add 'something I'm working on' and 'who helps me'.",
+"safety": ""
+},
+{
+"id": "126",
+"name": "Time Capsule Box",
+"section": "SEL & Executive Function",
+"supplies": [
+"Boxes / shoeboxes",
+"Paper",
+"Markers",
+"Assorted craft supplies",
+"Tape"
+],
+"ages": "7–17",
+"ability": "All levels",
+"time": "40–60 minutes",
+"group": "1–20",
+"cost": "$",
+"instructions": "Decorate a box and fill it with a letter to your future self, a goal, and favorite things right now. Seal it with a 'do not open until' date.",
+"adapt": "Fill-in-the-blank letter template.",
+"challenge": "Predict what will change and check predictions when opened.",
+"safety": ""
+},
+{
+"id": "127",
+"name": "Upcycled Desk Organizer",
+"section": "SEL & Executive Function",
+"supplies": [
+"Cardboard tubes",
+"Boxes / shoeboxes",
+"Glue",
+"Washable paint",
+"Labels"
+],
+"ages": "7–17",
+"ability": "All levels",
+"time": "40–60 minutes",
+"group": "1–15",
+"cost": "$",
+"instructions": "Glue tubes and small boxes into a desk caddy. Label each spot (pencils, scissors, glue). Use it for a week and adjust what goes where.",
+"adapt": "Pre-cut tubes; picture labels.",
+"challenge": "Design a station for the whole table and present it.",
+"safety": ""
+},
+{
+"id": "128",
+"name": "Plan-Do-Review Build",
+"section": "SEL & Executive Function",
+"supplies": [
+"LEGO / building blocks",
+"Paper",
+"Pencils",
+"Timer"
+],
+"ages": "5–17",
+"ability": "All levels",
+"time": "30–40 minutes",
+"group": "1–15",
+"cost": "$",
+"instructions": "Kids draw a plan, build it in a set time, then review: what matched the plan, what changed, what would I do next time?",
+"adapt": "Picture planning sheet; shorter build time.",
+"challenge": "Build from a partner's plan without talking.",
+"safety": ""
+},
+{
+"id": "129",
+"name": "Compliment Circle Bracelets",
+"section": "SEL & Executive Function",
+"supplies": [
+"Pipe cleaners",
+"Large beads",
+"Prompt / picture cards"
+],
+"ages": "5–12",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "4–20",
+"cost": "$",
+"instructions": "Sit in a circle. Each time someone gives a compliment to the person next to them, both add a bead. Wear the bracelet as a reminder of what others noticed.",
+"adapt": "Compliment picture cards; large beads.",
+"challenge": "Compliments must be about effort, not looks.",
+"safety": "Small beads are a choking risk; use large beads."
+},
+{
+"id": "130",
+"name": "Shaving Cream Feelings Art",
+"section": "SEL & Executive Function",
+"supplies": [
+"Shaving cream",
+"Washable paint",
+"Paper",
+"Trays"
+],
+"ages": "5–12",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "1–10",
+"cost": "$",
+"instructions": "Swirl paint into shaving cream on a tray, then press paper on top to make marbled leaves or shapes. Name the feeling each color reminds you of.",
+"adapt": "Offer gloves or tools for kids who avoid messy textures.",
+"challenge": "Make a set of four prints for four feelings.",
+"safety": "Keep away from eyes and mouth; check skin sensitivities."
+},
+{
+"id": "131",
+"name": "Q-Tip Dot Day Painting",
+"section": "SEL & Executive Function",
+"supplies": [
+"Cotton swabs",
+"Washable paint",
+"Paper"
+],
+"ages": "3–12",
+"ability": "Beginning",
+"time": "15–25 minutes",
+"group": "1–25",
+"cost": "$",
+"instructions": "Use cotton swabs to dot-paint a picture, starting from 'just make a mark'. Read or talk about trying even when you're not sure, and sign your work.",
+"adapt": "Thicker swabs or bundled swabs for easier grip.",
+"challenge": "Create a pointillism picture with a color plan.",
+"safety": ""
+},
+{
+"id": "132",
+"name": "Cotton Ball Clouds",
+"section": "Nature & Outdoor Activities",
+"supplies": [
+"Paper",
+"Cotton balls",
+"Glue",
+"Markers"
+],
+"ages": "4–10",
+"ability": "Beginning",
+"time": "20–30 minutes",
+"group": "1–20",
+"cost": "$",
+"instructions": "Go outside to look at clouds, then build cumulus, stratus and cirrus clouds with stretched cotton balls. Label each type.",
+"adapt": "Pre-stretched cotton; picture labels.",
+"challenge": "Keep a weather log for a week and match the clouds.",
+"safety": ""
+},
+{
+"id": "133",
+"name": "Build a Scarecrow",
+"section": "Art & Creative Expression",
+"supplies": [
+"Paper",
+"Scissors",
+"Glue",
+"Crayons",
+"Fabric scraps"
+],
+"ages": "4–10",
+"ability": "Beginning",
+"time": "20–30 minutes",
+"group": "1–20",
+"cost": "$",
+"instructions": "Follow picture steps to cut and assemble a scarecrow. Add fabric-scrap patches. Retell the steps in order.",
+"adapt": "Pre-cut pieces; one step shown at a time.",
+"challenge": "Give a partner directions to build yours without showing it.",
+"safety": ""
+},
+{
+"id": "134",
+"name": "Autumn Leaf Agamograph",
+"section": "Art & Creative Expression",
+"supplies": [
+"Paper",
+"Crayons",
+"Scissors",
+"Glue",
+"Ruler / measuring tape"
+],
+"ages": "8–17",
+"ability": "Beginning–Advanced",
+"time": "30–45 minutes",
+"group": "1–15",
+"cost": "$",
+"instructions": "Color two pictures, cut both into equal strips, and glue them alternately onto an accordion fold so the picture changes as you walk past.",
+"adapt": "Pre-cut strips; one picture only.",
+"challenge": "Design two pictures that show 'before and after' a feeling.",
+"safety": ""
+},
+{
+"id": "135",
+"name": "Community Helper Hats & Badges",
+"section": "Community, Leadership & Enrichment",
+"supplies": [
+"Cardstock",
+"Markers",
+"Scissors",
+"Tape",
+"Stickers"
+],
+"ages": "4–10",
+"ability": "Beginning",
+"time": "20–30 minutes",
+"group": "1–25",
+"cost": "$",
+"instructions": "Make a hat or badge for a community helper, then role-play how that helper keeps people safe and who you'd go to for help.",
+"adapt": "Pre-made templates; picture choices.",
+"challenge": "Interview a real community helper and report back.",
+"safety": ""
+},
+{
+"id": "136",
+"name": "Design Your Team Jersey",
+"section": "Games, Movement & Team Building",
+"supplies": [
+"Paper",
+"Markers",
+"Colored pencils"
+],
+"ages": "6–17",
+"ability": "All levels",
+"time": "20–30 minutes",
+"group": "2–30",
+"cost": "$",
+"instructions": "Each team agrees on a name, colors and a team rule, then designs a matching jersey. Teams present how they decided.",
+"adapt": "Jersey template; color choices only.",
+"challenge": "Make a team handshake and cheer too.",
+"safety": ""
+},
+{
+"id": "137",
+"name": "Woven Easter/Spring Baskets",
+"section": "Art & Creative Expression",
+"supplies": [
+"Paper",
+"Scissors",
+"Glue",
+"Ruler / measuring tape"
+],
+"ages": "6–12",
+"ability": "Beginning–Advanced",
+"time": "30–40 minutes",
+"group": "1–15",
+"cost": "$",
+"instructions": "Cut slits in a paper base and weave strips over-under to make a basket. Count the pattern out loud to stay on track.",
+"adapt": "Wider strips; pre-cut slits.",
+"challenge": "Make a two-color repeating pattern.",
+"safety": ""
+},
+{
+"id": "138",
+"name": "Snow Globe Wishes",
+"section": "Art & Creative Expression",
+"supplies": [
+"Paper",
+"Cotton balls",
+"Glue",
+"Markers",
+"Scissors"
+],
+"ages": "4–10",
+"ability": "Beginning",
+"time": "20–30 minutes",
+"group": "1–20",
+"cost": "$",
+"instructions": "Draw yourself inside a paper snow globe doing something you're looking forward to. Add cotton snow and a sentence about why.",
+"adapt": "Template with photo of child; dictate the sentence.",
+"challenge": "Count and label the snowflakes for a math tie-in.",
+"safety": ""
+}
+]

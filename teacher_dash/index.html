@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="scope.js"></script>
+<script src="swap.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teacher Dash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<!-- Your settings. Edit config.js (not this file) to make the dash yours. -->
+<script src="config.js"></script>
+<script src="pics.js"></script>
+<script src="hubs/shared/daywheel.js"></script>
+<script src="hubs/shared/timers.js"></script>
+<!-- made4u's activity bank and worksheet levels, used to match students to activities -->
+<script>var M4U={bank:[],presets:[],domains:{}};</script>
+<script src="hubs/made4u/data/profiles.js"></script>
+<script src="hubs/made4u/data/bank.js"></script>
+<style>
+/* Same family as made4u: plum header, sunshine yellow, coral, white paper cards with ink borders. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1fb,#17121f);--card:light-dark(#fff,#231b2e);--ink:light-dark(#1d1626,#f3ecfb);--mute:light-dark(#5d5269,#bcaecb);--line:light-dark(#1d1626,#efe6f8);--plum:#5b3c88;--yel:#ffcf3f;--coral:#ff6b4a;--mint:#3fbf8f;--soft:light-dark(#efe6f8,#2e2440)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.15;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:is(button,input,select,textarea,a):focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.top{background:var(--plum);color:var(--htext,#fff);padding:16px max(4vw,16px) 0;border-bottom:4px solid #1d1626}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:54px;height:54px;flex:none}
+.brand h1{font-size:clamp(30px,5vw,44px);font-weight:700;letter-spacing:-.5px}
+.brand h1 span{color:var(--hacc,var(--yel))}
+#logoBox{display:flex}#logoBox .tdpic{width:54px;height:54px;font-size:46px;object-fit:contain;border-radius:10px}
+.brand p{margin:0;font-weight:700;opacity:.95}
+.who{margin-left:auto;text-align:right;font-weight:900;line-height:1.3}
+.who small{display:block;font-weight:700;opacity:.85}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.tabs a{color:var(--htext,#fff);text-decoration:none;font-weight:900;padding:10px 16px;border-radius:12px 12px 0 0;min-height:44px;display:flex;align-items:center;background:rgba(255,255,255,.12)}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.wrap{max-width:1300px;margin:0 auto;padding:18px max(3vw,14px) 60px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:16px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.g3{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+@media(max-width:900px){.g2{grid-template-columns:1fr}}
+.sect h2{font-size:26px;margin-bottom:4px}
+.sect>p{margin:0 0 14px;font-weight:700;color:var(--mute);max-width:75ch}
+.card h3{font-size:20px;margin-bottom:8px}
+.btn{border:3px solid #1d1626;background:var(--coral);color:#fff;border-radius:12px;padding:8px 14px;min-height:44px;font-weight:900;box-shadow:3px 3px 0 #1d1626;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.alt{background:var(--yel);color:#1d1626}.btn.pl{background:var(--plum);color:var(--htext,#fff)}.btn.mint{background:var(--mint);color:#1d1626}
+.btn.gh{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:none}
+.btn.sm{min-height:36px;padding:4px 10px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.note{color:var(--mute);font-size:14px;font-weight:700;margin:8px 0 0}
+input[type=text],input[type=number],input[type=url],input[type=time],select,textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);min-height:44px;font-size:16px}
+textarea{min-height:110px}
+label>span{display:block;font-weight:900;font-size:14px;margin-bottom:2px}
+.tile{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:var(--ink);background:var(--card);border:3px solid var(--line);border-radius:16px;padding:14px;box-shadow:4px 4px 0 var(--line);transition:transform .1s}
+.tile:hover{transform:translate(-2px,-2px)}
+.tile .em{font-size:30px;line-height:1;width:44px;height:44px;display:grid;place-items:center;background:var(--soft);border-radius:12px;flex:none}
+.tile b{font-family:Fredoka,Nunito,sans-serif;font-size:19px;font-weight:600;display:block}
+.tile small{color:var(--mute);font-weight:700;display:block;line-height:1.35}
+.pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.pins .tile{flex-direction:column;align-items:center;text-align:center}
+.sched{list-style:none;margin:0;padding:0}
+.sched li{display:flex;gap:10px;padding:8px 10px;border-radius:10px;font-weight:700}
+.sched li .t{width:110px;flex:none;color:var(--mute);font-variant-numeric:tabular-nums}
+.sched li.now{background:var(--yel);color:#1d1626;font-weight:900}.sched li.now .t{color:#1d1626}
+.sched li.done{opacity:.5}
+.todo{list-style:none;padding:0;margin:0}
+.todo li{display:flex;gap:8px;align-items:center;min-height:40px;border-bottom:2px dashed var(--soft)}
+.todo li input{width:22px;height:22px}.todo li.ok span{text-decoration:line-through;opacity:.6}
+.todo li span{flex:1}
+.x{border:none;background:none;font-size:18px;color:var(--mute);min-width:36px;min-height:36px}
+.timer{font:700 54px/1 Fredoka,sans-serif;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0}
+.timer.end{color:var(--coral)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:4px 11px;font-weight:800;font-size:14px;min-height:34px}
+.chip[aria-pressed=true]{background:var(--yel);color:#1d1626;border-color:#1d1626}
+.tag{display:inline-block;background:var(--soft);border-radius:8px;padding:1px 7px;font-size:12px;font-weight:900;margin:1px}
+.lv{display:inline-block;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:900;border:2px solid #1d1626;color:#1d1626}
+.lv-P{background:#ff9d87}.lv-E{background:#ffcf3f}.lv-D{background:#9fe3c6}.lv-S{background:#b9a6e0}
+.stu-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
+.area{display:grid;grid-template-columns:28px 1fr 74px;gap:8px;align-items:center;border:2px solid var(--soft);border-radius:12px;padding:6px 8px}
+.area .L{font:700 18px Fredoka,sans-serif;width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:var(--soft)}
+.area .nm{font-weight:800;font-size:14px;line-height:1.2}
+.area input{min-height:36px;padding:4px 6px;text-align:center}
+.area .lvs{grid-column:2/4;display:flex;gap:4px;flex-wrap:wrap}
+.area .lvs button{border:2px solid var(--soft);background:var(--card);border-radius:8px;font-size:12px;font-weight:900;padding:2px 7px;min-height:30px}
+.area .lvs button[aria-pressed=true]{border-color:#1d1626;color:#1d1626}
+.area .lvs button[aria-pressed=true].P{background:#ff9d87}.area .lvs button[aria-pressed=true].E{background:#ffcf3f}.area .lvs button[aria-pressed=true].D{background:#9fe3c6}.area .lvs button[aria-pressed=true].S{background:#b9a6e0}
+.match{border-left:6px solid var(--plum);padding:10px 12px;background:var(--soft);border-radius:0 12px 12px 0;margin-top:10px}
+.match h4{margin:0 0 4px;font:600 18px Fredoka,sans-serif}
+.res{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:2px dashed var(--card)}
+.res:last-child{border-bottom:none}
+.res>span>b{display:block}
+.res small{color:var(--mute);font-weight:700}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps>li{counter-increment:s;position:relative;padding:4px 0 14px 52px;font-weight:700}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;background:var(--yel);color:#1d1626;border:3px solid #1d1626;display:grid;place-items:center;font:700 18px Fredoka,sans-serif}
+.steps code,.mono{font-family:ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 6px;border-radius:6px;font-size:14px}
+.ed-row{display:grid;grid-template-columns:60px 1fr 1.4fr 40px;gap:6px;margin-top:6px}
+.ed-row input{min-height:40px}
+.ed-row .ed-pic{width:auto;height:44px}.ed-row .ed-pic img,.ed-row .ed-pic .tdpic{width:34px;height:34px;font-size:26px}
+.tile .em img.tdpic{width:36px;height:36px;object-fit:contain;border-radius:8px}.tile .em .tdpic-emoji{font-size:30px}
+.mini img.tdpic{width:22px;height:22px;object-fit:contain;vertical-align:middle}.tdpic.sm{width:20px;height:20px;font-size:16px;object-fit:contain;vertical-align:middle}
+.ed-group{border:2px solid var(--soft);border-radius:12px;padding:10px;margin-top:10px}
+.ed-row.tl{grid-template-columns:44px 60px 1fr 1.4fr 40px}
+.ed-row .on{width:44px;min-height:40px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-weight:900;font-size:16px;padding:0}
+.ed-row .on[aria-pressed=true]{background:var(--yel);color:#1d1626;border-color:#1d1626}
+.ed-row.tl.off input{opacity:.55}
+@media(max-width:600px){.ed-row.tl{grid-template-columns:44px 56px 1fr 40px}.ed-row.tl .tU{grid-column:2/4}}
+.toast{font-weight:900;color:var(--pt,var(--plum))}
+.empty{text-align:center;color:var(--mute);font-weight:700;padding:24px}
+.hello{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.nowbox{display:flex;gap:10px;flex-wrap:wrap}
+.nowbox .nb{display:flex;gap:10px;align-items:center;background:var(--card);border:3px solid var(--line);border-radius:14px;padding:8px 14px;min-width:200px}
+.nowbox .nb.now{background:var(--yel);color:#1d1626;border-color:#1d1626}
+.nowbox .nb small{display:block;font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:.05em;opacity:.75}
+.nowbox .nb b{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:18px}
+.pins.compact{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pins.compact .tile{padding:10px;flex-direction:row;text-align:left;align-items:center}
+.pins.compact .tile .em{width:38px;height:38px;font-size:24px}
+.pins.compact .tile b{font-size:16px}
+.sched li .pic{width:34px;height:34px;flex:none;display:grid;place-items:center}
+.sched li .pic img,.sched li .pic .tdpic{width:34px;height:34px;font-size:26px}
+.sched li{align-items:center}
+.sc-row{display:grid;grid-template-columns:56px 108px 108px 1fr 40px;gap:6px;align-items:center;margin-top:6px}
+.sc-row input{min-height:42px}
+.picbtn{width:56px;height:52px;border:2px dashed var(--mute);background:var(--card);border-radius:12px;display:grid;place-items:center;cursor:pointer;color:var(--mute);font-weight:900;font-size:12px;padding:2px;overflow:hidden}
+.picbtn.has{border-style:solid;border-color:var(--line);background:#fff}
+.picbtn img,.picbtn .tdpic{width:44px;height:44px;font-size:30px}
+@media(max-width:600px){.sc-row{grid-template-columns:56px 1fr 1fr 40px}.sc-row .sW{grid-column:2/4}.sc-row .x{grid-row:1;grid-column:4}}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.shot{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px;font-weight:900;font-size:14px;text-align:center;background:var(--card)}
+.shot span{font-size:26px}
+.shot:hover{background:var(--soft)}
+.faces{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.faces button{border:2px solid var(--soft);background:var(--card);border-radius:12px;padding:6px 2px;font-weight:900;font-size:13px;color:var(--ink);min-height:70px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.faces button span{font-size:28px}
+.faces button[aria-pressed=true]{background:var(--yel);color:#1d1626;border-color:#1d1626}
+.rate{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:4px 0;border-bottom:2px dashed var(--soft)}
+.rate .opts{display:flex;gap:4px}
+.rate .opts button{width:44px;height:40px;border:2px solid var(--soft);background:var(--card);border-radius:10px;font-size:22px}
+.rate .opts button[aria-pressed=true]{background:var(--yel);border-color:#1d1626}
+.chip .tdpic{width:22px;height:22px;font-size:17px;margin-right:3px}
+.hn-card{background:#fff;color:#1d1626;border:3px solid #1d1626;border-radius:16px;padding:16px 18px;font-size:16px}
+.hn-card h3{margin:0;font:600 24px Fredoka,Nunito,sans-serif}
+.hn-card .dt{color:#5d5269;font-weight:800;margin-bottom:8px}
+.hn-card .big{display:flex;gap:10px;align-items:center;font:600 22px Fredoka,sans-serif;margin:6px 0 10px}
+.hn-card .big span{font-size:44px}
+.hn-card h4{margin:12px 0 4px;font:900 13px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#5d5269}
+.hn-card .rr{display:flex;justify-content:space-between;border-bottom:1px dashed #ddd;padding:3px 0}
+.hn-card .rr span:last-child{font-size:22px}
+.hn-card .did{display:flex;flex-wrap:wrap;gap:8px}
+.hn-card .did div{display:flex;flex-direction:column;align-items:center;width:78px;font-size:12px;font-weight:800;text-align:center;line-height:1.15}
+.hn-card .did .tdpic{width:52px;height:52px;font-size:40px}
+.hn-card .msg{white-space:pre-wrap;background:#fff8dd;border-radius:10px;padding:8px 10px}
+.hn-card .sign{margin-top:12px;font-weight:800}
+.hn-card .rr .tdpic{width:24px;height:24px;font-size:20px;vertical-align:middle;margin-right:4px;object-fit:contain}
+.hn-photos{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}.hn-photos figure{margin:0;width:150px}.hn-photos img{width:150px;height:120px;object-fit:cover;border-radius:10px;border:2px solid #1d1626;display:block}
+.hn-photos figcaption{font-size:12px;font-weight:800;text-align:center;margin-top:2px}
+.hn-ph-ed{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.hn-ph-ed .ph{display:flex;align-items:center;gap:4px;border:2px solid var(--soft);border-radius:12px;padding:4px}
+.hn-ph-ed .ph img{width:56px;height:56px;object-fit:cover;border-radius:8px}.hn-ph-ed .ph input{width:130px;min-height:36px}
+.hpicb{border:1px dashed var(--mute);background:var(--card);border-radius:8px;min-width:30px;height:28px;padding:0 2px;font-size:15px;display:inline-grid;place-items:center;cursor:pointer}
+.hpicb .tdpic{width:22px;height:22px;font-size:18px;object-fit:contain}
+.rate .tdpic{width:24px;height:24px;font-size:20px;vertical-align:middle;margin-right:6px;object-fit:contain}
+.hist{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:2px dashed var(--soft)}
+.seg{display:inline-flex;border:3px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:none;background:var(--card);color:var(--ink);font-weight:900;padding:8px 14px;min-height:42px}
+.seg button+button{border-left:3px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--plum);color:#fff}
+.who{font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:6px 0 3px}
+.optcol{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.rate .opts small{font-size:11px;font-weight:900;color:var(--mute);align-self:center;margin-right:3px;min-width:44px;text-align:right}
+.chip.more{border-style:dashed}
+.hn-more{background:var(--soft);border-radius:12px;padding:10px;margin-top:8px}
+.chip.ed{display:inline-flex;align-items:center;gap:4px}
+.chip.ed button{border:none;background:transparent;color:var(--coral);font-weight:900;font-size:15px;padding:0 0 0 4px;cursor:pointer}
+.hne{border:2px solid var(--soft);border-radius:14px;padding:12px;margin:10px 0}
+.hne-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hne-t{flex:1;min-width:160px;font-weight:900;font-size:17px}
+.faces-ed{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:8px}
+.faces-ed div{display:flex;gap:6px}
+.hfaceb{width:52px;height:46px;flex:none;border:2px dashed var(--soft);background:var(--card);border-radius:10px;font-size:24px;display:inline-flex;align-items:center;justify-content:center;padding:2px}
+.hnface{width:34px;height:34px;object-fit:contain;vertical-align:middle}
+.hnface.sm{width:22px;height:22px}
+.rate .opts button .hnface{width:30px;height:30px}
+.hfaceb .hnface{width:36px;height:36px}
+details.bank{margin-top:4px}details.bank summary{cursor:pointer;font-weight:900;color:var(--plum)}
+details.bank .chips{margin-top:6px}
+.hn-card .big small{font:800 14px Nunito,sans-serif;color:#5d5269}
+#printArea{display:none}
+.pubbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:400;display:flex;gap:10px;align-items:center;background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:14px;box-shadow:4px 4px 0 var(--line);padding:8px 10px 8px 14px;font-weight:800;max-width:calc(100% - 24px);width:max-content}
+.pubbar .x{min-height:30px}
+@media(max-width:700px){.pubbar{flex-wrap:wrap;width:auto}}
+.pubbar[hidden]{display:none}
+
+.home{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.home .wide{grid-column:1/-1}
+@media(max-width:900px){.home{grid-template-columns:1fr}}
+.sticky textarea{background:transparent;border:none;min-height:130px;color:#1d1626;padding:0;resize:vertical}
+.sticky .sttl{background:transparent;border:none;font:600 20px Fredoka,Nunito,sans-serif;padding:0;min-height:32px;color:#1d1626;margin-bottom:4px}
+.swatch{width:26px;height:26px;border-radius:50%;border:2px solid #1d1626;min-height:0;padding:0}
+.photo{display:grid;place-items:center;background:var(--soft);border-radius:12px;padding:8px}
+.photo .ph{max-width:100%;max-height:260px;width:auto;height:auto;object-fit:contain;border-radius:8px}
+.photo .ph.tdpic-emoji{font-size:110px}
+.cap{margin-top:8px;font-weight:800}
+.cd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.cd b{font:700 56px/1 Fredoka,sans-serif;color:var(--pt,var(--plum))}
+.cd span{font-weight:900;font-size:18px}
+.minis{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mini{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:12px;padding:6px 10px;text-decoration:none;color:var(--ink);font-weight:900;font-size:14px;background:var(--card)}
+.mini:hover{background:var(--soft)}
+.drawer-back{position:fixed;inset:0;background:rgba(20,14,30,.45);z-index:500;display:flex;justify-content:flex-end}
+.drawer{background:var(--bg);width:min(520px,100%);height:100%;overflow:auto;border-left:3px solid var(--line);box-shadow:-6px 0 0 var(--line)}
+.drawer .dh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:var(--plum);color:#fff;position:sticky;top:0;z-index:2}
+.drawer .dh h2{color:var(--htext,#fff);font-size:24px}.drawer .dh .x{color:var(--htext,#fff)}
+.drawer .db{padding:14px 18px 30px}
+.clist{list-style:none;padding:0;margin:0}
+.clist li{display:flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 8px;margin-bottom:6px}
+.clist .ce{font-size:22px;width:30px;text-align:center}
+.clist .cn{flex:1;min-width:0}
+.clist .btn.sm{min-height:34px;padding:2px 8px;box-shadow:none}
+.addgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.addc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--card);color:var(--ink);border:2px dashed var(--mute);border-radius:12px;padding:10px}
+.addc:hover{border-style:solid;border-color:var(--line)}
+.addc span{font-size:24px}.addc b{font-size:15px}.addc small{color:var(--mute);font-weight:700;font-size:12px;line-height:1.3}
+
+@media print{body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block}#printArea .hn-card{break-inside:avoid;margin:0 0 14px;box-shadow:none}}
+@media print{.top,.noprint{display:none!important}body{background:#fff;color:#000}.card{border-color:#000}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand">
+  <span id="logoBox"><svg class="logo" viewBox="0 0 60 60" aria-hidden="true"><rect x="5" y="8" width="50" height="40" rx="6" fill="#fff" stroke="#1d1626" stroke-width="3"/><rect x="10" y="14" width="18" height="12" rx="3" fill="#ffcf3f" stroke="#1d1626" stroke-width="2.5"/><rect x="32" y="14" width="18" height="12" rx="3" fill="#ff6b4a" stroke="#1d1626" stroke-width="2.5"/><rect x="10" y="30" width="40" height="12" rx="3" fill="#3fbf8f" stroke="#1d1626" stroke-width="2.5"/><path d="M22 54h16" stroke="#1d1626" stroke-width="4" stroke-linecap="round"/></svg></span>
+  <div><h1 id="dashTitle">Teacher <span>Dash</span></h1><p id="tagline"></p></div>
+  <div class="who" id="who"></div>
+ </div>
+ <nav class="tabs" id="tabs"><a href="#today">Today</a><a href="#teacher">🧑‍🏫 Teacher Today</a><a href="#class">📺 Class Today</a><a href="#students">Students</a><a href="#notes">Home notes</a><a href="hubs/adapt/index.html">✂️ Adapt</a><a href="#find">Find for a student</a><a href="#tools">My tools</a><a href="#links">School links</a><a href="#setup">Settings</a></nav>
+</header>
+<main class="wrap" id="view"></main>
+
+<script>
+/* ============ Helpers ============ */
+const $=s=>document.querySelector(s), V=()=>$("#view");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const store={get(k,d){try{const v=localStorage.getItem("td:"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("td:"+k,JSON.stringify(v))}catch(e){}}};
+/* Other hubs keep their data in this same browser; Teacher Dash can hand students to them. */
+const ext={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ============ Publishing settings to GitHub ============
+   Changes (settings, schedule, dash layout) save on this device first.
+   If you connect GitHub once (Settings → Publish), they are written into config.js in your
+   repository for you, so every device gets them. Students and home notes are NEVER published.
+   The key is kept only in this browser. */
+const GH={
+ repo(){return store.get("ghRepo","")||guessRepo()},
+ token(){return store.get("ghToken","")},
+ on(){return !!(this.token()&&this.repo())},
+ auto(){return store.get("ghAuto",true)},
+ api(path,opt={}){return fetch("https://api.github.com/repos/"+this.repo()+path,{...opt,headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+this.token(),...(opt.headers||{})}})},
+ b64(t){return btoa(unescape(encodeURIComponent(t)))},
+ async publish(){
+  if(!this.on())throw new Error("Not connected to GitHub yet.");
+  const c=Object.assign({},FILE_CFG,store.get("cfg",{}));
+  const text=configFile(c);
+  const path="/contents/settings/"+myName()+".js";const cur=await this.api(path);
+  if(cur.status===401)throw new Error("GitHub didn't accept the key. It may have expired: make a new one in Settings → Publish.");
+  const j=cur.status===404?{}:await cur.json();
+  const r=await this.api(path,{method:"PUT",body:JSON.stringify({message:"Update settings from Teacher Dash",content:this.b64(text),sha:j.sha})});
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(r.status===404?"Couldn't find "+this.repo()+". Check the repository name, and that the key has access to it.":r.status===403?"The key can read but not write. Give it Contents: Read and write.":(e.message||"GitHub said no ("+r.status+")."))}
+  store.set("dirty",false);store.set("lastPub",Date.now());return true;
+ }
+};
+let pubTimer=null;
+function changed(){
+ store.set("dirty",true);
+ if(GH.on()&&GH.auto()){clearTimeout(pubTimer);pubTimer=setTimeout(()=>GH.publish().then(()=>pubBanner("ok")).catch(e=>pubBanner("err",e.message)),1500);pubBanner("busy")}
+ else pubBanner();
+}
+function pubBanner(state,msg){
+ let el=$("#pubBar");
+ if(!el){el=document.createElement("div");el.id="pubBar";el.className="pubbar noprint";document.body.appendChild(el)}
+ if(state==="busy"){el.innerHTML=`<span>⏳ Publishing your changes…</span>`;el.hidden=false;return}
+ if(state==="ok"){el.innerHTML=`<span>✅ Published. Every device will show your changes in about a minute.</span><button class="x" data-pubx aria-label="Close">✕</button>`;el.hidden=false;setTimeout(()=>{if(!store.get("dirty",false))el.hidden=true},6000);return}
+ if(state==="err"){el.innerHTML=`<span>⚠️ Couldn't publish: ${esc(msg)}</span><a class="btn gh sm" href="#setup" data-pubgo>Fix it</a><button class="x" data-pubx aria-label="Close">✕</button>`;el.hidden=false;return}
+ if(!store.get("dirty",false)){el.hidden=true;return}
+ el.innerHTML=`<span>💾 Your changes are saved on <b>this computer only</b>.</span>${GH.on()?`<button class="btn alt sm" data-pubnow>Publish now</button>`:`<a class="btn alt sm" href="#setup" data-pubgo>Make them permanent</a>`}<button class="x" data-pubx aria-label="Hide">✕</button>`;el.hidden=false;
+}
+document.addEventListener("click",e=>{
+ if(e.target.closest("[data-pubx]")){$("#pubBar").hidden=true}
+ else if(e.target.closest("[data-pubnow]")){pubBanner("busy");GH.publish().then(()=>pubBanner("ok")).catch(er=>pubBanner("err",er.message))}
+ else if(e.target.closest("[data-pubgo]")){setTimeout(()=>document.getElementById("pubCard")?.scrollIntoView({behavior:"smooth"}),150)}
+});
+
+/* ============ Settings: config.js, plus any changes saved on this device from the Settings tab ============ */
+const FILE_CFG=window.TEACHER_DASH||{};
+let CFG=Object.assign({},FILE_CFG,store.get("cfg",{}));
+CFG.schedule=CFG.schedule||[];CFG.tools=CFG.tools||[];CFG.linkGroups=CFG.linkGroups||[];CFG.pinned=CFG.pinned||[];
+/* New tools added to your settings file show up even if this computer saved an older list. */
+CFG.removedTools=CFG.removedTools||[];CFG.toolGroups=CFG.toolGroups||[];
+[...(FILE_CFG.tools||[]),...(window.TD_DEFAULT_TOOLS||[])].forEach(t=>{if(!CFG.tools.some(x=>x.url===t.url)&&!CFG.removedTools.includes(t.url))CFG.tools.push(t)});
+/* Tools sit in groups, like School links. Tools with no group go in the first group. */
+function toolGroupsOf(tools,order){const names=[...new Set(order||[])];tools.forEach(t=>{if(t.group&&!names.includes(t.group))names.push(t.group)});if(!names.length)names.push("My tools");return names.map((title,i)=>({title,tools:tools.filter(t=>(t.group&&names.includes(t.group)?t.group:names[0])===title)}))}
+
+/* ============ ABLLS-R areas and levels ============ */
+const AREAS=Object.keys(M4U.domains).length?M4U.domains:{A:"Cooperation and Reinforcer Effectiveness",B:"Visual Performance",C:"Receptive Language",D:"Motor Imitation",E:"Vocal Imitation",F:"Requests",G:"Labeling",H:"Intraverbals",I:"Spontaneous Vocalizations",J:"Syntax and Grammar",K:"Play and Leisure",L:"Social Interaction",M:"Group Instruction",N:"Classroom Routines",P:"Generalized Responding",Q:"Reading",R:"Math",S:"Writing",T:"Spelling",U:"Dressing",V:"Eating",W:"Grooming",X:"Toileting",Y:"Gross Motor",Z:"Fine Motor"};
+/* Same cutoffs as the IEP Goal Bank and the ABLLS-R Profile Builder. */
+const LEVELS={P:{n:"Priority",d:"under 25%",mid:12},E:{n:"Emerging",d:"25 to 49%",mid:37},D:{n:"Developing",d:"50 to 79%",mid:65},S:{n:"Strength",d:"80% and up",mid:90}};
+const levelOf=p=>p===""||p==null||isNaN(+p)?"":(+p>=80?"S":+p>=50?"D":+p>=25?"E":"P");
+const PRESETS=M4U.presets.length?M4U.presets:[{id:"p1",name:"Level 1"},{id:"p2",name:"Level 2"},{id:"p3",name:"Level 3"},{id:"p4",name:"Level 4"},{id:"p5",name:"Level 5"}];
+/* Suggested made4u worksheet level from an average score. */
+const wsFromPct=p=>p<15?"p1":p<35?"p2":p<55?"p3":p<80?"p4":"p5";
+
+/* ============ Students ============
+   Each student: {id, name, grade, notes, areas:{A:{pct:"", lv:""}, ...}, ws:"" (made4u level), tests:[{name, score, outOf, area}]}
+   Saved only in this browser. Use name or initials you are comfortable keeping on this device. */
+let STU=store.get("students",[]);
+const saveStu=()=>store.set("students",STU);
+const stuBy=id=>STU.find(s=>s.id===id);
+let curStu=store.get("cur",STU[0]?.id||null);
+function areaLevel(s,L){const a=s.areas?.[L];if(!a)return"";return a.pct!==""&&a.pct!=null?levelOf(a.pct):(a.lv||"")}
+function areaPct(s,L){const a=s.areas?.[L];if(!a)return null;if(a.pct!==""&&a.pct!=null&&!isNaN(+a.pct))return +a.pct;return a.lv?LEVELS[a.lv].mid:null}
+function rated(s){return Object.keys(AREAS).filter(L=>areaLevel(s,L))}
+function focusAreas(s){return rated(s).filter(L=>areaLevel(s,L)!=="S").sort((a,b)=>areaPct(s,a)-areaPct(s,b))}
+function suggestWs(s){const r=rated(s);if(!r.length)return"";const f=focusAreas(s);const use=f.length?f:r;const avg=use.reduce((t,L)=>t+areaPct(s,L),0)/use.length;return wsFromPct(avg)}
+function wsOf(s){return s.ws||suggestWs(s)||"p3"}
+
+/* ============ Routing ============ */
+const routes={today:todayView,notes:notesView,students:studentsView,find:findView,tools:toolsView,links:linksView,setup:setupView};
+function go(){const h=(location.hash||"#today").slice(1).split("/")[0];const r=routes[h]?h:"today";document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+r?"page":"false"));routes[r]();window.scrollTo(0,0)}
+window.addEventListener("hashchange",go);
+function header(){
+ document.documentElement.style.setProperty("--plum",CFG.accentColor||"#5b3c88");
+ $("#tagline").textContent=CFG.tagline||"";
+ $("#who").innerHTML=`${esc(CFG.teacherName||"")}<small>${esc([CFG.school,CFG.room].filter(Boolean).join(" · "))}</small>`;
+ const t1=CFG.title1??"Teacher",t2=CFG.title2??"Dash";
+ $("#dashTitle").innerHTML=`${esc(t1)}${t1&&t2?" ":""}<span>${esc(t2)}</span>`;
+ document.title=(CFG.teacherName?CFG.teacherName+"'s ":"")+[t1,t2].filter(Boolean).join(" ");
+ if(!window.LOGO_SVG)window.LOGO_SVG=$("#logoBox").innerHTML;
+ $("#logoBox").innerHTML=CFG.logo&&window.TDPics?TDPics.html(CFG.logo,"tdpic","Logo"):window.LOGO_SVG;
+ const R=document.documentElement.style,light=isLight(CFG.accentColor||"#5b3c88");
+ R.setProperty("--htext",CFG.headerTextColor||(light?"#1d1626":"#fff"));
+ R.setProperty("--hacc",CFG.titleColor||(light?"#5b3c88":"#ffcf3f"));
+ R.setProperty("--pt",light?"#5b3c88":(CFG.accentColor||"#5b3c88"));
+ if(CFG.textColor){R.setProperty("--ink",CFG.textColor);R.setProperty("--line",CFG.textColor)}else{R.removeProperty("--ink");R.removeProperty("--line")}
+}
+function isLight(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex||"");if(!m)return false;const n=parseInt(m[1],16);const r=n>>16,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>160}
+
+/* ============ Today ============ */
+function allItems(){return [...CFG.tools.filter(t=>t.show!==false).map(t=>({...t,kind:"tool"})),...CFG.linkGroups.flatMap(g=>(g.links||[]).map(l=>({...l,kind:"link",group:g.title})))]}
+const ext_=u=>/^https?:/i.test(u||"")?' target="_blank" rel="noopener"':"";
+const icon=(p,cls)=>window.TDPics?TDPics.html(p||"🔗",cls||"tdpic"):esc(p||"🔗");
+function tileHTML(t,small){return `<a class="tile" href="${esc(t.url||"#")}"${ext_(t.url)}><span class="em" aria-hidden="true">${icon(t.emoji)}</span><span><b>${esc(t.name)}</b>${small&&t.about?`<small>${esc(t.about)}</small>`:""}</span></a>`}
+const hm=d=>d.getHours()*60+d.getMinutes();
+const toMin=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||"");return m?+m[1]*60+ +m[2]:null};
+const nice=t=>{const m=toMin(t);if(m==null)return t||"";let h=Math.floor(m/60),mm=String(m%60).padStart(2,"0");const ap=h>=12?"PM":"AM";h=h%12||12;return `${h}:${mm} ${ap}`};
+function schedNow(){const n=hm(new Date());const S=CFG.schedule.map(x=>({...x,a:toMin(x.start),b:toMin(x.end)})).filter(x=>x.a!=null);const now=S.find(x=>n>=x.a&&x.b!=null&&n<x.b);const next=S.find(x=>x.a>n);return {now,next}}
+/* ============ Today: a dash of cards you choose ============
+   Saved as a list of cards: {id, type, wide, opt}. Customize adds, removes, moves and resizes them.
+   The list lives on this device, and goes into config.js (home) when you download it from Settings. */
+const CARDS={
+ apps:{n:"Big buttons",e:"🚀",d:"Your pinned apps and links.",wide:true},
+ nownext:{n:"Now and next",e:"➡️",d:"What's happening now and what's next, with pictures.",wide:true},
+ daywheel:{n:"Day wheel and timeline",e:"🎡",d:"Your school day as a wheel, a time-left wheel or a timeline. Enter the day and its activities.",wide:true},
+ timer:{n:"Visual timer",e:"⏱️",d:"Any timer from Visuals Studio: red wedge, jar, battery, First-Then, routines and more.",multi:true},
+ schedule:{n:"Today's schedule",e:"🗓️",d:"Your day with pictures. Edit it right on the card."},
+ homenotes:{n:"Home notes",e:"✉️",d:"Who has a note today, and a shortcut to write them."},
+ screens:{n:"Big screen",e:"📺",d:"Open a class screen: schedule, timer, First-Then and more."},
+ todo:{n:"To do",e:"✅",d:"A quick checklist."},
+ sticky:{n:"Sticky note",e:"🟨",d:"Reminders or sub notes. Add as many as you like.",multi:true},
+ photo:{n:"Picture",e:"🖼️",d:"A photo or visual: class picture, a reminder, today's focus.",multi:true},
+ countdown:{n:"Countdown",e:"⏳",d:"Days until a break, a field trip or an IEP meeting.",multi:true},
+ links:{n:"Link group",e:"🔗",d:"One of your School links groups as small buttons.",multi:true},
+ students:{n:"My students",e:"👥",d:"Jump to a student's profile, Find or home note."}
+};
+const HOME_DEF=[{type:"apps",wide:true},{type:"nownext",wide:true},{type:"daywheel",wide:true},{type:"schedule"},{type:"screens"},{type:"homenotes"},{type:"todo"},{type:"sticky"}];
+function homeCards(){let H=store.get("home",null)||CFG.home||HOME_DEF;H=H.filter(c=>CARDS[c.type]).map(c=>({id:c.id||uid(),type:c.type,wide:c.wide??!!CARDS[c.type].wide,opt:c.opt||{}}));return H}
+let HOME=homeCards();
+/* add the new Day wheel card once, under Now and next */
+if(!store.get("dwAdded",false)){if(!HOME.some(c=>c.type==="daywheel")){const i=HOME.findIndex(c=>c.type==="nownext");HOME.splice(i<0?HOME.length:i+1,0,{id:uid(),type:"daywheel",wide:true,opt:{}});store.set("home",HOME)}store.set("dwAdded",true)}
+const saveHome=()=>{store.set("home",HOME);changed()};
+function todayView(){
+ const d=new Date(),hr=d.getHours();const hi=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
+ V().innerHTML=`<div class="sect">
+ <div class="hello"><div><h2>${hi}${CFG.teacherName?", "+esc(CFG.teacherName):""}!</h2><p style="margin:0">${d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})}</p></div><button class="btn gh" id="custBtn">⚙️ Customize</button></div>
+ <div class="home">${HOME.map(c=>`<div class="hc ${c.wide?"wide":""}" data-card="${c.id}"></div>`).join("")||`<div class="card empty wide">Your dash is empty. Click Customize to add cards.</div>`}</div></div>`;
+ HOME.forEach(drawCard);
+ $("#custBtn").onclick=openCustomize;
+}
+function drawCard(c){
+ const el=document.querySelector(`[data-card="${c.id}"]`);if(!el)return;const o=c.opt;
+ const card=(h,inner)=>`<div class="card" style="height:100%">${h?`<h3>${h}</h3>`:""}${inner}</div>`;
+ const today=dkey();const N=store.get("notes",{});
+ switch(c.type){
+  case"apps":{const items=allItems();const pins=(CFG.pinned||[]).map(n=>items.find(i=>i.name===n)).filter(Boolean);
+   el.innerHTML=`<div class="pins compact">${(pins.length?pins:items.slice(0,8)).map(t=>tileHTML(t)).join("")}</div>`;break}
+  case"nownext":el.innerHTML=`<div class="nowbox" id="nowbox"></div>`;drawSched();break;
+  case"daywheel":{el.innerHTML=card("",`<div class="ddhost" style="min-height:340px;display:flex;flex-direction:column"></div><div class="row" style="justify-content:flex-end;margin-top:6px"><a class="btn gh sm" href="hubs/day/index.html" target="_blank" rel="noopener">🧒 Student view ↗</a><a class="btn gh sm" href="hubs/timers/index.html" target="_blank" rel="noopener">🎨 Visuals Studio ↗</a><a class="btn gh sm" href="hubs/screens/index.html#daywheel" target="_blank" rel="noopener">📺 Big screen ↗</a></div>`);
+   if(window.TDDay)TDDay.mount(el.querySelector(".ddhost"),{view:o.view||"day",onView:v=>{c.opt.view=v;saveHome()},onSave:()=>{const sv=store.get("cfg",{});CFG.dayPlan=sv.dayPlan;if(sv.dayLook)CFG.dayLook=sv.dayLook;if(sv.schedule)CFG.schedule=sv.schedule;changed();HOME.filter(x=>x.type!=="daywheel").forEach(drawCard)}});break}
+  case"schedule":el.innerHTML=`<div class="card" id="schedCard" style="height:100%"></div>`;drawSchedCard();break;
+  case"homenotes":{const done=STU.filter(x=>N[x.id+"|"+today]);
+   el.innerHTML=card("",`<div class="row" style="margin:0;justify-content:space-between"><h3 style="margin:0">Home notes today</h3><a class="btn alt sm" href="#notes">Write notes →</a></div>
+    ${STU.length?`<p class="note">${done.length} of ${STU.length} written.</p><div class="chips" style="margin-top:8px">${STU.map(x=>`<a class="chip" href="#notes" data-gostu="${x.id}" style="text-decoration:none;color:inherit" aria-pressed="${!!N[x.id+"|"+today]}">${N[x.id+"|"+today]?"✓ ":""}${esc(x.name)}</a>`).join("")}</div>`:`<p class="note">Add students on the Students tab to start writing home notes.</p>`}
+    ${CFG.homeNotes?.appUrl?`<div class="row"><a class="btn gh sm" href="${esc(CFG.homeNotes.appUrl)}" target="_blank" rel="noopener">${esc(CFG.homeNotes.appName||"Staff home notes app")} ↗</a></div>`:""}`);break}
+  case"screens":el.innerHTML=card("📺 Put it on the big screen",`<p class="note" style="margin-top:0">Opens Screens, the class display, in a new tab. Press Present for full screen.</p>
+    <div class="shots" style="margin-top:8px">${[["schedule","🗓️","Visual schedule"],["nownext","➡️","Now and next"],["daywheel","🎡","Day wheel"],["timeline","📏","Timeline"],["timer","⏱️","Timer"],["firstthen","1️⃣","First, then"],["work","✏️","Work time"],["pick","🎯","Name picker"]].map(([k,e,n])=>`<a class="shot" href="hubs/screens/index.html#${k}" target="_blank" rel="noopener"><span>${e}</span>${n}</a>`).join("")}</div>`);break;
+  case"todo":el.innerHTML=card("To do",`<ul class="todo" id="todo"></ul><form class="row" id="todoF"><input type="text" id="todoIn" placeholder="Add a to-do" aria-label="New to-do" style="flex:1"><button class="btn alt">Add</button></form>`);
+   drawTodo();$("#todoF").onsubmit=e=>{e.preventDefault();const v=$("#todoIn").value.trim();if(!v)return;const T=store.get("todo",[]);T.push({id:uid(),t:v,ok:false});store.set("todo",T);$("#todoIn").value="";drawTodo()};break;
+  case"sticky":{const k=HOME.filter(x=>x.type==="sticky")[0]===c?"sticky":"sticky:"+c.id;
+   el.innerHTML=`<div class="card sticky" style="height:100%;background:${esc(o.color||"#fff3b0")};color:#1d1626"><input class="sttl" value="${esc(o.title||"Sticky note")}" aria-label="Sticky note title"><textarea aria-label="Sticky note" placeholder="Reminders, sub notes, anything...">${esc(store.get(k,""))}</textarea>
+    <div class="row" style="margin-top:4px">${["#fff3b0","#ffd6e0","#cdeffd","#d4f5dd","#e6dcff"].map(col=>`<button class="swatch" data-col="${col}" style="background:${col}" aria-label="Note color"></button>`).join("")}</div></div>`;
+   el.querySelector("textarea").oninput=e=>store.set(k,e.target.value);
+   el.querySelector(".sttl").onchange=e=>{o.title=e.target.value;saveHome()};
+   el.querySelectorAll("[data-col]").forEach(b=>b.onclick=()=>{o.color=b.dataset.col;saveHome();drawCard(c)});break}
+  case"photo":el.innerHTML=card("",`${o.pic?`<div class="photo">${TDPics.html(o.pic,"ph",o.caption)}</div>`:`<div class="empty" style="padding:14px">No picture yet.</div>`}
+    <input type="text" class="cap" value="${esc(o.caption||"")}" placeholder="Caption (optional)" aria-label="Caption"><div class="row"><button class="btn gh sm" data-pp>🖼️ ${o.pic?"Change":"Pick a"} picture</button></div>`);
+   el.querySelector("[data-pp]").onclick=()=>TDPics.open({query:o.caption||"",onPick:p=>{o.pic=p;saveHome();drawCard(c)}});
+   el.querySelector(".cap").onchange=e=>{o.caption=e.target.value;saveHome()};break;
+  case"timer":{if(!window.TDTimer){el.innerHTML=card("⏱️ Visual timer",`<p class="note">The timers didn't load. Check your internet and refresh.</p>`);break}
+   const TL=TDTimer.presets();if(!TL.some(p=>p.id===o.timer))o.timer=(TL[0]||{}).id;const tp=TL.find(p=>p.id===o.timer);
+   el.innerHTML=card("",`<div class="row" style="margin:0 0 6px;justify-content:space-between"><select class="tsel" aria-label="Which timer" style="width:auto;min-height:36px;flex:1">${TL.map(p=>`<option value="${esc(p.id)}" ${p.id===o.timer?"selected":""}>${esc((p.emoji||"⏱️")+" "+p.name)}</option>`).join("")}</select><a class="btn gh sm" href="hubs/timers/index.html?id=${encodeURIComponent(o.timer||"")}" target="_blank" rel="noopener">✏️ Edit</a><a class="btn gh sm" href="hubs/timers/index.html?run=${encodeURIComponent(o.timer||"")}" target="_blank" rel="noopener">⛶</a></div><div class="tthost" style="height:${c.wide?340:300}px;display:flex"></div>`);
+   el.querySelector(".tsel").onchange=e=>{o.timer=e.target.value;saveHome();drawCard(c)};
+   if(tp)TDTimer.mount(el.querySelector(".tthost"),tp);break}
+  case"countdown":{let days=null;if(o.date){const [y,m,dd]=o.date.split("-").map(Number);days=Math.round((new Date(y,m-1,dd)-new Date(d0().getFullYear(),d0().getMonth(),d0().getDate()))/864e5)}
+   el.innerHTML=card("",`<div class="cd">${o.date?`<b>${days>0?days:days===0?"Today!":"✓"}</b><span>${days>0?(days===1?"day until":"days until"):days===0?"":"done:"} ${esc(o.what||"")}</span>`:`<span class="note">Set a date below.</span>`}</div>
+    <div class="row"><input type="text" class="cdw" value="${esc(o.what||"")}" placeholder="Winter break" aria-label="What" style="flex:1"><input type="date" class="cdd" value="${esc(o.date||"")}" aria-label="Date"></div>`);
+   el.querySelector(".cdw").oninput=e=>{o.what=e.target.value;saveHome();const sp=el.querySelector(".cd span");if(sp&&o.date)sp.textContent=sp.textContent.replace(/(until|done:)\s.*$/,"$1 "+o.what)};el.querySelector(".cdd").onchange=e=>{o.date=e.target.value;saveHome();drawCard(c)};break}
+  case"links":{const G=CFG.linkGroups;const g=G.find(x=>x.title===o.group)||G[0];
+   el.innerHTML=card("",`<div class="row" style="margin:0;justify-content:space-between"><h3 style="margin:0">${esc(g?.title||"Links")}</h3>${G.length>1?`<select class="lg" aria-label="Which group" style="width:auto;min-height:36px">${G.map(x=>`<option ${x===g?"selected":""}>${esc(x.title)}</option>`).join("")}</select>`:""}</div>
+    <div class="minis">${(g?.links||[]).map(l=>`<a class="mini" href="${esc(l.url)}"${ext_(l.url)}><span>${icon(l.emoji)}</span>${esc(l.name)}</a>`).join("")||`<p class="note">No links in this group. Add some in Settings.</p>`}</div>`);
+   const sel=el.querySelector(".lg");if(sel)sel.onchange=e=>{o.group=e.target.value;saveHome();drawCard(c)};break}
+  case"students":el.innerHTML=card("👥 My students",STU.length?STU.map(x=>`<div class="res"><span><b>${esc(x.name)}</b><small>${rated(x).length} areas · ${N[x.id+"|"+today]?"note written":"no note yet"}</small></span><span class="row" style="margin:0"><a class="btn gh sm" href="#students" data-gostu="${x.id}">Profile</a><a class="btn gh sm" href="#find" data-gostu="${x.id}">Find</a><a class="btn gh sm" href="#notes" data-gostu="${x.id}">Note</a></span></div>`).join(""):`<p class="note">Add students on the Students tab.</p>`);break;
+ }
+ el.querySelectorAll("[data-gostu]").forEach(a=>a.onclick=()=>{curStu=a.dataset.gostu;store.set("cur",curStu)});
+}
+const d0=()=>new Date();
+function openCustomize(){
+ const back=document.createElement("div");back.className="drawer-back";
+ back.innerHTML=`<aside class="drawer" role="dialog" aria-modal="true" aria-label="Customize your dash"><div class="dh"><h2 style="margin:0">Customize your dash</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="db"></div></aside>`;
+ document.body.appendChild(back);
+ const close=()=>{back.remove();todayView()};
+ back.addEventListener("click",e=>{if(e.target===back||e.target.closest("[data-close]"))close()});
+ const draw=()=>{
+  const on=new Set(HOME.map(c=>c.type));
+  back.querySelector(".db").innerHTML=`<h3>On your dash</h3><p class="note" style="margin-top:0">Move cards up or down, make them wide or half width, or take them off.</p>
+   <ol class="clist">${HOME.map((c,i)=>{const k=CARDS[c.type];return `<li><span class="ce">${k.e}</span><span class="cn"><b>${esc(c.type==="sticky"&&c.opt.title?c.opt.title:c.type==="countdown"&&c.opt.what?k.n+": "+c.opt.what:k.n)}</b></span>
+    <button class="btn gh sm" data-mv="${i}:-1" ${i===0?"disabled":""} aria-label="Move up">▲</button><button class="btn gh sm" data-mv="${i}:1" ${i===HOME.length-1?"disabled":""} aria-label="Move down">▼</button>
+    <button class="btn gh sm" data-wd="${i}" title="Width">${c.wide?"⬌ Wide":"◧ Half"}</button><button class="x" data-rm="${i}" aria-label="Remove">✕</button></li>`}).join("")||`<li class="note">Nothing on your dash yet.</li>`}</ol>
+   <h3 style="margin-top:18px">Add to your dash</h3><div class="addgrid">${Object.entries(CARDS).filter(([k,v])=>v.multi||!on.has(k)).map(([k,v])=>`<button class="addc" data-add="${k}"><span>${v.e}</span><b>${v.n}</b><small>${esc(v.d)}</small></button>`).join("")}</div>
+   <div class="row" style="margin-top:18px"><button class="btn gh sm" data-reset>Start over with the starter dash</button></div>
+   <p class="note">${GH.on()?"Your layout publishes to every device by itself.":"Saves on this computer. To keep it on every device, see Settings → Make your changes permanent."}</p>
+   <p class="note">Which apps show as big buttons? Pick them in <a href="#setup" data-close>Settings → Big buttons</a>.</p>`;
+ };
+ back.querySelector(".db").addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.mv){const [i,dir]=t.dataset.mv.split(":").map(Number);const j=i+dir;[HOME[i],HOME[j]]=[HOME[j],HOME[i]]}
+  else if(t.dataset.wd){const c=HOME[+t.dataset.wd];c.wide=!c.wide}
+  else if(t.dataset.rm){HOME.splice(+t.dataset.rm,1)}
+  else if(t.dataset.add){HOME.push({id:uid(),type:t.dataset.add,wide:!!CARDS[t.dataset.add].wide,opt:{}})}
+  else if(t.dataset.reset!==undefined){HOME=HOME_DEF.map(c=>({id:uid(),type:c.type,wide:!!c.wide,opt:{}}))}
+  else return;
+  saveHome();draw();
+ });
+ draw();back.querySelector("[data-close]").focus();
+}
+let schEdit=false;
+function drawSchedCard(){
+ const c=$("#schedCard");if(!c)return;
+ if(!schEdit){
+  c.innerHTML=`<div class="row" style="margin:0;justify-content:space-between"><h3 style="margin:0">Today's schedule</h3><button class="btn gh sm" id="schEditBtn">✏️ Edit</button></div><ul class="sched" id="sched" style="margin-top:8px"></ul>${CFG.schedule.length?"":`<p class="note">No schedule yet. Click Edit to add your day.</p>`}`;
+  $("#schEditBtn").onclick=()=>{schEdit=true;SCH=JSON.parse(JSON.stringify(CFG.schedule));drawSchedCard()};drawSched();return;
+ }
+ c.innerHTML=`<h3>Edit schedule</h3><p class="note" style="margin-top:0">Tap a picture box to search picture symbols, pick an emoji or use your own photo. Or let the dash pick pictures for you, then change any you don't like. Pictures show here, on Screens and on home notes.</p>
+  <div id="cSched"></div>
+  <div class="row"><button class="btn gh sm" id="schAdd">+ Add activity</button><button class="btn pl sm" id="schAuto">✨ Add pictures for me</button></div>
+  <div class="row"><button class="btn" id="schSave">Save</button><button class="btn gh" id="schCancel">Cancel</button></div><p class="note toast" id="schMsg"></p>
+  <p class="note">${GH.on()?"Saving also publishes it to every device.":"Saves on this computer. To keep it on every device, see Settings → Make your changes permanent."}</p>`;
+ drawSchedEditor();
+ $("#schAdd").onclick=()=>{readSchedRows();const last=SCH[SCH.length-1];SCH.push({start:last?.end||"08:00",end:"",what:"",pic:""});drawSchedEditor();const r=document.querySelectorAll("#cSched .sW");r[r.length-1]?.focus()};
+ $("#schAuto").onclick=async()=>{readSchedRows();const todo=SCH.filter(x=>x.what&&!x.pic);if(!todo.length){$("#schMsg").textContent="Every activity already has a picture.";return}let n=0;for(const x of todo){$("#schMsg").textContent=`Finding pictures… ${++n} of ${todo.length}`;x.pic=await TDPics.autoFind(x.what)}drawSchedEditor();const miss=todo.filter(x=>!x.pic).length;$("#schMsg").textContent=`Added ${todo.length-miss} picture${todo.length-miss===1?"":"s"}${miss?`. ${miss} still need one: tap their box`:""}. Click Save to keep them.`};
+ $("#schCancel").onclick=()=>{schEdit=false;drawSchedCard()};
+ $("#schSave").onclick=()=>{readSchedRows();const sched=SCH.filter(x=>x.what).map(x=>{const o={start:x.start,end:x.end,what:x.what};if(x.pic)o.pic=x.pic;return o}).sort((a,b)=>(toMin(a.start)??9999)-(toMin(b.start)??9999));
+  const saved=store.get("cfg",{});saved.schedule=sched;store.set("cfg",saved);CFG.schedule=sched;schEdit=false;drawSchedCard();changed()};
+}
+function drawSched(){
+ const el=$("#sched");if(!el)return;const n=hm(new Date());
+ el.innerHTML=CFG.schedule.map(s=>{const a=toMin(s.start),b=toMin(s.end);const cls=a!=null&&b!=null?(n>=a&&n<b?"now":n>=b?"done":""):"";return `<li class="${cls}"><span class="t">${esc(nice(s.start))}</span><span class="pic">${TDPics.html(s.pic,"tdpic",s.what)}</span><span>${esc(s.what)}${cls==="now"?" ← now":""}</span></li>`}).join("");
+ const nb=$("#nowbox");if(nb){const {now,next}=schedNow();nb.innerHTML=(now?`<div class="nb now">${TDPics.html(now.pic,"tdpic")}<div><small>Now · until ${esc(nice(now.end))}</small><b>${esc(now.what)}</b></div></div>`:"")+(next?`<div class="nb">${TDPics.html(next.pic,"tdpic")}<div><small>Next · ${esc(nice(next.start))}</small><b>${esc(next.what)}</b></div></div>`:"")+(!now&&!next?`<div class="nb"><span class="tdpic tdpic-emoji">🏠</span><div><small>${CFG.schedule.length?"All done":"No schedule yet"}</small><b>${CFG.schedule.length?"The school day is over":"Add one on the schedule card"}</b></div></div>`:"")}
+}
+setInterval(drawSched,30000);
+function drawTodo(){const el=$("#todo");if(!el)return;const T=store.get("todo",[]);el.innerHTML=T.map(t=>`<li class="${t.ok?"ok":""}"><input type="checkbox" data-td="${t.id}" ${t.ok?"checked":""} aria-label="Done"><span>${esc(t.t)}</span><button class="x" data-tdx="${t.id}" aria-label="Remove">✕</button></li>`).join("")||`<li class="note">Nothing yet.</li>`}
+
+/* ============ Students ============ */
+function studentsView(){
+ const s=stuBy(curStu)||STU[0];if(s)curStu=s.id;
+ V().innerHTML=`<div class="sect"><h2>Student profiles</h2><p>Give each student scores (type a %) or just pick a level for each area. Teacher Dash uses the profile to suggest a worksheet level, IEP goal levels and matching activities on the Find tab. Profiles stay in this browser only.</p>
+ <div class="stu-list">${STU.map(x=>`<button class="chip" data-stu="${x.id}" aria-pressed="${x.id===curStu}">${esc(x.name)}</button>`).join("")}
+ <form id="addStu" class="row" style="margin:0"><input type="text" id="newStu" placeholder="Initials or nickname" aria-label="New student" style="width:200px"><button class="btn alt sm">+ Add student</button></form></div>
+ ${s?studentCard(s):`<div class="card empty">Add your first student to start. Use initials if you share this computer.</div>`}</div>`;
+ $("#addStu").onsubmit=e=>{e.preventDefault();const v=$("#newStu").value.trim();if(!v)return;const n={id:uid(),name:v,grade:"",notes:"",areas:{},ws:"",tests:[]};STU.push(n);curStu=n.id;saveStu();store.set("cur",curStu);studentsView()};
+ if(s)bindStudent(s);
+}
+function studentCard(s){
+ const sug=suggestWs(s),f=focusAreas(s);
+ return `<div class="grid g2">
+ <div class="card"><div class="row" style="margin:0;justify-content:space-between"><h3 style="margin:0">${esc(s.name)}</h3><span class="note" style="margin:0">${rated(s).length} of ${Object.keys(AREAS).length} areas filled in</span></div>
+  <div class="row"><label style="flex:1"><span>Name or initials</span><input type="text" id="sName" value="${esc(s.name)}"></label><label style="width:120px"><span>Grade</span><input type="text" id="sGrade" value="${esc(s.grade||"")}"></label></div>
+  <div class="row"><b>Quick fill:</b>${Object.entries(LEVELS).map(([k,v])=>`<button class="btn gh sm" data-fillall="${k}">All ${v.n}</button>`).join("")}<button class="btn gh sm" data-fillall="">Clear</button></div>
+  <p class="note">Type a score (0 to 100%) <i>or</i> tap a level. A score wins if you fill in both. Leave areas blank if you haven't assessed them.</p>
+  <div class="areas" style="margin-top:10px">${Object.entries(AREAS).map(([L,n])=>{const a=s.areas?.[L]||{},lv=areaLevel(s,L);return `<div class="area"><span class="L">${L}</span><span class="nm">${esc(n)}</span><input type="number" min="0" max="100" inputmode="numeric" placeholder="%" data-pct="${L}" value="${esc(a.pct??"")}" aria-label="${esc(n)} score percent">
+   <div class="lvs">${Object.entries(LEVELS).map(([k,v])=>`<button class="${k}" data-lv="${L}:${k}" aria-pressed="${lv===k}" title="${v.d}">${v.n}</button>`).join("")}</div></div>`}).join("")}</div>
+ </div>
+ <div class="grid" style="align-content:start">
+  <div class="card"><h3>Worksheet level</h3>
+   <label><span>made4u worksheet profile</span><select id="sWs"><option value="">Suggest from scores${sug?` (${esc(PRESETS.find(p=>p.id===sug)?.name||sug)})`:""}</option>${PRESETS.map(p=>`<option value="${p.id}" ${s.ws===p.id?"selected":""}>${esc((p.mark?p.mark+" ":"")+p.name)}</option>`).join("")}</select></label>
+   <p class="note">${esc(PRESETS.find(p=>p.id===wsOf(s))?.desc||"")}</p></div>
+  <div class="card"><h3>Focus areas</h3>${f.length?f.slice(0,8).map(L=>`<div class="res"><span><b>${L}: ${esc(AREAS[L])}</b><small>${areaPct(s,L)!=null&&s.areas[L].pct!==""&&s.areas[L].pct!=null?esc(s.areas[L].pct)+"%":"level picked"}</small></span><span class="lv lv-${areaLevel(s,L)}">${LEVELS[areaLevel(s,L)].n}</span></div>`).join(""):`<p class="note">Fill in some areas to see where to focus. Strength areas (80%+) are left out.</p>`}
+   <div class="row"><a class="btn" href="#find">Find activities and goals →</a></div></div>
+  <div class="card"><h3>Other scores</h3><p class="note" style="margin-top:0">Any test or check-in (i-Ready, DIBELS, AFLS, a teacher probe). Link it to an area to fill that area's score.</p>
+   <div id="tests">${(s.tests||[]).map((t,i)=>`<div class="res"><span><b>${esc(t.name)}</b><small>${esc(t.score)}${t.outOf?" / "+esc(t.outOf):""}${t.area?" · area "+esc(t.area):""}</small></span><button class="x" data-tx="${i}" aria-label="Remove">✕</button></div>`).join("")}</div>
+   <form id="testF" class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px"><input type="text" id="tN" style="grid-column:1/-1" placeholder="Test name" aria-label="Test name"><input type="number" id="tS" placeholder="Score" aria-label="Score"><input type="number" id="tO" placeholder="Out of" aria-label="Out of"><select id="tA" aria-label="Area"><option value="">Area (optional)</option>${Object.keys(AREAS).map(L=>`<option>${L}</option>`).join("")}</select><button class="btn alt sm" style="grid-column:1/-1;justify-self:start">Add score</button></form></div>
+  <div class="card"><h3>Notes</h3><textarea id="sNotes" placeholder="Interests, reinforcers, supports that work...">${esc(s.notes||"")}</textarea></div>
+  <div class="card"><h3>Send to your other tools</h3><p class="note" style="margin-top:0">Copies this student into the tools in your hubs folder (they use the same browser).</p>
+   <div class="row"><button class="btn pl sm" data-send="m4u">Add to made4u profiles</button><button class="btn pl sm" data-send="igb">Add scores to IEP Goal Bank</button></div><p class="note toast" id="sendMsg"></p>
+   <div class="row"><button class="btn gh sm" id="delStu">Remove student</button></div></div>
+ </div></div>`;
+}
+function bindStudent(s){
+ const save=(redraw)=>{saveStu();if(redraw)studentsView()};
+ $("#sName").onchange=e=>{s.name=e.target.value.trim()||s.name;save(true)};
+ $("#sGrade").onchange=e=>{s.grade=e.target.value.trim();save()};
+ $("#sNotes").oninput=e=>{s.notes=e.target.value;save()};
+ $("#sWs").onchange=e=>{s.ws=e.target.value;save(true)};
+ document.querySelectorAll("[data-pct]").forEach(i=>i.onchange=()=>{const L=i.dataset.pct;s.areas=s.areas||{};const v=i.value.trim();const n=v===""?"":Math.max(0,Math.min(100,Math.round(+v)));s.areas[L]={...(s.areas[L]||{}),pct:n};save(true)});
+ $("#testF").onsubmit=e=>{e.preventDefault();const t={name:$("#tN").value.trim(),score:$("#tS").value,outOf:$("#tO").value,area:$("#tA").value};if(!t.name)return;s.tests=s.tests||[];s.tests.push(t);
+  if(t.area&&t.score!==""&&t.outOf&&+t.outOf>0){s.areas=s.areas||{};s.areas[t.area]={...(s.areas[t.area]||{}),pct:Math.round(+t.score/+t.outOf*100)}}save(true)};
+ let arm=false;$("#delStu").onclick=e=>{if(!arm){arm=true;e.target.textContent="Click again to remove";setTimeout(()=>{arm=false;if(e.target.isConnected)e.target.textContent="Remove student"},3000);return}STU=STU.filter(x=>x!==s);curStu=STU[0]?.id||null;save(true)};
+}
+function sendTo(s,where){
+ if(where==="m4u"){
+  const P=ext.get("m4u-profiles",[]);const base=PRESETS.find(p=>p.id===wsOf(s))||PRESETS[2];const MARKS=["✿","☀","♣","♠","♥","☾","✚","⬟","⬢","✱"];
+  const ex=P.find(p=>p.tdId===s.id);const used=P.map(p=>p.mark);
+  const prof={...base,id:ex?.id||"s-"+uid(),tdId:s.id,src:"student",name:s.name,mark:ex?.mark||MARKS.find(m=>!used.includes(m))||"✿",desc:"From Teacher Dash: "+base.name};
+  if(ex)Object.assign(ex,prof);else P.push(prof);ext.set("m4u-profiles",P);
+  return `${s.name} is in made4u as "${base.name}". Open made4u and tick them on the Print tab.`;
+ }
+ if(where==="igb"){
+  const L=ext.get("igb:students",[]);let x=L.find(v=>v.tdId===s.id)||L.find(v=>v.initials===s.name);
+  if(!x){x={id:uid(),tdId:s.id,initials:s.name,grade:s.grade||"",abl:{},tests:[]};L.push(x)}
+  x.tdId=s.id;x.grade=s.grade||x.grade;x.abl=x.abl||{};Object.keys(AREAS).forEach(k=>{const p=areaPct(s,k);if(p!=null)x.abl[k]=String(Math.round(p))});
+  ext.set("igb:students",L);return `${s.name}'s scores are in the IEP Goal Bank. Open it and go to Student scores.`;
+ }
+}
+
+/* ============ Home notes ============
+   One note per student per day, saved on this device:
+   {day, sday, rate:{item:"g|o|t"}, srate:{…}, did:[…], needs:[…], sec:{id:[…]}, msg, pdf:{boxId:value}, sent}
+   day/rate are the staff answers, sday/srate the student's.
+   Family name and email are kept on the student (this device only).
+   Everything about how the note looks (sections, choices, banks, who answers, the PDF form) is in CFG.homeNotes. */
+const HN_DEF={ratings:["Followed directions","Did my work","Was kind to friends","Used my calm-down tools"],
+ needs:["Change of clothes","Snack","Water bottle","Diapers or pull-ups","Wipes","Signed paper","Library book","Headphones"],
+ phrases:["Ask me about","I worked hard on","I'm proud of","I had a great time at","Tomorrow we will","Please practice"],
+ rateFaces:{g:"😀",o:"🙂",t:"😕"},
+ days:[["great","😀","Great day"],["good","🙂","Good day"],["mixed","😐","Up and down"],["tough","😟","Tough day"]],
+ didList:[],didSchedule:true,
+ brought:["Lunch box","Backpack","Water bottle","Snack","Folder","Coat","Library book","Comfort item"],pics:{},
+ who:{day:"both",rate:"both"},whoLabels:{student:"Student",staff:"Staff"},
+ titles:{day:"How was the day?",rate:"Today I…",did:"What we did",brought:"Brought in today",needs:"Please send",note:"Note"},
+ show:{day:true,rate:true,did:true,brought:true,needs:true,note:true},
+ custom:[],bankAdd:{ratings:[],did:[],brought:[],needs:[],phrases:[]},style:"quick",pdf:null};
+/* The bank: ready-made choices you can add with one tap. Anything you remove from a list goes back into its bank. */
+const HN_BANK={
+ ratings:["Followed directions","Did my work","Was kind to friends","Used my calm-down tools","Listened to my teacher","Stayed in my space","Used kind words","Kept my hands to myself","Asked for help","Took a break when I needed it","Finished my work","Tried something new","Shared with friends","Used my words","Moved between activities well","Followed my schedule","Ate my lunch","Used the bathroom","Stayed safe","Raised my hand","Waited my turn","Cleaned up","Joined the group","Used my communication device"],
+ did:["Circle time","Reading","Writing","Math","Science","Social studies","Centers","Computer","Art","Music","Gym","Library","Recess","Indoor recess","Snack","Lunch","Sensory room","Calm corner","Speech","OT","PT","Counseling","Social skills","Life skills","Cooking","Story time","Assembly","Field trip","Job time","Choice time"],
+ brought:["Lunch box","Backpack","Water bottle","Snack","Folder","Coat","Library book","Comfort item","Lunch money","Signed paper","Homework","Show and tell","Change of clothes","Device and charger","Medication","Diapers or pull-ups","Wipes","Gym shoes","Hat and gloves","Permission slip","Birthday treat","Toy from home","Note from home","Glasses","Hearing aids"],
+ needs:["Change of clothes","Snack","Water bottle","Diapers or pull-ups","Wipes","Signed paper","Library book","Headphones","Extra socks","Spare underwear","Coat","Hat and gloves","Boots","Gym shoes","Sunscreen","Lunch money","Permission slip","Picture day form","Medication form","Tissues","Folder","Pencils","Crayons","Glue sticks","Diaper cream","Lunch","Charged device","Comfort item"],
+ phrases:["Ask me about","I worked hard on","I'm proud of","I had a great time at","Tomorrow we will","Please practice","I need help with","I loved","A great moment today was","We are learning about","Please remember","I tried","Something hard today was","Coming up:","Thank you for","I used my words to","My favorite part was"]};
+const hnCfg=()=>{const c=CFG.homeNotes||{},D=HN_DEF;return Object.assign({},D,c,{who:{...D.who,...(c.who||{})},whoLabels:{...D.whoLabels,...(c.whoLabels||{})},titles:{...D.titles,...(c.titles||{})},show:{...D.show,...(c.show||{})},bankAdd:{...D.bankAdd,...(c.bankAdd||{})},custom:c.custom||[],pics:c.pics||{},rateFaces:{...D.rateFaces,...(c.rateFaces||{})},brought:c.brought||D.brought})};
+function saveHN(f){const c=JSON.parse(JSON.stringify(hnCfg()));f(c);const s=store.get("cfg",{});s.homeNotes=c;store.set("cfg",s);CFG.homeNotes=c;changed()}
+const RATE_KEYS=["g","o","t"],RATE_WORDS={g:"Did well",o:"Okay",t:"Tricky"};
+const rateFace=k=>hnCfg().rateFaces[k]||HN_DEF.rateFaces[k];
+/* A face can be an emoji or a picture (web address or uploaded photo). */
+const faceHTML=(f,cls)=>window.TDPics&&TDPics.isImg(f)?TDPics.html(f,cls||"hnface"):esc(f);
+const faceText=(f,words)=>window.TDPics&&TDPics.isImg(f)?(words?"("+words+")":""):f;
+const dkey=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dnice=k=>{const [y,m,dd]=k.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})};
+let hnDay=dkey(),hnEdit=false,hnMore="";
+const whoOf=(H,k)=>H.who[k]==="both"?["student","staff"]:[H.who[k]==="student"?"student":"staff"];
+const dayKey=w=>w==="student"?"sday":"day",rateKey=w=>w==="student"?"srate":"rate";
+const uniq=a=>[...new Set(a.filter(Boolean))];
+/* Lists the note shows: "ratings","did","needs","phrases" or "c:<id>" for your own sections */
+function hnList(H,sec){if(sec.startsWith("c:")){const c=H.custom.find(x=>x.id===sec.slice(2));return c?c.items:[]}return sec==="did"?H.didList:H[sec]}
+function hnBank(H,sec){const cur=hnList(H,sec);if(sec.startsWith("c:")){const c=H.custom.find(x=>x.id===sec.slice(2));return uniq(c?c.bank||[]:[]).filter(v=>!cur.includes(v))}
+ const sch=sec==="did"&&H.didSchedule?CFG.schedule.map(x=>x.what):[];return uniq([...HN_BANK[sec],...(H.bankAdd[sec]||[])]).filter(v=>!cur.includes(v)&&!sch.includes(v))}
+function hnSetList(c,sec,arr){if(sec.startsWith("c:")){const x=c.custom.find(v=>v.id===sec.slice(2));if(x)x.items=arr}else if(sec==="did")c.didList=arr;else c[sec]=arr}
+function hnToBank(c,sec,v){if(sec.startsWith("c:")){const x=c.custom.find(o=>o.id===sec.slice(2));if(x){x.bank=uniq([...(x.bank||[]),v])}}else if(!HN_BANK[sec].includes(v))c.bankAdd[sec]=uniq([...(c.bankAdd[sec]||[]),v])}
+const hnSel=(n,sec)=>sec==="did"?(n.did||[]):sec==="needs"?(n.needs||[]):sec==="brought"?(n.brought||[]):((n.sec||{})[sec.slice(2)]||[]);
+/* Photos taken for a note (like the lunch box). Shrunk so many fit on this device. */
+function hnPhoto(file,cb){if(window.TDPics&&TDPics.album)TDPics.album(()=>{if(window.TDAlbum)TDAlbum.add(file,{folder:"Students' things",from:"Home notes"}).catch(()=>{})});const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.72))};im.src=r.result};r.readAsDataURL(file)}
+const hnPhotos=(n,sec)=>(n.photos||[]).map((p,i)=>({...p,i})).filter(p=>p.sec===sec);
+const hnPhotoOut=(n,sec)=>{const P=hnPhotos(n,sec);return P.length?`<div class="hn-photos">${P.map(p=>`<figure><img src="${p.img}" alt="${esc(p.cap||"Photo")}">${p.cap?`<figcaption>${esc(p.cap)}</figcaption>`:""}</figure>`).join("")}</div>`:""};
+function hnDidOpts(H){return uniq([...(H.didSchedule?CFG.schedule.filter(x=>x.what).map(x=>x.what):[]),...H.didList])}
+const hnPicOf=w=>((CFG.homeNotes||{}).pics||{})[w]||((CFG.schedule.find(v=>v.what===w)||{}).pic)||"";
+const hnPic=w=>{const p=hnPicOf(w);return p&&window.TDPics?TDPics.html(p,"tdpic"):""};
+function withHNpdf(cb){if(window.TDHN)return cb();const s=document.createElement("script");s.src="hubs/shared/homenote-pdf.js";s.onload=cb;s.onerror=()=>{const o=$("#hnMsgOut");if(o)o.textContent="The PDF tools didn't load. Check your internet."};document.head.appendChild(s)}
+
+function notesView(){
+ const H=hnCfg();const s=stuBy(curStu)||STU[0];if(s)curStu=s.id;
+ const pdf=H.style==="pdf";
+ const N=store.get("notes",{});const key=s?s.id+"|"+hnDay:"";const n=s?(N[key]||{}):{};
+ const top=`<div class="row" style="margin:0;justify-content:space-between;align-items:flex-end"><div><h2>Home notes</h2><p style="margin:0">${pdf?"Fill in your own PDF home note for each student, then print it, download it or email it.":"Tap through a quick note for each student, then print it, copy it or open it as an email."} Notes are saved only on this device.</p></div>
+  <div class="row" style="margin:0">${H.appUrl?`<a class="btn pl" href="${esc(H.appUrl)}" target="_blank" rel="noopener">${esc(H.appName||"Staff home notes app")} ↗</a>`:""}</div></div>
+  <div class="row"><div class="seg" role="group" aria-label="Kind of note"><button data-hstyle="quick" aria-pressed="${!pdf}">📝 Quick note</button><button data-hstyle="pdf" aria-pressed="${pdf}">📄 My PDF form</button></div>
+  ${!pdf?`<button class="btn ${hnEdit?"mint":"gh"} sm" id="hnEditBtn">${hnEdit?"✓ Done editing":"✏️ Edit options"}</button>`:""}</div>`;
+ if(!pdf&&hnEdit){V().innerHTML=`<div class="sect">${top}<div class="card" style="margin-top:12px">${hnEditorHTML(H)}</div></div>`;wireHN();wireEditor();return}
+ V().innerHTML=`<div class="sect">${top}
+ ${STU.length?`<div class="row"><label style="width:190px"><span>Day</span><input type="date" id="hnDay" value="${hnDay}"></label><div class="stu-list" style="margin:0;align-self:flex-end">${STU.map(x=>`<button class="chip" data-hnstu="${x.id}" aria-pressed="${x.id===curStu}">${N[x.id+"|"+hnDay]?"✓ ":""}${esc(x.name)}</button>`).join("")}</div></div>
+ ${pdf?hnPdfLayout(s,n):hnQuickLayout(H,s,n)}`:`<div class="card empty">Add students on the Students tab first. Then come back to write their notes.</div>`}</div>`;
+ wireHN();
+ if(!s)return;
+ const cur=()=>{const A=store.get("notes",{});return A[s.id+"|"+hnDay]||{}};
+ const put=(f,redraw)=>{const A=store.get("notes",{});const k=s.id+"|"+hnDay;const x=A[k]||{};f(x);x.saved=Date.now();A[k]=x;store.set("notes",A);if(redraw)notesView();else hnPreview(s)};
+ $("#hnDay").onchange=e=>{hnDay=e.target.value||dkey();notesView()};
+ $("#hnName").onchange=e=>{s.noteName=e.target.value.trim();saveStu();pdf?notesView():hnPreview(s)};
+ $("#hnFam").onchange=e=>{s.family=e.target.value.trim();saveStu();pdf?notesView():hnPreview(s)};
+ $("#hnEmail").onchange=e=>{s.email=e.target.value.trim();saveStu()};
+ $("#hnSent").onchange=e=>put(x=>x.sent=e.target.checked,true);
+ document.querySelectorAll("[data-hnstu]").forEach(b=>b.onclick=()=>{curStu=b.dataset.hnstu;store.set("cur",curStu);notesView()});
+ $("#hnPrint").onclick=()=>hnPrint([[s,cur()]]);
+ $("#hnAll").onclick=()=>{const A=store.get("notes",{});const L=STU.map(x=>[x,A[x.id+"|"+hnDay]]).filter(v=>v[1]);if(!L.length){$("#hnMsgOut").textContent="No notes written for this day yet.";return}hnPrint(L)};
+ const A0=store.get("notes",{});const past=Object.keys(A0).filter(k=>k.startsWith(s.id+"|")).map(k=>k.split("|")[1]).sort().reverse();
+ $("#hnHist").innerHTML=past.length?past.slice(0,30).map(dk=>{const x=A0[s.id+"|"+dk];const d=H.days.find(v=>v[0]===(x.sday||x.day));return `<div class="hist"><span><b>${esc(dnice(dk))}</b> ${d?faceHTML(d[1],"hnface sm"):""} ${x.sent?`<span class="tag">sent</span>`:""}</span><button class="btn gh sm" data-hnopen="${dk}">Open</button></div>`}).join(""):`<p class="note">No notes yet.</p>`;
+ document.querySelectorAll("[data-hnopen]").forEach(b=>b.onclick=()=>{hnDay=b.dataset.hnopen;notesView()});
+
+ if(pdf){
+  const ctx=hnCtx(s);
+  withHNpdf(()=>TDHN.view($("#hnPdf"),{cfg:()=>hnCfg().pdf,save:P=>saveHN(c=>c.pdf=P),ctx:()=>ctx,vals:()=>cur().pdf||{},
+   set:(id,v)=>put(x=>{x.pdf=x.pdf||{};x.pdf[id]=v}),publishPdf:hnPublishPdf,toast:m=>{$("#hnMsgOut").textContent=m}}));
+  const P=()=>hnCfg().pdf;const fname=()=>(ctx.name||"Student")+" home note "+hnDay+".pdf";
+  $("#hnDl").onclick=()=>{if(!P()||!P().fields){$("#hnMsgOut").textContent="Upload your PDF form first.";return}$("#hnMsgOut").textContent="Making the PDF…";withHNpdf(()=>TDHN.blob(P(),cur().pdf||{},ctx).then(b=>{TDHN.download(b,fname());$("#hnMsgOut").textContent="Downloaded."}).catch(e=>$("#hnMsgOut").textContent="⚠️ "+(e.message||"Couldn't make the PDF.")))};
+  $("#hnMail").onclick=()=>{if(!P()||!P().fields){$("#hnMsgOut").textContent="Upload your PDF form first.";return}$("#hnMsgOut").textContent="Making the PDF…";
+   const subj=ctx.name+"'s day: "+dnice(hnDay),body=(s.family?"Hi "+s.family+",\n\n":"Hi,\n\n")+"Here is "+ctx.name+"'s home note for "+dnice(hnDay)+". The PDF is attached."+(hnSign()?"\n\n"+hnSign():"");
+   withHNpdf(()=>TDHN.blob(P(),cur().pdf||{},ctx).then(b=>TDHN.share(b,fname(),body,"mailto:"+encodeURIComponent(s.email||"")+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body))).then(r=>{
+    if(r==="shared"||r==="mailto"){put(x=>x.sent=true);$("#hnSent").checked=true}
+    $("#hnMsgOut").textContent=r==="shared"?"Sent to your share sheet.":r==="mailto"?"The PDF downloaded and a new email opened. Drag the PDF into the email to attach it.":r==="cancelled"?"Cancelled.":"Sharing didn't work here. Use Download PDF and attach it."
+   }).catch(e=>$("#hnMsgOut").textContent="⚠️ "+(e.message||"Couldn't make the PDF.")))};
+  return;
+ }
+ /* quick note */
+ $("#hnMsg").oninput=e=>put(x=>x.msg=e.target.value);
+ document.querySelectorAll("[data-hpadd]").forEach(i=>i.onchange=e=>{const f=e.target.files[0];if(!f)return;const sec=i.dataset.hpadd;hnPhoto(f,img=>{const cap=sec==="brought"?((cur().brought||[]).slice(-1)[0]||""):"";const before=(cur().photos||[]).length;put(x=>{x.photos=x.photos||[];x.photos.push({sec,img,cap})},true);
+  if((cur().photos||[]).length===before){const o=$("#hnMsgOut");if(o)o.textContent="⚠️ This device is out of room for photos. Remove photos from old notes, then try again."}})});
+ document.querySelectorAll("[data-hpcap]").forEach(i=>i.onchange=()=>put(x=>{if(x.photos&&x.photos[+i.dataset.hpcap])x.photos[+i.dataset.hpcap].cap=i.value.trim()}));
+ document.querySelectorAll("[data-hpx]").forEach(b=>b.onclick=()=>put(x=>{(x.photos||[]).splice(+b.dataset.hpx,1)},true));
+ document.querySelectorAll("[data-hnday]").forEach(b=>b.onclick=()=>{const [w,k]=b.dataset.hnday.split(":");const f=dayKey(w);put(x=>x[f]=x[f]===k?"":k,true)});
+ document.querySelectorAll("[data-hnrate]").forEach(b=>b.onclick=()=>{const [i,k,w]=b.dataset.hnrate.split(":");const r=hnCfg().ratings[+i],f=rateKey(w);put(x=>{x[f]=x[f]||{};x[f][r]=x[f][r]===k?"":k},true)});
+ const toggle=(x,sec,v)=>{if(sec==="did"||sec==="needs"||sec==="brought"){x[sec]=x[sec]||[];x[sec]=x[sec].includes(v)?x[sec].filter(y=>y!==v):[...x[sec],v]}else{const id=sec.slice(2);x.sec=x.sec||{};const a=x.sec[id]||[];x.sec[id]=a.includes(v)?a.filter(y=>y!==v):[...a,v]}};
+ document.querySelectorAll("[data-hsel]").forEach(b=>b.onclick=()=>put(x=>toggle(x,b.dataset.hsel,b.dataset.v),true));
+ document.querySelectorAll("[data-hmore]").forEach(b=>b.onclick=()=>{hnMore=hnMore===b.dataset.hmore?"":b.dataset.hmore;notesView()});
+ document.querySelectorAll("[data-hpick]").forEach(b=>b.onclick=()=>put(x=>toggle(x,b.dataset.hpick,b.dataset.v),true));
+ document.querySelectorAll("[data-hown]").forEach(b=>b.onclick=()=>{const sec=b.dataset.hown,inp=$("#hnOwn"),v=inp.value.trim();if(!v){inp.focus();return}
+  if($("#hnKeep").checked)saveHN(c=>hnSetList(c,sec,uniq([...hnList(c,sec),v])));put(x=>{if(!hnSel(x,sec).includes(v))toggle(x,sec,v)},true)});
+ const own=$("#hnOwn");if(own)own.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();document.querySelector("[data-hown]").click()}};
+ document.querySelectorAll("[data-hnph]").forEach(b=>b.onclick=()=>{const t=$("#hnMsg");t.value=(t.value&&!/\s$/.test(t.value)?t.value+" ":t.value)+b.dataset.hnph+" ";t.focus();put(x=>x.msg=t.value)});
+ let arm=false;$("#hnClear").onclick=e=>{if(!arm){arm=true;e.target.textContent="Click again to clear";setTimeout(()=>{arm=false;if(e.target.isConnected)e.target.textContent="Clear this note"},3000);return}const A=store.get("notes",{});delete A[s.id+"|"+hnDay];store.set("notes",A);notesView()};
+ $("#hnCopy").onclick=async()=>{try{await navigator.clipboard.writeText(hnText(s,cur(),hnDay));$("#hnMsgOut").textContent="Copied. Paste it into ClassDojo, Remind, a text or an email."}catch(e){$("#hnMsgOut").textContent="Your browser blocked copying. Select the preview and copy it instead."}};
+ $("#hnMail").onclick=()=>{const subj=(s.noteName||s.name)+"'s day: "+dnice(hnDay);location.href="mailto:"+encodeURIComponent(s.email||"")+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(hnText(s,cur(),hnDay));put(x=>x.sent=true);$("#hnSent").checked=true};
+ hnPreview(s);
+}
+function wireHN(){
+ document.querySelectorAll("[data-hstyle]").forEach(b=>b.onclick=()=>{saveHN(c=>c.style=b.dataset.hstyle);hnEdit=false;notesView()});
+ const e=$("#hnEditBtn");if(e)e.onclick=()=>{hnEdit=!hnEdit;notesView()};
+}
+const famCard=s=>`<h3>Family</h3><div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+    <label><span>Name on the note</span><input type="text" id="hnName" value="${esc(s.noteName||s.name)}" placeholder="First name"></label>
+    <label><span>Family greeting</span><input type="text" id="hnFam" value="${esc(s.family||"")}" placeholder="e.g. Ms. Lee"></label>
+    <label style="grid-column:1/-1"><span>Family email (for the email button)</span><input type="email" id="hnEmail" value="${esc(s.email||"")}" placeholder="family@example.com"></label></div>`;
+function photoRow(sec,n){const P=hnPhotos(n,sec);const opts=sec==="brought"?uniq([...(n.brought||[]),...hnCfg().brought]):[];
+ return `<div class="hn-ph-ed">${P.map(p=>`<div class="ph"><img src="${p.img}" alt=""><input type="text" data-hpcap="${p.i}" value="${esc(p.cap||"")}" placeholder="What is it?" list="hnCapList-${sec}"><button class="x" data-hpx="${p.i}" aria-label="Remove photo">✕</button></div>`).join("")}
+  <label class="btn gh sm" style="cursor:pointer">📷 Add a photo<input type="file" accept="image/*" data-hpadd="${sec}" hidden></label>${opts.length?`<datalist id="hnCapList-${sec}">${opts.map(o=>`<option value="${esc(o)}">`).join("")}</datalist>`:""}</div>`}
+function hnQuickLayout(H,s,n){
+ const lab=w=>esc(H.whoLabels[w]);
+ const both=k=>H.who[k]==="both";
+ let L=famCard(s);
+ if(H.show.day)L+=`<h3 style="margin-top:16px">${esc(H.titles.day)}</h3>${whoOf(H,"day").map(w=>`${both("day")?`<div class="who">${lab(w)}</div>`:""}<div class="faces">${H.days.map(([k,e,t])=>`<button data-hnday="${w}:${k}" aria-pressed="${n[dayKey(w)]===k}"><span>${faceHTML(e)}</span>${esc(t)}</button>`).join("")}</div>`).join("")}`;
+ if(H.show.rate&&H.ratings.length)L+=`<h3 style="margin-top:16px">${esc(H.titles.rate)}</h3>${H.ratings.map((r,i)=>`<div class="rate"><span>${hnPic(r)}${esc(r)}</span><span class="optcol">${whoOf(H,"rate").map(w=>`<span class="opts">${both("rate")?`<small>${lab(w)}</small>`:""}${RATE_KEYS.map(k=>`<button data-hnrate="${i}:${k}:${w}" aria-pressed="${(n[rateKey(w)]||{})[r]===k}" aria-label="${esc(r)}, ${lab(w)}: ${RATE_WORDS[k]}">${faceHTML(rateFace(k))}</button>`).join("")}</span>`).join("")}</span></div>`).join("")}`;
+ const chipSec=(sec,title,opts)=>{const sel=hnSel(n,sec);const all=uniq([...opts,...sel]);
+  return `<h3 style="margin-top:16px">${esc(title)}</h3><div class="chips">${all.map(v=>`<button class="chip" data-hsel="${sec}" data-v="${esc(v)}" aria-pressed="${sel.includes(v)}">${hnPic(v)}${esc(v)}</button>`).join("")}<button class="chip more" data-hmore="${sec}" aria-expanded="${hnMore===sec}">＋ More…</button></div>
+  ${hnMore===sec?`<div class="hn-more"><div class="note" style="margin:0 0 4px">Tap to add to just this note:</div><div class="chips">${hnBank(H,sec).filter(v=>!sel.includes(v)).map(v=>`<button class="chip" data-hpick="${sec}" data-v="${esc(v)}">+ ${esc(v)}</button>`).join("")||'<span class="note">The bank is empty. Type your own below.</span>'}</div>
+   <div class="row" style="margin:8px 0 0"><input type="text" id="hnOwn" placeholder="Or type your own" style="flex:1;min-width:140px"><label class="row" style="margin:0;gap:4px;font-weight:800;font-size:14px"><input type="checkbox" id="hnKeep" style="width:20px;height:20px"> Keep on my list</label><button class="btn gh sm" data-hown="${sec}">Add</button></div></div>`:""}`};
+ if(H.show.did)L+=chipSec("did",H.titles.did,hnDidOpts(H));
+ if(H.show.brought)L+=chipSec("brought",H.titles.brought,H.brought)+photoRow("brought",n);
+ if(H.show.needs)L+=chipSec("needs",H.titles.needs,H.needs);
+ H.custom.forEach(c=>{if(c.show!==false)L+=chipSec("c:"+c.id,c.title||"My section",c.items)});
+ if(H.show.note)L+=`<h3 style="margin-top:16px">${esc(H.titles.note)}</h3><div class="chips" style="margin-bottom:6px">${H.phrases.map(x=>`<button class="chip" data-hnph="${esc(x)}">+ ${esc(x)}…</button>`).join("")}</div>
+   <textarea id="hnMsg" placeholder="Anything else to share with home">${esc(n.msg||"")}</textarea>${photoRow("note",n)}`;
+ L+=`<div class="row"><button class="btn gh sm" id="hnClear">Clear this note</button></div>`;
+ return `<div class="grid g2" style="margin-top:12px"><div class="card">${L}</div>
+  <div class="grid" style="align-content:start">
+   <div class="card"><h3>Preview</h3><div id="hnPrev"></div>
+    <div class="row"><button class="btn" id="hnPrint">🖨️ Print</button><button class="btn alt" id="hnMail">✉️ Email</button><button class="btn gh" id="hnCopy">📋 Copy</button></div>
+    ${sentRow(n)}</div>
+   <div class="card"><h3>${esc(stuBy(curStu).name)}'s past notes</h3><div id="hnHist"></div></div>
+  </div></div>`;
+}
+const sentRow=n=>`<div class="row"><label class="row" style="margin:0;gap:6px;font-weight:900"><input type="checkbox" id="hnSent" ${n.sent?"checked":""} style="width:22px;height:22px"> Sent home</label><button class="btn gh sm" id="hnAll">🖨️ Print all notes for this day</button></div>
+    <p class="note toast" id="hnMsgOut"></p>`;
+function hnPdfLayout(s,n){
+ return `<div class="grid g2" style="margin-top:12px;grid-template-columns:minmax(0,2fr) minmax(260px,1fr)">
+  <div class="card"><div class="row" style="margin:0 0 6px"><button class="btn" id="hnPrint">🖨️ Print</button><button class="btn gh" id="hnDl">⬇ Download PDF</button><button class="btn alt" id="hnMail">✉️ Email</button></div>
+   ${sentRow(n)}<div id="hnPdf"></div></div>
+  <div class="grid" style="align-content:start"><div class="card">${famCard(s)}<p class="note">Name, greeting, date and sign-off boxes fill in by themselves.</p></div>
+   <div class="card"><h3>${esc(s.name)}'s past notes</h3><div id="hnHist"></div></div></div></div>`;
+}
+function hnCtx(s){return {name:s.noteName||s.name,family:s.family||"",dateText:dnice(hnDay),signOff:hnSign()}}
+async function hnPublishPdf(bytes){
+ if(!GH.on())return "";
+ const path="settings/"+myName()+"-homenote.pdf";const cur=await GH.api("/contents/"+path);const j=cur.status===404?{}:await cur.json();
+ const r=await GH.api("/contents/"+path,{method:"PUT",body:JSON.stringify({message:"Update home note PDF from Teacher Dash",content:TDHN.base64(bytes),sha:j.sha})});
+ return r.ok?path:"";
+}
+
+/* ---------- editing the note's options (✏️ Edit options) ---------- */
+function hnEditorHTML(H){
+ const listEd=(sec,items)=>`<div class="chips">${items.map(v=>`<span class="chip ed">${sec==="phrases"?"":`<button class="hpicb" data-hpic="${esc(v)}" title="Change picture" aria-label="Picture for ${esc(v)}">${hnPic(v)||"🖼️"}</button>`}${esc(v)}<button data-hdel="${sec}" data-v="${esc(v)}" aria-label="Remove ${esc(v)}">✕</button></span>`).join("")||'<span class="note">Nothing yet.</span>'}</div>
+  <div class="row" style="margin:6px 0"><input type="text" data-hnew="${sec}" placeholder="Type a new choice" style="flex:1;min-width:160px"><button class="btn gh sm" data-hadd="${sec}">+ Add</button></div>
+  ${hnBank(H,sec).length?`<details class="bank"><summary>From the bank (${hnBank(H,sec).length})</summary><div class="chips">${hnBank(H,sec).map(v=>`<button class="chip" data-hbank="${sec}" data-v="${esc(v)}">+ ${esc(v)}</button>`).join("")}</div></details>`:""}`;
+ const head=(k,extra)=>`<div class="hne-h"><label class="row" style="margin:0;gap:6px;font-weight:900"><input type="checkbox" data-hshow="${k}" ${H.show[k]?"checked":""} style="width:22px;height:22px"> Show</label><input type="text" data-htitle="${k}" value="${esc(H.titles[k])}" aria-label="Section title" class="hne-t">${extra||""}</div>`;
+ const whoSel=k=>`<label class="row" style="margin:0;gap:6px;font-weight:800">Who answers?<select data-hwho="${k}"><option value="both" ${H.who[k]==="both"?"selected":""}>Student and staff</option><option value="student" ${H.who[k]==="student"?"selected":""}>Student only</option><option value="staff" ${H.who[k]==="staff"?"selected":""}>Staff only</option></select></label>`;
+ return `<h3 style="margin-top:0">✏️ Edit the note's options</h3>
+ <p class="note" style="margin-top:0">Rename sections, hide the ones you don't use, add or remove choices, or tap ones from the bank. Tap 🖼️ on a choice to give it a picture. Changes save by themselves${GH.on()?" and publish to every device":""}.</p>
+ <div class="row" style="margin:0 0 6px"><button class="btn alt sm" id="hnFindPics">✨ Find pictures for choices without one</button><span class="note" id="hnPicMsg" style="margin:0"></span></div>
+ <div class="hne"><div class="hne-h"><b>Labels for who answered:</b><input type="text" data-hlab="student" value="${esc(H.whoLabels.student)}" aria-label="Student label" style="width:130px"><input type="text" data-hlab="staff" value="${esc(H.whoLabels.staff)}" aria-label="Staff label" style="width:130px"></div><p class="note" style="margin:4px 0 0">For example "Me" and "My teacher". They show on the note when both answer.</p></div>
+ <div class="hne">${head("day",whoSel("day"))}<div class="faces-ed">${H.days.map(([k,e,t],i)=>`<div><button class="hfaceb" data-hfacepic="day:${i}" title="Change face" aria-label="Face for ${esc(t)}">${faceHTML(e)}</button><input type="text" data-hface="${i}:2" value="${esc(t)}" aria-label="Words"></div>`).join("")}</div><p class="note" style="margin:4px 0 0">Tap a face to pick an emoji, a picture symbol or your own photo.</p></div>
+ <div class="hne">${head("rate",whoSel("rate"))}<div class="hne-h" style="margin:6px 0"><b>Faces to tap:</b>${RATE_KEYS.map(k=>`<button class="hfaceb" data-hfacepic="rate:${k}" title="Change face" aria-label="Face for ${RATE_WORDS[k]}">${faceHTML(H.rateFaces[k])}</button><small class="note" style="margin:0 6px 0 0">${RATE_WORDS[k]}</small>`).join("")}</div>${listEd("ratings",H.ratings)}</div>
+ <div class="hne">${head("did",`<label class="row" style="margin:0;gap:6px;font-weight:800"><input type="checkbox" data-hdidsched ${H.didSchedule?"checked":""} style="width:20px;height:20px"> Include today's schedule</label>`)}${H.didSchedule&&CFG.schedule.length?`<p class="note" style="margin:4px 0">From your schedule: ${CFG.schedule.filter(x=>x.what).map(x=>esc(x.what)).join(", ")}. Add more of your own:</p>`:""}${listEd("did",H.didList)}</div>
+ <div class="hne">${head("brought")}<p class="note" style="margin:4px 0">Things that came to school today. While writing a note you can add a photo, like their lunch box.</p>${listEd("brought",H.brought)}</div>
+ <div class="hne">${head("needs")}${listEd("needs",H.needs)}</div>
+ ${H.custom.map(c=>`<div class="hne"><div class="hne-h"><label class="row" style="margin:0;gap:6px;font-weight:900"><input type="checkbox" data-cshow="${c.id}" ${c.show!==false?"checked":""} style="width:22px;height:22px"> Show</label><input type="text" data-ctitle="${c.id}" value="${esc(c.title||"")}" placeholder="Section title" class="hne-t"><button class="btn gh sm" data-cdel="${c.id}">🗑 Delete section</button></div>${listEd("c:"+c.id,c.items)}</div>`).join("")}
+ <div class="row"><button class="btn gh" id="hnAddSec">＋ Add my own section</button><span class="note">For things like "Bathroom", "Meals", "Therapies" or "Mood".</span></div>
+ <div class="hne">${head("note")}<p class="note" style="margin:4px 0">Sentence starters you can tap while writing:</p>${listEd("phrases",H.phrases)}</div>
+ <div class="row"><button class="btn mint" id="hnEditDone">✓ Done editing</button><button class="btn gh sm" id="hnEditReset">Put back the original options</button></div>`;
+}
+function wireEditor(){
+ const re=()=>notesView();
+ document.querySelectorAll("[data-hshow]").forEach(c=>c.onchange=()=>saveHN(h=>h.show[c.dataset.hshow]=c.checked));
+ document.querySelectorAll("[data-htitle]").forEach(i=>i.onchange=()=>saveHN(h=>h.titles[i.dataset.htitle]=i.value.trim()||HN_DEF.titles[i.dataset.htitle]));
+ document.querySelectorAll("[data-hwho]").forEach(sl=>sl.onchange=()=>saveHN(h=>h.who[sl.dataset.hwho]=sl.value));
+ document.querySelectorAll("[data-hlab]").forEach(i=>i.onchange=()=>saveHN(h=>h.whoLabels[i.dataset.hlab]=i.value.trim()||HN_DEF.whoLabels[i.dataset.hlab]));
+ document.querySelectorAll("[data-hface]").forEach(i=>i.onchange=()=>{const [k,j]=i.dataset.hface.split(":").map(Number);saveHN(h=>{h.days[k][j]=i.value.trim()||HN_DEF.days[k][j]})});
+ const dsc=$("[data-hdidsched]");if(dsc)dsc.onchange=()=>{saveHN(h=>h.didSchedule=dsc.checked);re()};
+ const add=(sec,v)=>{v=(v||"").trim();if(!v)return;saveHN(h=>hnSetList(h,sec,uniq([...hnList(h,sec),v])));re();setTimeout(()=>{const n=document.querySelector(`[data-hnew="${CSS.escape(sec)}"]`);if(n)n.focus()},20)};
+ document.querySelectorAll("[data-hadd]").forEach(b=>b.onclick=()=>add(b.dataset.hadd,document.querySelector(`[data-hnew="${CSS.escape(b.dataset.hadd)}"]`).value));
+ document.querySelectorAll("[data-hnew]").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();add(i.dataset.hnew,i.value)}});
+ document.querySelectorAll("[data-hbank]").forEach(b=>b.onclick=()=>{const sec=b.dataset.hbank,v=b.dataset.v;saveHN(h=>{hnSetList(h,sec,uniq([...hnList(h,sec),v]));if(sec.startsWith("c:")){const c=h.custom.find(x=>x.id===sec.slice(2));c.bank=(c.bank||[]).filter(x=>x!==v)}});const op=b.closest("details");re();if(op){const d=document.querySelectorAll("details.bank");d.forEach(x=>{if(x.querySelector(`[data-hbank="${CSS.escape(sec)}"]`)||x.previousElementSibling&&x.previousElementSibling.querySelector(`[data-hnew="${CSS.escape(sec)}"]`))x.open=true})}});
+ document.querySelectorAll("[data-hdel]").forEach(b=>b.onclick=()=>{const sec=b.dataset.hdel,v=b.dataset.v;saveHN(h=>{hnSetList(h,sec,hnList(h,sec).filter(x=>x!==v));hnToBank(h,sec,v)});re()});
+ document.querySelectorAll("[data-cshow]").forEach(c=>c.onchange=()=>saveHN(h=>{const x=h.custom.find(v=>v.id===c.dataset.cshow);if(x)x.show=c.checked}));
+ document.querySelectorAll("[data-ctitle]").forEach(i=>i.onchange=()=>saveHN(h=>{const x=h.custom.find(v=>v.id===i.dataset.ctitle);if(x)x.title=i.value.trim()}));
+ document.querySelectorAll("[data-cdel]").forEach(b=>b.onclick=()=>{if(!confirm("Delete this section? Notes you already wrote keep their words."))return;saveHN(h=>h.custom=h.custom.filter(x=>x.id!==b.dataset.cdel));re()});
+ $("#hnAddSec").onclick=()=>{saveHN(h=>h.custom.push({id:Math.random().toString(36).slice(2,8),title:"My section",items:[],bank:[],show:true}));re();const t=[...document.querySelectorAll("[data-ctitle]")].pop();if(t){t.focus();t.select()}};
+ $("#hnEditDone").onclick=()=>{hnEdit=false;re()};
+ document.querySelectorAll("[data-hfacepic]").forEach(b=>b.onclick=()=>{const [kind,k]=b.dataset.hfacepic.split(":");const H0=hnCfg();const words=kind==="day"?H0.days[+k][2]:RATE_WORDS[k];const q=kind==="day"?({great:"happy",good:"happy",mixed:"confused",tough:"sad"}[H0.days[+k][0]]||words):({g:"happy",o:"okay",t:"confused"}[k]);
+  TDPics.open({query:q,title:"Face for "+words,allowNone:true,onPick:p=>{saveHN(h=>{if(kind==="day")h.days[+k][1]=p||HN_DEF.days[+k][1];else{h.rateFaces=h.rateFaces||{};h.rateFaces[k]=p||HN_DEF.rateFaces[k]}});re()}})});
+ document.querySelectorAll("[data-hpic]").forEach(b=>b.onclick=()=>{const v=b.dataset.hpic;TDPics.open({query:v,title:"Picture for "+v,onPick:p=>{saveHN(h=>{h.pics=h.pics||{};if(p)h.pics[v]=p;else delete h.pics[v]});re()}})});
+ $("#hnFindPics").onclick=async()=>{const H=hnCfg();const words=uniq([...H.ratings,...H.didList,...H.brought,...H.needs,...H.custom.flatMap(c=>c.items||[])]).filter(w=>!hnPicOf(w));
+  if(!words.length){$("#hnPicMsg").textContent="Every choice already has a picture.";return}$("#hnPicMsg").textContent="Finding "+words.length+" pictures…";let got=0;const found={};
+  for(const w of words){try{const u=await TDPics.autoFind(w);if(u){found[w]=u;got++}}catch(e){}}
+  saveHN(h=>{h.pics=Object.assign(h.pics||{},found)});re();setTimeout(()=>{const m=$("#hnPicMsg");if(m)m.textContent=got?`Added ${got} picture${got>1?"s":""}. Tap any 🖼️ to change one.`:"No pictures found. Tap 🖼️ on a choice to pick one."},30)};
+ $("#hnEditReset").onclick=()=>{if(!confirm("Put back the original sections and choices? Your PDF form and sign-off stay."))return;saveHN(h=>{const keep={signOff:h.signOff,appUrl:h.appUrl,appName:h.appName,pdf:h.pdf,style:h.style};Object.keys(h).forEach(k=>delete h[k]);Object.assign(h,JSON.parse(JSON.stringify(HN_DEF)),keep)});re()};
+}
+
+function hnSign(){const H=hnCfg();return H.signOff||[CFG.teacherName,CFG.room].filter(Boolean).join(", ")}
+function hnAnswers(H,n,k){/* [[label,emojiOrFace]] for the day or a rating */
+ return whoOf(H,k).map(w=>[H.who[k]==="both"?H.whoLabels[w]:"",w])}
+function hnCardHTML(s,n,day){
+ const H=hnCfg();const both=k=>H.who[k]==="both";
+ const days=whoOf(H,"day").map(w=>[w,H.days.find(v=>v[0]===n[dayKey(w)])]).filter(v=>v[1]);
+ const rated=H.ratings.filter(r=>whoOf(H,"rate").some(w=>(n[rateKey(w)]||{})[r]));
+ const chipOut=(t,a,did)=>a.length?`<h4>${esc(t)}</h4>`+(did||a.some(w=>hnPicOf(w))?`<div class="did">${a.map(w=>`<div>${hnPic(w)||"<span class='tdpic tdpic-emoji'>•</span>"}${esc(w)}</div>`).join("")}</div>`:`<div>${a.map(esc).join(" · ")}</div>`):"";
+ return `<div class="hn-card"><h3>${esc(s.noteName||s.name)}'s day</h3><div class="dt">${esc(dnice(day))}${CFG.room?" · "+esc(CFG.room):""}</div>
+ ${s.family?`<div>Hi ${esc(s.family)},</div>`:""}
+ ${H.show.day&&days.length?`${days.length>1||both("day")?`<h4>${esc(H.titles.day)}</h4>`:""}${days.map(([w,d])=>`<div class="big"><span>${faceHTML(d[1])}</span>${both("day")?`<small>${esc(H.whoLabels[w])}:</small> `:""}${esc(d[2])}</div>`).join("")}`:""}
+ ${H.show.rate&&rated.length?`<h4>${esc(H.titles.rate)}</h4>${rated.map(r=>`<div class="rr"><span>${hnPic(r)}${esc(r)}</span><span>${whoOf(H,"rate").map(w=>{const v=(n[rateKey(w)]||{})[r];return v?(both("rate")?`<small>${esc(H.whoLabels[w])}</small> `:"")+faceHTML(rateFace(v),"hnface sm"):""}).filter(Boolean).join(" &nbsp; ")}</span></div>`).join("")}`:""}
+ ${H.show.did?chipOut(H.titles.did,n.did||[],true):""}
+ ${H.show.brought&&((n.brought||[]).length||hnPhotos(n,"brought").length)?(chipOut(H.titles.brought,n.brought||[])||`<h4>${esc(H.titles.brought)}</h4>`)+hnPhotoOut(n,"brought"):""}
+ ${H.show.needs?chipOut(H.titles.needs,n.needs||[]):""}
+ ${H.custom.filter(c=>c.show!==false).map(c=>chipOut(c.title||"",(n.sec||{})[c.id]||[])).join("")}
+ ${H.show.note&&n.msg?`<h4>${esc(H.titles.note)}</h4><div class="msg">${esc(n.msg)}</div>`:""}${H.show.note?hnPhotoOut(n,"note"):""}
+ ${hnSign()?`<div class="sign">${esc(hnSign())}</div>`:""}</div>`;
+}
+function hnPreview(s){const el=$("#hnPrev");if(!el)return;const A=store.get("notes",{});const n=A[s.id+"|"+hnDay]||{};el.innerHTML=hnCardHTML(s,n,hnDay)}
+function hnText(s,n,day){
+ const H=hnCfg();const L=[];const both=k=>H.who[k]==="both";
+ L.push(s.family?`Hi ${s.family},`:"Hi,","");
+ L.push(`Here's ${s.noteName||s.name}'s day on ${dnice(day)}.`);
+ if(H.show.day){whoOf(H,"day").forEach(w=>{const d=H.days.find(v=>v[0]===n[dayKey(w)]);if(d)L.push((both("day")?H.whoLabels[w]+": ":"")+d[2]+" "+faceText(d[1]))})}
+ if(H.show.rate){const rated=H.ratings.filter(r=>whoOf(H,"rate").some(w=>(n[rateKey(w)]||{})[r]));if(rated.length){L.push("",H.titles.rate);rated.forEach(r=>L.push(r+": "+whoOf(H,"rate").map(w=>{const v=(n[rateKey(w)]||{})[r];return v?(both("rate")?H.whoLabels[w]+" ":"")+faceText(rateFace(v),RATE_WORDS[v]):""}).filter(Boolean).join(", ")))}}
+ if(H.show.did&&(n.did||[]).length)L.push("",H.titles.did+": "+n.did.join(", "));
+ if(H.show.brought&&(n.brought||[]).length)L.push("",H.titles.brought+": "+n.brought.join(", "));
+ if(H.show.needs&&(n.needs||[]).length)L.push("",H.titles.needs+": "+n.needs.join(", "));
+ if((n.photos||[]).length)L.push("","("+n.photos.length+" photo"+(n.photos.length>1?"s":"")+" on the printed note)");
+ H.custom.filter(c=>c.show!==false).forEach(c=>{const a=(n.sec||{})[c.id]||[];if(a.length)L.push("",(c.title||"")+": "+a.join(", "))});
+ if(H.show.note&&n.msg)L.push("",n.msg.trim());
+ if(hnSign())L.push("",hnSign());
+ return L.join("\n");
+}
+function hnPrint(list){
+ let pa=$("#printArea");if(!pa){pa=document.createElement("div");pa.id="printArea";document.body.appendChild(pa)}
+ const go=()=>{document.body.classList.add("printing");const off=()=>{document.body.classList.remove("printing");window.removeEventListener("afterprint",off)};window.addEventListener("afterprint",off);
+  const imgs=[...pa.querySelectorAll("img")].filter(i=>!i.complete);Promise.all(imgs.map(i=>new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,2500)}))).then(()=>window.print())};
+ const H=hnCfg();
+ if(H.style==="pdf"){if(!H.pdf||!H.pdf.fields){const o=$("#hnMsgOut");if(o)o.textContent="Upload your PDF form first.";return}
+  withHNpdf(()=>TDHN.printList(list.map(([s,n])=>({vals:(n||{}).pdf||{},ctx:hnCtx(s)})),H.pdf).then(h=>{pa.innerHTML=h;go()}).catch(e=>{const o=$("#hnMsgOut");if(o)o.textContent="⚠️ "+(e.message||"Couldn't print.")}));return}
+ pa.innerHTML=list.map(([s,n])=>hnCardHTML(s,n||{},hnDay)).join("");go();
+}
+
+/* ============ Find for a student (matching) ============ */
+function myActs(){return [...M4U.bank,...ext.get("m4u-acts",[])]}
+function words(q){return String(q||"").toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2)}
+function textScore(text,ws){const t=String(text||"").toLowerCase();return ws.reduce((n,w)=>n+(t.includes(w)?1:0),0)}
+function findView(){
+ const s=stuBy(curStu);const fs=store.get("find",{q:"",area:""});
+ V().innerHTML=`<div class="sect"><h2>Find for a student</h2><p>Pick a student, then type what you need (like "counting", "colors worksheet", "feelings") or pick an area. Teacher Dash matches activities, goal levels, tools and links to the student's levels.</p>
+ <div class="card"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+  <label><span>Student</span><select id="fStu"><option value="">No student (just search)</option>${STU.map(x=>`<option value="${x.id}" ${x.id===s?.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
+  <label><span>What do you need?</span><input type="text" id="fQ" value="${esc(fs.q)}" placeholder="e.g. counting, colors, calm down"></label>
+  <label><span>Area</span><select id="fA"><option value="">${s?"Their focus areas":"Any area"}</option>${Object.entries(AREAS).map(([L,n])=>`<option value="${L}" ${fs.area===L?"selected":""}>${L}: ${esc(n)}</option>`).join("")}</select></label>
+ </div></div><div id="fOut"></div></div>`;
+ const run=()=>{store.set("find",{q:$("#fQ").value,area:$("#fA").value});curStu=$("#fStu").value||curStu;store.set("cur",curStu);renderFind(stuBy($("#fStu").value),$("#fQ").value,$("#fA").value)};
+ $("#fStu").onchange=()=>{curStu=$("#fStu").value||null;findView()};$("#fQ").oninput=run;$("#fA").onchange=run;run();
+}
+function renderFind(s,q,area){
+ const ws=words(q);const targets=area?[area]:(s?focusAreas(s):[]);
+ const lvl=L=>s?areaLevel(s,L):"";
+ // made4u activities
+ const acts=myActs().map(a=>{const doms=a.dom||[];const hitA=targets.filter(L=>doms.includes(L));const sc=textScore([a.title,a.std,a.dir,a.type,doms.map(L=>AREAS[L]).join(" ")].join(" "),ws);return{a,hitA,sc,rank:sc*3+hitA.length*2+(hitA.length?10-targets.indexOf(hitA[0]):0)}})
+  .filter(x=>(ws.length?x.sc>0:true)&&(targets.length?x.hitA.length>0||(ws.length&&x.sc>0&&!area):true)).sort((a,b)=>b.rank-a.rank).slice(0,12);
+ const wsLevel=s?PRESETS.find(p=>p.id===wsOf(s)):null;
+ // tools and links
+ const items=allItems().map(t=>{const hitA=targets.filter(L=>(t.areas||[]).includes(L));const sc=textScore([t.name,t.about,t.keywords,t.group].join(" "),ws);return{t,hitA,sc}})
+  .filter(x=>ws.length?x.sc>0||(x.hitA.length&&!q):x.hitA.length>0).sort((a,b)=>(b.sc*3+b.hitA.length)-(a.sc*3+a.hitA.length)).slice(0,8);
+ // goal levels
+ const goalAreas=(area?[area]:targets).slice(0,6);
+ const out=[];
+ if(s){out.push(`<div class="match"><h4>${esc(s.name)} at a glance</h4>${rated(s).length?`Worksheet level: <b>${esc(wsLevel?.name||"")}</b>${s.ws?"":" (suggested from scores)"}. Focus: ${focusAreas(s).slice(0,5).map(L=>`<span class="lv lv-${lvl(L)}">${L} ${LEVELS[lvl(L)].n}</span>`).join(" ")||"none yet (all strengths)"}`:`No scores or levels yet. <a href="#students">Add them on the Students tab</a> for better matches.`}</div>`)}
+ out.push(`<div class="match"><h4>Worksheets and games (made4u)</h4>${acts.length?acts.map(x=>`<div class="res"><span><b>${esc(x.a.title)}</b><small>${esc(x.a.std||"")} ${(x.a.dom||[]).map(L=>`<span class="tag">${L}</span>`).join("")}</small></span><span class="row" style="margin:0"><button class="btn alt sm" data-open4u="${esc(x.a.id)}" data-mode="print">Print${wsLevel?" at "+esc(wsLevel.name.split(":")[0]):""}</button><button class="btn gh sm" data-open4u="${esc(x.a.id)}" data-mode="play">Play</button></span></div>`).join(""):`<p class="note">No made4u activities match yet. Try another word, or build one in made4u's Activities tab.</p>`}</div>`);
+ if(goalAreas.length)out.push(`<div class="match"><h4>IEP goal levels</h4>${goalAreas.map(L=>{const l=lvl(L);return `<div class="res"><span><b>${L}: ${esc(AREAS[L])}</b><small>${l?`Look for <b>${LEVELS[l].n}</b> goals (${LEVELS[l].d})`:"Pick a level for this area to narrow the goals"}${l==="S"?". This is a strength, so it is usually not an IEP priority.":""}</small></span><a class="btn pl sm" href="hubs/iep-goal-bank/index.html">Open goal bank</a></div>`}).join("")}<p class="note">In the goal bank, filter by area ${goalAreas.join(", ")} and by level. Use "Send to your other tools" on the Students tab to load this student's scores there.</p></div>`);
+ out.push(`<div class="match"><h4>Your tools and links</h4>${items.length?items.map(x=>`<div class="res"><span><b>${x.t.emoji?icon(x.t.emoji,"tdpic sm"):""} ${esc(x.t.name)}</b><small>${esc(x.t.about||x.t.group||"")}${x.hitA.length?" · fits "+x.hitA.join(", "):""}</small></span><a class="btn gh sm" href="${esc(x.t.url)}"${ext_(x.t.url)}>Open</a></div>`).join(""):`<p class="note">Nothing tagged for this yet. Add "areas" or "keywords" to your tools and links in config.js to have them show up here.</p>`}</div>`);
+ $("#fOut").innerHTML=out.join("");
+}
+function open4u(id,mode){
+ const st=ext.get("m4u-state",{});st.act=id;const s=stuBy(curStu);
+ if(s){const P=ext.get("m4u-profiles",[]);const p=P.find(x=>x.tdId===s.id);st.sel=[p?p.id:wsOf(s)];st.pa=id;st.pp=p?p.id:wsOf(s)}
+ ext.set("m4u-state",st);location.href="hubs/made4u/index.html#"+(mode==="play"?"play":"print");
+}
+
+/* ============ Tools and links ============ */
+function toolsView(){
+ V().innerHTML=`<div class="sect"><h2>My tools</h2><p>Your hubs and apps. Each one lives in the <span class="mono">hubs</span> folder of your Teacher Dash, so it's yours to keep and change.</p>
+ ${(()=>{const G=toolGroupsOf(CFG.tools.filter(t=>t.show!==false),CFG.toolGroups).filter(g=>g.tools.length);return G.map(g=>`${G.length>1||g.title!=="My tools"?`<h3 style="margin:18px 0 8px">${esc(g.title)}</h3>`:""}<div class="grid g3">${g.tools.map(t=>tileHTML(t,true)).join("")}</div>`).join("")||`<div class="card empty">No tools turned on. Turn them on in <a href="#setup">Settings</a>.</div>`})()}</div>`;
+}
+function linksView(){
+ V().innerHTML=`<div class="sect"><h2>School links</h2><p>Websites you use every day. Change them in Settings or in config.js.</p>
+ ${CFG.linkGroups.map(g=>`<h3 style="margin:18px 0 8px">${esc(g.title)}</h3><div class="grid g3">${(g.links||[]).map(l=>tileHTML(l,true)).join("")}</div>`).join("")||`<div class="card empty">No links yet.</div>`}</div>`;
+}
+
+/* ============ Set up ============ */
+function setupView(){
+ const repo=guessRepo();
+ V().innerHTML=`<div class="sect"><h2>Settings</h2><p>Change your name, tools, links and home note lists. Edit your schedule right on the Today tab.</p>
+ <div class="grid">
+ <div class="card"><h3>About you</h3>
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+   <label><span>Your name (for the greeting)</span><input type="text" id="cName" value="${esc(CFG.teacherName||"")}"></label>
+   <label><span>School</span><input type="text" id="cSchool" value="${esc(CFG.school||"")}"></label>
+   <label><span>Room</span><input type="text" id="cRoom" value="${esc(CFG.room||"")}"></label>
+   <label><span>Header color</span><input type="color" id="cColor" value="${esc(CFG.accentColor||"#5b3c88")}" style="width:100%;height:44px"></label>
+   <label style="grid-column:1/-1"><span>Tagline</span><input type="text" id="cTag" value="${esc(CFG.tagline||"")}"></label>
+  </div>
+  <h3 style="margin-top:16px">Title and colors</h3>
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+   <label><span>Title</span><input type="text" id="cT1" value="${esc(CFG.title1??"Teacher")}" placeholder="Teacher"></label>
+   <label><span>Second word (in the highlight color)</span><input type="text" id="cT2" value="${esc(CFG.title2??"Dash")}" placeholder="Dash"></label>
+   <div style="grid-column:1/-1"><span style="font-weight:900;font-size:14px">Logo</span><div class="row" style="margin-top:2px"><button type="button" class="picbtn ${CFG.logo?"has":""}" id="cLogo" aria-label="Pick a logo">${CFG.logo?TDPics.html(CFG.logo,"tdpic"):"+ pic"}</button><button type="button" class="btn gh sm" id="cLogoX">Use the Teacher Dash logo</button></div></div>
+   ${[["cHT","headerTextColor","Header text color","#ffffff"],["cTC","titleColor","Highlight color (second word)","#ffcf3f"],["cPT","textColor","Page text color","#1d1626"]].map(([id,k,l,d])=>`<label><span>${l}</span><span class="row" style="margin:0;gap:6px"><input type="color" id="${id}" value="${esc(CFG[k]||d)}" style="width:64px;height:40px;padding:2px" ${CFG[k]?"":"data-auto=1"}><label class="row" style="margin:0;gap:4px;font-weight:800;font-size:14px"><input type="checkbox" id="${id}A" ${CFG[k]?"":"checked"} style="width:20px;height:20px"> Automatic</label></span></label>`).join("")}
+  </div>
+  <p class="note">Automatic picks a color that's easy to read on your header color. Click Save to see changes.</p>
+
+  <h3 style="margin-top:16px">My tools</h3><p class="note" style="margin-top:0">✓ shows a tool on the My tools tab. Tap it again to hide the tool without deleting it.</p><div id="cTools"></div>
+  <div class="row"><button class="btn gh sm" id="addTGroup">+ Add a group</button></div>
+  <h3 style="margin-top:16px">School links</h3><div id="cLinks"></div>
+  <div class="row"><button class="btn gh sm" id="addGroup">+ Add a group</button></div>
+  <h3 style="margin-top:16px">Big buttons on Today</h3><div class="chips" id="cPins"></div>
+  <h3 style="margin-top:16px">Home notes</h3>
+  <p class="note" style="margin-top:0">Change the note's sections, choices, banks and who answers (student, staff or both) right on the Home notes tab.</p>
+  <div class="row" style="margin-top:0"><a class="btn gh sm" href="#notes" data-hnedit>✏️ Edit home note options</a><a class="btn gh sm" href="#notes" data-hnpdf>📄 Set up my PDF home note</a></div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+   <label><span>Sign-off (last line of each note)</span><input type="text" id="hnS" value="${esc(hnCfg().signOff||"")}" placeholder="${esc(hnSign())}"></label>
+   <label><span>Button to another home notes app (link, optional)</span><input type="url" id="hnU" value="${esc(hnCfg().appUrl||"")}" placeholder="https://..."></label>
+  </div>
+  <details class="card" style="margin-top:12px"><summary style="cursor:pointer;font:600 18px Fredoka,Nunito,sans-serif">📝 How to change the quick home note</summary><ol class="steps" style="margin-top:12px">
+   <li>Open <b>Home notes</b> and tap <b>✏️ Edit options</b>.</li>
+   <li><b>Rename</b> any section by typing over its title, or untick <b>Show</b> to hide it.</li>
+   <li>For <b>How was the day?</b> and <b>Today I…</b>, pick <b>Who answers</b>: student and staff, student only, or staff only. Change the labels (like "Me" and "My teacher") at the top.</li>
+   <li><b>Add a choice</b> by typing it and tapping + Add, or open <b>From the bank</b> and tap ready-made ones. Tap ✕ to remove a choice; it goes back into the bank.</li>
+   <li>Tap <b>＋ Add my own section</b> for things like Bathroom, Meals or Therapies.</li>
+   <li>While writing a note, tap <b>＋ More…</b> in a section to add a bank choice or your own words to just that note. Tick <b>Keep on my list</b> to keep it for next time.</li>
+  </ol></details>
+  <details class="card" style="margin-top:12px"><summary style="cursor:pointer;font:600 18px Fredoka,Nunito,sans-serif">📄 How to use your own PDF home note</summary><ol class="steps" style="margin-top:12px">
+   <li>Open <b>Home notes</b> and tap <b>📄 My PDF form</b> at the top.</li>
+   <li>Tap <b>Choose a PDF</b> and pick your <b>blank</b> home note (no student names on it). From Canva: Share → Download → PDF Standard.</li>
+   <li>If your PDF already has fill-in boxes, they come in by themselves. If not, tap a kind of box (<b>Text box, Checkbox, Circle spot, Student name, Date, Family greeting, Sign-off</b>), then tap the page where it goes. Drag a box to move it, drag its orange dot to resize it, and use A− / A+ for text size. Tap the kind again to stop adding.</li>
+   <li>Tap <b>✍️ Fill in</b>. Pick a student: their name, the date, the family greeting and your sign-off fill in by themselves. Type in the boxes, tap checkboxes, and tap circle spots to circle them (great for faces like 😀 😐 😟).</li>
+   <li><b>🖨️ Print</b> prints it. <b>⬇ Download PDF</b> saves the filled-in PDF. <b>🖨️ Print all notes for this day</b> prints everyone's.</li>
+   <li><b>✉️ Email</b>: on an iPhone, iPad or phone, the share sheet opens with the PDF attached, so tap Mail or Gmail. On a computer, the PDF downloads and a new email opens: drag the PDF into it.</li>
+   <li><b>Every device:</b> when GitHub is connected (Make your changes permanent, below), the blank form and its boxes publish by themselves. Filled-in notes stay on this device only.</li>
+  </ol></details>
+  <div class="row" style="margin-top:16px"><button class="btn" id="cSave">Save</button><button class="btn gh" id="cReset">Undo my changes</button></div>
+  <p class="note toast" id="cMsg"></p>
+ </div></div>
+ <div class="card" id="pubCard" style="margin-top:16px"></div>
+ <div class="card" style="margin-top:16px"><h3>Back up everything</h3><p class="note" style="margin-top:0">Students, home notes, to-dos, sticky note, Screens and settings saved on this computer.</p>
+  <div class="row"><button class="btn gh" id="bkDl">Download a backup</button><label class="btn gh" style="cursor:pointer">Restore a backup<input type="file" id="bkUp" accept=".json,application/json" hidden></label></div><p class="note toast" id="bkMsg"></p></div>
+ <details class="card" style="margin-top:16px"><summary style="cursor:pointer;font:600 20px Fredoka,Nunito,sans-serif">Make a new copy of Teacher Dash (for you or another teacher)</summary><ol class="steps">
+  <li>Sign in (or sign up free) at <a href="https://github.com" target="_blank" rel="noopener">github.com</a>.</li>
+  <li>Open the Teacher Dash template${repo?`: <a href="https://github.com/${repo}" target="_blank" rel="noopener">github.com/${esc(repo)}</a>`:""} and click the green <b>Use this template</b> button, then <b>Create a new repository</b>.</li>
+  <li>Name it <span class="mono">teacher-dash</span>, choose <b>Public</b>, and click <b>Create repository</b>.</li>
+  <li>In your new repository click <b>Settings</b>, then <b>Pages</b> on the left. Under "Branch" choose <b>main</b> and <b>/ (root)</b>, then <b>Save</b>.</li>
+  <li>Wait about a minute and refresh. GitHub shows your web address, like <span class="mono">yourname.github.io/teacher-dash</span>. Bookmark it!</li>
+  <li>Make it yours: fill in Settings above and click <b>Save</b>, then follow <b>Make your changes permanent</b> (connect once, or upload the file)</li>
+ </ol>
+ <p class="note">Your students, home notes, to-dos and sticky note stay in your own browser. They are never uploaded to GitHub. Use Back up above to move them to another computer.</p></details>
+ </div>`;
+ drawToolEditor();drawLinkEditor();drawPins();
+ document.querySelectorAll("[data-hnedit]").forEach(a=>a.onclick=()=>{hnEdit=true});
+ document.querySelectorAll("[data-hnpdf]").forEach(a=>a.onclick=()=>{saveHN(c=>c.style="pdf");hnEdit=false});
+ LOGO=CFG.logo||"";
+ $("#cLogo").onclick=()=>TDPics.open({title:"Pick a logo",onPick:p=>{LOGO=p;$("#cLogo").innerHTML=p?TDPics.html(p,"tdpic"):"+ pic";$("#cLogo").classList.toggle("has",!!p)}});
+ $("#cLogoX").onclick=()=>{LOGO="";$("#cLogo").innerHTML="+ pic";$("#cLogo").classList.remove("has")};
+ ["cHT","cTC","cPT"].forEach(id=>$("#"+id).oninput=()=>{$("#"+id+"A").checked=false});
+ $("#cTools").onclick=$("#cLinks").onclick=e=>{const b=e.target.closest(".ed-pic");if(!b)return;const name=b.closest(".ed-row")?.querySelector(".tN,.lN")?.value||"";TDPics.open({query:name,title:"Icon for "+(name||"this item"),onPick:p=>{p=p||"🔗";b.dataset.pic=p;b.innerHTML=icon(p)}})};
+ $("#addTGroup").onclick=()=>{const G=readTools();G.push({title:"New group",tools:[{name:"",url:"",emoji:"🧰",show:true,_i:-1}]});drawToolEditor(G)};
+ $("#addGroup").onclick=()=>{const G=readLinks();G.push({title:"New group",links:[{name:"",url:"",emoji:"🔗"}]});drawLinkEditor(G)};
+ $("#cSave").onclick=()=>{const c=Object.assign({},store.get("cfg",{}),readSetup());store.set("cfg",c);CFG=Object.assign({},FILE_CFG,c);header();$("#cMsg").textContent=GH.on()?"Saved. Publishing to every device…":"Saved on this computer. To keep it on every device, see Make your changes permanent below.";changed();drawPubCard()};
+ drawPubCard();
+ if(window.TodayScreens)TodayScreens.settings();
+ $("#cReset").onclick=()=>{store.set("cfg",{});localStorage.removeItem("td:cfg");CFG=Object.assign({},FILE_CFG);CFG.schedule=CFG.schedule||[];CFG.tools=CFG.tools||[];CFG.linkGroups=CFG.linkGroups||[];CFG.pinned=CFG.pinned||[];CFG.toolGroups=CFG.toolGroups||[];CFG.removedTools=CFG.removedTools||[];header();setupView()};
+ $("#bkDl").onclick=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("td:"))o[k]=localStorage.getItem(k)}download("teacher-dash-backup.json",JSON.stringify(o,null,1),"application/json");$("#bkMsg").textContent="Backup downloaded."};
+ $("#bkUp").onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());Object.entries(o).forEach(([k,v])=>{if(k.startsWith("td:"))localStorage.setItem(k,v)});$("#bkMsg").textContent="Restored. Reloading...";setTimeout(()=>location.reload(),600)}catch(err){$("#bkMsg").textContent="That file didn't look like a Teacher Dash backup."}};
+}
+let SCH=[],LOGO="";
+function drawSchedEditor(){
+ $("#cSched").innerHTML=SCH.map((x,i)=>`<div class="sc-row" data-i="${i}"><button type="button" class="picbtn${x.pic?" has":""}" data-pk="${i}" aria-label="Picture for ${esc(x.what||"activity")}">${x.pic?TDPics.html(x.pic,"tdpic",x.what):"+ pic"}</button><input type="time" class="sS" value="${esc(x.start||"")}" aria-label="Start"><input type="time" class="sE" value="${esc(x.end||"")}" aria-label="End"><input type="text" class="sW" value="${esc(x.what||"")}" placeholder="Activity" aria-label="Activity"><button type="button" class="x" data-scx="${i}" aria-label="Remove">✕</button></div>`).join("")||`<p class="note">No activities yet.</p>`;
+ document.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{readSchedRows();const i=+b.dataset.pk;TDPics.open({query:SCH[i].what,title:"Picture for "+(SCH[i].what||"this activity"),onPick:p=>{SCH[i].pic=p;drawSchedEditor()}})});
+ document.querySelectorAll("[data-scx]").forEach(b=>b.onclick=()=>{readSchedRows();SCH.splice(+b.dataset.scx,1);drawSchedEditor()});
+}
+function readSchedRows(){document.querySelectorAll("#cSched .sc-row").forEach(r=>{const x=SCH[+r.dataset.i];if(!x)return;x.start=r.querySelector(".sS").value;x.end=r.querySelector(".sE").value;x.what=r.querySelector(".sW").value.trim()})}
+function drawPubCard(){
+ const el=$("#pubCard");if(!el)return;const repo=GH.repo();const dirty=store.get("dirty",false);const last=store.get("lastPub",0);
+ const up=repo?`https://github.com/${repo}/upload/main/settings`:"https://github.com";const fn=myName()+".js";
+ if(GH.on()){
+  el.innerHTML=`<h3>✅ Publishing is on</h3><p class="note" style="margin-top:0">Connected to <b>${esc(repo)}</b>. Settings, your schedule and your dash layout publish to every device by themselves. Students and home notes stay on this computer.</p>
+   ${last?`<p class="note">Last published ${esc(new Date(last).toLocaleString())}.</p>`:""}
+   <div class="row"><label class="row" style="margin:0;gap:6px;font-weight:900"><input type="checkbox" id="ghAuto" ${GH.auto()?"checked":""} style="width:22px;height:22px"> Publish automatically when I save</label></div>
+   <div class="row"><button class="btn alt" id="ghNow">${dirty?"Publish my changes now":"Publish again"}</button><button class="btn gh" id="ghOff">Disconnect this computer</button></div><p class="note toast" id="ghMsg"></p>`;
+  $("#ghAuto").onchange=e=>store.set("ghAuto",e.target.checked);
+  $("#ghNow").onclick=async()=>{$("#ghMsg").textContent="Publishing…";try{await GH.publish();$("#ghMsg").textContent="Published! Every device shows it in about a minute.";pubBanner()}catch(er){$("#ghMsg").textContent="⚠️ "+er.message}};
+  $("#ghOff").onclick=()=>{store.set("ghToken","");drawPubCard();pubBanner()};
+  return;
+ }
+ el.innerHTML=`<h3>Make your changes permanent</h3>
+  <p class="note" style="margin-top:0">${dirty?"<b>You have changes saved on this computer only.</b> ":""}Your settings, schedule and dash layout save on this computer first. Pick one way to put them on your live dash so every device (your phone, the classroom computer) gets them.</p>
+  <div class="grid g2" style="margin-top:12px">
+   <div class="ed-group" style="margin:0"><h3 style="margin:0">⚡ Option A: Connect once, then it's automatic</h3><p class="note">About 3 minutes, one time per computer. After this, saving publishes by itself.</p>
+    <ol class="steps" style="margin-top:12px">
+     <li><a class="btn gh sm" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Open GitHub's "new key" page ↗</a><br>Sign in if it asks.</li>
+     <li><b>Token name:</b> type <span class="mono">Teacher Dash</span>. <b>Expiration:</b> pick <b>366 days</b> (or the longest it offers).</li>
+     <li><b>Repository access:</b> choose <b>Only select repositories</b>, then pick <span class="mono">${esc(repo||"your teacher-dash repository")}</span>.</li>
+     <li><b>Permissions:</b> click <b>Add permissions</b> (or open Repository permissions), find <b>Contents</b>, and set it to <b>Read and write</b>. Leave everything else alone.</li>
+     <li>Scroll down and click the green <b>Generate token</b>, then <b>Copy</b> (it starts with <span class="mono">github_pat_</span>).</li>
+     <li>Paste it here:<div class="row" style="margin-top:6px"><input type="password" id="ghTok" placeholder="github_pat_…" aria-label="GitHub key" style="flex:1;min-width:180px" autocomplete="off"><button class="btn" id="ghGo">Connect</button></div>
+      <label style="margin-top:6px"><span style="font-size:13px">Repository (filled in for you)</span><input type="text" id="ghRepo" value="${esc(repo)}" placeholder="yourname/teacher-dash"></label><p class="note toast" id="ghMsg"></p></li>
+    </ol>
+    <p class="note">The key only works on that one repository, and it's saved only in this browser. Don't connect on a shared computer. Lost it or it expired? Make a new one the same way.</p></div>
+   <div class="ed-group" style="margin:0"><h3 style="margin:0">📤 Option B: Upload a file each time</h3><p class="note">No setup. Do this each time you change things.</p>
+    <ol class="steps" style="margin-top:12px">
+     <li><button class="btn alt sm" id="cDl">⬇️ Download my settings file</button><br>It's called <span class="mono">${esc(fn)}</span> and goes to your Downloads folder.</li>
+     <li><a class="btn gh sm" href="${esc(up)}" target="_blank" rel="noopener">Open my upload page ↗</a><br>It opens the <span class="mono">settings</span> folder's upload page in your repository.</li>
+     <li>Drag <span class="mono">${esc(fn)}</span> from your Downloads folder onto that page (or click <b>choose your files</b> and pick it).</li>
+     <li>Scroll down and click the green <b>Commit changes</b> button.</li>
+     <li>Wait about a minute, then refresh your dash on any device.</li>
+    </ol>
+    <p class="note">If the file is named <span class="mono">${esc(myName())} (1).js</span>, rename it to <span class="mono">${esc(fn)}</span> first, or delete the old download and download again.</p></div>
+  </div>`;
+ $("#cDl").onclick=()=>{const c=Object.assign({},FILE_CFG,store.get("cfg",{}));download(myName()+".js",configFile(c),"text/javascript");$("#cDl").textContent="✅ Downloaded";};
+ $("#ghGo").onclick=async()=>{
+  const t=$("#ghTok").value.trim(),r=$("#ghRepo").value.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\/$/,"");
+  if(!t){$("#ghMsg").textContent="Paste your key first.";return}if(!/^[\w.-]+\/[\w.-]+$/.test(r)){$("#ghMsg").textContent="Repository should look like yourname/teacher-dash.";return}
+  store.set("ghToken",t);store.set("ghRepo",r);$("#ghMsg").textContent="Checking with GitHub…";
+  try{const res=await GH.api("");const j=await res.json();
+   if(!res.ok){store.set("ghToken","");$("#ghMsg").textContent=res.status===401?"GitHub didn't accept that key. Copy it again.":"The key can't see "+r+". In step 3, pick that repository.";return}
+   if(j.permissions&&!j.permissions.push){store.set("ghToken","");$("#ghMsg").textContent="The key can only read. In step 4, set Contents to Read and write.";return}
+   await GH.publish();drawPubCard();pubBanner("ok");
+  }catch(er){$("#ghMsg").textContent="⚠️ "+er.message}
+ };
+}
+function guessRepo(){const m=/^([^.]+)\.github\.io$/.exec(location.hostname);const p=location.pathname.split("/").filter(Boolean)[0];return m&&p?m[1]+"/"+p:""}
+let TOOLS_REMOVED=[];
+function drawToolEditor(G){
+ if(!G){TOOLS_REMOVED=[...(CFG.removedTools||[])];G=toolGroupsOf(CFG.tools,CFG.toolGroups).map(g=>({title:g.title,tools:g.tools.map(t=>({...t,_i:CFG.tools.indexOf(t)}))}))}
+ $("#cTools").innerHTML=G.map((g,gi)=>`<div class="ed-group" data-tg="${gi}"><div class="row" style="margin:0"><input type="text" class="gT" value="${esc(g.title)}" aria-label="Group name" style="flex:1;font-weight:900"><button class="x" data-tgx="${gi}" aria-label="Remove group">✕</button></div>
+  ${g.tools.map((t,ti)=>`<div class="ed-row tl${t.show===false?" off":""}" data-i="${t._i}"><button type="button" class="on" aria-pressed="${t.show!==false}" aria-label="Show on My tools" title="Show on My tools">${t.show!==false?"✓":""}</button><button type="button" class="picbtn ed-pic has" data-pic="${esc(t.emoji||"🧰")}" aria-label="Change icon" title="Change icon">${icon(t.emoji||"🧰")}</button><input type="text" class="tN" value="${esc(t.name||"")}" placeholder="Name" aria-label="Tool name"><input type="url" class="tU" value="${esc(t.url||"")}" placeholder="https://..." aria-label="Web address"><button class="x" data-tlx="${gi}:${ti}" aria-label="Remove tool">✕</button></div>`).join("")}
+  <div class="row"><button class="btn gh sm" data-tadd="${gi}">+ Add tool</button></div></div>`).join("");
+ document.querySelectorAll("#cTools .on").forEach(b=>b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);b.textContent=on?"✓":"";b.closest(".ed-row").classList.toggle("off",!on);drawPins()});
+ document.querySelectorAll("[data-tadd]").forEach(b=>b.onclick=()=>{const G2=readTools(true);G2[+b.dataset.tadd].tools.push({name:"",url:"",emoji:"🧰",show:true,_i:-1});drawToolEditor(G2)});
+ document.querySelectorAll("[data-tlx]").forEach(b=>b.onclick=()=>{const [gi,ti]=b.dataset.tlx.split(":").map(Number);const G2=readTools(true);const [gone]=G2[gi].tools.splice(ti,1);if(gone&&gone.url&&!TOOLS_REMOVED.includes(gone.url))TOOLS_REMOVED.push(gone.url);drawToolEditor(G2)});
+ document.querySelectorAll("[data-tgx]").forEach(b=>b.onclick=()=>{const G2=readTools(true);const [gone]=G2.splice(+b.dataset.tgx,1);(gone?.tools||[]).forEach(t=>{if(t.url&&!TOOLS_REMOVED.includes(t.url))TOOLS_REMOVED.push(t.url)});drawToolEditor(G2)});
+ $("#cTools").oninput=()=>drawPins();
+}
+/* Reads the tool editor. Keeps each tool's description, areas and keywords. */
+function readTools(keepBlank){
+ return [...document.querySelectorAll("#cTools .ed-group")].map(el=>{const title=el.querySelector(".gT").value.trim()||"Tools";return {title,tools:[...el.querySelectorAll(".ed-row")].map(r=>{const i=+r.dataset.i;const prev=i>=0&&CFG.tools[i]?CFG.tools[i]:{};return {...prev,_i:i,name:r.querySelector(".tN").value.trim(),url:r.querySelector(".tU").value.trim(),emoji:r.querySelector(".ed-pic").dataset.pic,show:r.querySelector(".on").getAttribute("aria-pressed")==="true",group:title}}).filter(t=>keepBlank||t.name||t.url)}});
+}
+function drawLinkEditor(G){
+ G=G||JSON.parse(JSON.stringify(CFG.linkGroups));
+ $("#cLinks").innerHTML=G.map((g,gi)=>`<div class="ed-group" data-g="${gi}"><div class="row" style="margin:0"><input type="text" class="gT" value="${esc(g.title)}" aria-label="Group name" style="flex:1;font-weight:900"><button class="x" data-gx="${gi}" aria-label="Remove group">✕</button></div>
+  ${(g.links||[]).map((l,li)=>`<div class="ed-row" data-l="${li}"><button type="button" class="picbtn ed-pic has" data-pic="${esc(l.emoji||"🔗")}" aria-label="Change icon" title="Change icon">${icon(l.emoji)}</button><input type="text" class="lN" value="${esc(l.name)}" placeholder="Name" aria-label="Link name"><input type="url" class="lU" value="${esc(l.url)}" placeholder="https://..." aria-label="Web address"><button class="x" data-lx="${gi}:${li}" aria-label="Remove link">✕</button></div>`).join("")}
+  <div class="row"><button class="btn gh sm" data-ladd="${gi}">+ Add link</button></div></div>`).join("");
+ document.querySelectorAll("[data-ladd]").forEach(b=>b.onclick=()=>{const G2=readLinks();G2[+b.dataset.ladd].links.push({name:"",url:"",emoji:"🔗"});drawLinkEditor(G2)});
+ document.querySelectorAll("[data-lx]").forEach(b=>b.onclick=()=>{const [gi,li]=b.dataset.lx.split(":").map(Number);const G2=readLinks();G2[gi].links.splice(li,1);drawLinkEditor(G2)});
+ document.querySelectorAll("[data-gx]").forEach(b=>b.onclick=()=>{const G2=readLinks();G2.splice(+b.dataset.gx,1);drawLinkEditor(G2)});
+ $("#cLinks").oninput=()=>drawPins();
+}
+function readLinks(){
+ const old=CFG.linkGroups;
+ return [...document.querySelectorAll("#cLinks .ed-group")].map((el,gi)=>({title:el.querySelector(".gT").value.trim()||"Links",links:[...el.querySelectorAll(".ed-row")].map((r,li)=>{const prev=(old[gi]?.links||[]).find(x=>x.name===r.querySelector(".lN").value.trim())||{};return {...prev,name:r.querySelector(".lN").value.trim(),url:r.querySelector(".lU").value.trim(),emoji:r.querySelector(".ed-pic").dataset.pic}}).filter(l=>l.name||l.url)}));
+}
+function drawPins(){
+ const el=$("#cPins");if(!el)return;const cur=new Set(el.children.length?[...el.querySelectorAll("[aria-pressed=true]")].map(b=>b.dataset.pin):CFG.pinned);
+ const tools=readTools().flatMap(g=>g.tools).filter(t=>t.show&&t.name).map(t=>t.name);
+ const names=[...tools,...readLinks().flatMap(g=>g.links.map(l=>l.name)).filter(Boolean)];
+ el.innerHTML=names.map(n=>`<button class="chip" data-pin="${esc(n)}" aria-pressed="${cur.has(n)}">${esc(n)}</button>`).join("");
+ el.querySelectorAll("[data-pin]").forEach(b=>b.onclick=()=>b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true"));
+}
+function readSetup(){
+ const sched=CFG.schedule;
+ const TG=readTools();const tools=TG.flatMap(g=>g.tools).map(({_i,...t})=>t);const toolGroups=TG.map(g=>g.title);
+ const removedTools=TOOLS_REMOVED.filter(u=>!tools.some(t=>t.url===u));
+ const lines=id=>$(id).value.split("\n").map(x=>x.trim()).filter(Boolean);
+ const homeNotes={...(CFG.homeNotes||{}),signOff:$("#hnS").value.trim(),appUrl:$("#hnU").value.trim()};
+ const col=id=>$("#"+id+"A").checked?"":$("#"+id).value;
+ return {homeNotes,title1:$("#cT1").value.trim(),title2:$("#cT2").value.trim(),logo:LOGO,headerTextColor:col("cHT"),titleColor:col("cTC"),textColor:col("cPT"),teacherName:$("#cName").value.trim(),school:$("#cSchool").value.trim(),room:$("#cRoom").value.trim(),accentColor:$("#cColor").value,tagline:$("#cTag").value.trim(),
+  schedule:sched,tools,toolGroups,removedTools,linkGroups:readLinks(),pinned:[...document.querySelectorAll("#cPins [aria-pressed=true]")].map(b=>b.dataset.pin)};
+}
+const SETTINGS_KEYS=["title1","title2","logo","teacherName","school","room","tagline","accentColor","headerTextColor","titleColor","textColor","schedule","tools","toolGroups","removedTools","resourceSheetCsv","resourceLibraryName","homeNotes","home","linkGroups","pinned","today","drivePics"];
+function myName(){const r=GH.repo()||guessRepo();return (r.split("/")[0]||"my").toLowerCase()}
+function configFile(c){
+ const keep={};SETTINGS_KEYS.forEach(k=>{const v=k==="home"?(store.get("home",null)||c.home):c[k];if(v!==undefined)keep[k]=v});
+ return `/* MY TEACHER DASH SETTINGS (${myName()})
+   Made with Teacher Dash on ${new Date().toLocaleDateString()}.
+   Only the site at ${myName()}.github.io reads this file. Teacher Dash writes it for you
+   when you connect GitHub (Settings → Make your changes permanent), or you can upload it
+   into the settings folder of your repository. */
+
+window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, ${JSON.stringify(keep,null,2)});
+`}
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+
+/* ============ Clicks shared across tabs ============ */
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button,input");if(!t)return;
+ if(t.dataset.td){const T=store.get("todo",[]);const x=T.find(v=>v.id===t.dataset.td);if(x){x.ok=t.checked;store.set("todo",T);drawTodo()}}
+ else if(t.dataset.tdx){store.set("todo",store.get("todo",[]).filter(v=>v.id!==t.dataset.tdx));drawTodo()}
+ else if(t.dataset.stu){curStu=t.dataset.stu;store.set("cur",curStu);studentsView()}
+ else if(t.dataset.lv){const s=stuBy(curStu);if(!s)return;const [L,k]=t.dataset.lv.split(":");s.areas=s.areas||{};const a=s.areas[L]||{};const on=areaLevel(s,L)===k&&(a.pct===""||a.pct==null);s.areas[L]={pct:"",lv:on?"":k};saveStu();studentsView()}
+ else if(t.dataset.fillall!==undefined){const s=stuBy(curStu);if(!s)return;const k=t.dataset.fillall;s.areas={};if(k)Object.keys(AREAS).forEach(L=>s.areas[L]={pct:"",lv:k});saveStu();studentsView()}
+ else if(t.dataset.tx){const s=stuBy(curStu);s.tests.splice(+t.dataset.tx,1);saveStu();studentsView()}
+ else if(t.dataset.send){const s=stuBy(curStu);if(s)$("#sendMsg").textContent=sendTo(s,t.dataset.send)}
+ else if(t.dataset.open4u){open4u(t.dataset.open4u,t.dataset.mode)}
+});
+
+header();go();pubBanner();
+</script>
+<!-- Teacher Today and Class Today tabs -->
+<script src="today.js"></script>
+</body>
+</html>

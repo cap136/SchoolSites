@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../../scope.js?v=sync16"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Slime · Visuals Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1626;--mute:#6b6478;--line:#e4dcef;--soft:#f6f1fb;--acc:#ffcf3f}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:600 14px Nunito,system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,#fff8ec,#f3ecfb)}
+button{font:inherit;cursor:pointer;color:inherit}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;padding:14px;height:100%}
+.embed .app{padding:0}
+.stagebox{position:relative;border:2px solid var(--ink);border-radius:18px;box-shadow:0 3px 0 var(--ink);display:flex;flex-direction:column;min-height:520px;overflow:hidden;background:#f7f1e8}
+.stagebox[data-mat=wood]{background:repeating-linear-gradient(90deg,#d9b48a 0 38px,#cfa778 38px 40px,#dcb98f 40px 90px,#cda574 90px 92px)}
+.stagebox[data-mat=mat]{background:radial-gradient(#cfe9d9 1.5px,transparent 2px) 0 0/22px 22px,#9fd3b5}
+.stagebox[data-mat=dark]{background:#1b1730;color:#f1f4ff}
+.stagebox[data-mat=paper]{background:#fff}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px;position:relative;z-index:2}
+.bar h2{font:700 20px Fredoka,Nunito,sans-serif;margin:0 auto 0 4px}
+#cv{flex:1;width:100%;min-height:0;touch-action:none;display:block;cursor:grab}
+.btn{border:2px solid var(--ink);background:#fff;border-radius:12px;padding:7px 12px;font-weight:900;box-shadow:0 2px 0 var(--ink);color:var(--ink)}
+.btn:active{transform:translateY(2px);box-shadow:none}.btn.y{background:var(--acc)}.btn.sm{padding:4px 9px;font-size:13px}
+.btn[aria-pressed=true]{background:var(--acc)}
+.status{padding:0 12px 10px;text-align:center;font-weight:900;min-height:30px;position:relative;z-index:2}
+.status span{background:rgba(255,255,255,.85);color:var(--ink);border-radius:999px;padding:4px 12px}
+.side{background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:0 3px 0 var(--ink);padding:12px;overflow:auto;max-height:100%}
+.side h3{font:700 16px Fredoka,Nunito,sans-serif;margin:14px 0 6px}.side h3:first-child{margin-top:0}
+.note{color:var(--mute);font-size:12.5px;margin:2px 0 6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.opts button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px;font-weight:900;font-size:12.5px;text-align:left;line-height:1.2}
+.opts button[aria-pressed=true]{border-color:var(--ink);background:var(--acc)}.opts button small{display:block;font-weight:700;color:var(--mute);font-size:11px}
+.sw{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.sw button{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}.sw .none{background:repeating-linear-gradient(45deg,#fff 0 4px,#ddd 4px 8px)}
+.add{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:5px 8px;margin-bottom:5px}.add.on{border-color:var(--ink);background:var(--soft)}
+.add .e{font-size:20px;width:26px;text-align:center}.add b{flex:1}
+.step{display:flex;align-items:center;gap:4px}.step button{width:30px;height:30px;border-radius:9px;border:2px solid var(--ink);background:#fff;font-weight:900}.step span{min-width:24px;text-align:center;font-weight:900}
+.saved{display:flex;flex-wrap:wrap;gap:6px}.saved button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:4px 8px;font-weight:900}.saved .x{border:none;background:none;color:var(--mute);padding:0 2px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+input[type=text]{font:inherit;border:2px solid var(--line);border-radius:10px;padding:6px 8px;width:100%}
+.recipe{background:#fffbe6;border:2px dashed #e6c229;border-radius:12px;padding:10px;font-size:13px}.recipe ul{margin:4px 0 6px 18px;padding:0}
+.view .side,.view .ed{display:none}.view .app{grid-template-columns:1fr}
+@media(max-width:860px){.app{grid-template-columns:1fr;height:auto}.stagebox{min-height:70vh}}
+@media print{body *{visibility:hidden}.recipe,.recipe *{visibility:visible}.recipe{position:absolute;left:0;top:0;width:100%;border:none}}
+</style>
+</head>
+<body>
+<div class="app">
+ <section class="stagebox" id="stagebox" data-mat="table">
+  <div class="bar"><h2 id="sName">🫠 Slime</h2>
+   <button class="btn" data-tool="stretch" aria-pressed="true">✋ Stretch</button><button class="btn" data-tool="poke" aria-pressed="false">👉 Poke</button><button class="btn" data-tool="swirl" aria-pressed="false">🌀 Swirl</button>
+   <button class="btn y" id="squish">🤲 Squish</button><button class="btn" id="snd" aria-pressed="true">🔊</button>
+   <button class="btn ed" id="fs">⛶</button><button class="btn ed" id="link">🔗 Personal link</button></div>
+  <canvas id="cv" aria-label="Slime. Drag to stretch, tap to poke."></canvas>
+  <div class="status"><span id="st">Drag the slime to stretch it. Tap to poke it.</span></div>
+ </section>
+ <aside class="side" id="side"></aside>
+</div>
+<script src="../../config.js?v=sync16"></script>
+<script src="../shared/vsset.js?v=sync16"></script>
+<script src="../shared/album.js?v=sync16" data-tdalbum="1"></script>
+<script src="../shared/themes.js?v=yt1"></script>
+<script src="../shared/sensory.js?v=lock1"></script><script src="../shared/softaudio.js?v=soft1"></script>
+<script src="../shared/lock.js?v=lock1"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),q=new URLSearchParams(location.search);
+if(q.get("embed"))document.body.classList.add("embed");if(q.get("view"))document.body.classList.add("view");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- kinds of slime: how it moves and how it looks ---------- */
+const TYPES={
+ glossy:{n:"Glossy",e:"✨",d:"Shiny and stretchy.",K:14,Kn:26,D:2.6,melt:.05,gloss:1,alpha:1},
+ fluffy:{n:"Fluffy",e:"☁️",d:"Puffy and bouncy.",K:28,Kn:34,D:4.5,melt:0,gloss:.25,alpha:1,soft:1},
+ clear:{n:"Clear",e:"💎",d:"See-through and melty.",K:6,Kn:20,D:1.6,melt:.35,gloss:1.2,alpha:.55,bubbles:1},
+ butter:{n:"Butter",e:"🧈",d:"Thick and smooth.",K:38,Kn:60,D:8,melt:0,gloss:.15,alpha:1},
+ jelly:{n:"Jelly",e:"🍮",d:"Wobbly and bouncy.",K:46,Kn:24,D:1.1,melt:0,gloss:1,alpha:.85},
+ cloud:{n:"Cloud",e:"🌫️",d:"Soft and drizzly.",K:10,Kn:16,D:5,melt:.2,gloss:.2,alpha:1,soft:1},
+ crunchy:{n:"Crunchy",e:"🥣",d:"Full of foam beads. Crackly.",K:30,Kn:40,D:5,melt:0,gloss:.6,alpha:1,crunch:1}};
+const COLS=["#ff8fb8","#ff5e7e","#ffb36b","#ffe14d","#9be36a","#58c96b","#5cc4f0","#4d96ff","#9b6fd1","#c9a7ff","#ffffff","#8a5a3c","#1b1442","#2bb3a3"];
+const MIX={glitter:{n:"Glitter",e:"✨"},sequins:{n:"Sequins",e:"🪙"},foam:{n:"Foam beads",e:"⚪"},sprinkles:{n:"Sprinkles",e:"🍬"},stars:{n:"Stars",e:"⭐"},charms:{n:"Charms",e:"🍓"},bubbles:{n:"Bubbles",e:"🫧"}};
+const CHARMS=["🎅","⛄","🎄","🎁","🍬","🍓","🌸","⭐","🐣","🦄","🍩","🐷","🌻","🦆","🐝","💎","🍒","🐸","🌈"];
+const MATS={table:["Table","🟫"],wood:["Wood","🪵"],mat:["Craft mat","🟩"],paper:["White","⬜"],dark:["Dark","⬛"]};
+const PRESETS={
+ unicorn:{desc:"Pink, purple and blue swirl",name:"Unicorn swirl",type:"glossy",c1:"#ff8fb8",c2:"#c9a7ff",c3:"#5cc4f0",mix:{glitter:6,stars:4},charm:"🦄"},
+ galaxy:{desc:"Dark and sparkly",name:"Galaxy",type:"glossy",c1:"#1b1442",c2:"#9b6fd1",c3:"#4d96ff",mix:{glitter:8,stars:6}},
+ fluffy:{desc:"Puffy and bouncy",name:"Fluffy pink",type:"fluffy",c1:"#ff8fb8",c2:"none",c3:"none",mix:{}},
+ ocean:{desc:"Clear with fish",name:"Clear ocean",type:"clear",c1:"#5cc4f0",c2:"none",c3:"none",mix:{bubbles:8,charms:3},charm:"🐠"},
+ butter:{desc:"Thick and smooth",name:"Butter",type:"butter",c1:"#ffe14d",c2:"none",c3:"none",mix:{}},
+ mud:{desc:"Brown, drizzly, with piggies",name:"Farm mud",type:"cloud",c1:"#8a5a3c",c2:"#6e452c",c3:"none",mix:{charms:3},charm:"🐷"},
+ cereal:{desc:"Crunchy foam beads",name:"Crunchy cereal",type:"crunchy",c1:"#fff3d6",c2:"none",c3:"none",mix:{foam:8,sprinkles:6}},
+ jelly:{desc:"Wobbly and red",name:"Jelly",type:"jelly",c1:"#e2453c",c2:"none",c3:"none",mix:{bubbles:3}}};
+if(window.VS&&VS.holiday&&VS.holiday())Object.assign(PRESETS,{peppermint:{name:"Peppermint swirl",desc:"Red and white candy cane slime",type:"glossy",c1:"#ffffff",c2:"#e2453c",c3:"none",mix:{glitter:4},charm:"🍬"},elf:{name:"Elf slime",desc:"Green and red with gold glitter",type:"glossy",c1:"#58c96b",c2:"#e2453c",c3:"none",mix:{glitter:8,stars:3},charm:"🎁"},snowslime:{name:"Snow slime",desc:"Fluffy and white with snowmen",type:"cloud",c1:"#ffffff",c2:"#9fd8ff",c3:"none",mix:{glitter:5,charms:3},charm:"⛄"},gingerbread:{name:"Gingerbread",desc:"Brown butter slime with sprinkles",type:"butter",c1:"#b5763c",c2:"none",c3:"none",mix:{sprinkles:6,charms:2},charm:"🍪"}});
+let S=JSON.parse(JSON.stringify(PRESETS.unicorn)),tool="stretch",sound=true,mat="table";
+try{const h=location.hash.match(/c=([^&]+)/);if(h)S=Object.assign(S,JSON.parse(decodeURIComponent(escape(atob(h[1].replace(/-/g,"+").replace(/_/g,"/"))))))}catch(e){}
+try{if(!location.hash&&localStorage.getItem("vs:slimeNow"))S=Object.assign(S,JSON.parse(localStorage.getItem("vs:slimeNow")))}catch(e){}
+const save=()=>{try{localStorage.setItem("vs:slimeNow",JSON.stringify(S))}catch(e){}};
+
+/* ---------- the mesh: rings of points around a center ---------- */
+const cv=$("#cv"),cx=cv.getContext("2d");let Wc=0,Hc=0,DPR=1,CX=0,CY=0,R=100;
+const NR=7,NS=32;let pts=[],tris=[],mixT=0,meltF=0,dents=[];
+function mesh(){pts=[];tris=[];const id=(r,s)=>r===0?0:1+(r-1)*NS+(s%NS);
+ pts.push({x:CX,y:CY,vx:0,vy:0,ox:0,oy:0,u:.5,v:.5});
+ for(let r=1;r<=NR;r++)for(let s=0;s<NS;s++){const a=s/NS*Math.PI*2,k=r/NR,wob=1+.05*Math.sin(3*a+1)+.03*Math.sin(5*a);const ox=Math.cos(a)*R*k*wob*1.12,oy=Math.sin(a)*R*k*wob*.86;pts.push({x:CX+ox,y:CY+oy,vx:0,vy:0,ox,oy,u:.5+Math.cos(a)*k*.5,v:.5+Math.sin(a)*k*.5,r,s})}
+ for(let s=0;s<NS;s++)tris.push([0,id(1,s),id(1,s+1)]);
+ for(let r=1;r<NR;r++)for(let s=0;s<NS;s++){tris.push([id(r,s),id(r+1,s),id(r+1,s+1)]);tris.push([id(r,s),id(r+1,s+1),id(r,s+1)])}
+ pts.forEach((p,i)=>{p.nb=[];if(i===0){for(let s=0;s<NS;s++)p.nb.push(id(1,s));return}p.nb.push(id(p.r,p.s+1),id(p.r,p.s+NS-1));p.nb.push(p.r>1?id(p.r-1,p.s):0);if(p.r<NR)p.nb.push(id(p.r+1,p.s))});
+ placeMix()}
+function fit(){const r=cv.getBoundingClientRect();DPR=window.devicePixelRatio||1;cv.width=Math.max(10,r.width*DPR);cv.height=Math.max(10,r.height*DPR);Wc=r.width;Hc=r.height;CX=Wc/2;CY=Hc/2;R=Math.max(30,Math.min(Wc,Hc)*.3);mesh();skin()}
+
+/* ---------- the slime's colors and sparkle, painted once onto a texture ---------- */
+const TX=256,tex=document.createElement("canvas");tex.width=tex.height=TX;const tc=tex.getContext("2d");
+let rnd=1;const R1=()=>{rnd=(rnd*16807)%2147483647;return rnd/2147483647};
+function skin(){const T=TYPES[S.type]||TYPES.glossy;rnd=7;tc.clearRect(0,0,TX,TX);tc.fillStyle=S.c1;tc.fillRect(0,0,TX,TX);
+ const cols=[S.c2,S.c3].filter(c=>c&&c!=="none");
+ if(cols.length){const m=Math.min(1,mixT);const img=tc.getImageData(0,0,TX,TX),d=img.data,base=hexRGB(S.c1),C2=cols.map(hexRGB);
+  for(let y=0;y<TX;y++)for(let x=0;x<TX;x++){const u=x/TX,v=y/TX,sw=Math.sin((u*3+Math.sin(v*6+u*2)*.6+v*1.4)*(2+m*6)*Math.PI);let k=0,ci=0;
+   if(cols.length===1){k=sw>.1?1:0}else{k=sw>.35?1:sw<-.35?1:0;ci=sw>0?0:1}
+   const blend=k*(1-m)+m*.5*(cols.length>0?1:0);const c=C2[ci];const i=(y*TX+x)*4;
+   const tgt=m>.99?mixRGB(base,mixRGB(C2[0],C2[1]||C2[0],.5),.5):mixRGB(base,c,k?1-m*.5:m*.5);d[i]=tgt[0];d[i+1]=tgt[1];d[i+2]=tgt[2]}
+  tc.putImageData(img,0,0)}
+ if(T.soft){for(let i=0;i<500;i++){tc.fillStyle=`rgba(255,255,255,${.08+R1()*.12})`;tc.beginPath();tc.arc(R1()*TX,R1()*TX,1+R1()*4,0,7);tc.fill()}}
+ const mx=S.mix||{};
+ for(let i=0;i<(mx.glitter||0)*40;i++){tc.fillStyle=["#fff","#ffe680","#e8e8ff"][i%3];tc.globalAlpha=.6+R1()*.4;tc.fillRect(R1()*TX,R1()*TX,1.6,1.6)}tc.globalAlpha=1;
+ for(let i=0;i<(mx.sprinkles||0)*6;i++){tc.save();tc.translate(R1()*TX,R1()*TX);tc.rotate(R1()*6);tc.fillStyle=["#ff5e7e","#4d96ff","#ffe14d","#58c96b","#9b6fd1","#fff"][i%6];tc.fillRect(-4,-1.2,8,2.4);tc.restore()}
+ if(T.bubbles||mx.bubbles){for(let i=0;i<(mx.bubbles||2)*6;i++){const x=R1()*TX,y=R1()*TX,r=1.5+R1()*5;tc.strokeStyle="rgba(255,255,255,.8)";tc.lineWidth=1;tc.beginPath();tc.arc(x,y,r,0,7);tc.stroke();tc.fillStyle="rgba(255,255,255,.7)";tc.beginPath();tc.arc(x-r*.35,y-r*.35,r*.25,0,7);tc.fill()}}
+ lastSkin=mixT}
+let lastSkin=0;
+const hexRGB=h=>{const n=parseInt(String(h).slice(1),16);return[n>>16,n>>8&255,n&255]},mixRGB=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+/* charms, foam beads, sequins and stars ride along with the slime */
+let mixPts=[];
+function placeMix(){rnd=11;mixPts=[];const mx=S.mix||{};const add=(k,n,f)=>{for(let i=0;i<n;i++){const j=1+Math.floor(R1()*(pts.length-1));const p=pts[j];if(p.r>NR-1&&R1()<.6){i--;continue}mixPts.push(Object.assign({k,j,dx:(R1()-.5)*12,dy:(R1()-.5)*12,a:R1()*6},f?f(i):{}))}};
+ add("foam",(mx.foam||0)*6,()=>({c:["#fff","#ffd6e7","#d6f0ff","#fff3b0"][Math.floor(R1()*4)]}));add("sequins",(mx.sequins||0)*3,()=>({c:["#ffd23f","#c0c0c0","#ff5e9b","#4d96ff"][Math.floor(R1()*4)]}));
+ add("stars",(mx.stars||0)*2);add("charms",mx.charms||0,i=>({e:S.charm||CHARMS[i%CHARMS.length]}))}
+
+/* ---------- motion ---------- */
+let grab=null,lastT=performance.now(),idle=0;
+function step(dt){const T=TYPES[S.type]||TYPES.glossy;
+ if(grab)meltF=Math.max(0,meltF-dt*1.2);else{idle+=dt;meltF=Math.min(1,meltF+dt*T.melt*.25)}
+ const sx=1+.38*meltF,sy=1-.32*meltF,dyM=R*.22*meltF;
+ for(let i=0;i<pts.length;i++){const p=pts[i];let tx=CX+p.ox*sx,ty=CY+p.oy*sy+dyM*(1+p.oy/R)*.5;
+  let ax=(tx-p.x)*T.K,ay=(ty-p.y)*T.K;
+  /* neighbors pull together (keeps it in one piece) */
+  let nx=0,ny=0;for(const j of p.nb){const q=pts[j];nx+=(q.x-q.ox*sx)-(p.x-p.ox*sx);ny+=(q.y-q.oy*sy)-(p.y-p.oy*sy)}ax+=nx/p.nb.length*T.Kn;ay+=ny/p.nb.length*T.Kn;
+  if(grab&&grab.w[i]>0){const w=grab.w[i];ax+=((grab.bx[i]+grab.dx*w)-p.x)*420*w;ay+=((grab.by[i]+grab.dy*w)-p.y)*420*w}
+  p.vx=(p.vx+ax*dt)*Math.exp(-T.D*dt);p.vy=(p.vy+ay*dt)*Math.exp(-T.D*dt)}
+ for(const p of pts){p.x+=p.vx*dt;p.y+=p.vy*dt}
+ dents=dents.filter(d=>(d.t-=dt)>0);
+ if(Math.abs(mixT-lastSkin)>.04)skin()}
+/* ---------- drawing ---------- */
+function triDraw(p0,p1,p2){const u0=p0.u*TX,v0=p0.v*TX,u1=p1.u*TX,v1=p1.v*TX,u2=p2.u*TX,v2=p2.v*TX;
+ const cxm=(p0.x+p1.x+p2.x)/3,cym=(p0.y+p1.y+p2.y)/3,e=1.06,X=p=>cxm+(p.x-cxm)*e,Y=p=>cym+(p.y-cym)*e;
+ const den=u0*(v1-v2)+u1*(v2-v0)+u2*(v0-v1);if(Math.abs(den)<1e-6)return;
+ const a=(p0.x*(v1-v2)+p1.x*(v2-v0)+p2.x*(v0-v1))/den,b=(p0.y*(v1-v2)+p1.y*(v2-v0)+p2.y*(v0-v1))/den,c=(p0.x*(u2-u1)+p1.x*(u0-u2)+p2.x*(u1-u0))/den,d=(p0.y*(u2-u1)+p1.y*(u0-u2)+p2.y*(u1-u0))/den,
+  e2=(p0.x*(u1*v2-u2*v1)+p1.x*(u2*v0-u0*v2)+p2.x*(u0*v1-u1*v0))/den,f=(p0.y*(u1*v2-u2*v1)+p1.y*(u2*v0-u0*v2)+p2.y*(u0*v1-u1*v0))/den;
+ cx.save();cx.beginPath();cx.moveTo(X(p0),Y(p0));cx.lineTo(X(p1),Y(p1));cx.lineTo(X(p2),Y(p2));cx.closePath();cx.clip();cx.transform(a,b,c,d,e2,f);cx.drawImage(tex,0,0);cx.restore()}
+function outline(c){const ring=pts.slice(1+(NR-1)*NS);c.beginPath();ring.forEach((p,i)=>{const n=ring[(i+1)%NS],mx=(p.x+n.x)/2,my=(p.y+n.y)/2;i?c.quadraticCurveTo(p.x,p.y,mx,my):c.moveTo(mx,my)});c.closePath()}
+function draw(t){const T=TYPES[S.type]||TYPES.glossy;cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,Wc,Hc);
+ /* shadow */
+ cx.save();outline(cx);cx.fillStyle="rgba(0,0,0,.18)";cx.filter="blur(10px)";cx.translate(0,10);cx.fill();cx.restore();
+ cx.save();cx.globalAlpha=T.alpha;outline(cx);cx.clip();for(const tr of tris)triDraw(pts[tr[0]],pts[tr[1]],pts[tr[2]]);cx.restore();
+ /* mix-ins */
+ for(const m of mixPts){const p=pts[m.j],x=p.x+m.dx,y=p.y+m.dy;cx.save();cx.translate(x,y);cx.rotate(m.a);
+  if(m.k==="foam"){cx.fillStyle=m.c;cx.beginPath();cx.arc(0,0,3.2,0,7);cx.fill();cx.strokeStyle="rgba(0,0,0,.08)";cx.stroke()}
+  else if(m.k==="sequins"){cx.scale(1,.6);cx.fillStyle=m.c;cx.beginPath();cx.arc(0,0,4.5,0,7);cx.fill();cx.fillStyle="rgba(255,255,255,.6)";cx.beginPath();cx.arc(-1.5,-1.5,1.5,0,7);cx.fill()}
+  else if(m.k==="stars"){cx.fillStyle="#ffd23f";cx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?2.8:6.5;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.fill()}
+  else if(m.k==="charms"&&window.VSThemes&&VSThemes.isPic(m.e)){VSThemes.draw(cx,m.e,26)}
+  else if(m.k==="charms"){cx.font='22px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';cx.textAlign="center";cx.textBaseline="middle";cx.globalAlpha=T.alpha<1?.9:1;cx.fillText(m.e,0,0)}
+  cx.restore()}
+ /* pokes */
+ for(const d of dents){const g=cx.createRadialGradient(d.x,d.y,1,d.x,d.y,d.r);g.addColorStop(0,`rgba(0,0,0,${.22*d.t})`);g.addColorStop(.7,`rgba(0,0,0,${.06*d.t})`);g.addColorStop(1,"rgba(255,255,255,0)");cx.fillStyle=g;cx.beginPath();cx.arc(d.x,d.y,d.r,0,7);cx.fill();
+  cx.strokeStyle=`rgba(255,255,255,${.5*d.t})`;cx.lineWidth=2;cx.beginPath();cx.arc(d.x-1,d.y-1,d.r*.55,3.6,5.2);cx.stroke()}
+ /* shine */
+ cx.save();outline(cx);cx.clip();let bx=0,by=0;pts.slice(1+(NR-1)*NS).forEach(p=>{bx+=p.x;by+=p.y});bx/=NS;by/=NS;
+ const g=cx.createRadialGradient(bx-R*.45,by-R*.45,4,bx-R*.3,by-R*.3,R*1.1);g.addColorStop(0,`rgba(255,255,255,${.55*T.gloss})`);g.addColorStop(.35,`rgba(255,255,255,${.12*T.gloss})`);g.addColorStop(1,"rgba(255,255,255,0)");cx.fillStyle=g;cx.fillRect(0,0,Wc,Hc);
+ outline(cx);cx.lineWidth=14;cx.strokeStyle=`rgba(0,0,0,${T.alpha<1?.08:.12})`;cx.filter="blur(6px)";cx.stroke();cx.filter="none";
+ if(T.gloss>.5){cx.strokeStyle=`rgba(255,255,255,${.5*Math.min(1,T.gloss)})`;cx.lineWidth=4;cx.lineCap="round";cx.beginPath();cx.ellipse(bx-R*.35,by-R*.4,R*.28,R*.1,-.5,0,2.2);cx.stroke()}
+ cx.restore()}
+function loop(now){requestAnimationFrame(loop);try{const dt=Math.min(.033,(now-lastT)/1000);lastT=now;step(dt/2);step(dt/2);draw(now/1000);}catch(err){console.warn(err)}}
+
+/* ---------- sounds (soft squish, crunchy crackle, pop) ---------- */
+let AC=null;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC}
+function noise(dur,freq,q,vol){const a=ac();if(!a||!sound)return;VSSoft.noise(a,dur,freq,q,vol)}
+/* each kind of slime has its own sound: glossy = wet and clicky, fluffy = soft puff, clear = wet with bubbles,
+   butter = thick and low, jelly = wobbly boing, cloud = airy hiss, crunchy = crackles */
+let NB=null;function nbuf(a){if(NB&&NB.sampleRate===a.sampleRate)return NB;const n=a.sampleRate,b=a.createBuffer(1,n,n),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NB=b;return b}
+let OUT=null;function out(a){if(OUT&&OUT.context===a)return OUT;const c=a.createDynamicsCompressor();c.threshold.value=-24;c.ratio.value=6;const g=a.createGain();g.gain.value=.8;c.connect(g);g.connect(a.destination);OUT=c;return c}
+function hiss(type,f1,f2,q,dur,vol,atk){const a=ac();if(!a||!sound)return;try{const t=a.currentTime,s=a.createBufferSource();s.buffer=nbuf(a);const fl=a.createBiquadFilter();fl.type=type;fl.Q.value=q;fl.frequency.setValueAtTime(f1,t);fl.frequency.exponentialRampToValueAtTime(Math.max(40,f2),t+dur);
+ const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+(atk||.015));g.gain.setTargetAtTime(.0001,t+(atk||.015),dur/3);s.connect(fl);fl.connect(g);g.connect(out(a));s.start(t,Math.random()*.5);s.stop(t+dur+.3)}catch(e){}}
+function osc(f1,f2,dur,vol,wob){const a=ac();if(!a||!sound)return;try{const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+ if(wob){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=wob;lg.gain.value=f1*.12;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+dur+.1)}
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.setTargetAtTime(.0001,t+.02,dur/3);o.connect(g);g.connect(out(a));o.start(t);o.stop(t+dur+.2)}catch(e){}}
+const crackle=(n,vol)=>{for(let i=0;i<n;i++)setTimeout(()=>hiss("highpass",3000+Math.random()*3000,2500,1,.02,vol,.002),i*28+Math.random()*30)};
+const bloop=n=>{for(let i=0;i<n;i++)setTimeout(()=>{const a=ac();if(a&&sound)VSSoft.pop(a,.14)},60+i*90+Math.random()*60)};
+const SND={
+ glossy:{sq:k=>{hiss("bandpass",1100*k,450*k,3,.22,.35);setTimeout(()=>hiss("highpass",2600,2000,1,.015,.25,.002),40)},st:L=>hiss("bandpass",500+L*1.5,350+L,4,.14,.18),pk:()=>{hiss("bandpass",900,600,4,.07,.3);hiss("highpass",2800,2400,1,.012,.22,.002)}},
+ fluffy:{sq:k=>hiss("lowpass",700*k,300,.7,.32,.28,.06),st:L=>hiss("lowpass",300+L,250,.7,.2,.12,.05),pk:()=>hiss("lowpass",500,250,.7,.14,.22,.03)},
+ clear:{sq:k=>{hiss("bandpass",1500*k,700,5,.14,.3);bloop(2)},st:L=>hiss("bandpass",900+L*2,700,6,.1,.15),pk:()=>{hiss("bandpass",1300,800,5,.06,.25);bloop(1)}},
+ butter:{sq:k=>{hiss("lowpass",380*k,150,1,.36,.42,.03);osc(110,70,.25,.18)},st:L=>hiss("lowpass",200+L*.6,150,1,.22,.2,.04),pk:()=>{osc(95,60,.18,.22);hiss("lowpass",300,150,1,.12,.25)}},
+ jelly:{sq:k=>{osc(240*k,150,.45,.2,9);hiss("bandpass",600,400,2,.1,.15)},st:L=>osc(160+L*.8,140+L*.5,.2,.1,7),pk:()=>osc(320,180,.3,.2,12)},
+ cloud:{sq:k=>hiss("highpass",2600*k,1800,.6,.45,.14,.08),st:L=>hiss("highpass",1600+L*2,1400,.6,.25,.08,.06),pk:()=>hiss("highpass",2200,1600,.6,.2,.12,.03)},
+ crunchy:{sq:k=>{hiss("bandpass",2200*k,1500,1,.12,.2);crackle(7,.3)},st:L=>crackle(2+Math.round(L/40),.22),pk:()=>crackle(4,.3)}};
+const SN=()=>SND[S.type]||SND.glossy;
+const mixS=()=>{const m=S.mix||{};if(m.foam&&S.type!=="crunchy")crackle(4,.2);if(m.bubbles&&S.type!=="clear")bloop(1)};
+const squishS=()=>{SN().sq(.85+Math.random()*.3);mixS()};
+const stretchS=L=>SN().st(L);
+const pokeS=()=>SN().pk();
+
+/* ---------- touching it ---------- */
+const P2=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+function inSlime(x,y){outline(cx);cx.setTransform(1,0,0,1,0,0);return cx.isPointInPath(x,y)}
+let downAt=0,moved=0,swirlLast=null,sndT=0;
+cv.addEventListener("pointerdown",e=>{const p=P2(e);downAt=performance.now();moved=0;cv.setPointerCapture(e.pointerId);ac();
+ if(tool==="poke"){poke(p.x,p.y);return}
+ if(tool==="swirl"){swirlLast=p;return}
+ const rad=R*1.15,w=pts.map(q=>{const d=Math.hypot(q.x-p.x,q.y-p.y);return d<rad?Math.pow(1-d/rad,1.15):0});
+ if(!w.some(v=>v>.05)){return}grab={sx:p.x,sy:p.y,dx:0,dy:0,w,bx:pts.map(q=>q.x),by:pts.map(q=>q.y)};squishS();cv.style.cursor="grabbing"});
+cv.addEventListener("pointermove",e=>{const p=P2(e);
+ if(tool==="swirl"&&swirlLast){const d=Math.hypot(p.x-swirlLast.x,p.y-swirlLast.y);moved+=d;mixT=Math.min(1.2,mixT+d/2500);for(const q of pts){const dd=Math.hypot(q.x-p.x,q.y-p.y);if(dd<R*.6){q.vx+=(p.x-swirlLast.x)*6*(1-dd/(R*.6));q.vy+=(p.y-swirlLast.y)*6*(1-dd/(R*.6))}}swirlLast=p;
+  if(performance.now()-sndT>180&&d>2){squishS();sndT=performance.now()}status();return}
+ if(!grab)return;grab.dx=p.x-grab.sx;grab.dy=p.y-grab.sy;const L=Math.hypot(grab.dx,grab.dy),mx=R*2.2;if(L>mx){grab.dx*=mx/L;grab.dy*=mx/L}moved=L;
+ if(performance.now()-sndT>260&&L>10){stretchS(L);sndT=performance.now()}
+ $("#st").textContent=L>R*1.2?"Sooo stretchy!":L>R*.5?"Stretching…":"Squishing…"});
+const up=()=>{swirlLast=null;if(grab){const fast=performance.now()-downAt<220&&moved<6;grab=null;cv.style.cursor="";if(fast&&tool==="stretch")poke(lastP.x,lastP.y);else{squishS();$("#st").textContent="Boing! Watch it settle."}}};
+let lastP={x:0,y:0};cv.addEventListener("pointermove",e=>lastP=P2(e),true);cv.addEventListener("pointerdown",e=>lastP=P2(e),true);
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+function poke(x,y){if(!inSlime(x*DPR,y*DPR))return;dents.push({x,y,r:22+Math.random()*10,t:1});for(const q of pts){const d=Math.hypot(q.x-x,q.y-y);if(d<R*.5&&d>0){const f=(1-d/(R*.5))*90;q.vx+=(q.x-x)/d*f;q.vy+=(q.y-y)/d*f}}pokeS();$("#st").textContent="Poke!"}
+$("#squish").onclick=()=>{ac();for(const q of pts){q.vx-=(q.x-CX)*4;q.vy+=(q.y-CY)*-5+60}mixT=Math.min(1.2,mixT+.12);meltF=0;squishS();setTimeout(squishS,160);$("#st").textContent="Squish!"};
+document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll("[data-tool]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+ $("#st").textContent=tool==="poke"?"Tap the slime to poke it.":tool==="swirl"?"Drag around inside to swirl the colors together.":"Drag the slime to stretch it."});
+$("#snd").onclick=()=>{sound=!sound;$("#snd").setAttribute("aria-pressed",sound);$("#snd").textContent=sound?"🔊":"🔇"};
+$("#fs").onclick=()=>{if(window.VSLock)VSLock.full();else{const el=$("#stagebox");(el.requestFullscreen||el.webkitRequestFullscreen||(()=>{})).call(el)}};
+$("#link").onclick=()=>{const s=btoa(unescape(encodeURIComponent(JSON.stringify(S)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");const u=(window.VSLock?VSLock.link:x=>x)(location.origin+location.pathname+"?view=1")+"#c="+s;
+ (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$("#st").textContent="✓ Personal link copied. It opens just the slime."}).catch(()=>prompt("Copy this link:",u))};
+function status(){if(mixT>1)$("#st").textContent="All mixed together!"}
+addEventListener("resize",fit);
+
+/* ---------- the builder panel ---------- */
+const sw=(list,cur,key,none)=>`<div class="sw">${none?`<button class="none" data-${key}="none" aria-pressed="${cur==="none"}" title="None"></button>`:""}${list.map(c=>`<button data-${key}="${c}" aria-pressed="${cur===c}" style="background:${c}" title="${c}"></button>`).join("")}</div>`;
+function mine(){try{return JSON.parse(localStorage.getItem("vs:slimes")||"[]")}catch(e){return[]}}
+function setMine(l){try{localStorage.setItem("vs:slimes",JSON.stringify(l))}catch(e){}}
+function side(){const T=TYPES[S.type]||TYPES.glossy,mx=S.mix||{};
+ const recipe=`<div class="recipe"><b>🧾 Make it for real</b><ul><li>½ cup ${T.alpha<1?"clear":"white"} school glue</li><li>½ teaspoon baking soda</li><li>1 tablespoon contact lens solution (one with boric acid), added a little at a time</li>${S.type==="fluffy"?"<li>1 to 2 cups shaving cream</li>":""}${S.type==="cloud"?"<li>A handful of instant snow powder</li>":""}${S.type==="butter"?"<li>A small ball of soft air-dry clay, kneaded in</li>":""}${S.type==="crunchy"||mx.foam?"<li>Foam beads</li>":""}<li>Food coloring or paint${[S.c2,S.c3].some(c=>c&&c!=="none")?" in 2 or 3 colors, kept separate and swirled at the end":""}</li>${mx.glitter?"<li>Glitter</li>":""}${mx.sequins?"<li>Sequins</li>":""}${mx.sprinkles?"<li>Plastic confetti sprinkles</li>":""}${mx.charms?"<li>Small charms (big enough not to swallow)</li>":""}</ul><div class="note" style="margin:0">Grown-up helps. Not for mouths. Wash hands after. Keep in a closed container.</div><button class="btn sm" id="prRec" style="margin-top:6px">🖨️ Print recipe</button></div>`;
+ $("#side").innerHTML=`<h3>Kind of slime</h3><div class="opts">${Object.entries(TYPES).map(([k,t])=>`<button data-type="${k}" aria-pressed="${S.type===k}">${t.e} ${t.n}<small>${t.d}</small></button>`).join("")}</div>
+ <h3>Colors</h3><div class="note">Main color</div>${sw(COLS,S.c1,"c1")}<div class="note">Swirl color</div>${sw(COLS,S.c2,"c2",1)}<div class="note">Second swirl</div>${sw(COLS,S.c3,"c3",1)}
+ <div class="row"><button class="btn sm" id="unmix">↺ Un-mix the swirl</button></div>
+ <h3>Mix-ins</h3>${Object.entries(MIX).map(([k,m])=>`<div class="add ${mx[k]?"on":""}"><span class="e">${k==="charms"?(window.VSThemes?VSThemes.chip(S.charm||m.e):esc(S.charm||m.e)):m.e}</span><b>${m.n}</b><div class="step"><button data-dn="${k}" aria-label="Less ${m.n}">−</button><span>${mx[k]||0}</span><button data-up="${k}" aria-label="More ${m.n}">＋</button></div></div>`).join("")}
+ ${mx.charms?`<div class="note">Charm</div><div class="row" style="gap:3px">${CHARMS.map(e=>`<button class="btn sm" data-charm="${esc(e)}" aria-pressed="${S.charm===e}" style="font-size:18px;padding:1px 5px">${window.VSThemes?VSThemes.chip(e):e}</button>`).join("")}</div>`:""}
+ <h3>Play surface</h3><div class="row">${Object.entries(MATS).map(([k,[n,e]])=>`<button class="btn sm" data-mat="${k}" aria-pressed="${mat===k}">${e} ${n}</button>`).join("")}</div>
+
+ <h3>Make it for real</h3>${recipe}`;
+ $("#sName").textContent="🫠 "+(S.name||"Slime");wire()}
+function changed(re){save();if(re)mesh();skin();side()}
+function wire(){const E=$("#side");
+ E.querySelectorAll("[data-type]").forEach(b=>b.onclick=()=>{S.type=b.dataset.type;changed(false);ac();squishS()});
+ ["c1","c2","c3"].forEach(k=>E.querySelectorAll(`[data-${k}]`).forEach(b=>b.onclick=()=>{S[k]=b.dataset[k];changed(false)}));
+ E.querySelector("#unmix").onclick=()=>{mixT=0;skin()};
+ const bump=(k,d)=>{S.mix=S.mix||{};S.mix[k]=Math.max(0,Math.min(10,(S.mix[k]||0)+d));if(k==="charms"&&!S.charm)S.charm="🍓";changed(true)};
+ E.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>bump(b.dataset.up,1));E.querySelectorAll("[data-dn]").forEach(b=>b.onclick=()=>bump(b.dataset.dn,-1));
+ E.querySelectorAll("[data-charm]").forEach(b=>b.onclick=()=>{S.charm=b.dataset.charm;changed(true)});
+ E.querySelectorAll("[data-mat]").forEach(b=>b.onclick=()=>{mat=b.dataset.mat;$("#stagebox").dataset.mat=mat;side()});
+ E.querySelector("#prRec").onclick=()=>{try{window.print()}catch(e){}}}
+fit();side();requestAnimationFrame(loop);
+/* 🎒 Pick · 🛠️ Build · ▶ Play */
+const pickR=a=>a[Math.floor(Math.random()*a.length)];
+function randomSlime(){const mix={},keys=Object.keys(MIX);for(let i=0;i<1+Math.floor(Math.random()*3);i++)mix[pickR(keys)]=2+Math.floor(Math.random()*6);
+ return{name:"Surprise slime",type:pickR(Object.keys(TYPES)),c1:pickR(COLS),c2:Math.random()<.65?pickR(COLS):"none",c3:Math.random()<.35?pickR(COLS):"none",mix,charm:pickR(CHARMS)}}
+const SHELL=VSShell({title:"Slime",icon:"🫠",savedKey:"vs:slimes",presets:PRESETS,
+ emoji:p=>(TYPES[p.type]||{e:"🫠"}).e,chips:p=>[p.c1,p.c2,p.c3].filter(c=>c&&c!=="none"),
+ load:o=>{S=o;mixT=0;meltF=0;changed(true)},current:()=>S,random:randomSlime,named:n=>{S.name=n;save();$("#sName").textContent="🫠 "+n}});
+/* 🖼️ pictures from My themes can be charms */
+if(window.VSThemes)VSThemes.load().then(ts=>{const add=[];ts.forEach(t=>t.pics.forEach(p=>add.push(p.src)));if(!add.length)return;CHARMS.push(...add);VSThemes.preload(add).then(()=>side())});
+</script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="https://cap136.pages.dev/ControlCenter/cc.js"></script><script src="shared/scope.js"></script>
+<script>document.write('<script src="settings/site.js?v='+Math.floor(Date.now()/60000)+'" onerror="this.remove()"><\/script>');</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ETR Builder · Evaluation Team Reports for school psychologists and ETR teams</title>
+<meta name="description" content="Plan the evaluation, write each evaluator's section with a statement bank, check Ohio eligibility criteria as a team, and turn educational needs into IEP goals. Free, no account, nameless copies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@500;600;700&family=Lilita+One&family=Patrick+Hand&family=Nunito:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="shared/style.css?v=fit2">
+<link rel="stylesheet" href="shared/editor.css">
+<style>
+.hero{text-align:center;padding:40px 0 10px;max-width:780px;margin:0 auto}
+.eyebrow{display:inline-block;font-family:var(--font-display);font-weight:600;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border-radius:14px;padding:4px 12px;margin-bottom:14px;letter-spacing:.04em}
+.hero h1{font-size:clamp(2rem,5vw,3rem);margin-bottom:12px;text-wrap:balance}
+.hero p{color:var(--muted);font-size:1.1rem;margin:0 auto}
+.tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px 0 0;padding:0;list-style:none}
+.tags li{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.86rem}
+.choose{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:34px 0}
+.ver{display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s,border-color .15s}
+.ver:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.08);border-color:var(--accent)}
+.ver .tag{align-self:flex-start;font:700 .78rem var(--font-display);color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:3px 12px}
+.ver h2{font-size:1.4rem}
+.ver p{color:var(--muted);margin:0}
+.ver ul{margin:4px 0 0;padding-left:1.1em;color:var(--muted);font-size:.92rem}
+.ver .go{margin-top:auto;font-weight:700;color:var(--accent)}
+.mock{display:flex;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:96px}
+.mock i{display:block;border-radius:6px;background:var(--sunk)}
+.mock .r{display:flex;flex-direction:column;gap:5px;width:30%}.mock .r i{height:12px}.mock .r i.on{background:var(--accent)}
+.mock .m{flex:1;display:flex;flex-direction:column;gap:6px}.mock .m i{height:16px}.mock .m i.big{height:44px;background:var(--surface);border:1px solid var(--line)}
+.mock.b{flex-direction:column}.mock.b .d{display:flex;gap:5px}.mock.b .d i{flex:1;height:22px;background:var(--surface);border:1px solid var(--line)}.mock.b .d i.on{border-color:var(--accent);background:var(--accent-soft)}.mock.b .s i{height:14px;margin-top:5px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none;padding:0;margin:14px 0 0}
+.steps li{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.steps b{display:block;font-family:var(--font-display);font-weight:600;margin-bottom:4px}
+.steps small{color:var(--muted)}
+section{margin:44px 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+.panel ul{margin:8px 0 0;padding-left:1.1em;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:.86rem}
+.hero{max-width:min(980px,100%)}
+@media (max-width:820px){.choose,.split{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.hero{padding-top:20px}.hero p{font-size:1rem}.steps{grid-template-columns:1fr}.ver,.panel{padding:16px}section{margin:28px 0}.choose{margin:22px 0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="./"><b>ETR Builder</b></a>
+  <nav class="tabs" aria-label="Site"><a href="a/">Version A</a><a href="b/">Version B</a><a href="https://cap136.pages.dev/IEPGoalBank/" target="_blank" rel="noopener">IEP Goal Bank</a></nav>
+</header>
+<div id="view">
+<section class="hero">
+  <span class="eyebrow">For school psychologists and ETR teams</span>
+  <h1>Build the Evaluation Team Report together</h1>
+  <p>Plan the evaluation, write each evaluator's section with a plain-language statement bank, check Ohio eligibility criteria as a team, and turn educational needs into IEP goals.</p>
+  <ul class="tags"><li>Free</li><li>No account or sign-in</li><li>Saved only in your browser</li><li>Copies leave the name out</li></ul>
+</section>
+
+<div class="choose">
+  <a class="ver" href="a/">
+    <span class="tag">Version A</span><h2>Guided</h2>
+    <div class="mock" aria-hidden="true"><div class="r"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div><div class="m"><i style="width:60%"></i><i class="big"></i><i class="big"></i></div></div>
+    <p>One step at a time with a checklist down the side. Good for whoever leads the ETR and wants to be walked through it in order.</p>
+    <ul><li>Eight steps, from planning to the finished report</li><li>Shows who usually fills in each step</li><li>Back and Next buttons, with checkmarks as you finish</li></ul>
+    <span class="go">Open version A</span>
+  </a>
+  <a class="ver" href="b/">
+    <span class="tag">Version B</span><h2>Team workspace</h2>
+    <div class="mock b" aria-hidden="true"><div class="d"><i class="on"></i><i></i><i class="on"></i><i></i></div><div class="s"><i style="width:90%"></i><i style="width:70%"></i><i style="width:80%"></i></div></div>
+    <p>Every part of the ETR on one page. Each team member picks who they are and sees just their parts.</p>
+    <ul><li>Psych, IS, SLP, OT, PT, nurse, BCBA, gen ed or parent</li><li>A dashboard of what's done and what's left</li><li>Open any section in any order</li></ul>
+    <span class="go">Open version B</span>
+  </a>
+</div>
+
+<section>
+  <h2>What both versions do</h2>
+  <ol class="steps">
+    <li><b>Evaluation planning</b><small>Pick the suspected disability and see suggested assessment areas, who assesses each, and which methods. The due date is figured from the date of consent.</small></li>
+    <li><b>Part 1 assessments</b><small>Scores turn into percentiles and ranges by themselves. Add plain-language sentences from the statement bank, then needs and implications.</small></li>
+    <li><b>Team summary and eligibility</b><small>Parent input, interventions summary, and checklists for all 14 Ohio school-age categories, including SLD documentation.</small></li>
+    <li><b>Needs to IEP goals</b><small>Every educational need links to the IEP Goal Bank, already searching for it. Copy or print the whole draft.</small></li>
+  </ol>
+</section>
+
+<section class="split">
+  <div class="panel"><h3 style="margin-top:0">Keep student records safe</h3><ul><li>Use initials or a student code, not full names.</li><li>Everything saves only in the browser you're using. Nothing is sent anywhere.</li><li>Every copy puts a placeholder like [Student] where the name goes, ready for find and replace.</li><li>Keep the official ETR in your district's system.</li></ul></div>
+  <div class="panel"><h3 style="margin-top:0">Built on Ohio's ETR</h3><ul><li>Sections follow Ohio's PR-06 Evaluation Team Report: planning, Part 1 individual evaluator's assessments, team summary, SLD documentation and eligibility.</li><li>Eligibility checklists are plain-language summaries for team discussion. Check the full definitions in OAC 3301-51-01 and your district's procedures.</li></ul></div>
+</section>
+</div>
+<footer>ETR Builder · Pairs with the <a href="https://cap136.pages.dev/IEPGoalBank/" target="_blank" rel="noopener">IEP Goal Bank</a></footer>
+</div>
+<script>window.IGB_PAGE = ()=>"home";</script>
+<script src="shared/publish.js"></script>
+<script src="shared/editor.js"></script>
+</body>
+</html>

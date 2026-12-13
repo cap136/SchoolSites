@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&family=Patrick+Hand&family=Baloo+2:wght@500;700;800&family=Inter:wght@400;600;800&family=Lora:wght@400;500;600&family=Playfair+Display:wght@600;700&family=Kalam:wght@400;700&family=Caveat:wght@500;700&family=Amatic+SC:wght@700&family=Special+Elite&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hub.css?v=th1">
+<script src="config.js?v=th2"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="#ff4f8b"/><path d="M7.5 7.5a2.2 2.2 0 0 1 2.4-.8" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".7"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.8z" fill="#ffc94d" stroke="#e8a21c" stroke-width="1"/></symbol>
+  <symbol id="flower" viewBox="0 0 24 24"><g fill="#ff8fb8"><circle cx="12" cy="6" r="4"/><circle cx="18" cy="11" r="4"/><circle cx="15.5" cy="18" r="4"/><circle cx="8.5" cy="18" r="4"/><circle cx="6" cy="11" r="4"/></g><circle cx="12" cy="13" r="3.4" fill="#ffc94d"/></symbol>
+  <symbol id="sparkle" viewBox="0 0 24 24"><path d="M12 2c.8 5 3 7.2 8 8-5 .8-7.2 3-8 8-.8-5-3-7.2-8-8 5-.8 7.2-3 8-8z" fill="#5fcfb6"/><path d="M19 15c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3z" fill="#ffc94d"/></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><path d="M7 19a5 5 0 0 1-.6-10A6 6 0 0 1 18 8.5 4.8 4.8 0 0 1 17.5 19z" fill="#cfe9ff" stroke="#8cc3ef"/></symbol>
+  <symbol id="rainbow" viewBox="0 0 24 24"><g fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M2.5 19a9.5 9.5 0 0 1 19 0" stroke="#ff4f8b"/><path d="M5.5 19a6.5 6.5 0 0 1 13 0" stroke="#ffc94d"/><path d="M8.5 19a3.5 3.5 0 0 1 7 0" stroke="#5fcfb6"/></g></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M15 3a9 9 0 1 0 6 15A8 8 0 0 1 15 3z" fill="#ffe08a" stroke="#e8b83a"/></symbol>
+  <symbol id="butterfly" viewBox="0 0 24 24"><path d="M12 12C9 4 2 4 3 9s5 4 9 3zm0 0c3-8 10-8 9-3s-5 4-9 3zm0 0c-3 2-7 7-4 8s4-4 4-8zm0 0c3 2 7 7 4 8s-4-4-4-8z" fill="#b99cff" stroke="#7d5fe0" stroke-width=".8"/><rect x="11.3" y="7" width="1.4" height="11" rx=".7" fill="#3a1029"/></symbol>
+  <symbol id="camera" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="13" rx="3" fill="#5fcfb6"/><path d="M8 7l1.6-2.5h4.8L16 7z" fill="#3fae96"/><circle cx="12" cy="13.5" r="4" fill="#fff"/><circle cx="12" cy="13.5" r="2.3" fill="#3a1029"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z" fill="#ff8fb8" stroke="#e0507f"/><path d="M12 6v14" stroke="#e0507f"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><g stroke="#f4b400" stroke-width="2" stroke-linecap="round"><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></g><circle cx="12" cy="12" r="5.5" fill="#ffc94d" stroke="#f4b400"/></symbol>
+  <symbol id="music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="#8b6cf0" stroke-width="2"/><circle cx="6.5" cy="18" r="3" fill="#8b6cf0"/><circle cx="17.5" cy="16" r="3" fill="#8b6cf0"/></symbol>
+  <symbol id="crown" viewBox="0 0 24 24"><path d="M3 18l-1-11 6 4 4-7 4 7 6-4-1 11z" fill="#ffc94d" stroke="#e8a21c"/><rect x="3" y="18" width="18" height="3" rx="1" fill="#e8a21c"/><circle cx="12" cy="13" r="1.6" fill="#ff4f8b"/></symbol>
+  <symbol id="gift" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="2" fill="#5fcfb6"/><rect x="2" y="7" width="20" height="4" rx="1.5" fill="#3fae96"/><rect x="10.5" y="7" width="3" height="14" fill="#ff4f8b"/><path d="M12 7C9 2 5 4 8 7m4 0c3-5 7-3 4 0" fill="none" stroke="#ff4f8b" stroke-width="1.8"/></symbol>
+</svg>
+<header class="top"><div class="wrap">
+  <div class="cover" id="cover">
+    <div><h1><span class="logo" id="hubLogo"></span><span id="hubTitleText">Teacher Hub</span></h1><p id="hubTag">Share plans, ideas and support with other teachers</p></div>
+    <div class="cover-r"><button class="btn yel sm hide" id="editBtn">Customize</button><a class="btn yel sm hide" id="adminLink" href="admin.html">Admin</a><button class="me" data-tab="mine" aria-label="My page"><span class="av" id="meAv"></span><span id="meName">You</span></button></div>
+  </div>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+  <div class="notice hide" id="notice"></div>
+</div></header>
+
+<main class="wrap" id="view"></main>
+
+<aside class="panel hide" id="panel" aria-label="Customize the hub"></aside>
+
+<div class="gate hide" id="gate"><form class="card" id="gateForm"></form></div>
+<dialog id="dlg"><form class="dlg" id="composer" method="dialog"></form></dialog>
+<script src="hub.js?v=th1"></script>
+</body>
+</html>

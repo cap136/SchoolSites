@@ -1,0 +1,341 @@
+{
+ "name": "Staff Training",
+ "site": "https://cap136.pages.dev/staff-training/",
+ "updated": "2026-12-12",
+ "lessons": 6,
+ "units": [
+  {
+   "unit": 1,
+   "title": "Behavior Basics",
+   "about": "What behavior is, the ABCs, and why behavior happens",
+   "deck": "",
+   "deckName": "",
+   "lessons": [
+    {
+     "lesson": 1,
+     "title": "Observable Behavior",
+     "question": "Can I see it and count it?",
+     "link": "https://cap136.pages.dev/staff-training/#l1",
+     "slide": null,
+     "games": [
+      {
+       "id": "obs",
+       "type": "sort",
+       "title": "Observable or Not?",
+       "about": "Could two staff see it and agree it happened?",
+       "link": "https://cap136.pages.dev/staff-training/#l1-obs"
+      },
+      {
+       "id": "why",
+       "type": "quiz",
+       "title": "Why Definitions Matter",
+       "about": "Clear words, consistent data.",
+       "link": "https://cap136.pages.dev/staff-training/#l1-why"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.pages.dev/staff-training/#l1-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.pages.dev/staff-training/#l1-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.pages.dev/staff-training/#l1-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.pages.dev/staff-training/#l1-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 2,
+     "title": "The ABCs",
+     "question": "What happened before and after?",
+     "link": "https://cap136.pages.dev/staff-training/#l2",
+     "slide": null,
+     "games": [
+      {
+       "id": "abc",
+       "type": "sort",
+       "title": "Antecedent, Behavior or Consequence?",
+       "about": "Sort each part of the story.",
+       "link": "https://cap136.pages.dev/staff-training/#l2-abc"
+      },
+      {
+       "id": "abcq",
+       "type": "quiz",
+       "title": "Reading the ABCs",
+       "about": "Patterns tell the story.",
+       "link": "https://cap136.pages.dev/staff-training/#l2-abcq"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.pages.dev/staff-training/#l2-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.pages.dev/staff-training/#l2-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.pages.dev/staff-training/#l2-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.pages.dev/staff-training/#l2-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Why Behavior Happens",
+   "about": "The four functions and matching supports",
+   "deck": "",
+   "deckName": "",
+   "lessons": [
+    {
+     "lesson": 3,
+     "title": "The Four Functions",
+     "question": "What is the behavior getting the student?",
+     "link": "https://cap136.pages.dev/staff-training/#l3",
+     "slide": null,
+     "games": [
+      {
+       "id": "fx",
+       "type": "sort",
+       "title": "Which Function?",
+       "about": "What does the behavior most likely get or avoid?",
+       "link": "https://cap136.pages.dev/staff-training/#l3-fx"
+      },
+      {
+       "id": "fxq",
+       "type": "quiz",
+       "title": "Function Check",
+       "about": "Same behavior, different reasons.",
+       "link": "https://cap136.pages.dev/staff-training/#l3-fxq"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.pages.dev/staff-training/#l3-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.pages.dev/staff-training/#l3-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.pages.dev/staff-training/#l3-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.pages.dev/staff-training/#l3-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 4,
+     "title": "Reinforcement",
+     "question": "What makes behavior happen more?",
+     "link": "https://cap136.pages.dev/staff-training/#l4",
+     "slide": null,
+     "games": [
+      {
+       "id": "rf",
+       "type": "sort",
+       "title": "Reinforcement or Not?",
+       "about": "Will this make the behavior more likely next time?",
+       "link": "https://cap136.pages.dev/staff-training/#l4-rf"
+      },
+      {
+       "id": "rfq",
+       "type": "quiz",
+       "title": "Reinforcement Basics",
+       "about": "Catch them being successful.",
+       "link": "https://cap136.pages.dev/staff-training/#l4-rfq"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.pages.dev/staff-training/#l4-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.pages.dev/staff-training/#l4-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.pages.dev/staff-training/#l4-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.pages.dev/staff-training/#l4-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    }
+   ]
+  },
+  {
+   "unit": 3,
+   "title": "Staying Calm in Hard Moments",
+   "about": "Staff responses during escalation",
+   "deck": "",
+   "deckName": "",
+   "lessons": [
+    {
+     "lesson": 5,
+     "title": "De-escalation",
+     "question": "What helps when a student is escalating?",
+     "link": "https://cap136.pages.dev/staff-training/#l5",
+     "slide": null,
+     "games": [
+      {
+       "id": "de",
+       "type": "sort",
+       "title": "Helps or Hurts?",
+       "about": "Does this staff response help a student calm down?",
+       "link": "https://cap136.pages.dev/staff-training/#l5-de"
+      },
+      {
+       "id": "deq",
+       "type": "quiz",
+       "title": "Calm Staff, Calm Student",
+       "about": "Our behavior is an antecedent too.",
+       "link": "https://cap136.pages.dev/staff-training/#l5-deq"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.pages.dev/staff-training/#l5-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.pages.dev/staff-training/#l5-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.pages.dev/staff-training/#l5-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.pages.dev/staff-training/#l5-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 6,
+     "title": "Following the Plan",
+     "question": "How do we stay consistent?",
+     "link": "https://cap136.pages.dev/staff-training/#l6",
+     "slide": null,
+     "games": [
+      {
+       "id": "cons",
+       "type": "sort",
+       "title": "Consistent or Not?",
+       "about": "Is this staff member following the plan the same way as the team?",
+       "link": "https://cap136.pages.dev/staff-training/#l6-cons"
+      },
+      {
+       "id": "consq",
+       "type": "quiz",
+       "title": "Why Consistency Matters",
+       "about": "Every adult, every time.",
+       "link": "https://cap136.pages.dev/staff-training/#l6-consq"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.pages.dev/staff-training/#l6-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.pages.dev/staff-training/#l6-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.pages.dev/staff-training/#l6-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.pages.dev/staff-training/#l6-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    }
+   ]
+  }
+ ]
+}

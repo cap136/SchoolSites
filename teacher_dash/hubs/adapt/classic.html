@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../scope.js"></script>
+<script src="../../swap.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adapt (PDF or picture) · Teacher Dash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="../../config.js"></script>
+<script src="../../pics.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{color-scheme:light;--bg:#f6f1fb;--card:#fff;--ink:#1d1626;--mute:#5d5269;--line:#1d1626;--plum:#5b3c88;--yel:#ffcf3f;--coral:#ff6b4a;--soft:#efe8f7;--mint:#9fe3c6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Nunito,system-ui,sans-serif}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0 0 6px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.top{background:var(--plum);color:var(--htext,#fff);padding:12px max(3vw,14px) 0;border-bottom:4px solid #1d1626}
+.top .row1{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:30px;margin:0}
+.top h1 span{color:var(--hacc,var(--yel))}
+.top p{margin:0;font-weight:700;opacity:.9}
+.top .back{margin-left:auto;color:inherit;font-weight:900;text-decoration:none;border:2px solid currentColor;border-radius:10px;padding:5px 11px;opacity:.9}
+.tabs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.tabs a{color:inherit;text-decoration:none;font-weight:900;padding:9px 16px;border-radius:12px 12px 0 0;background:rgba(255,255,255,.14)}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.wrap{padding:16px max(3vw,14px) 60px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:14px;box-shadow:4px 4px 0 var(--line)}
+.make{display:grid;grid-template-columns:minmax(330px,420px) 1fr;gap:16px;align-items:start}
+@media(max-width:950px){.make{grid-template-columns:1fr}}
+.panel{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
+@media(max-width:950px){.panel{position:static;max-height:none}}
+.step{border-bottom:2px dashed var(--soft);padding:10px 0}
+.step:last-child{border-bottom:none}
+.grip{cursor:grab;color:var(--mute);font-size:16px;padding:0 6px 0 0;touch-action:none;user-select:none;opacity:.55}
+.grip:hover{opacity:1}
+#panel .lift{background:var(--soft);border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.step>h3{display:flex;align-items:center;gap:8px;font-size:19px}
+.step>h3 .n{width:28px;height:28px;border-radius:50%;background:var(--yel);border:2px solid #1d1626;display:grid;place-items:center;font-size:15px}
+label.f{display:block;margin:8px 0}
+label.f>span{display:block;font-weight:900;font-size:14px;margin-bottom:2px}
+input[type=text],input[type=number],select,textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:6px 9px;min-height:40px;background:#fff}
+textarea{min-height:120px;resize:vertical}
+.note{color:var(--mute);font-size:13px;font-weight:700;margin:6px 0 0}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:4px 10px;font-weight:800;font-size:14px;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--yel)}
+.tog{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;margin:6px 0}
+.tog input{width:22px;height:22px}
+.opt{display:grid;grid-template-columns:118px 1fr;gap:6px;align-items:center;margin:7px 0}
+.opt>b{font-size:14px}
+.btn{border:3px solid #1d1626;background:var(--coral);color:#fff;border-radius:12px;padding:7px 14px;min-height:44px;font-weight:900;box-shadow:3px 3px 0 #1d1626;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.alt{background:var(--yel);color:#1d1626}.btn.pl{background:var(--plum);color:#fff}.btn.mint{background:var(--mint);color:#1d1626}
+.btn.gh{background:#fff;color:var(--ink);box-shadow:none;border-color:var(--line)}
+.btn.sm{min-height:34px;padding:3px 10px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.srcTabs{display:flex;gap:6px;margin-bottom:6px}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.thumbs label{position:relative;border:2px solid var(--soft);border-radius:8px;padding:2px;cursor:pointer}
+.thumbs label:has(input:checked){border-color:var(--line)}
+.thumbs img{width:62px;height:80px;object-fit:contain;display:block}
+.thumbs input{position:absolute;top:3px;left:3px;width:18px;height:18px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--line);border-radius:99px;padding:2px 10px;font-weight:800;font-size:13px;background:#fff}
+.lvtag{border-radius:8px;padding:1px 8px;font-size:12px;font-weight:900;border:2px solid #1d1626}
+/* ---------- preview ---------- */
+.pvbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.pvbar .sp{flex:1}
+.actbar{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:8px 10px;box-shadow:3px 3px 0 var(--line)}
+.svState[data-st=no]{background:#fff4d6;border-color:#b26b00;color:#7a4a00}.svState[data-st=ok]{background:#e6f7e6;border-color:#1e7a46;color:#155c33}.svState[data-st=blank]{color:var(--mute)}
+.resume{margin-bottom:10px;background:#fff8e1}
+.pages{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.pages .sheet{zoom:var(--pz,.6);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+[hidden]{display:none!important}
+.pg{position:relative}
+#pages [data-mv]{cursor:move;border-radius:6px;touch-action:none}
+#pages [data-mv]:hover{outline:2px dashed #5b3c88;outline-offset:3px}
+#pages .drag{outline:2px solid #5b3c88!important;opacity:.9;z-index:4;position:relative}
+.sheet .tb{position:absolute;z-index:4;white-space:pre-wrap;line-height:1.3;padding:.04in .06in;min-height:1.2em;overflow-wrap:anywhere}
+#pages .tb{cursor:move;outline:1px dashed #bbb;touch-action:none}
+#pages .tb.sel{outline:2px solid #5b3c88}
+#pages .tb .tx[contenteditable=true]{cursor:text;outline:none;background:#fffbe6}
+#pages .tb .rz{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:#5b3c88;border:2px solid #fff;border-radius:50%;cursor:ew-resize}
+#tbTools{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pg .warn{position:absolute;top:6px;left:6px;z-index:2;background:var(--coral);color:#fff;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:900}
+/* ---------- the printed page ---------- */
+.sheet{width:8.5in;height:11in;padding:.5in .55in;background:#fff;color:#111;position:relative;overflow:hidden;display:flex;flex-direction:column;font-size:var(--fs,15pt);line-height:var(--lh,1.35);font-family:var(--ff,Nunito),system-ui,sans-serif;flex:none}
+.sheet::after{content:"";position:absolute;inset:0;background:var(--tint,transparent);mix-blend-mode:multiply;pointer-events:none;z-index:5}
+.sheet .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:10px}
+.sheet .hd h1{font:700 1.35em/1.15 var(--ff,Fredoka),sans-serif;margin:0}
+.sheet .hd .nm{font-size:.8em;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.sheet .hd .nm .ln{display:inline-block;min-width:2.4in;border-bottom:2px solid #111;font-weight:700}
+.sheet .dir{display:flex;gap:10px;align-items:center;font-weight:700;margin-bottom:8px}
+.sheet .dir .ic{font-size:1.4em;line-height:1;white-space:nowrap;flex:none}
+.sheet .bank{border:2px dashed #111;border-radius:10px;padding:6px 10px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.sheet .bank b{font-size:.75em;text-transform:uppercase;letter-spacing:.08em;width:100%}
+.sheet .bank span{display:inline-flex;align-items:center;gap:4px;font-weight:700}
+.sheet .chk{display:flex;gap:6px;align-items:center;margin-bottom:10px;font-size:.8em;font-weight:700}
+.sheet .chk i{width:1.3em;height:1.3em;border:2px solid #111;border-radius:4px;display:inline-block}
+.sheet .items{display:flex;flex-direction:column;gap:var(--gap,.18in);flex:1}
+.sheet .items.spread{justify-content:space-around}
+.sheet .it{display:flex;gap:.12in;align-items:flex-start;break-inside:avoid}
+.sheet .it.box{border:2px solid #111;border-radius:12px;padding:.1in .14in}
+.sheet .num{font:700 1em/1.2 var(--ff,Nunito),sans-serif;min-width:1.4em}
+.sheet .num.big{min-width:1.6em;height:1.6em;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-size:.9em}
+.sheet .body{flex:1;min-width:0}
+.sheet .q{display:flex;gap:.12in;align-items:center}
+.sheet .qp{flex:none;width:1.05in;height:1.05in;display:grid;place-items:center;border-radius:8px;cursor:pointer}
+.sheet .qp .tdpic{width:100%;height:100%;font-size:.8in;object-fit:contain}
+.sheet .qp.empty{border:2px dashed #bbb;color:#999;font-size:.5em;font-weight:700}
+.sheet mark{background:#ffe066;padding:0 .1em;border-radius:3px;font-weight:700}
+.sheet .lines{margin-top:.08in}
+.sheet .lines div{border-bottom:1.5px solid #555;height:var(--line,.42in)}
+.sheet .chs{display:flex;flex-wrap:wrap;gap:.12in;margin-top:.08in}
+.sheet .ch{display:inline-flex;align-items:center;gap:.08in;border:2px solid #111;border-radius:999px;padding:.04in .16in;background:#fff;font:inherit;font-size:.95em;color:#111}
+.sheet .ch .tdpic{width:.6in;height:.6in;font-size:.45in}
+.sheet .ch.pic{flex-direction:column;border-radius:14px;padding:.06in .12in}
+.sheet .ch .o{width:.9em;height:.9em;border:2px solid #111;border-radius:50%;display:inline-block}
+.sheet .ch.right{background:#c9f2d9;border-color:#1e7a46}
+.sheet .ch.wrong{background:#ffd9d4;border-color:#b3261e;animation:shk .3s}
+@keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.sheet .ft{margin-top:auto;padding-top:6px;font-size:.55em;color:#777;display:flex;justify-content:space-between}
+.sheet .crop{overflow:hidden;position:relative;flex:1;display:flex;align-items:flex-start;justify-content:center;container-type:size;min-height:0}
+.sheet .crop .cw{width:min(100cqw,calc(100cqh * var(--ar)));aspect-ratio:var(--ar);overflow:hidden;position:relative}
+.sheet .crop img{width:100%;display:block}
+/* ---------- on screen ---------- */
+.os{position:fixed;inset:0;background:#2b2433;z-index:100;display:flex;flex-direction:column}
+.os .bar{display:flex;gap:6px;align-items:center;padding:8px;background:#1d1626;color:#fff;flex-wrap:wrap}
+.os .bar button{border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:5px 11px;min-height:40px;font-weight:900}
+.os .bar button[aria-pressed=true]{background:var(--yel);color:#1d1626;border-color:var(--yel)}
+.os .bar .sp{flex:1}
+.os .bar .dot{width:26px;height:26px;border-radius:50%;padding:0;min-height:26px;border:3px solid #fff}
+.os .stage{flex:1;display:grid;place-items:center;overflow:auto;padding:10px}
+.os .sheet{box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.os canvas{position:absolute;inset:0;width:100%;height:100%;z-index:6;touch-action:none}
+.os.tap canvas{pointer-events:none}
+/* ---------- library ---------- */
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.lib .card{display:flex;flex-direction:column;gap:6px}
+.lib .th{height:120px;border-radius:10px;background:var(--soft);display:grid;place-items:center;overflow:hidden;font-size:44px}
+.lib .th img{width:100%;height:100%;object-fit:cover;object-position:top}
+.dlg-back{position:fixed;inset:0;background:rgba(20,14,30,.5);z-index:200;display:grid;place-items:center;padding:12px}
+.dlg{background:#fff;border:3px solid #1d1626;border-radius:18px;box-shadow:6px 6px 0 #1d1626;padding:18px;width:min(560px,100%);max-height:90vh;overflow:auto}
+table.lv{border-collapse:collapse;width:100%;font-size:14px}
+table.lv th,table.lv td{border:2px solid var(--soft);padding:6px 8px;text-align:left;vertical-align:top}
+#printArea{display:none}
+@media print{
+ @page{size:letter;margin:0}
+ body>*:not(#printArea){display:none!important}
+ #printArea{display:block}
+ #printArea .sheet{zoom:1;box-shadow:none;page-break-after:always;break-after:page}
+ .sheet .qp.empty{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="row1"><div><h1>✂️ <span>Adapt</span></h1><p>Bring in any resource. Make it fit every learner. Print it or use it on screen.</p></div><a class="back" href="index.html">✨ New Adapt</a> <a class="back" href="../../index.html">← Teacher Dash</a></div>
+ <nav class="tabs" id="tabs"><a href="#make">Make</a><a href="#library">Library</a><a href="#students">Students</a><a href="#help">How it works</a></nav>
+</header>
+<main class="wrap" id="view"></main>
+<div id="printArea"></div>
+
+<script>
+/* =====================================================================
+   Adapt: one resource in, adapted versions out.
+   Sources: typed items, or a PDF or pictures of a worksheet.
+   Settings come from a level (1 to 5), a student's profile, or your own picks.
+   Drafts and the library are kept in this browser (IndexedDB). Use the
+   Library's Download button to back them up or move them.
+   ===================================================================== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const store={get(k,d){try{const v=localStorage.getItem("td:"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("td:"+k,JSON.stringify(v))}catch(e){}}};
+const CFG=Object.assign({},window.TEACHER_DASH||{},store.get("cfg",{}));
+(function(){const R=document.documentElement.style,h=CFG.accentColor||"#5b3c88";R.setProperty("--plum",h);const m=/^#?([0-9a-f]{6})$/i.exec(h);const light=m?(()=>{const n=parseInt(m[1],16);return ((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000>160})():false;R.setProperty("--htext",CFG.headerTextColor||(light?"#1d1626":"#fff"));R.setProperty("--hacc",CFG.titleColor||(light?"#5b3c88":"#ffcf3f"))})();
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const STU=()=>store.get("students",[]);
+
+/* ---------- tiny IndexedDB store ---------- */
+const DB={db:null,
+ open(){return this.db?Promise.resolve(this.db):new Promise((res,rej)=>{const r=indexedDB.open("teacher-dash-adapt",1);r.onupgradeneeded=()=>{r.result.createObjectStore("kv")};r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error)})},
+ async get(k){const d=await this.open();return new Promise(res=>{const q=d.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)})},
+ async set(k,v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+};
+
+/* ---------- levels ---------- */
+const LEVELS={
+ L1:{name:"Level 1",d:"1 item a page, extra-large easy-read print, pictures on everything, 2 answer choices, checklist strip",
+  s:{size:"xl",font:"easy",spacing:"wide",perPage:1,boxes:true,nums:true,check:true,pics:true,choicePics:true,picDirs:true,answer:"choices",nChoices:2,split:3,nameLine:true,hilite:true}},
+ L2:{name:"Level 2",d:"2 items a page, extra-large print, pictures, 3 choices, word bank",
+  s:{size:"xl",font:"easy",spacing:"wide",perPage:2,boxes:true,nums:true,check:true,pics:true,choicePics:true,picDirs:true,answer:"choices",nChoices:3,split:2,nameLine:true,hilite:true}},
+ L3:{name:"Level 3",d:"3 items a page, large print, pictures for items, 3 choices",
+  s:{size:"l",font:"easy",spacing:"wide",perPage:3,boxes:true,nums:true,check:false,pics:true,choicePics:false,picDirs:true,answer:"choices",nChoices:3,split:2,nameLine:true,hilite:true}},
+ L4:{name:"Level 4",d:"5 items a page, large print, picture directions, all choices",
+  s:{size:"l",font:"reg",spacing:"norm",perPage:5,boxes:false,nums:true,check:false,pics:false,choicePics:false,picDirs:true,answer:"choices",nChoices:0,split:1,nameLine:true,hilite:true}},
+ L5:{name:"Level 5",d:"The original layout: all items, regular print, write-in answers",
+  s:{size:"m",font:"reg",spacing:"norm",perPage:0,boxes:false,nums:true,check:false,pics:false,choicePics:false,picDirs:false,answer:"lines",nChoices:0,split:1,nameLine:true,hilite:false}}
+};
+const BASE={tint:"",bankShow:true};
+const AREA_MID={P:12,E:37,D:65,S:90};
+function autoLevel(s){const a=s.areas||{};const v=Object.values(a).map(x=>x&&x.pct!==""&&x.pct!=null&&!isNaN(+x.pct)?+x.pct:(x&&x.lv?AREA_MID[x.lv]:null)).filter(x=>x!=null);
+ if(!v.length)return "";const focus=v.filter(x=>x<80);const use=focus.length?focus:v;const avg=use.reduce((t,x)=>t+x,0)/use.length;return avg<15?"L1":avg<35?"L2":avg<55?"L3":avg<80?"L4":"L5"}
+function stuLevel(s){const o=store.get("adaptLevels",{})[s.id];return o||autoLevel(s)||"L3"}
+function settingsFor(who){
+ if(LEVELS[who])return {...BASE,...LEVELS[who].s,tint:SET.tint};
+ const s=STU().find(x=>x.id===who);if(s){const p=store.get("adaptProfiles",{})[s.id];return {...BASE,...LEVELS[stuLevel(s)].s,...(p||{}),tint:(p&&p.tint)||SET.tint}}
+ return SET;
+}
+
+/* ---------- state ---------- */
+const blankSrc=()=>({id:uid(),type:"text",title:"",directions:"",items:"",bank:"",pages:[],keep:[],itemPics:{},choicePics:{},moves:{},boxes:[]});
+/* Moved blocks: SRC.moves[key]={x,y} in inches from where the block normally sits. */
+function mv(src,key){const m=(src.moves||{})[key];return ` data-mv="${key}"${m?` style="translate:${m.x.toFixed(3)}in ${m.y.toFixed(3)}in"`:""}`}
+/* Your own text boxes: {id,p:page,x,y,w (inches),fs (size),b (bold),text}. */
+function boxesHTML(src,pi){return (src.boxes||[]).filter(b=>(b.p||0)===pi).map(b=>`<div class="tb" data-tb="${b.id}" style="left:${b.x}in;top:${b.y}in;width:${b.w}in;font-size:${b.fs||1}em;${b.b?"font-weight:800;":""}"><div class="tx">${esc(b.text||"")}</div></div>`).join("")}
+let SRC=blankSrc(),SET={...BASE,...LEVELS.L4.s},WHO="L4",DIRTY=false,UNSAVED=false,ASK=false,SAMPLE=false;
+/* Is there anything on the page yet? */
+const hasWork=()=>!!(SRC.title||SRC.items||SRC.directions||(SRC.pages&&SRC.pages.length));
+async function saveDraft(){try{await DB.set("draft",{SRC,SET,WHO,UNSAVED})}catch(e){}}
+let dTimer;const touch=()=>{DIRTY=true;SAMPLE=false;if(!UNSAVED){UNSAVED=true;ASK=false;svState()}else if(ASK){ASK=false;$("#resume")?.remove()}clearTimeout(dTimer);dTimer=setTimeout(saveDraft,600)};
+
+/* ---------- helpers for building pages ---------- */
+const SIZES={m:"15pt",l:"19pt",xl:"25pt"};
+function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+function seeded(arr,seed){const a=[...arr];let x=seed||1;for(let i=a.length-1;i>0;i--){x=(Math.imul(x,1103515245)+12345)>>>0;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function parseItems(t){return String(t||"").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split("|").map(x=>x.trim()).filter(Boolean);return {q:p[0]||"",choices:p.slice(1)}})}
+function rich(t,on){const e=esc(t);return on?e.replace(/\*([^*]+)\*/g,"<mark>$1</mark>"):e.replace(/\*([^*]+)\*/g,"$1")}
+const DIR_ICONS=[[/\b(write|fill)\b/i,"✏️"],[/\bcircle\b/i,"⭕"],[/\b(color|colour)\b/i,"🖍️"],[/\bcut\b/i,"✂️"],[/\b(glue|paste)\b/i,"🧴"],[/\bmatch\b/i,"🔗"],[/\bcount\b/i,"🔢"],[/\bread\b/i,"📖"],[/\bdraw\b/i,"🎨"],[/\btrace\b/i,"✍️"],[/\bunderline\b/i,"〰️"],[/\b(point|touch|tap)\b/i,"👆"],[/\bsort\b/i,"🗂️"],[/\blisten\b/i,"👂"]];
+function dirIcons(t){return DIR_ICONS.filter(([r])=>r.test(t)).map(x=>x[1]).slice(0,2).join(" ")}
+const picQ=t=>String(t).replace(/\*/g,"").replace(/_{2,}/g," ").replace(/[?.!,:;]/g," ").trim();
+const pending=new Set();let rTimer;
+function wantPic(map,key,text){
+ if(map[key]!==undefined||pending.has(key)||!window.TDPics)return;
+ pending.add(key);TDPics.autoFind(picQ(text)).then(u=>{map[key]=u||"";pending.delete(key);touch();clearTimeout(rTimer);rTimer=setTimeout(()=>drawPreview(),250)});
+}
+
+/* Builds the pages for one set of settings. name: a student's name to print on the page. */
+function buildPages(src,set,name,forPrint){
+ const pages=[];const fs=SIZES[set.size]||SIZES.m;
+ const style=`--fs:${fs};--ff:${set.font==="easy"?"'Atkinson Hyperlegible'":"Nunito"};--lh:${set.spacing==="wide"?1.7:1.35};--line:${set.size==="xl"?".6in":set.size==="l"?".5in":".42in"};--gap:${set.spacing==="wide"?".26in":".16in"};--tint:${set.tint||"transparent"}`;
+ const head=(p,total)=>`<div class="hd"><h1${mv(src,"title")}>${esc(src.title||"Untitled")}</h1>${set.nameLine?`<div class="nm"${mv(src,"name")}>${name?"":"Name"} <span class="ln">${esc(name||"")}</span></div>`:""}</div>
+  ${src.directions?`<div class="dir"${mv(src,"dir")}>${set.picDirs&&dirIcons(src.directions)?`<span class="ic">${dirIcons(src.directions)}</span>`:""}<span>${rich(src.directions,set.hilite)}</span></div>`:""}`;
+ const foot=(p,total)=>`<div class="ft"${mv(src,"foot")}><span>${esc([CFG.room,CFG.teacherName].filter(Boolean).join(" · "))}</span><span>${total>1?`Page ${p} of ${total}`:""}</span></div>`;
+ if(src.type==="text"){
+  const items=parseItems(src.items);const per=set.perPage||items.length||1;const chunks=[];
+  for(let i=0;i<Math.max(items.length,1);i+=per)chunks.push(items.slice(i,i+per).map((x,k)=>({...x,i:i+k})));
+  const bank=String(src.bank||"").split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
+  chunks.forEach((ch,ci)=>{
+   const html=`${head(ci+1,chunks.length)}
+    ${bank.length&&set.answer!=="choices"?`<div class="bank"${mv(src,"bank")}><b>Word bank</b>${bank.map(w=>{const pic=set.choicePics?src.choicePics[w]:"";if(set.choicePics&&!forPrint)wantPic(src.choicePics,w,w);return `<span>${pic&&window.TDPics?TDPics.html(pic,"tdpic"):""}${esc(w)}</span>`}).join("")}</div>`:""}
+    ${set.check&&ch.length>1?`<div class="chk"${mv(src,"chk")}>I finished: ${ch.map(()=>"<i></i>").join("")} → ⭐</div>`:""}
+    <div class="items ${ch.length<=2?"spread":""}">${ch.map(it=>itemHTML(src,set,it,forPrint)).join("")||`<div class="note">Type your items on the left to see them here.</div>`}</div>
+    ${foot(ci+1,chunks.length)}${boxesHTML(src,ci)}`;
+   pages.push(`<div class="sheet" style="${style}">${html}</div>`);
+  });
+ }else{
+  const keep=src.pages.map((p,i)=>i).filter(i=>src.keep[i]!==false);const parts=Math.max(1,set.split||1);const total=keep.length*parts;let n=0;
+  keep.forEach(i=>{const p=src.pages[i];const cuts=cutPoints(p,parts);for(let k=0;k<parts;k++){n++;
+   const a=cuts[k],b=cuts[k+1];const ratio=((b-a)*p.h)/p.w;
+   pages.push(`<div class="sheet" style="${style}">${(src.title||src.directions||set.nameLine)?head(n,total):""}<div class="crop"${mv(src,"pg"+n)}><div class="cw" style="--ar:${(1/ratio).toFixed(5)}"><img src="${p.img}" alt="" style="transform:translateY(-${(a*100).toFixed(4)}%)"></div></div>${foot(n,total)}${boxesHTML(src,n-1)}</div>`)}});
+  if(!keep.length)pages.push(`<div class="sheet" style="${style}">${head(1,1)}<p class="note">Choose a PDF or pictures on the left.</p>${boxesHTML(src,0)}</div>`);
+ }
+ return pages;
+}
+/* Cut a page at the blank gap nearest each even split, so no line of text is sliced. */
+function cutPoints(p,parts){const c=[0];for(let j=1;j<parts;j++){const t=j/parts;let best=t,bd=1;(p.gaps||[]).forEach(g=>{const d=Math.abs(g-t);if(d<bd&&d<0.15){bd=d;best=g}});c.push(best)}c.push(1);return c}
+function itemHTML(src,set,it,forPrint){
+ const pic=set.pics?src.itemPics[it.i]:"";if(set.pics&&!forPrint)wantPic(src.itemPics,it.i,it.q);
+ let ans="";
+ if(set.answer==="choices"&&it.choices.length){
+  const right=it.choices[0],others=it.choices.slice(1);const n=set.nChoices?Math.min(set.nChoices,it.choices.length):it.choices.length;
+  const pickd=[right,...others.slice(0,n-1)];const order=seeded(pickd,hash(it.q));
+  ans=`<div class="chs">${order.map(c=>{const short=c.split(/\s+/).length<=3;const cp=set.choicePics&&short?src.choicePics[c]:"";if(set.choicePics&&short&&!forPrint)wantPic(src.choicePics,c,c);
+   return `<button type="button" class="ch ${cp?"pic":""}" data-c="${c===right?1:0}">${cp&&window.TDPics?TDPics.html(cp,"tdpic"):`<span class="o"></span>`}<span>${rich(c,set.hilite)}</span></button>`}).join("")}</div>`;
+ }else if(!/_{3,}/.test(it.q)||set.answer==="lines"){const nl=set.size==="xl"?1:it.q.length>70?2:1;ans=`<div class="lines">${"<div></div>".repeat(nl)}</div>`}
+ const q=rich(it.q,set.hilite).replace(/_{3,}/g,'<span style="display:inline-block;min-width:1.3in;border-bottom:2px solid #111"></span>');
+ return `<div class="it ${set.boxes?"box":""}"${mv(src,"i"+it.i)}><span class="num ${set.nums&&set.size!=="m"?"big":""}">${set.nums?it.i+1+(set.size==="m"?".":""):""}</span><div class="body"><div class="q">${set.pics?`<span class="qp ${pic?"":"empty"}" data-qp="${it.i}" title="Change picture">${pic&&window.TDPics?TDPics.html(pic,"tdpic"):(pending.has(it.i)?"…":"+ picture")}</span>`:""}<span>${q}</span></div>${ans}</div></div>`;
+}
+
+/* ---------- views ---------- */
+const V=()=>$("#view");
+const routes={make:makeView,library:libraryView,students:studentsView,help:helpView};
+function go(){const h=(location.hash||"#make").slice(1);const r=routes[h]?h:"make";$$("#tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+r?"page":"false"));routes[r]()}
+window.addEventListener("hashchange",go);
+
+function seg(key,opts,val){return `<div class="seg" data-seg="${key}">${opts.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${String(val)===String(v)}">${t}</button>`).join("")}</div>`}
+function svState(){$$(".svState").forEach(e=>{e.textContent=SAMPLE?"👀 A sample to try. Start a blank page when you're ready":!hasWork()?"Blank page":UNSAVED?"● Not in your library yet":"✓ Saved in your library";e.dataset.st=SAMPLE||!hasWork()?"blank":UNSAVED?"no":"ok"})}
+async function saveToLib(){const L=(await DB.get("lib"))||[];const i=L.findIndex(x=>x.src.id===SRC.id);const rec={src:JSON.parse(JSON.stringify(SRC)),set:{...SET},who:WHO,updated:Date.now()};if(i>-1)L[i]=rec;else L.unshift(rec);
+ try{await DB.set("lib",L);UNSAVED=false;ASK=false;DIRTY=false;await saveDraft();$("#resume")?.remove();msg((i>-1?"Updated":"Saved")+" in your library. Find it on the Library tab.");svState()}catch(er){msg("Couldn't save: this browser may be out of space.")}}
+function startBlank(){SRC=blankSrc();SAMPLE=false;UNSAVED=false;ASK=false;DIRTY=false;saveDraft();makeView();msg("Fresh blank page. Your library is untouched.")}
+function msg(t){$$(".aMsg").forEach(e=>e.textContent=t)}
+/* Discard asks for a second click only when there's work that isn't in the library. */
+function armDiscard(b,label){if(!UNSAVED||!hasWork()||b.dataset.arm||b.closest("#resume")){startBlank();return}b.dataset.arm=1;b.textContent="Not saved! Click again to discard";setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent=label}},3500)}
+function makeView(){
+ const studs=STU();const S=settingsFor(WHO);const custom=!LEVELS[WHO]&&!studs.find(x=>x.id===WHO);
+ V().innerHTML=`<div class="make">
+ <div class="card panel" id="panel"><div class="row" style="margin:0 0 4px;justify-content:flex-end"><button class="btn sm gh" id="pnReset" hidden>↺ Original order</button></div>
+  <div class="step" data-k="s1"><h3><span class="grip" title="Drag to move" aria-label="Drag to move">⠿</span><span class="n">1</span>What are you adapting?</h3>
+   <div class="srcTabs">${seg("type",[["text","✏️ Type or paste it"],["pdf","📄 PDF or pictures"]],SRC.type)}</div>
+   <label class="f" data-k="title"><span><span class="grip" title="Drag to move" aria-label="Drag to move">⠿</span>Title</span><input type="text" id="sTitle" value="${esc(SRC.title)}" placeholder="e.g. Adding to 10"></label>
+   <label class="f" data-k="dir"><span><span class="grip" title="Drag to move" aria-label="Drag to move">⠿</span>Directions</span><input type="text" id="sDir" value="${esc(SRC.directions)}" placeholder="e.g. Circle the right answer."></label>
+   ${SRC.type==="text"?`
+   <div data-k="items"><label class="f"><span><span class="grip" title="Drag to move" aria-label="Drag to move">⠿</span>Items, one per line</span><textarea id="sItems" placeholder="2 + 3 = ___ | 5 | 6 | 4&#10;Which one is a *fruit*? | apple | car | shoe&#10;What do you wear on your feet?">${esc(SRC.items)}</textarea></label>
+   <p class="note">Answer choices go after a <b>|</b> with the <b>right answer first</b> (they get mixed up on the page). Put *stars* around key words to highlight them. <b>___</b> makes a blank.</p></div>
+   <label class="f" data-k="bank"><span><span class="grip" title="Drag to move" aria-label="Drag to move">⠿</span>Word bank (optional, commas)</span><input type="text" id="sBank" value="${esc(SRC.bank)}" placeholder="apple, banana, grapes"></label>`:`
+   <div class="row"><label class="btn alt sm" style="cursor:pointer">📄 Choose a PDF or pictures<input type="file" id="sFile" accept="application/pdf,image/*" multiple hidden></label><span class="note" id="fMsg" style="margin:0"></span></div>
+   ${SRC.pages.length?`<p class="note">Untick pages you don't need.</p><div class="thumbs">${SRC.pages.map((p,i)=>`<label title="Page ${i+1}"><input type="checkbox" data-keep="${i}" ${SRC.keep[i]!==false?"checked":""}><img src="${p.img}" alt="Page ${i+1}"></label>`).join("")}</div>`:`<p class="note">Use resources you have the right to adapt (check the license for anything you bought).</p>`}`}
+  </div>
+  <div class="step" data-k="s2"><h3><span class="grip" title="Drag to move" aria-label="Drag to move">⠿</span><span class="n">2</span>Who is it for?</h3>
+   <select id="who"><optgroup label="Levels">${Object.entries(LEVELS).map(([k,v])=>`<option value="${k}" ${WHO===k?"selected":""}>${v.name}: ${v.d.split(",")[0]}</option>`).join("")}</optgroup>
+    ${studs.length?`<optgroup label="Students (from Teacher Dash)">${studs.map(s=>`<option value="${s.id}" ${WHO===s.id?"selected":""}>${esc(s.name)} · ${LEVELS[stuLevel(s)].name}</option>`).join("")}</optgroup>`:""}
+    <option value="custom" ${custom?"selected":""}>My own settings</option></select>
+   <p class="note">${LEVELS[WHO]?esc(LEVELS[WHO].d)+".":studs.find(x=>x.id===WHO)?"Uses this student's level (set on the Students tab). Changes below make it your own settings.":"Your own mix of settings."}</p>
+  </div>
+  <div class="step" data-k="s3"><h3><span class="grip" title="Drag to move" aria-label="Drag to move">⠿</span><span class="n">3</span>Adjust it</h3>
+   <div class="opt"><b>Print size</b>${seg("size",[["m","Regular"],["l","Large"],["xl","Extra large"]],S.size)}</div>
+   <div class="opt"><b>Letters</b>${seg("font",[["reg","Regular"],["easy","Easy-read"]],S.font)}</div>
+   <div class="opt"><b>Spacing</b>${seg("spacing",[["norm","Regular"],["wide","Roomy"]],S.spacing)}</div>
+   ${SRC.type==="text"?`
+   <div class="opt"><b>Items a page</b>${seg("perPage",[[0,"All"],[5,"5"],[3,"3"],[2,"2"],[1,"1"]],S.perPage)}</div>
+   <div class="opt"><b>Answers</b>${seg("answer",[["choices","Choices"],["lines","Write-in"]],S.answer)}</div>
+   ${S.answer==="choices"?`<div class="opt"><b>How many choices</b>${seg("nChoices",[[0,"All"],[4,"4"],[3,"3"],[2,"2"]],S.nChoices)}</div>`:""}
+   <label class="tog"><input type="checkbox" data-t="pics" ${S.pics?"checked":""}> Pictures for each item</label>
+   <label class="tog"><input type="checkbox" data-t="choicePics" ${S.choicePics?"checked":""}> Pictures on answer choices and word bank</label>
+   <label class="tog"><input type="checkbox" data-t="boxes" ${S.boxes?"checked":""}> Box around each item</label>
+   <label class="tog"><input type="checkbox" data-t="nums" ${S.nums?"checked":""}> Number the items</label>
+   <label class="tog"><input type="checkbox" data-t="check" ${S.check?"checked":""}> "I finished" checklist strip</label>
+   <label class="tog"><input type="checkbox" data-t="hilite" ${S.hilite?"checked":""}> Highlight *key words*</label>`:`
+   <div class="opt"><b>Cut each page into</b>${seg("split",[[1,"Whole"],[2,"Halves"],[3,"Thirds"]],S.split)}</div>
+   <p class="note">Empty margins are trimmed so the page prints bigger. Halves and thirds put less on each page and are cut at blank space, never through a line.</p>`}
+   <label class="tog"><input type="checkbox" data-t="picDirs" ${S.picDirs?"checked":""}> Picture next to the directions</label>
+   <label class="tog"><input type="checkbox" data-t="nameLine" ${S.nameLine?"checked":""}> Name line</label>
+   <div class="opt"><b>Paper color</b>${seg("tint",[["","White"],["#fff4d6","Cream"],["#e3f0ff","Blue"],["#e6f7e6","Green"],["#fffbc8","Yellow"],["#f3e6ff","Purple"]],S.tint)}</div>
+  </div>
+  <div class="step" data-k="s4"><h3><span class="grip" title="Drag to move" aria-label="Drag to move">⠿</span><span class="n">4</span>Use it</h3>
+   <div class="row"><button class="btn" id="aPrint">🖨️ Print</button><button class="btn pl" id="aScreen">🖐️ Use on screen</button></div>
+   <div class="row"><button class="btn alt" id="aPer">👥 A version for each student</button></div>
+   <div class="row"><button class="btn mint" data-save>💾 Save to library</button><button class="btn gh sm" data-blank="🗒️ Start a blank page">🗒️ Start a blank page</button></div>
+   <p class="note"><span class="svState chip"></span></p><p class="note aMsg"></p>
+  </div>
+ </div>
+ <div>${ASK&&hasWork()?`<div class="card resume" id="resume"><b>You were working on “${esc(SRC.title||"Untitled")}”, and it isn't in your library yet.</b><div class="row"><button class="btn sm alt" id="rKeep">Keep working</button><button class="btn sm mint" data-save>💾 Save to library</button><button class="btn sm gh" data-blank="Discard, start blank">🗑️ Discard, start blank</button></div></div>`:""}
+  <div class="pvbar actbar"><span class="svState chip"></span><button class="btn sm mint" data-save>💾 Save to library</button><button class="btn sm gh" data-blank="🗒️ Start a blank page">🗒️ Start a blank page</button><span class="note aMsg" style="margin:0"></span></div>
+  <div class="pvbar"><b id="pvCount"></b><button class="btn sm alt" id="addTb">＋ Text box</button><span id="tbTools" hidden><span class="note" style="margin:0">Text box:</span><button class="btn sm gh" data-tbf="-1" aria-label="Smaller text">A−</button><button class="btn sm gh" data-tbf="1" aria-label="Bigger text">A+</button><button class="btn sm gh" data-tbb aria-label="Bold">B</button><button class="btn sm gh" data-tbx>🗑️ Delete</button></span><button class="btn sm gh" id="mvReset" hidden>↺ Put things back</button><span class="sp"></span><label class="note" style="margin:0">Preview size <input type="range" min="0.35" max="1" step="0.05" value="${store.get("adaptZoom",0.6)}" id="pz" style="vertical-align:middle"></label></div><div class="pages" id="pages"></div>
+  <p class="note">Drag anything on the page to move it. Tap a picture to change it. Double-click a text box to type in it.</p></div>
+ </div>`;
+ bindMake();drawPreview();sortables();
+}
+function drawPreview(){
+ const el=$("#pages");if(!el)return;const S=settingsFor(WHO);const stu=STU().find(x=>x.id===WHO);
+ const pages=buildPages(SRC,S,stu?(stu.noteName||stu.name):"");
+ el.style.setProperty("--pz",store.get("adaptZoom",0.6));
+ el.innerHTML=pages.map(p=>`<div class="pg">${p}</div>`).join("");
+ $("#pvCount").textContent=pages.length+(pages.length===1?" page":" pages");
+ const r=$("#mvReset");if(r)r.hidden=!Object.keys(SRC.moves||{}).length;
+ if(SEL){const b=el.querySelector(`[data-tb="${SEL}"]`);if(b)selectTb(b);else selectTb(null)}
+ requestAnimationFrame(()=>$$("#pages .sheet").forEach(sh=>{const it=sh.querySelector(".items");if(it&&it.scrollHeight>it.clientHeight+4){const w=document.createElement("div");w.className="warn";w.textContent="Too full: pick fewer items a page or a smaller print size";sh.parentNode.prepend(w)}}));
+}
+function setOpt(k,v){
+ if(LEVELS[WHO]||STU().find(x=>x.id===WHO)){SET={...settingsFor(WHO)};WHO="custom"}
+ SET[k]=v;touch();makeView();
+}
+/* ---------- moving things on the page ---------- */
+let SEL=null,LASTPAGE=0,JUSTDRAGGED=false;
+const inch=()=>96*(+store.get("adaptZoom",0.6)||0.6);
+function pageOf(el){return [...$$("#pages .sheet")].indexOf(el.closest(".sheet"))}
+function selectTb(b){$$("#pages .tb.sel").forEach(x=>{x.classList.remove("sel");x.querySelector(".rz")?.remove()});SEL=b?b.dataset.tb:null;const t=$("#tbTools");if(t)t.hidden=!b;
+ if(b){b.classList.add("sel");const h=document.createElement("i");h.className="rz";h.title="Drag to make wider";b.appendChild(h)}}
+const boxOf=id=>(SRC.boxes||[]).find(x=>x.id===id);
+function editTb(b){const tx=b.querySelector(".tx");tx.contentEditable="true";tx.focus();const r=document.createRange();r.selectNodeContents(tx);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);
+ tx.onblur=()=>{tx.contentEditable="false";const o=boxOf(b.dataset.tb);if(o&&o.text!==tx.innerText){o.text=tx.innerText.replace(/\n$/,"");touch()}};
+ tx.onkeydown=e=>{if(e.key==="Escape")tx.blur()}}
+function bindPageDrag(){
+ const P=$("#pages");if(!P)return;
+ P.onpointerdown=e=>{
+  const sheet=e.target.closest(".sheet");if(sheet)LASTPAGE=pageOf(sheet);
+  if(e.target.closest('.tx[contenteditable="true"]'))return;
+  const tb=e.target.closest(".tb"),rz=e.target.closest(".rz"),blk=tb||e.target.closest("[data-mv]");
+  if(!tb&&SEL)selectTb(null);
+  if(!blk||e.button>0)return;
+  if(tb)selectTb(tb);
+  const sx=e.clientX,sy=e.clientY;let moved=false;
+  const o=tb?boxOf(tb.dataset.tb):null;const start=o?{...o}:{...((SRC.moves||{})[blk.dataset.mv]||{x:0,y:0})};
+  const mvf=ev=>{const dx=(ev.clientX-sx)/inch(),dy=(ev.clientY-sy)/inch();if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<5)return;
+   if(!moved){moved=true;blk.classList.add("drag");try{blk.setPointerCapture(e.pointerId)}catch(_){}}
+   ev.preventDefault();
+   if(o&&rz){o.w=Math.max(.8,start.w+dx);tb.style.width=o.w+"in"}
+   else if(o){o.x=start.x+dx;o.y=start.y+dy;tb.style.left=o.x+"in";tb.style.top=o.y+"in"}
+   else{blk.style.translate=`${start.x+dx}in ${start.y+dy}in`;blk._mv={x:start.x+dx,y:start.y+dy}}};
+  const up=()=>{removeEventListener("pointermove",mvf);removeEventListener("pointerup",up);blk.classList.remove("drag");
+   if(!moved)return;JUSTDRAGGED=true;setTimeout(()=>JUSTDRAGGED=false,50);
+   if(!o&&blk._mv){SRC.moves=SRC.moves||{};const m=blk._mv;if(Math.abs(m.x)<.03&&Math.abs(m.y)<.03)delete SRC.moves[blk.dataset.mv];else SRC.moves[blk.dataset.mv]={x:+m.x.toFixed(3),y:+m.y.toFixed(3)};$("#mvReset").hidden=!Object.keys(SRC.moves).length}
+   touch()};
+  addEventListener("pointermove",mvf);addEventListener("pointerup",up)};
+ P.ondblclick=e=>{const tb=e.target.closest(".tb");if(tb){selectTb(tb);editTb(tb)}};
+ $("#addTb").onclick=()=>{SRC.boxes=SRC.boxes||[];const id=uid();SRC.boxes.push({id,p:Math.max(0,LASTPAGE),x:1,y:1.6,w:3.2,fs:1,b:false,text:"Type here"});SEL=id;touch();drawPreview();const b=$(`#pages [data-tb="${id}"]`);if(b){b.scrollIntoView({block:"center",behavior:"smooth"});editTb(b)}};
+ $$("[data-tbf]").forEach(x=>x.onclick=()=>{const o=boxOf(SEL);if(!o)return;o.fs=Math.min(3,Math.max(.5,+((o.fs||1)+ +x.dataset.tbf*.15).toFixed(2)));touch();drawPreview()});
+ $("[data-tbb]").onclick=()=>{const o=boxOf(SEL);if(!o)return;o.b=!o.b;touch();drawPreview()};
+ $("[data-tbx]").onclick=()=>{SRC.boxes=(SRC.boxes||[]).filter(x=>x.id!==SEL);SEL=null;touch();drawPreview();$("#tbTools").hidden=true};
+ $("#mvReset").onclick=()=>{SRC.moves={};touch();drawPreview()};
+ document.onkeydown=e=>{if(SEL&&(e.key==="Delete"||e.key==="Backspace")&&!(e.target.closest&&e.target.closest("input,textarea,[contenteditable=true]"))){e.preventDefault();$("[data-tbx]").click()}};
+}
+/* ---------- rearrange the left panel (order kept on this device) ---------- */
+function sortables(){
+ const sets=[[$("#panel"),"s"],[$('#panel [data-k="s1"]'),"f"]];
+ const O=store.get("adaptPanelOrder",{});
+ sets.forEach(([box,name])=>{if(!box)return;const kids=()=>[...box.children].filter(c=>c.dataset.k);const ord=O[name]||[];
+  if(ord.length){const slots=kids().map(c=>{const m=document.createComment("");c.before(m);return m});const sorted=kids().sort((a,b)=>{const ia=ord.indexOf(a.dataset.k),ib=ord.indexOf(b.dataset.k);return (ia<0?99:ia)-(ib<0?99:ib)});slots.forEach((m,i)=>m.replaceWith(sorted[i]))}
+  box.querySelectorAll(":scope > [data-k] .grip").forEach(g=>{if(g.closest("[data-k]").parentElement!==box)return;
+   g.onpointerdown=e=>{e.preventDefault();const it=g.closest("[data-k]");it.classList.add("lift");
+    const mv=ev=>{ev.preventDefault();const pr=$("#panel").getBoundingClientRect();if(ev.clientY<pr.top+40)$("#panel").scrollTop-=14;else if(ev.clientY>pr.bottom-40)$("#panel").scrollTop+=14;const sib=kids().filter(c=>c!==it);const after=sib.find(c=>{const r=c.getBoundingClientRect();return ev.clientY<r.top+r.height/2});if(after){if(it.nextElementSibling!==after)box.insertBefore(it,after)}else if(sib.at(-1).nextElementSibling!==it)sib.at(-1).after(it)};
+    const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);it.classList.remove("lift");const O2=store.get("adaptPanelOrder",{});O2[name]=kids().map(c=>c.dataset.k);store.set("adaptPanelOrder",O2);number()};
+    addEventListener("pointermove",mv,{passive:false});addEventListener("pointerup",up);addEventListener("pointercancel",up)}})});
+ const number=()=>{$$("#panel > .step .n").forEach((n,i)=>n.textContent=i+1);const r=$("#pnReset");if(r)r.hidden=!Object.keys(store.get("adaptPanelOrder",{})).length};
+ number();$("#pnReset").onclick=()=>{store.set("adaptPanelOrder",{});makeView()};
+}
+function bindMake(){
+ $$("[data-seg]").forEach(g=>g.onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;const k=g.dataset.seg;let v=b.dataset.v;if(["perPage","nChoices","split"].includes(k))v=+v;
+  if(k==="type"){SRC.type=v;touch();makeView();return}setOpt(k,v)});
+ $$("[data-t]").forEach(c=>c.onchange=()=>setOpt(c.dataset.t,c.checked));
+ const live=(id,key)=>{const e=$(id);if(e)e.oninput=()=>{SRC[key]=e.value;touch();clearTimeout(rTimer);rTimer=setTimeout(drawPreview,350)}};
+ live("#sTitle","title");live("#sDir","directions");live("#sItems","items");live("#sBank","bank");
+ $("#who").onchange=e=>{const v=e.target.value;if(v==="custom"){SET={...settingsFor(WHO)};WHO="custom"}else WHO=v;touch();makeView()};
+ $("#pz").oninput=e=>{store.set("adaptZoom",+e.target.value);$("#pages").style.setProperty("--pz",e.target.value)};
+ const f=$("#sFile");if(f)f.onchange=e=>loadFiles([...e.target.files]);
+ $$("[data-keep]").forEach(c=>c.onchange=()=>{SRC.keep[+c.dataset.keep]=c.checked;touch();drawPreview()});
+ bindPageDrag();
+ $("#pages").onclick=e=>{if(JUSTDRAGGED)return;const q=e.target.closest("[data-qp]");if(q){const i=+q.dataset.qp;const it=parseItems(SRC.items)[i];TDPics.open({query:it?picQ(it.q):"",onPick:p=>{SRC.itemPics[i]=p;touch();drawPreview()}});return}
+  const c=e.target.closest(".ch");if(c&&c.querySelector(".tdpic")){const t=c.textContent.trim();TDPics.open({query:t,title:"Picture for "+t,onPick:p=>{SRC.choicePics[t]=p;touch();drawPreview()}})}};
+ $("#aPrint").onclick=()=>printPages(buildPages(SRC,settingsFor(WHO),(STU().find(x=>x.id===WHO)||{}).name||"",true));
+ $("#aScreen").onclick=()=>onScreen(buildPages(SRC,settingsFor(WHO),(STU().find(x=>x.id===WHO)||{}).name||"",true));
+ $("#aPer").onclick=perStudent;
+ $$("[data-save]").forEach(b=>b.onclick=saveToLib);
+ $$("[data-blank]").forEach(b=>b.onclick=()=>armDiscard(b,b.dataset.blank));
+ const k=$("#rKeep");if(k)k.onclick=()=>{ASK=false;$("#resume").remove()};
+ svState();
+}
+async function loadFiles(files){
+ const m=$("#fMsg");const out=[];
+ try{for(const f of files){
+  if(f.type==="application/pdf"){if(!window.pdfjsLib){m.textContent="The PDF reader didn't load. Check your internet and reload.";return}
+   const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;const N=Math.min(pdf.numPages,30);
+   for(let i=1;i<=N;i++){m.textContent=`Reading page ${i} of ${N}…`;const pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),sc=Math.min(2,1300/v0.width),vp=pg.getViewport({scale:sc});const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:g,viewport:vp}).promise;out.push(tidy(c))}
+   if(pdf.numPages>30)m.textContent="Only the first 30 pages were brought in.";
+  }else if(f.type.startsWith("image/")){out.push(await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1300/im.width),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);res(tidy(c))};im.onerror=rej;im.src=r.result};r.readAsDataURL(f)}))}
+ }}catch(e){m.textContent="That file didn't open. Try another PDF or picture.";return}
+ SRC.pages=out;SRC.keep=out.map(()=>true);if(!SRC.title&&files[0])SRC.title=files[0].name.replace(/\.[^.]+$/,"");touch();makeView();
+}
+/* Trims empty margins (so the content prints bigger) and notes the blank rows where a page can be cut. */
+function tidy(c){
+ const W=c.width,H=c.height,k=Math.min(1,240/W),sw=Math.max(1,Math.round(W*k)),shh=Math.max(1,Math.round(H*k));
+ const t=document.createElement("canvas");t.width=sw;t.height=shh;const tg=t.getContext("2d");tg.drawImage(c,0,0,sw,shh);const d=tg.getImageData(0,0,sw,shh).data;
+ const dark=(x,y)=>{const i=(y*sw+x)*4;return d[i]+d[i+1]+d[i+2]<600};
+ const rowInk=[];let top=shh,bot=-1,left=sw,right=-1;
+ for(let y=0;y<shh;y++){let n=0;for(let x=0;x<sw;x++)if(dark(x,y)){n++;if(x<left)left=x;if(x>right)right=x}rowInk.push(n);if(n){if(y<top)top=y;bot=y}}
+ if(bot<0)return {img:c.toDataURL("image/jpeg",.82),w:W,h:H,gaps:[]};
+ const pad=4;top=Math.max(0,top-pad);bot=Math.min(shh-1,bot+pad);left=Math.max(0,left-pad);right=Math.min(sw-1,right+pad);
+ const X=Math.round(left/k),Y=Math.round(top/k),CW=Math.round((right-left+1)/k),CH=Math.round((bot-top+1)/k);
+ const o=document.createElement("canvas");o.width=CW;o.height=CH;const og=o.getContext("2d");og.fillStyle="#fff";og.fillRect(0,0,CW,CH);og.drawImage(c,X,Y,CW,CH,0,0,CW,CH);
+ const gaps=[];let run=0;for(let y=top;y<=bot;y++){if(rowInk[y]===0)run++;else{if(run>=3)gaps.push(((y-run/2)-top)/(bot-top+1));run=0}}
+ return {img:o.toDataURL("image/jpeg",.85),w:CW,h:CH,gaps};
+}
+function printPages(pages){
+ const pa=$("#printArea");pa.innerHTML=pages.join("");
+ const imgs=[...pa.querySelectorAll("img")].filter(i=>!i.complete);
+ Promise.all(imgs.map(i=>new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,3000)}))).then(()=>(document.fonts?document.fonts.ready:Promise.resolve())).then(()=>window.print());
+}
+function perStudent(){
+ const studs=STU();const b=document.createElement("div");b.className="dlg-back";
+ b.innerHTML=`<div class="dlg"><h2>A version for each student</h2>${studs.length?`<p class="note" style="margin-top:0">Each student gets the resource at their own level, with their name on it. Change levels on the Students tab.</p>
+  <div style="margin:10px 0">${studs.map(s=>`<label class="tog"><input type="checkbox" data-ps="${s.id}" checked> ${esc(s.name)} <span class="lvtag">${LEVELS[stuLevel(s)].name}</span></label>`).join("")}</div>
+  <div class="row"><button class="btn" id="psPrint">🖨️ Print all</button><button class="btn gh" id="psX">Cancel</button></div>`:`<p>Add students on the Students tab of Teacher Dash first. Their levels come from their scores.</p><div class="row"><button class="btn gh" id="psX">Close</button></div>`}</div>`;
+ document.body.appendChild(b);b.querySelector("#psX").onclick=()=>b.remove();
+ const p=b.querySelector("#psPrint");if(p)p.onclick=()=>{const ids=[...b.querySelectorAll("[data-ps]:checked")].map(x=>x.dataset.ps);const all=[];ids.forEach(id=>{const s=studs.find(x=>x.id===id);all.push(...buildPages(SRC,settingsFor(id),s.noteName||s.name,true))});b.remove();if(all.length)printPages(all)};
+}
+
+/* ---------- on screen: tap answers, write and highlight ---------- */
+function onScreen(pages){
+ let i=0;const ink={};let mode=$("#pages .ch")?"tap":"pen",color="#1a56b0";
+ const o=document.createElement("div");o.className="os";document.body.appendChild(o);
+ const draw=()=>{
+  o.className="os"+(mode==="tap"?" tap":"");
+  o.innerHTML=`<div class="bar"><button data-m="tap" aria-pressed="${mode==="tap"}">👆 Tap</button><button data-m="pen" aria-pressed="${mode==="pen"}">✏️ Write</button><button data-m="hl" aria-pressed="${mode==="hl"}">🖍️ Highlight</button><button data-m="er" aria-pressed="${mode==="er"}">🧽 Erase</button>
+   ${["#1a56b0","#111111","#b3261e","#1e7a46"].map(c=>`<button class="dot" data-col="${c}" style="background:${c};${c===color?"outline:3px solid #ffcf3f":""}" aria-label="Pen color"></button>`).join("")}<button data-clear>Clear page</button>
+   <span class="sp"></span><button data-p="-1" ${i===0?"disabled":""}>◀</button><b>${i+1} / ${pages.length}</b><button data-p="1" ${i===pages.length-1?"disabled":""}>▶</button><button data-x>✕ Done</button></div>
+   <div class="stage"><div class="sheetwrap" style="position:relative">${pages[i]}</div></div>`;
+  const st=o.querySelector(".stage"),sh=o.querySelector(".sheet");
+  const z=Math.min((st.clientWidth-20)/816,(st.clientHeight-20)/1056);sh.style.zoom=z;
+  const cv=document.createElement("canvas");cv.width=816*1.5;cv.height=1056*1.5;sh.appendChild(cv);
+  const g=cv.getContext("2d");if(ink[i]){const im=new Image();im.onload=()=>g.drawImage(im,0,0);im.src=ink[i]}
+  let down=false,last=null;const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+  cv.onpointerdown=e=>{down=true;last=pt(e);cv.setPointerCapture(e.pointerId)};
+  cv.onpointermove=e=>{if(!down)return;const p=pt(e);g.globalCompositeOperation=mode==="er"?"destination-out":"source-over";g.strokeStyle=mode==="hl"?"rgba(255,224,102,.45)":color;g.lineWidth=mode==="hl"?34:mode==="er"?40:5;g.lineCap="round";g.lineJoin="round";g.beginPath();g.moveTo(...last);g.lineTo(...p);g.stroke();last=p};
+  cv.onpointerup=()=>{down=false;ink[i]=cv.toDataURL()};
+  sh.querySelectorAll(".ch").forEach(c=>c.onclick=()=>{if(mode!=="tap")return;if(c.dataset.c==="1"){c.parentNode.querySelectorAll(".ch").forEach(x=>x.classList.remove("wrong"));c.classList.add("right")}else{c.classList.remove("wrong");void c.offsetWidth;c.classList.add("wrong")}});
+ };
+ o.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.m){mode=t.dataset.m;draw()}else if(t.dataset.col){color=t.dataset.col;if(mode==="tap"||mode==="er")mode="pen";draw()}
+  else if(t.dataset.clear!==undefined){delete ink[i];draw()}else if(t.dataset.p){i=Math.max(0,Math.min(pages.length-1,i+ +t.dataset.p));draw()}
+  else if(t.dataset.x!==undefined){o.remove();document.removeEventListener("keydown",key);window.removeEventListener("resize",draw)}});
+ const key=e=>{if(e.key==="ArrowRight"&&i<pages.length-1){i++;draw()}else if(e.key==="ArrowLeft"&&i>0){i--;draw()}else if(e.key==="Escape"){o.querySelector("[data-x]").click()}};
+ document.addEventListener("keydown",key);window.addEventListener("resize",draw);
+ draw();o.requestFullscreen?.().catch(()=>{});
+}
+
+/* ---------- library ---------- */
+async function libraryView(){
+ V().innerHTML=`<h2>Library</h2><p class="note" style="margin-top:0">Resources you've adapted. They're saved in this browser.</p><div class="row" style="margin-bottom:14px"><button class="btn gh sm" id="lDl">⬇️ Download my library (backup)</button><label class="btn gh sm" style="cursor:pointer">⬆️ Add from a backup<input type="file" id="lUp" accept=".json,application/json" hidden></label><span class="note" id="lMsg" style="margin:0"></span></div><div class="lib" id="lib"><p class="note">Loading…</p></div>`;
+ const L=(await DB.get("lib"))||[];
+ $("#lib").innerHTML=L.length?L.map((x,i)=>{const s=x.src;const th=s.type==="pdf"&&s.pages[0]?`<img src="${s.pages[0].img}" alt="">`:(s.itemPics&&Object.values(s.itemPics).find(Boolean)&&window.TDPics?TDPics.html(Object.values(s.itemPics).find(Boolean),"tdpic"):"✏️");
+  return `<div class="card"><div class="th">${th}</div><b>${esc(s.title||"Untitled")}</b><span class="note" style="margin:0">${s.type==="pdf"?s.pages.length+" page PDF":parseItems(s.items).length+" items"} · ${esc(LEVELS[x.who]?.name||"own settings")} · ${new Date(x.updated).toLocaleDateString()}</span>
+   <div class="row"><button class="btn sm" data-lo="${i}">Open</button><button class="btn gh sm" data-ld="${i}">Make a copy</button><button class="btn gh sm" data-lx="${i}">Delete</button></div></div>`}).join(""):`<div class="card"><p>Nothing saved yet. Make something on the Make tab, then click <b>Save to library</b>.</p></div>`;
+ $("#lib").onclick=async e=>{const t=e.target.closest("button");if(!t)return;const L2=(await DB.get("lib"))||[];
+  if(t.dataset.lo){if(UNSAVED&&hasWork()&&!t.dataset.arm){t.dataset.arm=1;t.textContent="Your Make page isn't saved. Click again to open anyway";setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent="Open"}},3500);return}
+   const x=L2[+t.dataset.lo];SRC=x.src;SET=x.set;WHO=x.who;UNSAVED=false;ASK=false;saveDraft();location.hash="#make"}
+  else if(t.dataset.ld){const x=JSON.parse(JSON.stringify(L2[+t.dataset.ld]));x.src.id=uid();x.src.title+=" (copy)";x.updated=Date.now();L2.unshift(x);await DB.set("lib",L2);libraryView()}
+  else if(t.dataset.lx){if(t.dataset.arm){L2.splice(+t.dataset.lx,1);await DB.set("lib",L2);libraryView()}else{t.dataset.arm=1;t.textContent="Click again";setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent="Delete"}},3000)}}};
+ $("#lDl").onclick=async()=>{const L2=(await DB.get("lib"))||[];const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({adaptLibrary:L2})],{type:"application/json"}));a.download="adapt-library.json";a.click();$("#lMsg").textContent="Downloaded."};
+ $("#lUp").onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());const add=j.adaptLibrary||[];const L2=(await DB.get("lib"))||[];const ids=new Set(L2.map(x=>x.src.id));add.forEach(x=>{if(!ids.has(x.src.id))L2.push(x)});await DB.set("lib",L2);libraryView()}catch(er){$("#lMsg").textContent="That file isn't an Adapt library backup."}};
+}
+
+/* ---------- students ---------- */
+function studentsView(){
+ const studs=STU(),LV=store.get("adaptLevels",{});
+ V().innerHTML=`<h2>Students</h2><p class="note" style="margin-top:0">Each student's level decides how their version looks. "Auto" uses their scores from Teacher Dash. Students and their levels stay in this browser.</p>
+ <div class="card" style="margin-top:10px">${studs.length?studs.map(s=>{const a=autoLevel(s);return `<div class="row" style="justify-content:space-between;border-bottom:2px dashed var(--soft);padding:6px 0;margin:0"><b>${esc(s.name)}</b><select data-lv="${s.id}" style="width:auto;min-width:240px"><option value="">Auto: ${a?LEVELS[a].name:"no scores yet (Level 3)"}</option>${Object.entries(LEVELS).map(([k,v])=>`<option value="${k}" ${LV[s.id]===k?"selected":""}>${v.name}</option>`).join("")}</select></div>`}).join(""):`<p>No students yet. Add them on the <a href="../../index.html#students">Students tab of Teacher Dash</a> (initials are fine).</p>`}</div>
+ <h3 style="margin-top:18px">What each level does</h3><table class="lv"><tr><th>Level</th><th>What changes</th></tr>${Object.values(LEVELS).map(v=>`<tr><td><b>${v.name}</b></td><td>${esc(v.d)}</td></tr>`).join("")}</table>`;
+ $$("[data-lv]").forEach(s=>s.onchange=()=>{const L=store.get("adaptLevels",{});if(s.value)L[s.dataset.lv]=s.value;else delete L[s.dataset.lv];store.set("adaptLevels",L)});
+}
+function helpView(){
+ V().innerHTML=`<div class="card" style="max-width:760px"><h2>How Adapt works</h2><ol>
+ <li><b>Bring it in.</b> Type or paste the items (answer choices after a <b>|</b>, right answer first), or choose a PDF or photos of a worksheet.</li>
+ <li><b>Pick who it's for.</b> A level, a student (their level comes from their scores) or your own settings.</li>
+ <li><b>Adjust anything.</b> Bigger, easy-read print; fewer items or a cut-up page so there's less on each page; pictures for items, choices and directions; fewer answer choices; a word bank; boxes, a finished checklist and colored paper.</li>
+ <li><b>Use it.</b> Print it, use it on screen (students tap answers and get a check, or write and highlight with a finger or stylus), print a version for every student at once, or save it to your library.</li></ol>
+ <p class="note">Picture symbols are by Sergio Palao, ARASAAC (arasaac.org), CC BY-NC-SA. Only adapt resources you have the right to adapt for your own students. Everything stays in this browser: use Library → Download my library to back it up.</p></div>`;
+}
+
+(async()=>{const d=await DB.get("draft").catch(()=>null);if(d&&d.SRC){SRC=d.SRC;SET=d.SET||SET;WHO=d.WHO||WHO;UNSAVED=d.UNSAVED!==false;ASK=UNSAVED&&hasWork()}
+ /* A sample only the very first time. After that, a blank page stays blank. */
+ if(!d&&!store.get("adaptSeen",false)){store.set("adaptSeen",true);SAMPLE=true;SRC.title="Fruit and veggies";SRC.directions="Read and circle the right answer.";SRC.items="Which one is a *fruit*? | apple | carrot | corn\nWhich one is *red*? | strawberry | banana | grapes\nHow many apples? 🍎🍎🍎 | 3 | 2 | 4";SRC.bank="apple, banana, grapes"}
+ go()})();
+window.addEventListener("beforeunload",()=>{if(DIRTY)saveDraft()});
+</script>
+</body>
+</html>

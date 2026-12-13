@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../../scope.js?v=sync16"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Visual Sensory Break · Visuals Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1626;--mute:#6b6478;--line:#e4dcef;--acc:#ffcf3f}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:600 14px Nunito,system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,#fff8ec,#f3ecfb);display:flex;flex-direction:column}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px}
+.embed .top{padding:0 0 10px}
+.top h1{font:700 22px Fredoka,Nunito,sans-serif;margin:0 10px 0 0}
+.act{border:2px solid var(--ink);background:#fff;border-radius:14px;padding:8px 14px;font:900 15px Nunito,sans-serif;box-shadow:0 2px 0 var(--ink);cursor:pointer;display:flex;align-items:center;gap:6px}
+.act span{font-size:22px}.act[aria-pressed=true]{background:var(--acc)}
+.act.rnd{background:linear-gradient(135deg,#fff3c4,#ffe0ef)}
+.view .top{display:none}
+iframe{flex:1;width:100%;border:0;min-height:0}
+.embed iframe{border-radius:14px}
+.note{color:var(--mute);font-size:12.5px;margin-left:auto}
+</style>
+</head>
+<body>
+<div class="top"><h1>🌈 Visual Sensory Break</h1><span id="acts"></span><span class="note">Pick, build or play. Everything stays in this browser.</span></div>
+<script src="../shared/themes.js?v=yt1"></script>
+<iframe id="fr" title="Sensory activity" allow="fullscreen; clipboard-write; accelerometer; gyroscope; microphone" allowfullscreen></iframe>
+<script>
+const q=new URLSearchParams(location.search);if(q.get("embed"))document.body.classList.add("embed");if(q.get("view"))document.body.classList.add("view");
+const ACTS={bottle:["🧪","Bottle"],slime:["🫠","Slime"],tray:["🏖️","Tray"],bin:["🧺","Bin"],breathe:["🌬️","Breathe"]};
+let cur=q.get("a")||(()=>{try{return localStorage.getItem("vs:sensoryAct")}catch(e){return null}})()||"bottle";if(!ACTS[cur])cur="bottle";
+function open(a,extra){cur=a;try{localStorage.setItem("vs:sensoryAct",a)}catch(e){}const p=new URLSearchParams({embed:"1",v:"farm16"});if(q.get("view"))p.set("view","1");if(extra)for(const k in extra)p.set(k,extra[k]);
+ document.getElementById("fr").src=`../${a}/?${p}`;draw()}
+function draw(){const el=document.getElementById("acts");el.style.display="contents";
+ el.innerHTML=Object.entries(ACTS).map(([k,[e,n]])=>`<button class="act" data-a="${k}" aria-pressed="${cur===k}"><span>${e}</span>${n}</button>`).join("")+`<button class="act rnd" data-r="1"><span>🎲</span>Surprise me</button>`+(window.VSThemes&&VSThemes.videos().length?`<button class="act" data-tv="1" aria-haspopup="true">Theme video</button>`:"");
+ el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>open(b.dataset.a));
+ const tv=el.querySelector("[data-tv]");if(tv)tv.onclick=()=>VSThemes.menu(tv,{loop:true});
+ el.querySelector("[data-r]").onclick=()=>{const ks=Object.keys(ACTS);open(ks[Math.floor(Math.random()*ks.length)],{rnd:"1"})}}
+open(cur);
+</script>
+</body>
+</html>

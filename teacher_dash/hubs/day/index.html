@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../scope.js"></script>
+<script src="../../swap.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Day</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<script src="../../config.js"></script>
+<script src="../../pics.js"></script>
+<script src="../shared/daywheel.js"></script>
+<script src="../shared/timers.js"></script>
+<style>
+/* My Day: the student view of the school day. Tap a button to switch between
+   the day wheel, the time-left wheel and the timeline. Add ?view=left or
+   ?view=timeline to the link to open on that view, and ?lock=1 to hide the buttons.
+   ?timer=ID shows one Timer Studio timer instead. */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:linear-gradient(160deg,#efe6f8,#fdf6e3);color:#1d1626;font:800 20px/1.3 Nunito,system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px}
+h1{font:600 28px Fredoka,Nunito,sans-serif;margin:0}
+#clock{margin-left:auto;font:600 26px Fredoka,Nunito,sans-serif}
+main{flex:1;min-height:0;padding:0 16px 16px;display:flex;flex-direction:column}
+#day{flex:1;min-height:0;display:flex;flex-direction:column}
+.dd-bar{justify-content:center}.dd-bar button{font-size:18px!important;padding:8px 16px!important}
+.dw{width:min(100%,72vh,640px)!important}
+.tl-wrap{font-size:24px}
+#full{background:#fff;border:2px solid #1d1626;border-radius:10px;padding:6px 12px;font:inherit;font-size:16px;cursor:pointer}
+body.lock .dd-bar{display:none}
+@media (max-width:600px){h1{font-size:22px}#clock{font-size:20px}.tl-wrap{font-size:18px}}
+</style>
+</head>
+<body>
+<header><h1>🎡 My Day</h1><span id="clock"></span><button id="full" type="button">⛶ Full screen</button></header>
+<main><div id="day"></div></main>
+<script>
+(function(){
+ const q=new URLSearchParams(location.search);
+ const KEY="td:myDayView";
+ let view=q.get("view")||localStorage.getItem(KEY)||"day";
+ if(q.get("lock"))document.body.classList.add("lock");
+ const tick=()=>{document.getElementById("clock").textContent=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})};tick();setInterval(tick,10000);
+ document.getElementById("full").onclick=()=>{document.fullscreenElement?document.exitFullscreen().catch(()=>{}):document.documentElement.requestFullscreen?.().catch(()=>{})};
+ if(q.get("timer")&&window.TDTimer){const P=TDTimer.find(q.get("timer"));document.querySelector("h1").textContent=P?(P.emoji||"⏱️")+" "+P.name:"⏱️ Timer";const d=document.getElementById("day");d.style.display="flex";TDTimer.mount(d,P||q.get("timer"));return}
+ if(!window.TDDay){document.getElementById("day").textContent="The day wheel didn't load. Check your internet and refresh.";return}
+ TDDay.mount(document.getElementById("day"),{view,edit:false,onView:v=>{try{localStorage.setItem(KEY,v)}catch(e){}}});
+})();
+</script>
+</body>
+</html>

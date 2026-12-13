@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../../scope.js?v=sync16"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My themes · Visuals Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1626;--mute:#6b6478;--line:#e4dcef;--soft:#f6f1fb;--acc:#ffcf3f}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{font:600 14px Nunito,system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,#fff8ec,#f3ecfb)}
+button{font:inherit;cursor:pointer;color:inherit}
+.wrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;padding:14px}
+.embed .wrap{padding:0}
+.box{background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:0 3px 0 var(--ink);padding:14px}
+h1{font:700 22px Fredoka,Nunito,sans-serif;margin:0 0 4px}h2{font:700 18px Fredoka,Nunito,sans-serif;margin:0 0 8px}h3{font:700 15px Fredoka,Nunito,sans-serif;margin:14px 0 6px}
+.note{color:var(--mute);font-size:12.5px;margin:2px 0 8px}
+.btn{border:2px solid var(--ink);background:#fff;border-radius:12px;padding:7px 12px;font-weight:900;box-shadow:0 2px 0 var(--ink)}
+.btn.y{background:var(--acc)}.btn.sm{padding:4px 9px;font-size:13px}.btn.red{color:#c0392b}
+.tl{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.tc{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:8px;background:#fff;text-align:left;width:100%}
+.tc[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
+.tc .e{font-size:28px;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--tcol,#eee)}
+.tc b{display:block}.tc small{color:var(--mute);font-weight:700}
+.tc .th{display:flex;gap:2px;margin-left:auto}.tc .th img{width:26px;height:26px;object-fit:cover;border-radius:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label.f{display:flex;flex-direction:column;gap:3px;font-weight:900;font-size:13px}
+input[type=text]{font:inherit;border:2px solid var(--line);border-radius:10px;padding:7px 9px}
+.sw{display:flex;flex-wrap:wrap;gap:5px}.sw button{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px var(--line)}.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.emos{display:flex;flex-wrap:wrap;gap:3px}.emos button{border:2px solid var(--line);background:#fff;border-radius:8px;font-size:18px;padding:1px 5px}.emos button[aria-pressed=true]{border-color:var(--ink);background:var(--acc)}
+.drop{border:3px dashed #c9bfd8;border-radius:16px;padding:18px;text-align:center;background:#fcfaff;margin:8px 0}
+.drop.over{border-color:var(--ink);background:#fffbe6}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.pc{border:2px solid var(--line);border-radius:14px;padding:6px;background:#fff;display:flex;flex-direction:column;gap:5px}
+.pc .im{aspect-ratio:1;border-radius:10px;background:#f6f4f9;display:grid;place-items:center;overflow:hidden}
+.pc img{max-width:100%;max-height:100%;object-fit:contain}
+.pc input{width:100%;font-size:13px;padding:5px 7px}
+.pc .x{border:none;background:none;color:var(--mute);font-weight:900;font-size:12px;align-self:flex-end}
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:8px}
+.vc{border:2px solid var(--line);border-radius:14px;padding:6px;background:#fff;display:flex;flex-direction:column;gap:5px}
+.vc .vt{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;border:0;padding:0}
+.vc .vt img{width:100%;height:100%;object-fit:cover;display:block}.vc .vt i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-style:normal;font-size:26px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.vc input{width:100%;font-size:13px;padding:5px 7px}.vc .x{border:none;background:none;color:var(--mute);font-weight:900;font-size:12px;align-self:flex-end}
+.vadd{display:flex;gap:6px;flex-wrap:wrap}.vadd input{flex:1;min-width:160px}
+.uses{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.uses div{border:2px solid var(--line);border-radius:12px;padding:8px;font-size:13px}.uses b{display:block}
+.empty{color:var(--mute);padding:30px;text-align:center}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <aside class="box"><h1>🖼️ My themes</h1><p class="note">A theme is a set of your own pictures with a name, like a favorite character, a holiday, or someone's interests. Use it all over the Studio.</p>
+  <button class="btn y" id="new" style="width:100%">＋ New theme</button><div class="tl" id="list"></div>
+  <p class="note" style="margin-top:12px">Pictures are made small and kept only on this device, in your 📁 Album. To move them to another device, use the album's backup. Only add pictures you have the right to use.</p></aside>
+ <main class="box" id="ed"></main>
+</div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<script src="../shared/album.js?v=sync16" data-tdalbum="1"></script>
+<script src="../shared/themes.js?v=yt1"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),q=new URLSearchParams(location.search);if(q.get("embed"))document.body.classList.add("embed");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const EMO=["⭐","🎄","🎅","❄️","🦄","🐶","🦖","🚜","🌈","🎮","⚽","🎵","🚂","🦋","🌸","💚","🎃","🐉","🤖","👑","🍕","🏰","🚀","🐠"];
+const COLS=["#ff5e7e","#e2453c","#ff9f43","#ffe14d","#58c96b","#2bb3a3","#4d96ff","#9b6fd1","#8a5a3c","#1d1626"];
+let T=[],sel=null,busy=false;
+const uid=()=>"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+async function refresh(){T=await VSThemes.load();if(sel&&!T.find(t=>t.id===sel))sel=null;if(!sel&&T[0])sel=T[0].id;draw()}
+function draw(){$("#list").innerHTML=T.length?T.map(t=>`<button class="tc" data-t="${t.id}" aria-pressed="${t.id===sel}" style="--tcol:${t.color||"#eee"}33"><span class="e">${esc(t.emoji||"⭐")}</span><span><b>${esc(t.name)}</b><small>${t.pics.length} picture${t.pics.length===1?"":"s"}${t.videos.length?` · ${t.videos.length} video${t.videos.length===1?"":"s"}`:""}</small></span><span class="th">${t.pics.slice(0,3).map(p=>`<img src="${p.src}" alt="">`).join("")}</span></button>`).join(""):`<p class="note">No themes yet.</p>`;
+ document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{sel=b.dataset.t;draw()});
+ const t=T.find(x=>x.id===sel);
+ if(!t){$("#ed").innerHTML=`<div class="empty"><div style="font-size:48px">🖼️</div><h2>Make your first theme</h2><p>Tap ＋ New theme, give it a name, then add pictures.</p></div>`;return}
+ $("#ed").innerHTML=`<div class="row" style="justify-content:space-between"><h2>${esc(t.emoji)} ${esc(t.name)}</h2><button class="btn sm red" id="delT">🗑️ Delete theme</button></div>
+  <div class="row" style="align-items:flex-end"><label class="f" style="flex:1;min-width:200px">Name<input type="text" id="tn" value="${esc(t.name)}" maxlength="40"></label></div>
+  <h3>Emoji</h3><div class="emos">${EMO.map(e=>`<button data-e="${e}" aria-pressed="${t.emoji===e}">${e}</button>`).join("")}</div>
+  <h3>Color</h3><div class="sw">${COLS.map(c=>`<button data-c="${c}" style="background:${c}" aria-pressed="${t.color===c}"></button>`).join("")}</div>
+  <h3>Pictures</h3><div class="drop" id="drop"><b>Drop pictures here</b>, paste one (Ctrl/⌘ + V), or <button class="btn sm y" id="addP">📤 Choose pictures</button><p class="note" id="pmsg" style="margin:6px 0 0">You can pick several at once. Name each one so you can find it later.</p></div>
+  ${t.pics.length?`<div class="pics">${t.pics.map(p=>`<div class="pc"><div class="im"><img src="${p.src}" alt="${esc(p.name)}"></div><input type="text" data-pn="${p.id}" value="${esc(p.name)}" placeholder="Name it" aria-label="Picture name"><button class="x" data-px="${p.id}">✕ Remove</button></div>`).join("")}</div>`:`<p class="note">No pictures yet.</p>`}
+  <h3>YouTube videos</h3><p class="note">Paste a YouTube link. Theme videos can play while a timer runs, during a Sensory Break, from a Choice Board pick, or from a Talk button.</p>
+  <div class="vadd"><input type="text" id="vUrl" placeholder="Paste a YouTube link" aria-label="YouTube link"><input type="text" id="vName" placeholder="Name it (optional)" maxlength="40" aria-label="Video name"><button class="btn sm y" id="vAdd">Add video</button></div><p class="note" id="vmsg" role="status" style="min-height:1.2em;margin:4px 0 0"></p>
+  ${t.videos.length?`<div class="vids">${t.videos.map((v,i)=>`<div class="vc"><button class="vt" data-vp="${i}" aria-label="Play ${esc(v.name||"video")}"><img src="${VSThemes.thumb(v.url)}" alt="" loading="lazy"><i>▶</i></button><input type="text" data-vn="${i}" value="${esc(v.name)}" placeholder="Name it" aria-label="Video name"><button class="x" data-vx="${i}">✕ Remove</button></div>`).join("")}</div>`:`<p class="note">No videos yet.</p>`}
+  <h3>Where to use it</h3><div class="uses">
+   <div><b>⏱️ Timers and routines</b>Tap any picture in a timer, a token or a racer, then 📁 Album → the "${esc(VSThemes.folderOf(t))}" folder. Theme videos show up in each timer's video library, and can play while the timer runs.</div>
+   <div><b>🃏 Choice Boards</b>The theme shows up as its own group in the picture bank. Videos are in it too: when the board is locked, picking a video plays it.</div>
+   <div><b>💬 Talk (AAC)</b>In 🛠️ Build, use "🖼️ Make a board from a theme", or pick theme pictures for any button. Any button can also play a theme video.</div>
+   <div><b>🌈 Sensory Break</b>Hide the pictures in the bin or tray, or drop them in a bottle or slime. Use "Theme video" at the top to play music or a video during the break.</div></div>`;
+ const tn=$("#tn");tn.onchange=async()=>{const M=VSThemes.meta(),m=M.find(x=>x.id===t.id);const old=VSThemes.folderOf(m);m.name=tn.value.trim()||"My theme";VSThemes.setMeta(M);
+  /* keep the album folder name in step */
+  const nf=VSThemes.folderOf(m),all=await TDAlbum.all();for(const r of all)if((r.tags||[]).includes("theme:"+t.id)&&r.folder===old){r.folder=nf;await TDAlbum.put(r)}refresh()};
+ document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{const M=VSThemes.meta();M.find(x=>x.id===t.id).emoji=b.dataset.e;VSThemes.setMeta(M);refresh()});
+ document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const M=VSThemes.meta();M.find(x=>x.id===t.id).color=b.dataset.c;VSThemes.setMeta(M);refresh()});
+ const setV=f=>{const M=VSThemes.meta(),m=M.find(x=>x.id===t.id);m.videos=f(VSThemes.vidsOf(m).slice());VSThemes.setMeta(M)};
+ const vAdd=()=>{const u=$("#vUrl").value.trim();if(!u)return;if(!VSThemes.ytId(u)){$("#vmsg").textContent="That doesn't look like a YouTube link. Copy the link from the Share button on YouTube.";return}
+  if(t.videos.some(v=>VSThemes.ytId(v.url)===VSThemes.ytId(u))){$("#vmsg").textContent="That video is already in this theme.";return}
+  setV(a=>a.concat([{name:$("#vName").value.trim(),url:u}]));refresh()};
+ $("#vAdd").onclick=vAdd;$("#vUrl").onkeydown=$("#vName").onkeydown=e=>{if(e.key==="Enter")vAdd()};
+ document.querySelectorAll("[data-vn]").forEach(i=>i.onchange=()=>{setV(a=>{a[+i.dataset.vn].name=i.value.trim();return a})});
+ document.querySelectorAll("[data-vx]").forEach(b=>b.onclick=()=>{setV(a=>{a.splice(+b.dataset.vx,1);return a});refresh()});
+ document.querySelectorAll("[data-vp]").forEach(b=>b.onclick=()=>{const v=t.videos[+b.dataset.vp];if(v)VSThemes.play(v.url,{name:v.name||t.name})});
+ $("#addP").onclick=()=>$("#file").click();
+ const dr=$("#drop");dr.ondragover=e=>{e.preventDefault();dr.classList.add("over")};dr.ondragleave=()=>dr.classList.remove("over");dr.ondrop=e=>{e.preventDefault();dr.classList.remove("over");addFiles([...e.dataTransfer.files])};
+ document.querySelectorAll("[data-pn]").forEach(i=>i.onchange=async()=>{const r=await TDAlbum.get(i.dataset.pn);if(r){r.name=i.value.trim();await TDAlbum.put(r)}});
+ document.querySelectorAll("[data-px]").forEach(b=>b.onclick=async()=>{const r=await TDAlbum.get(b.dataset.px);if(!r)return;r.tags=(r.tags||[]).filter(x=>x!=="theme:"+t.id);
+  if(!r.tags.some(x=>x.startsWith("theme:"))&&r.folder===VSThemes.folderOf(t))await TDAlbum.del(r.id);else await TDAlbum.put(r);refresh()});
+ $("#delT").onclick=async()=>{if(!confirm(`Delete the "${t.name}" theme and its pictures?`))return;const all=await TDAlbum.all();
+  for(const r of all){if(!(r.tags||[]).includes("theme:"+t.id))continue;r.tags=r.tags.filter(x=>x!=="theme:"+t.id);if(!r.tags.some(x=>x.startsWith("theme:"))&&r.folder===VSThemes.folderOf(t))await TDAlbum.del(r.id);else await TDAlbum.put(r)}
+  VSThemes.setMeta(VSThemes.meta().filter(x=>x.id!==t.id));sel=null;refresh()}}
+async function addFiles(files){const t=T.find(x=>x.id===sel);if(!t||!window.TDAlbum)return;files=files.filter(f=>/^image\//.test(f.type));if(!files.length)return;
+ let n=0;for(const f of files){$("#pmsg").textContent=`Adding ${++n} of ${files.length}…`;try{const r=await TDAlbum.add(f,{folder:VSThemes.folderOf(t),tags:["theme:"+t.id],from:"Theme"});
+  if(!(r.tags||[]).includes("theme:"+t.id)){r.tags=(r.tags||[]).concat("theme:"+t.id);if(!r.folder)r.folder=VSThemes.folderOf(t);await TDAlbum.put(r)}}catch(e){}}refresh()}
+$("#file").onchange=e=>{addFiles([...e.target.files]);e.target.value=""};
+addEventListener("paste",e=>{const f=[...(e.clipboardData||{}).files||[]];if(f.length&&sel){e.preventDefault();addFiles(f)}});
+$("#new").onclick=()=>{const n=prompt("Name your theme:","My theme");if(!n)return;const M=VSThemes.meta(),t={id:uid(),name:n.trim()||"My theme",emoji:"⭐",color:"#9b6fd1"};M.push(t);VSThemes.setMeta(M);sel=t.id;refresh()};
+refresh();
+</script>
+</body>
+</html>

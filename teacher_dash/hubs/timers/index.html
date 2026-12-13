@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../scope.js"></script>
+<script src="../../swap.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visuals Studio · Teacher Dash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<script src="../../config.js"></script>
+<script src="../../pics.js"></script>
+<script src="../shared/daywheel.js"></script>
+<script src="../shared/timers.js"></script>
+<style>
+/* Visuals Studio (was Timer Studio): build visual timers and routines once, use them everywhere.
+   ?run=ID opens one timer full screen (add &lock=1 to hide the Studio link). */
+:root{--ink:#1d1626;--soft:#efe6f8;--accent:#5b3c88;--yel:#ffcf3f;--mute:#5d5269;--line:#d8cfe6}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:linear-gradient(160deg,#efe6f8,#fdf6e3);color:var(--ink);font:700 16px/1.35 Nunito,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:4px solid #ff6b4a;outline-offset:2px}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap}
+header h1{font:600 28px Fredoka,Nunito,sans-serif;margin:0}
+header .sp{flex:1}
+.btn{border:2px solid var(--ink);background:#fff;border-radius:12px;padding:6px 12px;min-height:42px;font-weight:900;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}.btn.yel{background:var(--yel)}.btn.sm{min-height:34px;padding:3px 9px;font-size:14px}.btn.gh{border-color:var(--line)}
+main{display:grid;grid-template-columns:250px minmax(0,1fr) 400px;gap:16px;padding:0 16px 16px;align-items:start}
+@media(max-width:1180px){main{grid-template-columns:230px minmax(0,1fr)}#ed,#cbEd{grid-column:2}}
+@media(max-width:760px){main{grid-template-columns:1fr}#ed,#cbEd{grid-column:auto}.side{position:static}.side .list{max-height:260px}}
+.side{position:sticky;top:10px}.side .list{max-height:calc(100vh - 230px);overflow:auto;padding-right:2px}
+.side input[type=search]{width:100%;border:2px solid var(--line);border-radius:10px;padding:6px 10px;min-height:40px;background:#fff;margin-bottom:6px}
+.kinds{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.kinds button{border:2px solid var(--line);background:#fff;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:900;min-height:32px}.kinds button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.li{padding:5px 8px}.li .e{font-size:22px}.li b{font-size:15px}
+.etabs{display:flex;gap:4px;background:var(--soft);border-radius:14px;padding:4px;margin:12px 0}
+.etabs button{flex:1;border:none;background:transparent;border-radius:10px;padding:8px 4px;font-weight:900;min-height:42px}
+.etabs button[aria-selected=true]{background:#fff;box-shadow:0 1px 0 2px var(--ink)}
+.cur{display:flex;gap:10px;align-items:center;background:#fff4c2;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;margin-bottom:8px}.cur span{font-size:30px}.cur small{display:block;color:var(--mute);font-weight:700}
+.famchips{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 8px}.famchips button{border:2px solid var(--line);background:#fff;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:900;min-height:30px}.famchips button[aria-pressed=true]{background:var(--yel);border-color:var(--ink)}
+.grp{border-top:2px dashed var(--line);padding-top:10px;margin-top:12px}.grp:first-of-type{border-top:none;padding-top:0;margin-top:0}
+.grp>h4{margin:0 0 6px;font-size:14px}
+.more{margin-top:12px}.more summary{cursor:pointer;font-weight:900;color:var(--accent);padding:6px 0}
+.pv .stage{height:min(58vh,560px)}
+.modal[hidden]{display:none}
+.shonly{display:none}body.share .shonly{display:inline}body.share .nosh,body.share #pub{display:none!important}
+.szr{display:grid;grid-template-columns:1fr auto minmax(80px,1.2fr) auto 44px;gap:6px;align-items:center;margin:6px 0}.szl b{display:block;font-size:13px}.szl small{display:block;font-size:11px;color:var(--mute);font-weight:700;line-height:1.2}.szr output{font-size:12px;font-weight:900;text-align:right}
+.ftl{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}.ftl button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 4px;font-weight:900;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px}.ftl button span{font-size:22px}.ftl button[aria-pressed=true]{border-color:var(--ink);background:#fff4c2}
+.optsfirst{background:#fbf8ff;border:2px solid var(--line)!important;border-radius:14px;padding:10px!important;margin:4px 0 12px!important}
+.tokbox .step{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:12px;padding:2px;background:#fff}.tokbox .step button{width:40px;height:40px;border:none;border-radius:10px;background:var(--soft);font-size:22px;font-weight:900}.tokbox .step b{min-width:2ch;text-align:center;font-size:20px}
+.picb.big{width:64px;height:72px;flex-direction:column;gap:0;font-size:30px;line-height:1}.picb.big em{font:900 11px Nunito,sans-serif;font-style:normal;color:var(--accent)}.picb.big .tdpic{width:40px;height:40px;font-size:32px}
+.fonts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fonts button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 8px;text-align:left;min-height:54px;display:flex;flex-direction:column}.fonts button b{font-size:12px;font-family:Nunito,sans-serif;color:var(--mute)}.fonts button span{font-size:18px}.fonts button[aria-pressed=true]{border-color:var(--ink);background:#fff4c2}
+.edon #stage [data-ed]{outline:3px dashed transparent;outline-offset:3px;cursor:pointer;border-radius:12px;transition:outline-color .15s}
+.edon #stage [data-ed]:hover,.edon #stage [data-ed]:focus-visible{outline-color:var(--accent)}
+.edhint{font-size:13px;font-weight:800;color:var(--accent)}
+.edpop{position:fixed;z-index:700;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px;width:280px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.edpop h3{margin:0 0 8px;font-size:15px}.edpop .row{gap:8px}.edpop input{width:100%}
+.modal{position:fixed;inset:0;background:rgba(20,14,30,.5);z-index:600;display:grid;place-items:center;padding:14px}
+.modal .box{width:min(980px,100%);max-height:90vh;overflow:auto}
+.box{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:14px}
+.box h2{font:600 20px Fredoka,Nunito,sans-serif;margin:0 0 8px}.box h3{font-size:15px;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.list{display:flex;flex-direction:column;gap:6px}
+.li{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:6px 8px;background:#fff;text-align:left;width:100%}
+.li[aria-current=true]{border-color:var(--ink);background:#fff4c2}
+.li .e{font-size:24px;width:32px;text-align:center}.li small{display:block;color:var(--mute);font-size:12px;font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label.f{display:flex;flex-direction:column;gap:3px;font-weight:900;font-size:14px}
+input[type=text],input[type=number],select{border:2px solid var(--ink);border-radius:10px;padding:6px 9px;min-height:40px;background:#fff}
+.seg{display:flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden;flex-wrap:wrap}.seg button{flex:1;border:none;background:#fff;padding:8px 10px;font-weight:900;min-width:110px}.seg button[aria-pressed=true]{background:var(--yel)}
+.styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
+.sty{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:900;text-align:center}
+.sty span{font-size:26px}.sty[aria-pressed=true]{border-color:var(--ink);background:#fff4c2}
+.fam{font-size:12px;color:var(--mute);margin:8px 0 4px;font-weight:900}
+.chk{display:flex;gap:8px;align-items:center;font-weight:800;font-size:14px;margin:4px 0}.chk input{width:20px;height:20px}
+.sw{display:flex;gap:5px;flex-wrap:wrap}.sw button{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.stp{display:flex;gap:6px;align-items:center;margin:5px 0;flex-wrap:wrap}.stp input[type=text]{flex:1;min-width:120px}.stp input[type=number]{width:80px}
+.picb{width:46px;height:42px;border:2px solid var(--ink);border-radius:10px;background:#fff;display:grid;place-items:center;font-size:24px;padding:0}.picb .tdpic,.picb img{width:32px;height:32px;object-fit:contain}
+.pv{position:sticky;top:10px}
+.stage{height:min(62vh,560px);border:2px dashed var(--line);border-radius:16px;padding:10px;display:flex}
+.stage>.tt{flex:1}
+.note{color:var(--mute);font-size:13px;margin:4px 0}
+.pub{font-size:13px;margin-top:8px;color:var(--mute)}
+.bank{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bk{border:2px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:3px;background:#fff;text-align:left}
+.bk .e{font-size:30px}.bk b{font-size:14px;line-height:1.2}.bk small{color:var(--mute);font-size:12px;font-weight:700}.bk .btn{margin-top:auto;justify-content:center}
+.bk.have{background:#f3fbf6;border-color:#2bb673}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.chips button{border:2px solid var(--line);background:#fff;border-radius:99px;padding:3px 11px;font-weight:900;font-size:13px;min-height:34px}.chips button[aria-pressed=true]{background:var(--yel);border-color:var(--ink)}
+/* run mode */
+body.run{background:var(--runbg,#fdf6e3);height:100vh;overflow:hidden;display:flex;flex-direction:column}
+body.run header,body.run main{display:none}
+#runBox{display:none}body.run #runBox{display:flex;flex-direction:column;flex:1;min-height:0;padding:14px}
+#runBox .rt{flex:1;min-height:0;display:flex}#runBox .rt>.tt{flex:1}
+#runBar{display:flex;gap:8px;justify-content:space-between;align-items:center}
+#runBar .btn{opacity:.6}#runBar .btn:hover{opacity:1}body.lock #runBar .ed{display:none}
+body[data-rb=dark]{--runbg:#14182b;color:#f1f4ff}body[data-rb=sky]{--runbg:linear-gradient(160deg,#8fd3ff,#d9f2ff)}body[data-rb=lavender]{--runbg:linear-gradient(160deg,#b9a6e0,#efe6f8)}body[data-rb=chalk]{--runbg:#24453a;color:#fff}body[data-rb=white]{--runbg:#fff}
+#listName{cursor:text;border-radius:6px;padding:0 4px;outline:none}#listName:hover,#listName:focus{background:rgba(0,0,0,.06)}#listName:hover::after{content:" ✏️";font-size:.7em}#listName:focus::after{content:""}
+#listName:empty:before{content:"Type a name";opacity:.45}
+/* ---------- wallpapers + sorting ---------- */
+body.run #runT .tt[data-bg=wall]{background:none!important}
+.wls{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}.wls button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:4px;font-weight:900;font-size:11px;display:flex;flex-direction:column;align-items:stretch;gap:3px;min-height:62px}.wls button i{display:block;height:34px;border-radius:8px;border:1px solid var(--line);font-style:normal;display:grid;place-items:center;font-size:18px}.wls button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--yel)}
+.tagrow{margin:6px 0 10px}.tagrow>b{display:block;font-size:13px;margin-bottom:4px}.tagrow .chips{margin:0}.tagrow input{min-height:34px;padding:3px 8px;width:120px;font-size:13px}
+#tagF{width:100%;border:2px solid var(--line);border-radius:10px;min-height:38px;margin-bottom:6px;font-weight:900}
+/* ---------- print ---------- */
+.prl{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}.prl button small{font-size:11px;color:var(--mute);font-weight:700}
+.prg{display:flex;gap:6px;flex-wrap:wrap}.prchip{display:inline-flex;border:2px solid var(--ink);border-radius:99px;overflow:hidden;background:#fff4c2}.prchip button{border:none;background:none;padding:4px 10px;font-weight:900;min-height:36px}.prchip button+button{border-left:2px solid var(--line);padding:4px 8px}
+.prpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 10px;max-height:190px;overflow:auto;border:2px solid var(--line);border-radius:12px;padding:4px 10px}
+#printBox textarea{width:100%;border:2px solid var(--ink);border-radius:10px;padding:6px 9px;font:inherit;resize:vertical}
+.prfoot{border-top:2px dashed var(--line);margin-top:14px;padding-top:12px}
+#printArea{display:none}
+@media print{
+ @page{size:letter;margin:.4in}
+ body.printing{background:#fff!important;min-height:0}
+ body.printing>*:not(#printArea){display:none!important}
+ body.printing #printArea{display:block}
+}
+.pp{color:#1d1626;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:Nunito,sans-serif}
+.pp-page{height:10.1in;display:grid;gap:.2in;break-after:page;page-break-after:always}
+.pp-page:last-child{break-after:auto;page-break-after:auto}
+.L-full{--pic:3in;--fs:34pt;--hs:22pt}.L-full .pp-page{grid-template-rows:1fr}
+.L-half{--pic:1.8in;--fs:22pt;--hs:16pt}.L-half .pp-page{grid-template-rows:1fr 1fr}
+.L-cards{--pic:1.25in;--fs:15pt;--hs:12pt}.L-cards .pp-page{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.L-strip{--pic:1.05in;--fs:12pt;--hs:12pt}
+.pp-flow{display:flex;flex-direction:column;gap:.18in}
+.pc{border:3px solid #1d1626;border-radius:.18in;padding:.16in;display:flex;flex-direction:column;gap:.1in;min-height:0;overflow:hidden;break-inside:avoid;page-break-inside:avoid;background:#fff}
+.pc-h{display:flex;justify-content:space-between;align-items:baseline;gap:.15in;font-size:var(--hs);border-bottom:2px solid #d8cfe6;padding-bottom:.05in}
+.pc-who{font-weight:900;white-space:nowrap}.pc-who.line{font-weight:700;color:#5d5269;min-width:2in;border-bottom:1.5px solid #1d1626}
+.pc-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.12in;min-height:0}
+.pc-p{width:var(--pw,var(--pic));height:var(--pw,var(--pic));display:grid;place-items:center;margin:0 auto}
+.pc-p img{width:100%;height:100%;object-fit:contain}.pc-p .tdpic-emoji{font-size:calc(var(--pw,var(--pic))*.78);line-height:1}
+.pc-p.pc-blank{border:2px dashed #b9aecb;border-radius:.12in}
+.pc-w{font-size:var(--fs);font-weight:900;text-align:center;line-height:1.15}
+.pc-min{display:block;text-align:center;font-size:calc(var(--fs)*.6);color:#5d5269;font-weight:900}
+.pc-ft{display:flex;align-items:stretch;gap:.1in}.pc-c{flex:1;border:2.5px solid #1d1626;border-radius:.14in;padding:.1in;display:flex;flex-direction:column;justify-content:center;gap:.06in;container-type:inline-size;--pw:min(var(--pic),80cqw)}
+.pc-t{font:600 var(--hs) Fredoka,Nunito,sans-serif;text-align:center;background:#efe6f8;border-radius:.1in;padding:.03in}
+.pc-arrow{align-self:center;font-size:var(--hs);font-weight:900}
+.pc-one{container-type:inline-size;--pw:min(calc(var(--pic)*1.2),70cqw)}
+.pc-steps{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:.08in}
+.pc-s{position:relative;border:2px solid #1d1626;border-radius:.12in;padding:.08in .05in;display:flex;flex-direction:column;gap:.04in;justify-content:center;container-type:inline-size;--pw:min(calc(var(--pic) * var(--pk,1)),72cqw)}
+.pc-s .pc-w{font-size:calc(var(--fs)*.75)}
+.pc-num{position:absolute;top:.04in;left:.06in;font-weight:900;font-size:calc(var(--fs)*.55);color:#5b3c88}
+.pc-ck{position:absolute;top:.05in;right:.05in;width:.24in;height:.24in;border:2px solid #1d1626;border-radius:.04in}
+.pc-task{display:flex;align-items:center;justify-content:center;gap:.12in;container-type:inline-size;--pw:calc(var(--pic)*.7)}.pc-task .pc-p{margin:0}
+.pc-toks{display:flex;flex-wrap:wrap;justify-content:center;gap:.08in;--tk:min(calc(var(--pic)*.75),1.1in)}
+.pc-tk{width:var(--tk);height:var(--tk);border:2.5px dashed #5d5269;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:calc(var(--tk)*.45);color:#b9aecb;--pw:calc(var(--tk)*.8)}.pc-tk .pc-p{margin:0}
+.pc-rw{display:flex;align-items:center;justify-content:center;gap:.12in;font-weight:900;font-size:calc(var(--fs)*.7)}.pc-rbox{border:3px solid #1d1626;border-radius:.14in;min-width:1.4in;min-height:calc(var(--pic)*.8);display:flex;align-items:center;gap:.08in;padding:.06in .12in;--pw:calc(var(--pic)*.7)}.pc-rbox .pc-p{margin:0}
+.L-strip .pc-body{justify-content:flex-start}
+.pp-pieces{break-before:page;page-break-before:always}.pp-pieces h2{font:600 16pt Fredoka,Nunito,sans-serif;margin:0 0 .1in}
+.pz-grid{display:grid;grid-template-columns:repeat(auto-fill,1.3in);justify-content:center}
+.pz{width:1.3in;height:1.3in;border:1.5px dashed #8a7f99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.03in;--pw:.85in;break-inside:avoid;page-break-inside:avoid}.pz .pc-p{margin:0}.pz b{font-size:10pt;text-align:center;line-height:1.1}.pz.tk .pc-p{border:2px solid #1d1626;border-radius:50%;padding:.06in}.pz .lt{font:900 44pt Nunito,sans-serif}
+.modes{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:3px;margin-bottom:10px}.modes button{flex:1;border:none;background:none;border-radius:9px;padding:6px 4px;font-weight:900;min-height:40px;font-size:14px}.modes button[aria-pressed=true]{background:#fff;box-shadow:0 1px 0 2px var(--ink)}
+body.cbmode #vPv,body.cbmode #ed,body.cbmode #visSide{display:none}#cbSide,#cbPv,#cbEd{display:none}body.cbmode #cbSide,body.cbmode #cbPv,body.cbmode #cbEd{display:block}
+.cbprev{--pic:120px;--fs:22px;--hs:17px;overflow:auto}.cbprev>.pc{flex:1;border-radius:16px;padding:12px;gap:8px}.cbprev>.cbcards{flex:1;align-content:start}
+.cbprev [data-slot]{cursor:pointer;outline:3px dashed transparent;outline-offset:2px}.cbprev [data-slot]:hover{outline-color:var(--accent)}.cbprev [data-slot].on{outline:4px solid #ff6b4a}
+.cbbank{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:5px;max-height:230px;overflow:auto}.cbt{border:2px solid var(--line);border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:900;padding:4px 2px;min-height:58px}.cbt span{font-size:26px;line-height:1.1}
+.cbcards{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:.12in}.cbcards .pc-s{aspect-ratio:1}
+.L-cbc{--pic:3in;--fs:22pt;--hs:16pt}
+.pp.bw img,.pp.bw .tdpic-emoji{filter:grayscale(1) contrast(1.15)}.pp.bw .pc-t{background:#fff;border:2px solid #1d1626}.pp.bw .pc-num{color:#1d1626}
+</style>
+</head>
+<body>
+<header>
+ <a class="btn gh sm nosh" href="../../index.html">← Teacher Dash</a>
+ <h1>🎨 Visuals Studio</h1>
+ <span class="note nosh">Make timers and routines once. Use them on Today, Screens, My Home and student devices.</span><span class="note shonly">Make visual timers and routines. Show them full screen, or send a link to a student's device. Everything you make stays in this browser.</span>
+ <span class="sp"></span>
+ <a class="btn sm" href="../../studio/" target="_blank" rel="noopener">❓ How it works</a>
+</header>
+<main>
+ <section class="box side"><div class="modes" role="tablist"><button data-mode="vis" aria-pressed="true">🎨 My visuals</button><button data-mode="cb" aria-pressed="false">🃏 Choice Boards</button></div>
+  <div id="cbSide"></div><div id="visSide"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="listName" contenteditable="plaintext-only" spellcheck="false" title="Tap to name your list" aria-label="List name (tap to rename)">✏️ Rename</h2><span class="row" style="gap:6px"><button class="btn pri sm" id="new">＋ New</button><button class="btn yel sm" id="bankBtn">📚 Bank</button></span></div>
+  <p class="note" id="nameHint" style="margin:-4px 0 8px">Tap <b>✏️ Rename</b> to give your list a name (like your room or class).</p>
+  <input type="search" id="find" placeholder="Search" aria-label="Search my timers and routines">
+  <select id="tagF" aria-label="Show timers for a student, class or subject" hidden></select>
+  <div class="kinds" id="kinds"></div>
+  <div class="list" id="list"></div>
+  <div class="pub" id="pub"></div></div>
+ </section>
+ <section class="box pv" id="vPv"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="pvName">Preview</h2><span class="row" style="gap:6px"><button class="btn sm" id="edMode" aria-pressed="true">✏️ Tap to edit: On</button><a class="btn yel sm" id="run" target="_blank" rel="noopener">⛶ Full screen</a><button class="btn sm" id="copy">🔗 Student link</button><button class="btn sm" id="printBtn">🖨️ Print</button></span></div>
+  <div class="stage" id="stage"></div><p class="note" id="copied" style="min-height:1.2em"><span class="edhint">✏️ Tap any picture or word in the preview to change it.</span> Drag the timer to set the time. Use the buttons under it to try it.</p>
+ </section>
+ <section class="box" id="ed"></section>
+ <section class="box pv" id="cbPv"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="cbName">Choice board</h2><span class="row" style="gap:6px"><button class="btn sm" id="cbClear">🧹 Start over</button><button class="btn pri sm" id="cbPrint">🖨️ Print</button></span></div>
+  <div class="stage cbprev" id="cbStage"></div><p class="note"><span class="edhint">Tap a box to pick its picture,</span> or tap one in the bank and it fills the next empty box. Nothing here is saved: print it, then Start over.</p></section>
+ <section class="box" id="cbEd"></section>
+</main>
+<div class="modal" id="bankM" hidden><section class="box" id="bankBox" role="dialog" aria-modal="true" aria-label="Bank"></section></div>
+<div class="modal" id="printM" hidden><section class="box" id="printBox" role="dialog" aria-modal="true" aria-label="Print"></section></div>
+<div id="printArea"></div>
+<div id="runBox"><div id="runBar"><a class="btn sm ed" href="./">🎨 Visuals Studio</a><span id="runName" style="font:600 22px Fredoka,Nunito,sans-serif"></span><button class="btn sm" id="fs">⛶</button></div><div class="rt" id="runT"></div></div>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pic=p=>window.TDPics?TDPics.html(p||"⭐","tdpic"):esc(p||"⭐");
+const T=window.TDTimer;
+const q=new URLSearchParams(location.search);
+/* Share version (?share=1 or /studio/): no link to Teacher Dash, and none of the owner's timers, schedule or picture folders */
+const SHARE=q.has("share")||document.documentElement.dataset.share==="1";
+if(SHARE){document.body.classList.add("share");window.TD_TIMERS=null;if(window.TEACHER_DASH){delete window.TEACHER_DASH.drivePics;window.TEACHER_DASH.schedule=[]}}
+
+/* ---------- run mode: one timer full screen ---------- */
+if(q.get("run")){
+ document.body.classList.add("run");if(q.get("lock"))document.body.classList.add("lock");
+ /* a link can carry the timer itself (#t=…), so it works on any device */
+ let P=null;try{const m=/[#&]t=([^&]+)/.exec(location.hash);if(m){const b=m[1].replace(/-/g,"+").replace(/_/g,"/");P=JSON.parse(decodeURIComponent(escape(atob(b))))}}catch(e){P=null}
+ if(!P)P=T.find(q.get("run"));$("#runName").textContent=P?P.emoji+" "+P.name:"";document.title=(P?P.name:"Timer")+" · Timer";
+ document.body.dataset.rb=q.get("bg")||(P&&P.runBg)||"";
+ {const w=P&&T.wall&&T.wall(Object.assign({},T.OPT_DEF,P.opts||{}));if(w){document.body.style.background=w.css;document.body.style.color=w.dark?"#f1f4ff":"#1d1626"}}
+ T.mount($("#runT"),P||q.get("run"),{drag:!q.get("lock")});
+ $("#fs").onclick=()=>{document.fullscreenElement?document.exitFullscreen().catch(()=>{}):document.documentElement.requestFullscreen?.().catch(()=>{})};
+ return;
+}
+
+/* ---------- studio ---------- */
+let L=T.presets();if(SHARE)L=L.filter(p=>p.source!=="day");
+/* Disappearing dots is now part of Token board (Disappear) */
+L.forEach(p=>{if(p.style==="dots"){const o=p.opts||{};p.style="tokens";p.opts=Object.assign({},o,{tokens:o.dots||10,token:o.dot||"🔵",tokDir:"remove",tokEmpty:"outline"});p._moved=1}});let cur=(q.get("id")&&L.find(p=>p.id===q.get("id")))?q.get("id"):(L[0]&&L[0].id);
+const P=()=>L.find(p=>p.id===cur);
+let live=null,bankGroup="All",edTab="what",famF="All",kindF="all",findQ="";
+const save=()=>{T.savePresets(L);pubNote()};
+/* ---------- sort timers by student, class and subject ----------
+   classes and subjects are saved with the timer; student names stay in this browser only (never published) */
+const TAGK=[["who","👤","Students","student"],["cls","🏫","Classes","class"],["subj","📚","Subjects","subject"]];
+function getWho(){try{return JSON.parse(localStorage.getItem("td_visuals_who"))||{}}catch(e){return{}}}
+function setWho(m){try{localStorage.setItem("td_visuals_who",JSON.stringify(m))}catch(e){}}
+function tagsOf(p){const t=p.tags||{};return{who:getWho()[p.id]||[],cls:t.cls||[],subj:t.subj||[]}}
+function setTags(p,k,arr){if(k==="who"){const m=getWho();if(arr.length)m[p.id]=arr;else delete m[p.id];setWho(m)}else{p.tags=Object.assign({},p.tags||{},{[k]:arr});save()}}
+function allTags(k){const S=new Set();L.forEach(p=>tagsOf(p)[k].forEach(v=>S.add(v)));return[...S].sort((a,b)=>a.localeCompare(b))}
+const splitTag=f=>[f.slice(0,f.indexOf(":")),f.slice(f.indexOf(":")+1)];
+let tagF="";
+function hasTag(p,f){if(!f)return true;const[k,v]=splitTag(f);return tagsOf(p)[k].includes(v)}
+function autoTag(p){if(!tagF)return;const[k,v]=splitTag(tagF);setTags(p,k,[...new Set([...tagsOf(p)[k],v])])}
+/* list name: whoever opens the page can name their own list (kept in this browser) */
+(function(){const h=$("#listName"),K="td_visuals_listName",D="✏️ Rename";if(!h)return;
+ const hint=$("#nameHint"),sync=()=>{if(hint)hint.hidden=h.textContent.trim()!==D};
+ try{const v=localStorage.getItem(K);if(v)h.textContent=v}catch(e){}sync();
+ h.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();h.blur()}if(e.key==="Escape"){try{h.textContent=localStorage.getItem(K)||D}catch(x){h.textContent=D}h.blur()}};
+ h.onfocus=()=>{if(h.textContent.trim()===D){h.textContent="";}};
+ h.onblur=()=>{const v=h.textContent.replace(/\s+/g," ").trim().slice(0,40)||D;h.textContent=v;try{v===D||v==="Mine"?localStorage.removeItem(K):localStorage.setItem(K,v)}catch(e){}sync()};
+})();
+const SRC={day:["🕒","By the clock","Follows your school day (the Day wheel plan)."],manual:["⏱️","Quick timer","Pick minutes, then Start, Pause, +1 min."],routine:["🪜","Routine","A few steps, each with its own minutes."]};
+
+const KINDS=[["all","All"],["manual","⏱️ Timers"],["routine","🪜 Routines"],["day","🕒 Clock"]].filter(([k])=>!(SHARE&&k==="day"));
+function drawList(){
+ $("#kinds").innerHTML=KINDS.map(([k,n])=>`<button data-kind="${k}" aria-pressed="${kindF===k}">${n}</button>`).join("");
+ document.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{kindF=b.dataset.kind;drawList()});
+ const tf=$("#tagF"),tg=TAGK.map(([k,e,n])=>{const a=allTags(k);return a.length?`<optgroup label="${e} ${n}">${a.map(v=>`<option value="${esc(k+":"+v)}">${e} ${esc(v)}</option>`).join("")}</optgroup>`:""}).join("");
+ tf.innerHTML=`<option value="">📂 Everything</option>${tg}`;tf.value=tagF;if(tf.value!==tagF){tagF="";tf.value=""}tf.hidden=!tg;
+ const q=findQ.toLowerCase(),shown=L.filter(p=>(kindF==="all"||p.source===kindF)&&hasTag(p,tagF)&&(!q||(p.name||"").toLowerCase().includes(q)));
+ $("#list").innerHTML=shown.map(p=>`<button class="li" data-id="${p.id}" aria-current="${p.id===cur}"><span class="e">${esc(p.emoji||"⏱️")}</span><span><b>${esc(p.name||"Untitled")}</b><small>${esc((T.STYLES[p.style]||{}).n||"")}</small></span></button>`).join("")||`<p class="note">${tagF?`Nothing for ${esc(splitTag(tagF)[1])} yet. Tap ＋ New or 📚 Bank and it goes here.`:L.length?"Nothing matches.":"Nothing yet. Tap 📚 Bank for ready-made ones."}</p>`;
+ document.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{cur=b.dataset.id;drawAll();if(innerWidth<760)$(".pv").scrollIntoView({behavior:"smooth"})});
+}
+$("#find").oninput=e=>{findQ=e.target.value;drawList()};
+$("#tagF").onchange=e=>{tagF=e.target.value;drawList()};
+function opt(k){const p=P();return Object.assign({},T.OPT_DEF,p.opts||{})[k]}
+function setOpt(k,v,redraw){const p=P();p.opts=p.opts||{};p.opts[k]=v;save();refresh(redraw)}
+function refresh(full){drawList();if(full)drawEd();if(live)live.set(P());updLinks()}
+
+function openBank(){$("#bankM").hidden=false;drawBank();$("#bankX").focus()}
+function closeBank(){$("#bankM").hidden=true;$("#bankBtn").focus()}
+$("#bankM").onclick=e=>{if(e.target.id==="bankM")closeBank()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#bankM").hidden)closeBank()});
+function drawBank(){
+ const G=["All",...new Set(T.BANK.map(b=>b.g))],have=new Set(L.map(p=>p.name));const items=T.BANK.filter(b=>(bankGroup==="All"||b.g===bankGroup)&&!(SHARE&&b.source==="day"));
+ $("#bankBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">📚 Bank</h2><button class="btn sm gh" id="bankX">✕ Close</button></div>
+  <p class="note">Ready-made timers and routines. Tap ＋ Add, then change anything: pictures, minutes, how it looks. Tap a card's picture or name to try it in the preview.</p>
+  <div class="chips">${G.map(g=>`<button data-bg="${esc(g)}" aria-pressed="${g===bankGroup}">${esc(g)}</button>`).join("")}</div>
+  <div class="bank">${items.map(b=>{const i=T.BANK.indexOf(b);return `<div class="bk ${have.has(b.name)?"have":""}"><button class="e" data-try="${i}" style="border:none;background:none;text-align:left;padding:0" title="Try it">${esc(b.emoji)}</button><button data-try="${i}" style="border:none;background:none;text-align:left;padding:0"><b>${esc(b.name)}</b></button><small>${SRC[b.source][1]} · ${esc((T.STYLES[b.style]||{}).n||"")}${b.source==="routine"?" · "+b.steps.length+" steps":b.min?" · "+b.min+" min":""}</small><button class="btn sm ${have.has(b.name)?"gh":"pri"}" data-add="${i}">${have.has(b.name)?"✓ Added · add again":"＋ Add"}</button></div>`}).join("")}</div>
+  <div class="row" style="margin-top:10px"><button class="btn sm" id="bankAll">＋ Add all ${items.length} ${bankGroup==="All"?"":esc(bankGroup)}</button></div>`;
+ $("#bankX").onclick=closeBank;
+ document.querySelectorAll("[data-bg]").forEach(b=>b.onclick=()=>{bankGroup=b.dataset.bg;drawBank()});
+ document.querySelectorAll("[data-try]").forEach(b=>b.onclick=()=>{const t=T.fromBank(T.BANK[+b.dataset.try]);if(!live)live=T.mount($("#stage"),t);else live.set(t);$("#pvName").textContent="Trying: "+t.name;closeBank()});
+ document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const t=T.fromBank(T.BANK[+b.dataset.add]);L.push(t);autoTag(t);cur=t.id;save();closeBank();edTab="what";drawAll()});
+ $("#bankAll").onclick=()=>{items.forEach(b=>{if(!have.has(b.name)){const t=T.fromBank(b);L.push(t);autoTag(t)}});save();drawList();drawBank()};
+}
+function drawEd(){
+ const p=P();if(!p){$("#ed").innerHTML=`<p class="note">Make a timer with ＋ New timer.</p>`;return}
+ const O=Object.assign({},T.OPT_DEF,p.opts||{});const uses=T.USES[p.style]||[];
+ const fams={};Object.entries(T.STYLES).forEach(([k,s])=>{(fams[s.fam]=fams[s.fam]||[]).push([k,s])});
+ const chk=(k,l)=>`<label class="chk"><input type="checkbox" data-ck="${k}" ${O[k]?"checked":""}> ${l}</label>`;
+ const sw=(k)=>`<div class="sw">${T.COLORS.map(c=>`<button data-sw="${k}" data-c="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${O[k]===c}"></button>`).join("")}<input type="color" data-swc="${k}" value="${esc(O[k])}" aria-label="Own color" style="width:34px;height:30px;border:none;background:none"></div>`;
+ const sel=(k,l,opts)=>`<label class="f">${l}<select data-sel="${k}">${opts.map(([v,t])=>`<option value="${v}" ${String(O[k])===String(v)?"selected":""}>${t}</option>`).join("")}</select></label>`;
+ let src="";
+ if(p.source==="day")src=`<p class="note">Uses your school day from the Day wheel (✏️ Edit day on the Today tab). It moves by itself with the clock.</p>`;
+ if(p.source==="manual")src=`<div class="row"><button class="picb big" data-pk="main" aria-label="Change the ${esc(O.w1||"First")} picture">${pic(p.pic||"⏱️")}<em>Change</em></button><label class="f" style="flex:1">${esc(O.w1||"First")} (what it's for)<input type="text" data-f="label" value="${esc(p.label||"")}" placeholder="Work time"></label><label class="f">Minutes<input type="number" min="0.25" step="0.25" max="600" data-f="min" value="${esc(p.min||5)}" style="width:90px"></label></div>
+  <div class="row" style="margin-top:6px"><button class="picb big" data-pk="then" aria-label="Change the ${esc(O.w2||"Then")} picture">${p.then&&p.then.pic?pic(p.then.pic):"➕"}<em>${p.then&&p.then.pic?"Change":"Add"}</em></button><label class="f" style="flex:1">${esc(O.w2||"Then")} (optional, like a break)<input type="text" data-f="then" value="${esc((p.then||{}).what||"")}" placeholder="Break"></label></div>
+  <div class="row" style="margin-top:6px">${[1,2,3,5,10,15,20,30].map(m=>`<button class="btn sm gh" data-qm="${m}">${m} min</button>`).join("")}</div>`;
+ if(p.source==="routine")src=`<div id="steps">${(p.steps||[]).map((s,i)=>`<div class="stp" data-i="${i}"><button class="picb" data-pk="s${i}">${pic(s.pic||"⭐")}</button><input type="text" data-sf="what" value="${esc(s.what||"")}" placeholder="Step"><label class="row" style="gap:4px;font-weight:800"><input type="number" min="0.25" step="0.25" max="240" data-sf="min" value="${esc(s.min)}"> min</label><button class="btn sm gh" data-sa="up">↑</button><button class="btn sm gh" data-sa="dn">↓</button><button class="btn sm gh" data-sa="del">✕</button></div>`).join("")}</div>
+  <div class="row"><button class="btn sm" id="addStep">＋ Add step</button><button class="btn sm" id="autoPics">✨ Picture symbols for every step</button><span class="note">Total: ${Math.round((p.steps||[]).reduce((a,s)=>a+(+s.min||0),0)*10)/10} min</span></div>
+  ${chk("autoNext","Move to the next step by itself when time is up (off = wait for Next step)")}`;
+ const ST=T.STYLES[p.style]||{};const FAMS=["All",...new Set(Object.values(T.STYLES).map(x=>x.fam))];
+ const looks=Object.entries(T.STYLES).filter(([k,x])=>!x.hidden&&(famF==="All"||x.fam===famF));
+ const TABS=[["what","What"],["look","Look"],["words","Aa Words"],["extra","Extras"]];
+ const OPTS=` ${uses.includes("face")?sel("face","Wedge size",[["fit","Whole circle = this activity"],["60","60-minute face (like a Time Timer)"]]):""}
+ ${uses.includes("ticks")?sel("ticks","Ticks",[["auto","Show ticks"],["none","No ticks"]]):""}
+ ${uses.includes("count")?sel("count","How many activities/steps to show",[["all","All of them"],["1","1 (now)"],["2","2"],["3","3"],["4","4"],["5","5"],["6","6"]]):""}
+ ${uses.includes("dir")?sel("dir","Direction",[["empty","Empties as time goes"],["fill","Fills up as time goes"]]):""}
+ ${uses.includes("cells")?`<label class="f">Battery bars<input type="number" min="2" max="10" data-num="cells" value="${O.cells}" style="width:80px"></label>`:""}
+ ${uses.includes("ringMid")?`<label class="f" style="margin-bottom:8px">In the middle of the ring<select data-sel="ringMid"><option value="time" ${O.ringMid==="time"?"selected":""}>Time left (10:00)</option><option value="pic" ${O.ringMid==="pic"?"selected":""}>The picture</option><option value="both" ${O.ringMid==="both"?"selected":""}>Picture and time</option></select></label>`:""}
+${uses.includes("ftTimer")?`<div class="ftbox"><h4 style="margin:4px 0">How the timer looks</h4><div class="ftl">${[["ringpic","🔘","Ring around the picture"],["bar","▬","Bar"],["wedge","🔴","Red wedge"],["ring","⭕","Ring"],["pie","🥧","Pie"],["hourglass","⏳","Sand timer"],["digital","🔢","Numbers"],["words","💬","Words"],["battery","🔋","Battery"],["tokens","⭐","Tokens"],["traffic","🚦","Traffic light"],["candle","🕯️","Candle"],["flower","🌷","Flower"],["race","🏁","Race"],["none","🚫","No timer"]].map(([k,e,n])=>`<button data-ftt="${k}" aria-pressed="${(O.ftTimer||"bar")===k}"><span>${e}</span>${n}</button>`).join("")}</div>
+  ${!["bar","none","ringpic"].includes(O.ftTimer||"bar")?`<div class="seg" style="margin-top:8px"><button data-ftw="card" aria-pressed="${O.ftWhere!=="below"}">Inside the ${esc(O.w1||"First")} card</button><button data-ftw="below" aria-pressed="${O.ftWhere==="below"}">Big, under the cards</button></div><p class="note">Change its colors and tokens by picking that look for a moment, or with the color below.</p>`:""}</div>`:""}
+${uses.includes("tokens")?`<div class="tokbox">
+  ${p.source==="routine"?chk("perStep","One token for each finished step"):""}
+  <h4 style="margin:4px 0">Tokens…</h4><div class="seg" style="margin-bottom:8px"><button data-sel2="tokDir" data-v="earn" aria-pressed="${O.tokDir!=="remove"}">⭐ Fill in (earn)</button><button data-sel2="tokDir" data-v="remove" aria-pressed="${O.tokDir==="remove"}">💨 Disappear (count down)</button></div>
+  <h4 style="margin:4px 0">What the tokens are</h4><div class="seg" style="margin-bottom:6px"><button data-sel2="tokKind" data-v="pic" aria-pressed="${O.tokKind!=="word"}">🖼️ A picture</button><button data-sel2="tokKind" data-v="word" aria-pressed="${O.tokKind==="word"}">🔤 Letters of a word</button></div>
+  ${O.tokKind==="word"?`<div class="row"><label class="f" style="flex:1">Word to spell<input type="text" data-tword value="${esc(O.tokWord)}" placeholder="BREAK" maxlength="30"></label></div><div class="row" style="margin-top:4px">${["BREAK","RECESS","iPAD","PLAY","FREE TIME"].map(w=>`<button class="btn sm gh" data-twq="${w}">${w}</button>`).join("")}</div><p class="note">One token per letter. The word spells out as time goes by.</p>`
+   :`<div class="row" style="align-items:center"><button class="picb big" data-pk="token" aria-label="Token picture">${pic(O.token)}<em>Change</em></button><div class="row" style="gap:4px">${["⭐","😀","❤️","🟢","✅","🪙","🍪","🚗","🦖","🌙","🔵","🎵"].map(t=>`<button class="btn sm gh" data-tq="${t}" aria-pressed="${O.token===t}" style="font-size:20px;min-width:40px">${t}</button>`).join("")}</div></div>`}
+  ${!(p.source==="routine"&&O.perStep)?`<div class="seg" style="margin:10px 0 8px"><button data-tmode="spread" aria-pressed="${O.tokMode!=="each"}">Spread over the time</button>${p.source==="manual"?`<button data-tmode="each" aria-pressed="${O.tokMode==="each"}">Minutes for each token</button>`:""}</div>
+  <div class="row">${O.tokKind==="word"?"":`<label class="f">How many tokens<span class="step"><button data-tstep="-1" aria-label="One less">−</button><b>${O.tokens}</b><button data-tstep="1" aria-label="One more">＋</button></span></label>`}
+   ${O.tokMode==="each"&&p.source==="manual"?`<label class="f">Minutes each<input type="number" min="0.25" step="0.25" max="60" data-tokmin value="${O.tokMin}" style="width:80px"></label><span class="note">= ${Math.round(O.tokens*O.tokMin*100)/100} min total</span>`:`<span class="note">${p.source==="manual"?`1 token every ${Math.round((p.min||5)/O.tokens*100)/100} min`:""}</span>`}</div>`:""}
+  <div class="row" style="margin-top:8px"><label class="f">${O.tokDir==="remove"?"Gone spots":"Empty spots"}<select data-sel="tokEmpty"><option value="faded" ${O.tokEmpty==="faded"?"selected":""}>Faded token</option><option value="outline" ${O.tokEmpty==="outline"?"selected":""}>Empty box</option><option value="number" ${O.tokEmpty==="number"?"selected":""}>Numbers 1, 2, 3</option></select></label></div>
+  <div class="row" style="margin-top:8px"><label class="f">Working for<button class="picb" data-pk="reward">${O.reward?pic(O.reward):"➕"}</button></label><label class="f" style="flex:1">Reward words<input type="text" data-wtxt="rewardText" value="${esc(O.rewardText)}" placeholder="iPad time"></label>${O.reward||O.rewardText?`<button class="btn sm gh" data-nore>✕</button>`:""}</div>
+  ${chk("tokChime",O.tokDir==="remove"?"Sound when a token goes away":"Ding when a token is earned")}${chk("tokCap",O.tokDir==="remove"?"Show \"3 left\" under the board":"Show \"3 of 5 earned\" under the board")}</div>`:""}
+ ${uses.includes("racer")?`<div class="row"><label class="f">Traveler<button class="picb" data-pk="racer">${pic(O.racer)}</button></label><label class="f">Finish<button class="picb" data-pk="goal">${pic(O.goal)}</button></label><span class="note">Try 🚀 to 🌙, 🚌 to 🏫, 🐢 to 🥬.</span></div>`:""}
+ ${uses.includes("revealPic")?`<div class="row"><label class="f">Hidden picture<button class="picb" data-pk="revealPic">${pic(O.revealPic)}</button></label><label class="f">Squares<input type="number" min="4" max="36" data-num="tiles" value="${O.tiles}" style="width:80px"></label><span class="note">Use a photo of the reward, a favorite character or the next activity.</span></div>`:""}
+ ${uses.includes("dots")?`<div class="row"><label class="f">How many<input type="number" min="2" max="30" data-num="dots" value="${O.dots}" style="width:80px"></label><label class="f">Picture<button class="picb" data-pk="dot">${pic(O.dot)}</button></label></div>`:""}
+ ${uses.includes("slices")?`<label class="f">Slices<input type="number" min="2" max="16" data-num="slices" value="${O.slices}" style="width:80px"></label>`:""}
+ ${uses.includes("nums")?chk("nums","Numbers on the face"):""}${uses.includes("pics")?chk("pics","Pictures"):""}${uses.includes("names")?chk("names","Names"):""}${uses.includes("hand")?chk("hand","Now hand"):""}${uses.includes("fade")?chk("fade","Fade what's done"):""}
+ ${uses.includes("color")?`<label class="f">Color</label>${sw("color")}`:""}`;
+ let body="";
+ if(edTab==="what")body=`<div class="grp"><h4>What it times</h4><div class="seg">${Object.entries(SRC).filter(([k])=>!(SHARE&&k==="day")).map(([k,[e,n]])=>`<button data-src="${k}" aria-pressed="${p.source===k}">${e} ${n}</button>`).join("")}</div><p class="note">${SRC[p.source][2]}</p></div>
+  <div class="grp">${src}</div>
+  <div class="grp"><h4>🏷️ Sort it</h4><p class="note">Put it under a student, a class or a subject. Then pick one from the 📂 menu above your list to see just those.</p>${TAGK.map(([k,e,n,one])=>{const mine=tagsOf(p)[k];return `<div class="tagrow"><b>${e} ${n}</b><div class="chips">${allTags(k).map(v=>`<button data-tg="${k}" data-tv="${esc(v)}" aria-pressed="${mine.includes(v)}">${esc(v)}</button>`).join("")}<input type="text" data-tnew="${k}" placeholder="＋ New ${one}" maxlength="30" aria-label="Add a new ${one}"></div>${k==="who"?`<small class="note">Student names stay in this browser only and are never published.</small>`:""}</div>`}).join("")}</div>`;
+ if(edTab==="look")body=`<div class="cur"><span>${ST.e||"⏱️"}</span><div><b>${esc(ST.n||"")}</b><small>${esc(ST.d||"")}</small></div></div>
+  ${OPTS.trim()?`<div class="grp optsfirst"><h4>Options for ${esc(ST.n||"this look")}</h4>${OPTS}</div>`:""}
+  <div class="grp"><h4>Picture size</h4><div class="szr"><span class="szl"><b>Pictures</b><small>Every picture in this timer: cards, steps, tokens, travelers</small></span><span style="font-size:13px">🖼️</span><input type="range" min="0.4" max="2" step="0.1" data-sz="picSize" value="${O.picSize}" aria-label="Picture size"><span style="font-size:24px">🖼️</span><output data-szo="picSize">${Math.round(O.picSize*100)}%</output></div><button class="btn sm gh" data-psr>Reset picture size</button></div>
+  <div class="grp"><h4>Change the look</h4>  <div class="famchips">${FAMS.map(f=>`<button data-fam="${esc(f)}" aria-pressed="${famF===f}">${esc(f)}</button>`).join("")}</div>
+  <div class="styles">${looks.map(([k,x])=>`<button class="sty" data-sty="${k}" aria-pressed="${p.style===k}" title="${esc(x.d)}"><span>${x.e}</span>${esc(x.n)}</button>`).join("")}</div>
+</div>`;
+ if(edTab==="words")body=`<div class="grp"><h4>Font</h4><div class="fonts">${Object.entries(T.FONTS).map(([k,[n,f]])=>`<button data-font="${k}" aria-pressed="${O.textFont===k}" style="font-family:${esc(f)}"><b>${esc(n)}</b><span>Work, then break</span></button>`).join("")}</div></div>
+  <div class="grp"><h4>Sizes of words and pictures</h4>
+   <div class="szr"><span class="szl"><b>Top words</b><small>${p.style==="firstthen"?esc((O.w1||"First")+" / "+(O.w2||"Then")):"The label above the timer"}</small></span><span style="font-size:12px;font-weight:900">A</span><input type="range" min="0.5" max="2.5" step="0.1" data-sz="textSizeTop" value="${O.textSizeTop}" aria-label="Top words size"><span style="font-size:22px;font-weight:900">A</span><output data-szo="textSizeTop">${Math.round(O.textSizeTop*100)}%</output></div>
+   <div class="szr"><span class="szl"><b>Picture words</b><small>${p.style==="firstthen"?"Work, Break…":"Words with the pictures"}</small></span><span style="font-size:12px;font-weight:900">A</span><input type="range" min="0.5" max="2.5" step="0.1" data-sz="textSize" value="${O.textSize}" aria-label="Picture words size"><span style="font-size:22px;font-weight:900">A</span><output data-szo="textSize">${Math.round(O.textSize*100)}%</output></div>
+   <div class="szr"><span class="szl"><b>Time and captions</b><small>10:00 left, What\'s next, 3 of 5 earned</small></span><span style="font-size:12px;font-weight:900">A</span><input type="range" min="0.5" max="2.5" step="0.1" data-sz="textSizeTime" value="${O.textSizeTime}" aria-label="Time and captions size"><span style="font-size:22px;font-weight:900">A</span><output data-szo="textSizeTime">${Math.round(O.textSizeTime*100)}%</output></div>
+   <div class="szr"><span class="szl"><b>Pictures</b><small>Every picture in this timer</small></span><span style="font-size:13px">🖼️</span><input type="range" min="0.4" max="2" step="0.1" data-sz="picSize" value="${O.picSize}" aria-label="Picture size"><span style="font-size:24px">🖼️</span><output data-szo="picSize">${Math.round(O.picSize*100)}%</output></div>
+   <div class="row" style="margin-top:4px"><button class="btn sm gh" data-tsz="1">Reset all sizes</button></div></div>
+  <div class="grp"><h4>Color</h4><div class="sw"><button data-tcol="" aria-pressed="${!O.textColor}" style="background:linear-gradient(135deg,#fff 45%,#1d1626 55%)" aria-label="Same as the page"></button>${["#1d1626","#5b3c88","#1e88e5","#2b8a4f","#e2453c","#f57c00","#d81b60","#ffffff"].map(c=>`<button data-tcol="${c}" aria-pressed="${O.textColor===c}" style="background:${c}" aria-label="${c}"></button>`).join("")}<input type="color" data-tcolc value="${esc(O.textColor||"#1d1626")}" aria-label="Own color" style="width:34px;height:30px;border:none;background:none"></div></div>
+  <div class="grp"><h4>Capitals</h4><div class="seg">${[["none","Aa As typed"],["upper","AA ALL CAPS"],["lower","aa lowercase"]].map(([v,t])=>`<button data-tcase="${v}" aria-pressed="${O.textCase===v}">${t}</button>`).join("")}</div></div>
+  ${p.style==="firstthen"?`<div class="grp"><h4>Card titles</h4><div class="row"><label class="f" style="flex:1">Left card<input type="text" data-wtxt="w1" value="${esc(O.w1)}" placeholder="First"></label><label class="f" style="flex:1">Right card<input type="text" data-wtxt="w2" value="${esc(O.w2)}" placeholder="Then"></label></div><div class="row" style="margin-top:6px">${[["First","Then"],["Now","Next"],["Work","Break"],["Primero","Después"]].map(([a,b])=>`<button class="btn sm gh" data-wpair="${a}|${b}">${a} / ${b}</button>`).join("")}</div></div>`:""}
+  ${uses.includes("names")?`<div class="grp"><h4>Show</h4>${chk("names","Words under the pictures")}${chk("pics","Pictures")}</div>`:""}
+  <p class="note">Change the words themselves on the <b>What</b> tab, or tap them in the preview.</p>`;
+ if(edTab==="extra")body=`<div class="grp"><h4>Show around the timer</h4>${chk("label","What it's for (picture and words) on top")}${chk("digits","Minutes:seconds left")}${chk("next","What's next")}${p.source!=="day"?chk("controls","Start / Pause buttons"):""}</div>
+  <div class="grp"><h4>Sounds</h4>${chk("chime","Chime when time is up")}${chk("speak","Say the next step out loud")}</div>
+  <div class="grp"><h4>Background and wallpaper</h4><div class="wls">${[["none","None","transparent"],["white","White","#fff"],["soft","Soft purple","#f6f1fb"],["dark","Dark","#14182b"]].map(([k,n,c])=>`<button data-wall="${k}" aria-pressed="${(O.bg||"none")===k}"><i style="background:${c}"></i>${n}</button>`).join("")}${Object.entries(T.WALLS||{}).map(([k,[n,e,c]])=>`<button data-wall="${k}" aria-pressed="${O.bg===k}"><i style="background:${esc(c)}">${e}</i>${esc(n)}</button>`).join("")}<button data-wall="pic" aria-pressed="${O.bg==="pic"}"><i style="${O.bgPic?`background:url(&quot;${esc(String(O.bgPic).replace(/["\\]/g,encodeURIComponent))}&quot;) center/cover`:""}">${O.bgPic?"":"🖼️"}</i>${O.bgPic?"Your picture ✏️":"Your picture"}</button></div>
+   <p class="note">Wallpapers fill the whole screen in ⛶ Full screen and on student links. Your picture is saved with the timer, so use one without students in it.</p>
+   <div class="row" style="margin-top:6px"><label class="f">Size<input type="range" min="0.7" max="1.8" step="0.1" data-num="size" value="${O.size}"></label>${T.wall&&T.wall(O)?"":sel("runBg","Full-screen background",[["","Cream"],["white","White"],["sky","Sky"],["lavender","Lavender"],["chalk","Chalkboard"],["dark","Night"]])}</div></div>
+  <details class="more"><summary>Warning color</summary><label class="f">Change color when this many minutes are left (0 = off)<input type="number" min="0" max="60" step="0.5" data-num="warn" value="${O.warn}" style="width:90px"></label>${sw("warnColor")}</details>
+  <div class="grp"><h4>This ${p.source==="routine"?"routine":"timer"}</h4><div class="row"><button class="btn" id="dup">⧉ Duplicate</button><button class="btn" id="del">🗑 Delete</button></div></div>`;
+ $("#ed").innerHTML=`<div class="row" style="flex-wrap:nowrap"><button class="picb" id="emo" title="Change icon" aria-label="Change icon">${esc(p.emoji||"⏱️")}</button><input type="text" id="nm" value="${esc(p.name||"")}" aria-label="Name" style="flex:1;min-width:0;font-weight:900;font-size:18px"></div>
+ <div class="etabs" role="tablist">${TABS.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${edTab===k}">${n}</button>`).join("")}</div>${body}`;
+ /* runBg lives on the preset itself */
+ const rb=$('[data-sel="runBg"]');if(rb){rb.value=p.runBg||"";rb.onchange=()=>{p.runBg=rb.value;save();updLinks()}}
+ bindEd();
+}
+function bindEd(){const p=P();const ed=$("#ed");
+ $("#nm").oninput=e=>{p.name=e.target.value;save();drawList();$("#pvName").textContent=p.name||"Preview"};
+ ed.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{edTab=b.dataset.tab;drawEd()});
+ ed.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{const k=b.dataset.tg,v=b.dataset.tv,c=tagsOf(p)[k];setTags(p,k,c.includes(v)?c.filter(x=>x!==v):[...c,v]);drawList();drawEd()});
+ ed.querySelectorAll("[data-tnew]").forEach(i=>i.onchange=()=>{const v=i.value.replace(/\s+/g," ").trim().slice(0,30);if(!v)return;const k=i.dataset.tnew;setTags(p,k,[...new Set([...tagsOf(p)[k],v])]);drawList();drawEd();const n=document.querySelector(`[data-tnew="${k}"]`);if(n)n.focus()});
+ ed.querySelectorAll("[data-font]").forEach(b=>{T.loadFont(b.dataset.font);b.onclick=()=>setOpt("textFont",b.dataset.font,true)});
+ ed.querySelectorAll("[data-tcol]").forEach(b=>b.onclick=()=>setOpt("textColor",b.dataset.tcol,true));
+ const tcc=ed.querySelector("[data-tcolc]");if(tcc)tcc.oninput=()=>setOpt("textColor",tcc.value,false);
+ ed.querySelectorAll("[data-tcase]").forEach(b=>b.onclick=()=>setOpt("textCase",b.dataset.tcase,true));
+ ed.querySelectorAll("[data-wall]").forEach(b=>b.onclick=()=>{const k=b.dataset.wall;if(k==="pic"){pick("background",opt("bgPic"),v=>{if(!v||!/^(https?:|data:image)/.test(v)){$("#copied").textContent="Pick a picture symbol, photo or picture link for the wallpaper (emoji can't be wallpaper).";return}const pp=P();pp.opts=pp.opts||{};pp.opts.bgPic=v;pp.opts.bg="pic";save();refresh(true)})}else setOpt("bg",k,true)});
+ ed.querySelectorAll("[data-psr]").forEach(b=>b.onclick=()=>setOpt("picSize",1,true));
+ ed.querySelectorAll("[data-tsz]").forEach(b=>b.onclick=()=>{const pp=P();pp.opts=pp.opts||{};pp.opts.textSize=1;pp.opts.textSizeTop=1;pp.opts.textSizeTime=1;pp.opts.picSize=1;save();refresh(true)});
+ ed.querySelectorAll("[data-sz]").forEach(i=>i.oninput=()=>{const o=ed.querySelector(`[data-szo="${i.dataset.sz}"]`);if(o)o.textContent=Math.round(i.value*100)+"%";setOpt(i.dataset.sz,+i.value,false)});
+ ed.querySelectorAll("[data-wtxt]").forEach(i=>i.oninput=()=>setOpt(i.dataset.wtxt,i.value,false));
+ const tokTotal=pp=>{const o=Object.assign({},T.OPT_DEF,pp.opts||{});if(pp.source==="manual"&&o.tokMode==="each")pp.min=Math.max(.25,Math.round(o.tokens*o.tokMin*100)/100)};
+ ed.querySelectorAll("[data-tmode]").forEach(b=>b.onclick=()=>{const pp=P();pp.opts=pp.opts||{};pp.opts.tokMode=b.dataset.tmode;if(b.dataset.tmode==="each")pp.opts.tokMin=Math.max(.25,Math.round((pp.min||5)/(pp.opts.tokens||T.OPT_DEF.tokens)*4)/4);tokTotal(pp);save();refresh(true)});
+ ed.querySelectorAll("[data-tstep]").forEach(b=>b.onclick=()=>{const pp=P();pp.opts=pp.opts||{};pp.opts.tokens=Math.max(1,Math.min(30,(+opt("tokens")||5)+ +b.dataset.tstep));tokTotal(pp);save();refresh(true)});
+ ed.querySelectorAll("[data-sel2]").forEach(b=>b.onclick=()=>{const pp=P();pp.opts=pp.opts||{};pp.opts[b.dataset.sel2]=b.dataset.v;if(b.dataset.sel2==="tokDir"&&b.dataset.v==="remove"&&!pp.opts.tokEmpty)pp.opts.tokEmpty="outline";tokTotal(pp);save();refresh(true)});
+ ed.querySelectorAll("[data-tq]").forEach(b=>b.onclick=()=>setOpt("token",b.dataset.tq,true));
+ const tw=ed.querySelector("[data-tword]");if(tw){tw.oninput=()=>{const pp=P();pp.opts=pp.opts||{};pp.opts.tokWord=tw.value;pp.opts.tokens=Math.max(1,tw.value.replace(/\s+/g,"").length);tokTotal(pp);save();refresh(false)};tw.onchange=()=>refresh(true)}
+ ed.querySelectorAll("[data-twq]").forEach(b=>b.onclick=()=>{const pp=P();pp.opts=pp.opts||{};pp.opts.tokWord=b.dataset.twq;pp.opts.tokens=b.dataset.twq.replace(/\s+/g,"").length;tokTotal(pp);save();refresh(true)});
+ ed.querySelectorAll("[data-ftt]").forEach(b=>b.onclick=()=>setOpt("ftTimer",b.dataset.ftt,true));
+ ed.querySelectorAll("[data-ftw]").forEach(b=>b.onclick=()=>setOpt("ftWhere",b.dataset.ftw,true));
+ const tm=ed.querySelector("[data-tokmin]");if(tm)tm.onchange=()=>{const pp=P();pp.opts=pp.opts||{};pp.opts.tokMin=Math.max(.25,+tm.value||1);tokTotal(pp);save();refresh(true)};
+ ed.querySelectorAll("[data-nore]").forEach(b=>b.onclick=()=>{const pp=P();pp.opts=pp.opts||{};pp.opts.reward="";pp.opts.rewardText="";save();refresh(true)});
+ ed.querySelectorAll("[data-wpair]").forEach(b=>b.onclick=()=>{const [a,c]=b.dataset.wpair.split("|");const pp=P();pp.opts=pp.opts||{};pp.opts.w1=a;pp.opts.w2=c;save();refresh(true)});
+ ed.querySelectorAll("[data-fam]").forEach(b=>b.onclick=()=>{famF=b.dataset.fam;drawEd()});
+ $("#emo").onclick=()=>pick("Timer icon",p.emoji,v=>{p.emoji=v&&!/^(https?:|data:)/.test(v)?v:(p.emoji||"⏱️");save();refresh(true)},true);
+ ed.querySelectorAll("[data-src]").forEach(b=>b.onclick=()=>{p.source=b.dataset.src;if(p.source==="routine"&&!(p.steps||[]).length)p.steps=[{what:"Step 1",pic:"1️⃣",min:2},{what:"Step 2",pic:"2️⃣",min:2}];if(p.source==="manual"&&!p.min)p.min=5;save();refresh(true)});
+ ed.querySelectorAll("[data-sty]").forEach(b=>b.onclick=()=>{p.style=b.dataset.sty;save();refresh(true)});
+ ed.querySelectorAll("[data-ck]").forEach(c=>c.onchange=()=>setOpt(c.dataset.ck,c.checked,false));
+ ed.querySelectorAll("[data-sel]").forEach(s=>{if(s.dataset.sel!=="runBg")s.onchange=()=>setOpt(s.dataset.sel,s.value,false)});
+ ed.querySelectorAll("[data-num]").forEach(n=>n.onchange=()=>setOpt(n.dataset.num,+n.value,false));
+ ed.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>setOpt(b.dataset.sw,b.dataset.c,true));
+ ed.querySelectorAll("[data-swc]").forEach(i=>i.onchange=()=>setOpt(i.dataset.swc,i.value,true));
+ ed.querySelectorAll("[data-f]").forEach(i=>i.onchange=()=>{const k=i.dataset.f;if(k==="min")p.min=Math.max(.25,+i.value||5);else if(k==="then"){p.then=Object.assign({},p.then||{},{what:i.value.trim()})}else p[k]=i.value;save();refresh(false)});
+ ed.querySelectorAll("[data-qm]").forEach(b=>b.onclick=()=>{p.min=+b.dataset.qm;save();refresh(true)});
+ ed.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{const k=b.dataset.pk;
+  if(k==="main")pick(p.label||"timer",p.pic,v=>{p.pic=v;save();refresh(true)});
+  else if(k==="then")pick((p.then||{}).what||"break",(p.then||{}).pic,v=>{p.then=Object.assign({},p.then||{},{pic:v});save();refresh(true)});
+  else if(k==="token")pick("star",opt("token"),v=>setOpt("token",v||"⭐",true));
+  else if(k==="reward")pick(opt("rewardText")||"reward",opt("reward"),v=>setOpt("reward",v||"",true));
+  else if(["racer","goal","revealPic","dot"].includes(k))pick({racer:"car",goal:"finish",revealPic:"reward",dot:"circle"}[k],opt(k),v=>setOpt(k,v||T.OPT_DEF[k],true));
+  else{const i=+k.slice(1);pick(p.steps[i].what,p.steps[i].pic,v=>{p.steps[i].pic=v;save();refresh(true)})}});
+ const st=$("#steps");if(st){st.oninput=e=>{const r=e.target.closest("[data-i]");if(!r||!e.target.dataset.sf)return;const s=p.steps[+r.dataset.i];if(e.target.dataset.sf==="min")s.min=Math.max(.25,+e.target.value||1);else s.what=e.target.value;save();refresh(false)};
+  st.onclick=e=>{const b=e.target.closest("[data-sa]");if(!b)return;const i=+b.closest("[data-i]").dataset.i,A=p.steps,a=b.dataset.sa;if(a==="del")A.splice(i,1);if(a==="up"&&i>0)[A[i-1],A[i]]=[A[i],A[i-1]];if(a==="dn"&&i<A.length-1)[A[i+1],A[i]]=[A[i],A[i+1]];save();refresh(true)}}
+ const ap=$("#autoPics");if(ap)ap.onclick=async()=>{if(!window.TDPics||!TDPics.autoFind)return;ap.disabled=true;let n=0;for(const s of p.steps||[]){if(!s.what)continue;ap.textContent=`Finding… ${++n}`;const u=await TDPics.autoFind(s.what);if(u)s.pic=u}save();refresh(true)};
+ const as=$("#addStep");if(as)as.onclick=()=>{p.steps=p.steps||[];p.steps.push({what:"",pic:"",min:2});save();refresh(true);const I=document.querySelectorAll('[data-sf="what"]');I[I.length-1]?.focus()};
+ if($("#dup"))$("#dup").onclick=()=>{const c=JSON.parse(JSON.stringify(p));c.id=T.uid();c.name=(p.name||"Timer")+" (copy)";setTags(c,"who",tagsOf(p).who);L.splice(L.indexOf(p)+1,0,c);cur=c.id;save();drawAll()};
+ if($("#del"))$("#del").onclick=()=>{if(!confirm(`Delete the "${p.name}" timer? Screens and cards that use it will ask you to pick another.`))return;L=L.filter(x=>x!==p);cur=L[0]&&L[0].id;save();drawAll()};
+}
+function pick(q,curv,done,emojiOnly){if(window.TDPics&&TDPics.open)TDPics.open({query:q||"",title:"Pick a picture",allowNone:!emojiOnly,onPick:v=>done(v||"")});else{const v=prompt("Type or paste an emoji or picture link:",curv||"");if(v!==null)done(v.trim())}}
+function packT(p){try{const b=btoa(unescape(encodeURIComponent(JSON.stringify(p)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");return b.length<7000?"#t="+b:""}catch(e){return ""}}
+function updLinks(){const p=P();if(!p)return;const base=location.href.split(/[?#]/)[0],pk=packT(p);const u=new URL(base);u.searchParams.set("run",p.id);if(SHARE)u.searchParams.set("share","1");$("#run").href=u.toString()+pk;
+ const s=new URL(base);s.searchParams.set("run",p.id);s.searchParams.set("lock","1");if(SHARE)s.searchParams.set("share","1");$("#copy").dataset.url=s.toString()+pk}
+$("#copy").onclick=()=>{const u=$("#copy").dataset.url;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$("#copied").textContent="✓ Student link copied. Students only see the timer, not the Studio."}).catch(()=>prompt("Copy this link:",u))};
+$("#bankBtn").onclick=openBank;
+$("#new").onclick=()=>{edTab="what";const p={id:T.uid(),name:"New timer",emoji:"⏱️",source:"manual",min:5,label:"",pic:"⏱️",style:"wedge",opts:{}};L.push(p);autoTag(p);cur=p.id;save();drawAll();$("#nm").select()};
+function pubNote(s){const g=T.gh();const el=$("#pub");
+ if(s==="busy")el.textContent="⏳ Publishing to every device…";
+ else if(s==="ok")el.textContent="✅ Published. Every device gets your timers in a minute or two.";
+ else if(s==="err")el.innerHTML="⚠️ Couldn't publish. Check GitHub in Teacher Dash → Settings. Your timers are saved on this device.";
+ else el.innerHTML=g.on?"Saved. Publishing to every device by itself.":`Saved on <b>this device</b>. To use them on every device, connect GitHub once in Teacher Dash → Settings, or <a href="#" id="dl">download the timers file</a> and upload it into your repository's settings folder.`;
+ const dl=$("#dl");if(dl)dl.onclick=e=>{e.preventDefault();T.download()}}
+document.addEventListener("tdtimer:publish",e=>pubNote(e.detail));
+/* dragging the preview timer sets its minutes: keep it */
+$("#stage").addEventListener("tdtimer:set",()=>{const p=P();if(!p||!live)return;save();drawList();drawEd();updLinks()});
+/* ---------- tap a picture or word in the preview to change it ---------- */
+let edMode=true;document.body.classList.add("edon");
+$("#edMode").onclick=()=>{edMode=!edMode;document.body.classList.toggle("edon",edMode);$("#edMode").setAttribute("aria-pressed",edMode);$("#edMode").textContent="✏️ Tap to edit: "+(edMode?"On":"Off");closePop()};
+function closePop(){const x=$("#edpop");if(x)x.remove()}
+function partOf(p,k){/* k = segment number on the timer → the thing to edit */
+ if(p.source==="manual")return k===0?{get:()=>({what:p.label||"",pic:p.pic||"",min:p.min}),set:(f,v)=>{if(f==="what")p.label=v;else if(f==="pic")p.pic=v;else p.min=Math.max(.25,+v||5)},title:opt("w1")||"First"}
+  :k===1?{get:()=>({what:(p.then||{}).what||"",pic:(p.then||{}).pic||""}),set:(f,v)=>{p.then=Object.assign({},p.then||{},{[f]:v})},title:opt("w2")||"Then"}:null;
+ if(p.source==="routine"){const live2=(p.steps||[]).map((s,i)=>[s,i]).filter(([s])=>+s.min>0);const e=live2[k];if(!e)return null;const s=e[0];
+  return {get:()=>({what:s.what||"",pic:s.pic||"",min:s.min}),set:(f,v)=>{if(f==="min")s.min=Math.max(.25,+v||1);else s[f]=v},title:"Step "+(e[1]+1)}}
+ return null}
+$("#stage").addEventListener("click",e=>{if(!edMode||Date.now()-(window.__ttDragAt||0)<400)return;const t=e.target.closest("[data-ed]");if(!t)return;e.stopPropagation();e.preventDefault();
+ const p=P();if(!p)return;if(p.source==="day"){$("#copied").textContent="This one follows your school day. Change its parts on the Today tab (✏️ Edit day).";return}
+ const k=t.dataset.ed===""?-1:+t.dataset.ed,part=partOf(p,k);if(!part)return;closePop();const v=part.get();
+ const d=document.createElement("div");d.className="edpop";d.id="edpop";d.setAttribute("role","dialog");d.setAttribute("aria-label","Change "+part.title);
+ d.innerHTML=`<div class="row" style="justify-content:space-between"><h3>✏️ ${esc(part.title)}</h3><button class="btn sm gh" data-x aria-label="Close">✕</button></div>
+  <div class="row" style="flex-wrap:nowrap;align-items:flex-start"><button class="picb big" data-pp>${v.pic?pic(v.pic):"➕"}<em>${v.pic?"Change":"Add"}</em></button>
+  <div style="flex:1;min-width:0"><label class="f">Words<input type="text" data-pw value="${esc(v.what)}"></label>${v.min!==undefined?`<label class="f" style="margin-top:6px">Minutes<input type="number" min="0.25" step="0.25" data-pm value="${esc(v.min)}"></label>`:""}</div></div>
+  <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn pri sm" data-x>Done</button></div>`;
+ document.body.appendChild(d);const R=t.getBoundingClientRect();d.style.left=Math.max(8,Math.min(innerWidth-296,R.left+R.width/2-140))+"px";d.style.top=Math.max(8,Math.min(innerHeight-d.offsetHeight-8,R.bottom+8))+"px";
+ const put=(f,val,full)=>{part.set(f,val);save();refresh(full)};
+ d.querySelector("[data-pw]").oninput=e2=>put("what",e2.target.value,false);d.querySelector("[data-pw]").onchange=()=>refresh(true);
+ const pm=d.querySelector("[data-pm]");if(pm)pm.onchange=()=>put("min",pm.value,true);
+ d.querySelector("[data-pp]").onclick=()=>pick(part.get().what,part.get().pic,val=>{put("pic",val,true);const b=d.querySelector("[data-pp]");if(b)b.innerHTML=(val?pic(val):"➕")+`<em>${val?"Change":"Add"}</em>`});
+ d.querySelectorAll("[data-x]").forEach(b=>b.onclick=closePop);d.querySelector("[data-pw]").focus();d.querySelector("[data-pw]").select();
+},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePop()});
+document.addEventListener("mousedown",e=>{const x=$("#edpop");if(x&&!x.contains(e.target)&&!e.target.closest("#stage [data-ed]")&&!e.target.closest("#tdpk,.tdpk,[class*=tdpk]"))closePop()});
+if(L.some(p=>p._moved)){L.forEach(p=>delete p._moved);setTimeout(()=>save(),0)}
+
+/* ---------- print: quick prints and saved groups (kept in this browser) ---------- */
+const PGK="td_visuals_printGroups",PLK="td_visuals_printLast";
+const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const LAYOUTS=[["full","📄","Full page","1 per page"],["half","✂️","Half page","2 per page"],["cards","🃏","Cards","4 per page"],["strip","🎞️","Strips","In a row, to cut out"]];
+const PER={full:1,half:2,cards:4};
+const PKEYS=["layout","copies","names","bw","cut","mins","checks","nameLine"];
+let PR=null;
+function prDefaults(){const last=lsGet(PLK,{});const d={layout:"full",copies:1,names:"",bw:false,cut:false,mins:true,checks:false,nameLine:true,label:""};PKEYS.forEach(k=>{if(k in last&&k!=="names")d[k]=last[k]});d.ids=cur?[cur]:[];return d}
+function openPrint(g){PR=prDefaults();if(g){PKEYS.forEach(k=>{if(k in g)PR[k]=g[k]});PR.ids=(g.ids||[]).slice();PR.label=g.label||""}
+ PR.ids=PR.ids.filter(id=>L.some(p=>p.id===id));$("#printM").hidden=false;drawPrint();$("#prX").focus()}
+function closePrint(){$("#printM").hidden=true;$("#printBtn").focus()}
+$("#printM").onclick=e=>{if(e.target.id==="printM")closePrint()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#printM").hidden)closePrint()});
+function prList(){const items=PR.ids.map(id=>L.find(p=>p.id===id)).filter(Boolean);
+ const names=String(PR.names||"").split(/\n/).map(s=>s.trim()).filter(Boolean),out=[];
+ if(names.length)names.forEach(n=>items.forEach(p=>out.push([p,n])));
+ else items.forEach(p=>{for(let c=0;c<Math.max(1,Math.min(30,+PR.copies||1));c++)out.push([p,""])});
+ return out}
+function prCount(){const n=prList().length,b=$("#prGo");if(!b)return;b.disabled=!n;
+ const pages=PR.layout==="strip"?"":` · about ${Math.ceil(n/PER[PR.layout])} page${Math.ceil(n/PER[PR.layout])===1?"":"s"}`;
+ b.textContent=n?`🖨️ Print ${n}${pages}`:"🖨️ Pick something to print"}
+function drawPrint(){const G=lsGet(PGK,[]),sel=new Set(PR.ids);
+ $("#printBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">🖨️ Print</h2><button class="btn sm gh" id="prX">✕ Close</button></div>
+ <p class="note">Paper copies to laminate, Velcro or send home. Pick a quick print, or save the setup as a group so it's one tap next time.</p>
+ ${G.length?`<h3>My groups</h3><div class="prg">${G.map((g,i)=>`<span class="prchip"><button data-gload="${i}" title="Open this group's setup">${esc(g.label)}</button><button data-gprint="${i}" title="Print now" aria-label="Print ${esc(g.label)} now">🖨️</button><button data-gdel="${i}" aria-label="Delete the ${esc(g.label)} group">✕</button></span>`).join("")}</div>`:""}
+ <h3>Quick print</h3><div class="ftl prl">${LAYOUTS.map(([k,e,n,d])=>`<button data-play="${k}" aria-pressed="${PR.layout===k}"><span>${e}</span>${n}<small>${d}</small></button>`).join("")}</div>
+ <h3>What to print</h3><div class="row" style="margin-bottom:6px"><button class="btn sm gh" data-pall="1">Pick all</button><button class="btn sm gh" data-pall="0">Clear</button><span class="note" id="prN">${sel.size} picked</span></div>
+ ${TAGK.some(([k])=>allTags(k).length)?`<div class="chips" style="margin:0 0 6px"><span class="note" style="align-self:center">Add everything for:</span>${TAGK.map(([k,e])=>allTags(k).map(v=>`<button data-ptag="${esc(k+":"+v)}">${e} ${esc(v)}</button>`).join("")).join("")}</div>`:""}
+ <div class="prpick">${L.map(p=>`<label class="chk"><input type="checkbox" data-pid="${p.id}" ${sel.has(p.id)?"checked":""}> ${esc(p.emoji||"⏱️")} ${esc(p.name||"Untitled")}</label>`).join("")||`<p class="note">Nothing in your list yet.</p>`}</div>
+ <h3>How many</h3><div class="row" style="align-items:flex-start"><label class="f">Copies of each<input type="number" min="1" max="30" id="prCopies" value="${esc(PR.copies)}" style="width:80px"></label>
+  <label class="f" style="flex:1;min-width:220px">Or type names, one per line (one copy each, with the name printed on it)<textarea id="prNames" rows="3" placeholder="Ava&#10;Ben&#10;Cole">${esc(PR.names)}</textarea><span class="note" style="font-weight:700">Names stay in this browser only.</span></label></div>
+ <h3>Extras</h3>
+ <div class="seg" style="margin-bottom:6px"><button data-pbw="0" aria-pressed="${!PR.bw}">🎨 Color</button><button data-pbw="1" aria-pressed="${!!PR.bw}">⚫ Black and white (saves ink)</button></div>
+ <label class="chk"><input type="checkbox" data-pck="mins" ${PR.mins?"checked":""}> Show the minutes</label>
+ <label class="chk"><input type="checkbox" data-pck="checks" ${PR.checks?"checked":""}> Check-off boxes on routine steps</label>
+ <label class="chk"><input type="checkbox" data-pck="nameLine" ${PR.nameLine?"checked":""}> Blank name line (when no names are typed)</label>
+ <label class="chk"><input type="checkbox" data-pck="cut" ${PR.cut?"checked":""}> Add a cut-out page (tokens and pictures for Velcro)</label>
+ <div class="row prfoot"><input type="text" id="prGName" placeholder="Group name, like Reading group or Ava" value="${esc(PR.label||"")}" maxlength="40" style="flex:1;min-width:160px"><button class="btn sm" id="prSave">💾 Save as group</button><button class="btn pri" id="prGo">🖨️ Print</button></div>
+ <p class="note" id="prMsg" style="min-height:1.2em"></p>`;
+ const B=$("#printBox");
+ $("#prX").onclick=closePrint;
+ B.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{PR.layout=b.dataset.play;drawPrint()});
+ B.querySelectorAll("[data-pid]").forEach(c=>c.onchange=()=>{const id=c.dataset.pid;PR.ids=PR.ids.filter(x=>x!==id);if(c.checked)PR.ids.push(id);$("#prN").textContent=PR.ids.length+" picked";prCount()});
+ B.querySelectorAll("[data-ptag]").forEach(b=>b.onclick=()=>{L.forEach(p=>{if(hasTag(p,b.dataset.ptag)&&!PR.ids.includes(p.id))PR.ids.push(p.id)});drawPrint()});
+ B.querySelectorAll("[data-pall]").forEach(b=>b.onclick=()=>{PR.ids=b.dataset.pall==="1"?L.map(p=>p.id):[];drawPrint()});
+ $("#prCopies").oninput=e=>{PR.copies=Math.max(1,Math.min(30,+e.target.value||1));prCount()};
+ $("#prNames").oninput=e=>{PR.names=e.target.value;prCount()};
+ B.querySelectorAll("[data-pbw]").forEach(b=>b.onclick=()=>{PR.bw=b.dataset.pbw==="1";drawPrint()});
+ B.querySelectorAll("[data-pck]").forEach(c=>c.onchange=()=>{PR[c.dataset.pck]=c.checked});
+ $("#prGName").oninput=e=>{PR.label=e.target.value};
+ $("#prSave").onclick=()=>{const nm=$("#prGName").value.trim();if(!nm){$("#prMsg").textContent="Type a group name first.";$("#prGName").focus();return}
+  if(!PR.ids.length){$("#prMsg").textContent="Pick at least one thing to print first.";return}
+  const G2=lsGet(PGK,[]),g={label:nm,ids:PR.ids.slice()};PKEYS.forEach(k=>g[k]=PR[k]);const i=G2.findIndex(x=>x.label.toLowerCase()===nm.toLowerCase());
+  if(i>=0)G2[i]=g;else G2.push(g);lsSet(PGK,G2);PR.label=nm;drawPrint();$("#prMsg").textContent=`✓ Saved "${nm}". Tap its 🖨️ to print it any time.`};
+ B.querySelectorAll("[data-gload]").forEach(b=>b.onclick=()=>{const g=lsGet(PGK,[])[+b.dataset.gload];if(g)openPrint(g)});
+ B.querySelectorAll("[data-gprint]").forEach(b=>b.onclick=()=>{const g=lsGet(PGK,[])[+b.dataset.gprint];if(g){openPrint(g);doPrint()}});
+ B.querySelectorAll("[data-gdel]").forEach(b=>b.onclick=()=>{const G2=lsGet(PGK,[]),g=G2[+b.dataset.gdel];if(!g||!confirm(`Delete the "${g.label}" print group? Your timers stay.`))return;G2.splice(+b.dataset.gdel,1);lsSet(PGK,G2);drawPrint()});
+ $("#prGo").onclick=doPrint;
+ prCount()}
+
+/* paper versions of each visual */
+function prData(p){const O=Object.assign({},T.OPT_DEF,p.opts||{});
+ if(p.source==="day"){let acts=[];try{acts=(window.TDDay&&TDDay.plan().acts)||[]}catch(e){}return{O,kind:"steps",steps:acts.filter(a=>+a.min>0).map(a=>({what:a.what,pic:a.pic,min:+a.min}))}}
+ const tok=p.style==="tokens"||(p.style==="firstthen"&&O.ftTimer==="tokens");
+ if(tok){let n=O.tokKind==="word"?Math.max(1,String(O.tokWord||"").replace(/\s+/g,"").length):+O.tokens||5;
+  if(p.source==="routine"&&O.perStep)n=(p.steps||[]).filter(s=>+s.min>0).length||n;
+  return{O,kind:"tokens",n,task:p.source==="manual"?{what:p.label||p.name,pic:p.pic,min:p.min}:{what:p.name,pic:p.emoji},steps:p.source==="routine"?(p.steps||[]).filter(s=>+s.min>0):null}}
+ if(p.source==="routine")return{O,kind:"steps",steps:(p.steps||[]).filter(s=>+s.min>0).map(s=>({what:s.what,pic:s.pic,min:+s.min}))};
+ if((p.then&&(p.then.what||p.then.pic))||p.style==="firstthen")return{O,kind:"ft",cards:[{title:O.w1||"First",what:p.label,pic:p.pic,min:p.min},{title:O.w2||"Then",what:(p.then||{}).what,pic:(p.then||{}).pic}]};
+ return{O,kind:"one",what:p.label||p.name,pic:p.pic,min:p.min}}
+const fmtMin=m=>{m=+m;if(!m)return"";return m<1?Math.round(m*60)+" sec":(Math.round(m*100)/100)+" min"};
+const rowK=(n,c)=>{const r=Math.ceil(n/Math.max(1,c));return r<=1?1:r===2?.68:r===3?.45:.34};
+function cols(n,lay){if(lay==="strip")return Math.min(n,6);if(lay==="full")return n<=3?n:n===4?2:3;if(lay==="half")return Math.min(n,n<=4?n:4);return n<=2?n:n<=4?2:3}
+function prCard(p,who,lay){const d=prData(p),O=d.O,F=(T.FONTS[O.textFont]||[])[1]||"";
+ const tx=s=>{s=String(s??"");return esc(O.textCase==="upper"?s.toUpperCase():O.textCase==="lower"?s.toLowerCase():s)};
+ const P=v=>v?`<div class="pc-p">${window.TDPics?TDPics.html(v,"tdpic"):esc(v)}</div>`:`<div class="pc-p pc-blank"></div>`;
+ const mn=m=>PR.mins&&m?`<small class="pc-min">${fmtMin(m)}</small>`:"";
+ const head=`<div class="pc-h"><b>${esc(p.emoji||"")} ${tx(p.name||"")}</b>${who?`<span class="pc-who">${esc(who)}</span>`:PR.nameLine?`<span class="pc-who line">Name:</span>`:""}</div>`;
+ let body="";
+ if(d.kind==="ft")body=`<div class="pc-ft">${d.cards.map(c=>`<div class="pc-c"><div class="pc-t">${tx(c.title)}</div>${P(c.pic)}<div class="pc-w">${tx(c.what||"")}</div>${mn(c.min)}</div>`).join(`<div class="pc-arrow">➜</div>`)}</div>`;
+ else if(d.kind==="one")body=`<div class="pc-one">${P(d.pic)}<div class="pc-w">${tx(d.what||"")}</div>${mn(d.min)}</div>`;
+ else if(d.kind==="steps")body=d.steps.length?`<div class="pc-steps" style="--n:${cols(d.steps.length,lay)};--pk:${lay==="strip"?1:rowK(d.steps.length,cols(d.steps.length,lay))}">${d.steps.map((s,i)=>`<div class="pc-s"><span class="pc-num">${i+1}</span>${PR.checks?`<span class="pc-ck"></span>`:""}${P(s.pic)}<div class="pc-w">${tx(s.what||"")}</div>${mn(s.min)}</div>`).join("")}</div>`:`<p class="pc-w">No steps yet.</p>`;
+ else{const word=O.tokKind==="word"?String(O.tokWord||"").replace(/\s+/g,"").split(""):null;
+  const slot=i=>word?`<div class="pc-tk">${esc(word[i]||"")}</div>`:O.tokDir==="remove"?`<div class="pc-tk" style="border-style:solid">${P(O.token)}</div>`:`<div class="pc-tk">${O.tokEmpty==="number"?i+1:""}</div>`;
+  body=`<div class="pc-task">${P(d.task.pic)}<div><div class="pc-w">${tx(d.task.what||"")}</div>${mn(d.task.min)}</div></div>
+   <div class="pc-toks">${Array.from({length:d.n},(_,i)=>slot(i)).join("")}</div>
+   <div class="pc-rw"><span>I'm working for</span><div class="pc-rbox">${O.reward?P(O.reward):""}<b>${tx(O.rewardText||"")}</b></div></div>`}
+ return `<div class="pc" style="${F?`font-family:${esc(F)};`:""}${O.textColor?`color:${esc(O.textColor)}`:""}">${head}<div class="pc-body">${body}</div></div>`}
+function prPieces(list){const out=[];list.forEach(([p])=>{const d=prData(p),O=d.O;
+ const add=(pic,w,tk)=>out.push(`<div class="pz${tk?" tk":""}">${window.TDPics?`<div class="pc-p">${TDPics.html(pic,"tdpic")}</div>`:esc(pic)}${w?`<b>${esc(w)}</b>`:""}</div>`);
+ if(d.kind==="tokens"){if(O.tokKind==="word")String(O.tokWord||"").replace(/\s+/g,"").split("").forEach(ch=>out.push(`<div class="pz"><span class="lt">${esc(ch)}</span></div>`));else for(let i=0;i<d.n+2;i++)add(O.token||"⭐","",true);if(O.reward)add(O.reward,O.rewardText)}
+ else if(d.kind==="steps")d.steps.forEach(s=>s.pic&&add(s.pic,s.what));
+ else if(d.kind==="ft")d.cards.forEach(c=>c.pic&&add(c.pic,c.what));
+ else if(d.pic)add(d.pic,d.what)});
+ return out.length?`<div class="pp-pieces"><h2>✂️ Cut out and Velcro</h2><div class="pz-grid">${out.join("")}</div></div>`:""}
+function doPrint(){const list=prList();if(!list.length){const m=$("#prMsg");if(m)m.textContent="Pick at least one thing to print.";return}
+ const keep={};PKEYS.forEach(k=>{if(k!=="names")keep[k]=PR[k]});lsSet(PLK,keep);
+ list.forEach(([p])=>{const f=(p.opts||{}).textFont;if(f)T.loadFont(f)});
+ const lay=PR.layout,cards=list.map(([p,w])=>prCard(p,w,lay));let pages="";
+ if(lay==="strip")pages=`<div class="pp-flow">${cards.join("")}</div>`;
+ else for(let i=0;i<cards.length;i+=PER[lay])pages+=`<div class="pp-page">${cards.slice(i,i+PER[lay]).join("")}</div>`;
+ printHtml(`<div class="pp L-${lay}${PR.bw?" bw":""}">${pages}${PR.cut?prPieces(list):""}</div>`,"#prMsg")}
+function printHtml(html,msg){const pa=$("#printArea");pa.innerHTML=html;
+ document.body.classList.add("printing");
+ const imgs=[...pa.querySelectorAll("img")];imgs.forEach(i=>i.loading="eager");
+ Promise.all(imgs.filter(i=>!i.complete).map(i=>new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,3000)}))).then(()=>{
+  const done=()=>{document.body.classList.remove("printing");window.removeEventListener("afterprint",done)};window.addEventListener("afterprint",done);
+  try{window.print()}catch(e){done();const m=$(msg);if(m)m.textContent="Printing is blocked here. Open Visuals Studio in its own tab to print."}})}
+$("#printBtn").onclick=()=>openPrint();
+
+/* ---------- 🃏 Choice Boards: quick boards to print in the moment. Nothing is saved. ---------- */
+const CBT={ft:["➡️","First / Then",2],ftn:["⏭️","First / Then / Next",3],c2:["✌️","2 choices",2],c3:["🤟","3 choices",3],c4:["🔲","4 choices",4],c6:["🔳","6 choices",6],cards:["🃏","Picture cards",6]};
+const CBANK={"Activities":"✏️ Work|📖 Read|🧮 Math|✍️ Write|🎨 Art|🎵 Music|🧩 Puzzle|🧱 Blocks|💻 Computer|📱 iPad|🏃 Gym|🌳 Outside|🔤 Letters|🔢 Numbers|✂️ Cut|🧪 Science",
+ "Breaks & fun":"🧸 Break|🫧 Bubbles|🎮 Game|📺 Video|🎧 Headphones|🛋️ Calm corner|🚶 Walk|🤸 Move|⭐ Sticker|🎈 Balloon|🚗 Cars|🦖 Dinosaurs|🏀 Ball|🖍️ Color|🧘 Stretch|🎲 Dice",
+ "Needs":"🚽 Bathroom|💧 Water|🙋 Help|✋ Stop|🤫 Quiet|🍽️ Lunch|😴 Rest|🤗 Hug|🧥 Coat|🎒 Backpack|🧼 Wash hands|🩹 Nurse|➕ More|✅ All done|🙅 No|👍 Yes",
+ "Feelings":"😀 Happy|😢 Sad|😠 Mad|😨 Scared|😴 Tired|🤒 Sick|😌 Calm|😕 Confused|🤩 Excited|😟 Worried|😤 Frustrated|🥰 Loved",
+ "Snacks":"🍎 Apple|🍌 Banana|🍇 Grapes|🥨 Pretzels|🍿 Popcorn|🧃 Juice|🥛 Milk|🍕 Pizza|🥪 Sandwich|🧀 Cheese|🍓 Strawberry|🥕 Carrots|🍪 Cookie|🥣 Cereal",
+ "Places":"🏫 School|🏠 Home|🚌 Bus|🍽️ Cafeteria|📚 Library|🏥 Nurse|🛝 Playground|🚗 Car|🛒 Store|🌳 Park|🏊 Pool|🎒 Cubby"};
+let CB=null,cbAct=0,cbGrp="Activities",cbSym=false;
+const CBP={layout:"full",copies:1,bw:false,cut:false,nameLine:false,per:3};
+function cbNew(type){const n=CBT[type][2],old=CB&&CB.slots||[];CB={type,title:CB&&CB.title||"",heads:CB&&CB.heads||["First","Then","Next"],slots:Array.from({length:n},(_,i)=>old[i]||{pic:"",what:""})};if(cbAct>=n)cbAct=0}
+cbNew("ft");
+function cbCols(n,lay){if(CB.type==="cards")return CBP.per;return n<=3?n:n===4?2:3}
+function cbHTML(ed){const S=CB.slots,t=CB.type;
+ const P=v=>v?`<div class="pc-p">${window.TDPics?TDPics.html(v,"tdpic"):esc(v)}</div>`:`<div class="pc-p pc-blank"></div>`;
+ const at=i=>ed?` data-slot="${i}"`:"",on=i=>ed&&i===cbAct?" on":"";
+ const W=s=>`<div class="pc-w">${esc(s.what||"")}</div>`;
+ if(t==="cards")return `<div class="cbcards" style="--n:${CBP.per}">${S.map((s,i)=>`<div class="pc-s${on(i)}"${at(i)}>${P(s.pic)}${W(s)}</div>`).join("")}</div>`;
+ const title=CB.title||(t.startsWith("c")?"I choose":"");
+ const head=title||CBP.nameLine?`<div class="pc-h"><b>${esc(title)}</b>${CBP.nameLine?`<span class="pc-who line">Name:</span>`:""}</div>`:"";
+ const body=t.startsWith("ft")?`<div class="pc-ft">${S.map((s,i)=>`<div class="pc-c${on(i)}"${at(i)}><div class="pc-t">${esc(CB.heads[i]||"")}</div>${P(s.pic)}${W(s)}</div>`).join(`<div class="pc-arrow">➜</div>`)}</div>`
+  :`<div class="pc-steps" style="--n:${cbCols(S.length)};--pk:${rowK(S.length,cbCols(S.length))}">${S.map((s,i)=>`<div class="pc-s${on(i)}"${at(i)}>${P(s.pic)}${W(s)}</div>`).join("")}</div>`;
+ return `<div class="pc">${head}<div class="pc-body">${body}</div></div>`}
+function cbPick(i){cbAct=i;const s=CB.slots[i];pick(s.what||"",s.pic,v=>{s.pic=v;cbNextEmpty(i);cbDraw()})}
+function cbNextEmpty(from){const S=CB.slots;for(let k=1;k<=S.length;k++){const j=(from+k)%S.length;if(!S[j].pic&&!S[j].what){cbAct=j;return}}cbAct=Math.min(from+1,S.length-1)}
+function cbPreview(){$("#cbStage").innerHTML=cbHTML(true);$("#cbName").textContent=CBT[CB.type][1]}
+$("#cbStage").addEventListener("click",e=>{const t=e.target.closest("[data-slot]");if(t)cbPick(+t.dataset.slot)});
+function cbDraw(){
+ $("#cbSide").innerHTML=`<h2 style="margin:0 0 6px">🃏 Choice Boards</h2><p class="note" style="margin:0 0 8px">Make one, print it, done. Nothing is saved.</p><div class="list">${Object.entries(CBT).map(([k,[e,n]])=>`<button class="li" data-cbt="${k}" aria-current="${CB.type===k}"><span class="e">${e}</span><span><b>${n}</b></span></button>`).join("")}</div>`;
+ document.querySelectorAll("[data-cbt]").forEach(b=>b.onclick=()=>{cbNew(b.dataset.cbt);cbDraw()});
+ const S=CB.slots,t=CB.type,ft=t.startsWith("ft");
+ $("#cbEd").innerHTML=`${t==="cards"?"":`<label class="f">Title on the board<input type="text" id="cbTitle" value="${esc(CB.title)}" placeholder="${ft?"Optional, like Ava's board":"I choose"}" maxlength="40"></label>`}
+  ${ft?`<div class="grp" style="margin-top:10px"><h4>Card titles</h4><div class="row">${S.map((_,i)=>`<input type="text" data-cbh="${i}" value="${esc(CB.heads[i]||"")}" style="flex:1;min-width:70px" aria-label="Card ${i+1} title">`).join("")}</div><div class="row" style="margin-top:6px">${(t==="ft"?[["First","Then"],["Now","Next"],["Work","Break"],["Primero","Después"]]:[["First","Then","Next"],["Now","Next","Later"],["1","2","3"]]).map(a=>`<button class="btn sm gh" data-cbhp="${a.join("|")}">${a.join(" / ")}</button>`).join("")}</div></div>`:""}
+  <div class="grp" style="margin-top:10px"><h4>Boxes</h4>${S.map((s,i)=>`<div class="stp"><button class="picb" data-cbpk="${i}" aria-label="Pick picture ${i+1}" style="${i===cbAct?"box-shadow:0 0 0 3px #ff6b4a":""}">${s.pic?pic(s.pic):"➕"}</button><input type="text" data-cbw="${i}" value="${esc(s.what)}" placeholder="Word"><button class="btn sm gh" data-cbx="${i}" aria-label="Empty box ${i+1}">✕</button></div>`).join("")}
+   ${t==="cards"?`<div class="row"><button class="btn sm" id="cbAdd">＋ Add a card</button>${S.length>1?`<button class="btn sm gh" id="cbLess">− Last card</button>`:""}<label class="f" style="flex-direction:row;align-items:center;gap:6px">Cards across<select id="cbPer">${[2,3,4].map(n=>`<option ${CBP.per===n?"selected":""}>${n}</option>`).join("")}</select></label></div>`:""}</div>
+  <div class="grp"><h4>Picture bank <span class="note" style="font-weight:700">· tap one to fill the next box</span></h4>
+   <div class="famchips">${Object.keys(CBANK).map(g=>`<button data-cbg="${esc(g)}" aria-pressed="${g===cbGrp}">${esc(g)}</button>`).join("")}</div>
+   <div class="seg" style="margin:0 0 6px"><button data-cbsym="0" aria-pressed="${!cbSym}">😀 Emoji</button><button data-cbsym="1" aria-pressed="${cbSym}">🔣 Picture symbols</button></div>
+   <div class="cbbank">${CBANK[cbGrp].split("|").map(x=>{const [e,...w]=x.split(" ");return `<button class="cbt" data-cbb="${esc(x)}"><span>${e}</span>${esc(w.join(" "))}</button>`}).join("")}</div>
+   <div class="row" style="margin-top:6px"><button class="btn sm" id="cbFind">🔎 Find any picture, photo or album picture</button></div></div>
+  <div class="grp"><h4>Print</h4>${t==="cards"?"":`<div class="seg" style="margin-bottom:6px">${[["full","📄 Full page"],["half","✂️ Half page"],["cards","🃏 4 per page"]].map(([k,n])=>`<button data-cbl="${k}" aria-pressed="${CBP.layout===k}">${n}</button>`).join("")}</div>`}
+   <div class="row"><label class="f" style="flex-direction:row;align-items:center;gap:6px">Copies<input type="number" id="cbCopies" min="1" max="30" value="${CBP.copies}" style="width:70px"></label>
+   <div class="seg" style="flex:1"><button data-cbbw="0" aria-pressed="${!CBP.bw}">🎨 Color</button><button data-cbbw="1" aria-pressed="${CBP.bw}">⚫ B&amp;W</button></div></div>
+   ${t==="cards"?"":`<label class="chk"><input type="checkbox" id="cbName2" ${CBP.nameLine?"checked":""}> Blank name line</label><label class="chk"><input type="checkbox" id="cbCut" ${CBP.cut?"checked":""}> Add a cut-out page of the pictures (for Velcro)</label>`}
+   <p class="note" id="cbMsg" style="min-height:1.2em"></p></div>`;
+ const E=$("#cbEd");
+ const ti=$("#cbTitle");if(ti)ti.oninput=()=>{CB.title=ti.value;cbPreview()};
+ E.querySelectorAll("[data-cbh]").forEach(i=>i.oninput=()=>{CB.heads[+i.dataset.cbh]=i.value;cbPreview()});
+ E.querySelectorAll("[data-cbhp]").forEach(b=>b.onclick=()=>{b.dataset.cbhp.split("|").forEach((v,i)=>CB.heads[i]=v);cbDraw()});
+ E.querySelectorAll("[data-cbpk]").forEach(b=>b.onclick=()=>cbPick(+b.dataset.cbpk));
+ E.querySelectorAll("[data-cbw]").forEach(i=>{i.onfocus=()=>{cbAct=+i.dataset.cbw;cbPreview()};i.oninput=()=>{CB.slots[+i.dataset.cbw].what=i.value;cbPreview()}});
+ E.querySelectorAll("[data-cbx]").forEach(b=>b.onclick=()=>{CB.slots[+b.dataset.cbx]={pic:"",what:""};cbAct=+b.dataset.cbx;cbDraw()});
+ const ad=$("#cbAdd");if(ad)ad.onclick=()=>{if(S.length<30)S.push({pic:"",what:""});cbAct=S.length-1;cbDraw()};
+ const ls=$("#cbLess");if(ls)ls.onclick=()=>{S.pop();cbAct=Math.min(cbAct,S.length-1);cbDraw()};
+ const pr=$("#cbPer");if(pr)pr.onchange=()=>{CBP.per=+pr.value;cbDraw()};
+ E.querySelectorAll("[data-cbg]").forEach(b=>b.onclick=()=>{cbGrp=b.dataset.cbg;cbDraw()});
+ E.querySelectorAll("[data-cbsym]").forEach(b=>b.onclick=()=>{cbSym=b.dataset.cbsym==="1";cbDraw()});
+ E.querySelectorAll("[data-cbb]").forEach(b=>b.onclick=async()=>{const [e,...w]=b.dataset.cbb.split(" "),word=w.join(" "),i=cbAct,s=CB.slots[i];s.pic=e;s.what=word;cbNextEmpty(i);cbDraw();
+  if(cbSym&&window.TDPics&&TDPics.autoFind){try{const u=await TDPics.autoFind(word);if(u&&CB.slots[i]===s&&s.what===word){s.pic=u;cbDraw()}}catch(x){}}});
+ $("#cbFind").onclick=()=>cbPick(cbAct);
+ E.querySelectorAll("[data-cbl]").forEach(b=>b.onclick=()=>{CBP.layout=b.dataset.cbl;cbDraw()});
+ $("#cbCopies").oninput=e=>{CBP.copies=Math.max(1,Math.min(30,+e.target.value||1))};
+ E.querySelectorAll("[data-cbbw]").forEach(b=>b.onclick=()=>{CBP.bw=b.dataset.cbbw==="1";cbDraw()});
+ const nl=$("#cbName2");if(nl)nl.onchange=()=>{CBP.nameLine=nl.checked;cbPreview()};
+ const ct=$("#cbCut");if(ct)ct.onchange=()=>{CBP.cut=ct.checked};
+ cbPreview()}
+$("#cbClear").onclick=()=>{const t=CB.type;CB=null;cbAct=0;cbNew(t);cbDraw()};
+$("#cbPrint").onclick=()=>{if(!CB.slots.some(s=>s.pic||s.what)){$("#cbMsg").textContent="Pick at least one picture or word first.";return}
+ const n=CBP.copies;let html;
+ if(CB.type==="cards"){const keep=CB.slots;CB.slots=keep.filter(s=>s.pic||s.what);const one=cbHTML(false).replace(/^<div class="cbcards"[^>]*>|<\/div>$/g,"");CB.slots=keep;html=`<div class="pp L-cbc${CBP.bw?" bw":""}"><div class="cbcards" style="--n:${CBP.per};--pic:${({2:3.4,3:2.2,4:1.6})[CBP.per]}in">${Array(n).fill(one).join("")}</div></div>`}
+ else{const per=PER[CBP.layout],one=cbHTML(false);let pages="";for(let i=0;i<n;i+=per)pages+=`<div class="pp-page">${Array(Math.min(per,n-i)).fill(one).join("")}</div>`;
+  let pz="";if(CBP.cut){const pcs=[];for(let c=0;c<n;c++)CB.slots.forEach(s=>{if(s.pic)pcs.push(`<div class="pz"><div class="pc-p">${window.TDPics?TDPics.html(s.pic,"tdpic"):esc(s.pic)}</div>${s.what?`<b>${esc(s.what)}</b>`:""}</div>`)});if(pcs.length)pz=`<div class="pp-pieces"><h2>✂️ Cut out and Velcro</h2><div class="pz-grid">${pcs.join("")}</div></div>`}
+  html=`<div class="pp L-${CBP.layout}${CBP.bw?" bw":""}">${pages}${pz}</div>`}
+ printHtml(html,"#cbMsg")};
+function setMode(m){document.body.classList.toggle("cbmode",m==="cb");document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));if(m==="cb")cbDraw()}
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+if(q.get("tab")==="choice")setMode("cb");
+
+function drawAll(){drawList();drawEd();$("#pvName").textContent=P()?P().name||"Preview":"Preview";if(P()){if(!live)live=T.mount($("#stage"),P());else live.set(P())}else $("#stage").innerHTML="";updLinks()}
+drawAll();pubNote();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF Splitter – Visuals Studio</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+  :root{
+    --bg:#f6f3ee; --card:#fffdf9; --ink:#2b2a28; --muted:#7a756d;
+    --line:#e3ddd3; --accent:#5b3c88; --accent-soft:#efe6f8; --warn:#b5542f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  main{max-width:760px;margin:0 auto;padding:32px 20px 60px}
+  h1{font-size:1.7rem;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 24px}
+  #drop{border:2px dashed var(--line);border-radius:14px;background:var(--card);padding:34px 20px;text-align:center;cursor:pointer;transition:.15s}
+  #drop.over{border-color:var(--accent);background:var(--accent-soft)}
+  #drop strong{display:block;font-size:1.1rem;margin-bottom:4px}
+  #drop span{color:var(--muted);font-size:.92rem}
+  .sources{display:flex;justify-content:center;margin-top:10px}
+  #dbx{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-color:#0061fe;color:#0061fe;font-weight:600}
+  #dbx:hover{background:#eef4ff}
+  #dbx[hidden]{display:none}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0 10px}
+  .toolbar .count{margin-right:auto;color:var(--muted);font-size:.92rem}
+  button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 13px;border-radius:8px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;padding:11px 20px;font-size:1rem}
+  button.primary:disabled{opacity:.45;cursor:not-allowed}
+  ol#list{list-style:none;margin:0;padding:0}
+  #list li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-bottom:6px;cursor:grab;user-select:none}
+  #list li.dragging{opacity:.4}
+  #list li.drop-above{box-shadow:0 -3px 0 var(--accent)}
+  #list li.drop-below{box-shadow:0 3px 0 var(--accent)}
+  .num{width:28px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+  .grip{color:#b9b2a6;font-size:1.1rem}
+  .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pages{color:var(--muted);font-size:.85rem;white-space:nowrap}
+  .tag{font-size:.75rem;background:var(--accent-soft);color:var(--accent);border-radius:20px;padding:2px 8px;white-space:nowrap}
+  .icon{border:none;background:none;padding:4px 6px;color:var(--muted);font-size:1rem}
+  .icon:hover{color:var(--ink)}
+  .icon.del:hover{color:var(--warn)}
+  .empty{color:var(--muted);text-align:center;padding:18px;font-size:.95rem}
+  .options{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:20px 0}
+  .options label{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:.95rem}
+  .options input[type=text]{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;width:100%;max-width:360px;margin-top:4px}
+  .hint{color:var(--muted);font-size:.85rem}
+  .go{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  #status{font-size:.92rem;color:var(--muted)}
+  #status.err{color:var(--warn)}
+  .help{margin-top:48px;border-top:1px solid var(--line);padding-top:28px}
+  .help h2{font-size:1.35rem;margin:0 0 6px}
+  .help h3{font-size:1.05rem;margin:0 0 4px}
+  .steps{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;counter-reset:s}
+  .steps li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;position:relative}
+  .steps li:before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:.9rem;margin-bottom:6px}
+  .steps p{margin:0;font-size:.92rem}
+  .order{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px;padding:0;list-style:none}
+  .order li{font-size:.85rem;background:var(--accent-soft);color:var(--accent);border-radius:20px;padding:3px 10px}
+  .help section{margin:30px 0}
+  details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 14px;margin-bottom:8px}
+  summary{cursor:pointer;font-weight:600;padding:12px 0}
+  details p,details ul{margin:0 0 12px;font-size:.95rem}
+  details ul{padding-left:20px}
+  .toplink{font-size:.92rem}
+  footer{margin-top:40px;color:var(--muted);font-size:.82rem;text-align:center}
+
+
+  .back{display:inline-block;margin:0 0 10px;font-size:.92rem;color:var(--accent);text-decoration:none;font-weight:600}
+  .tabs{display:flex;gap:6px;margin:0 0 18px}
+  .tabs a{padding:7px 14px;border:1px solid var(--line);border-radius:20px;text-decoration:none;color:var(--ink);background:var(--card);font-size:.92rem}
+  .tabs a.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .loaded{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:14px}
+  .loaded .name{flex:1}
+  textarea{font:inherit;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92rem;width:100%;min-height:200px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;resize:vertical}
+  .keyhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0 8px}
+  .keyhead h2{font-size:1.15rem;margin:0;margin-right:auto}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:.82rem}
+  td.err{color:var(--warn)}
+  td .icon{font-size:.9rem}
+  .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:12px}
+  .thumb{background:var(--card);border:2px solid var(--line);border-radius:8px;padding:5px;text-align:center;font-size:.75rem;cursor:pointer}
+  .thumb canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line)}
+  .thumb .pn{font-weight:600}
+  .thumb .who{color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .thumb.start{border-color:var(--accent)}
+  .thumb.none .who{color:var(--warn)}
+  .downloads{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .warnbox{background:#fbeee8;border:1px solid #efc9b8;color:var(--warn);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:.92rem}
+  code{background:var(--accent-soft);padding:1px 5px;border-radius:5px;font-size:.88em}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../timers/">← Visuals Studio</a>
+  <nav class="tabs"><a href="./">Combine PDFs</a><a class="on" href="split.html">Split a PDF</a></nav>
+  <h1>✂️ PDF Splitter</h1>
+  <p class="sub">Drop in one big PDF, like a scanned class set, a workbook or a packet. Type a key that says which pages go in each file, and get every file back with its own name. Everything happens in your browser. Nothing is uploaded. <a class="toplink" href="#help">How it works &amp; questions ↓</a></p>
+
+  <div id="drop" tabindex="0" role="button" aria-label="Add a PDF">
+    <strong>Drop one PDF here or tap to choose</strong>
+    <span>A class set of scans, a workbook, a unit packet…</span>
+    <input id="file" type="file" accept="application/pdf,.pdf" hidden>
+  </div>
+  <div class="sources">
+    <button id="dbx" type="button" hidden>Choose from Dropbox</button>
+  </div>
+  <div id="loaded"></div>
+
+  <div id="work" hidden>
+    <div class="keyhead">
+      <h2>Key</h2>
+      
+      <button id="fillBookmarks" hidden>Use the PDF's bookmarks</button>
+      <button id="clearKey">Clear key</button>
+    </div>
+    <p class="hint" style="margin:0 0 8px">One line per file: the pages, then the name. <code>1-2 Ava</code> &nbsp;<code>3-4 Ben</code> &nbsp;<code>5 Cam</code>. If you only know where each file <b>starts</b>, type just the first page (<code>1 Monday</code>, <code>4 Tuesday</code>). Each file runs until the next one starts.</p>
+    <div class="options" style="margin:0 0 10px;padding:10px 14px"><label style="align-items:center;margin:0">Or: every <input type="number" id="every" min="1" inputmode="numeric" style="width:70px;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:8px"> pages is a new file. <span class="hint">Then just list the names, one per line.</span></label></div>
+    <textarea id="key" spellcheck="false" placeholder="Names only (with &quot;every __ pages&quot; above):&#10;Ava&#10;Ben&#10;Cam&#10;&#10;Or pages and names:&#10;1-2 Ava&#10;3-4 Ben"></textarea>
+    <div id="keyMsg"></div>
+    <table id="plan" hidden><thead><tr><th>#</th><th>File name</th><th>Pages</th><th></th></tr></thead><tbody></tbody></table>
+
+    <div class="options">
+      <label style="display:block">Title (goes at the front of every file name)
+        <input type="text" id="prefix" placeholder="Unit 3 Test">
+      </label>
+      <label><input type="checkbox" id="numbers"> <span>Number the files in key order (01, 02, 03…)<br><span class="hint">Keeps them in your order when you sort by name.</span></span></label>
+    </div>
+
+    <div class="go downloads">
+      <button class="primary" id="saveAll" disabled>Download all files</button>
+      <button id="saveZip" disabled>Download as one .zip</button>
+      <button id="shareAll" hidden disabled>Save all to Files</button>
+      <span id="status"></span>
+    </div>
+
+    <div class="keyhead"><h2>Pages</h2><span class="hint">Tap a page to start a new file there.</span></div>
+    <div class="thumbs" id="thumbs"></div>
+  </div>
+
+  <div class="help" id="help">
+    <section>
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><h3>Add the PDF</h3><p>Drop it on the box, tap to pick it, or use <b>Choose from Dropbox</b>.</p></li>
+        <li><h3>Type the key</h3><p>List the names, and either give each one its pages or set <b>every __ pages</b>. You can also tap a page to start a file there.</p></li>
+        <li><h3>Check the list</h3><p>The table shows every file you'll get. The page pictures show which file each page goes in.</p></li>
+        <li><h3>Download</h3><p>Get every file on its own, as one .zip, or save them all to Files on an iPad or iPhone.</p></li>
+      </ol>
+    </section>
+    <section>
+      <h2>Ideas for your classroom</h2>
+      <ul class="order"><li>Scanned class set → one file per student</li><li>Workbook → one file per lesson</li><li>Weekly packet → one file per day</li><li>Data sheets → one per student for their folder</li><li>Unit packet → pages to post in Google Classroom</li></ul>
+      <p class="hint"><b>Scanned tests or work samples:</b> scan the stack in class-list order, set <b>every 2 pages</b> (or however long each one is), and paste your class list as the key. Each student gets their own file.</p>
+    </section>
+    <section>
+      <h2>Writing the key</h2>
+      <p>Each line is one file. Choose whichever way is easiest:</p>
+      <ul class="order"><li>Pages first: 1-2 Ava</li><li>Start pages only: 1 Monday, 4 Tuesday</li><li>Names only + every __ pages</li><li>Pages last, after a colon: Ben: 3-4</li><li>A shared page in every file: 1, 5-6 Cam</li></ul>
+      <p class="hint">Start pages only: if every line has one number, that number is where the file starts, and it runs until the next one starts.</p>
+    </section>
+    <section>
+      <h2>Questions</h2>
+      <details><summary>Does it cost anything? Is the PDF uploaded? Is it OK for student work?</summary><p>It's free, with no sign-up. The PDF is split right in your browser, on your device, and nothing is sent anywhere. Names you type in the key stay on your device too, and they aren't saved after you close the page. Your original file isn't changed. Still follow your district's rules about where student work and names can be stored.</p></details>
+      <details><summary>What if I don't know the page numbers?</summary><p>Look at the page pictures under the key. Tap the first page of a file, type its name, and it's added to the key for you. Do that for each file. Every file runs until the next one starts.</p></details>
+      <details><summary>The pages came out one off.</summary><p>Check for a cover page or a blank page at the start of the scan. With <b>every __ pages</b>, you can add a line like <code>1 Cover</code> at the top. The names after it start on the next page.</p></details>
+      <details><summary>What does "Use the PDF's bookmarks" do?</summary><p>If the PDF has bookmarks (for example, a packet made with the Combine tab), the site can write the key for you from them. Check it, change any names, and download.</p></details>
+      <details><summary>Can the same page go in two files?</summary><p>Yes, for example a directions page at the front of every file: <code>1, 5-6 Cam</code>. The site warns you about overlaps in case one was a typo, but it still makes the files.</p></details>
+      <details><summary>Why is a page marked "not in any file"?</summary><p>No line in the key includes it. That's fine for covers or blank pages you don't want. If you need that page, add it to a line or add another name.</p></details>
+      <details><summary>How do I get all the files on my iPad or iPhone?</summary><p>Tap <b>Save all to Files</b>, choose <b>Save to Files</b>, then pick a folder. If you don't see that button, use <b>Download as one .zip</b>. The Files app opens a .zip when you tap it.</p></details>
+      <details><summary>My browser only downloaded one file.</summary><p>Some browsers, including Chromebooks, ask before a site downloads several files. Look for a prompt near the address bar and choose <b>Allow</b>. You can also use <b>Download as one .zip</b>.</p></details>
+      <details><summary>How are the files named?</summary><p>Each file name is the number (if that box is on), the title, then the name from your key, like <i>Unit 3 Test - Ava.pdf</i>. Characters that can't go in file names, like / and :, are left out.</p></details>
+      <details><summary>Can I put files back together?</summary><p>Yes. Use the <a href="./">Combine PDFs</a> tab.</p></details>
+    </section>
+  </div>
+
+  <footer>Part of Visuals Studio. Built with pdf-lib and PDF.js. Works on phones, tablets and computers.</footer>
+</main>
+
+<script>
+const { PDFDocument, PDFName, PDFDict, PDFArray, PDFRef } = PDFLib;
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const $ = id => document.getElementById(id);
+let src = null; // {name, bytes, pages, bookmarks:[{title,page}]}
+let plan = [];  // [{name, pages:[...], label}]
+
+
+function setStatus(msg, err){ const s=$('status'); s.textContent=msg; s.classList.toggle('err', !!err); }
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function safe(s){return s.replace(/[\/\\:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim()}
+
+/* ---------- Load ---------- */
+async function loadFile(f){
+  if (!f) return;
+  if (!(f.type==='application/pdf' || /\.pdf$/i.test(f.name))){ setStatus('Only PDF files can be split.', true); return; }
+  try{
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    const doc = await PDFDocument.load(bytes, {ignoreEncryption:true});
+    src = {name:f.name, bytes, pages:doc.getPageCount(), bookmarks:readBookmarks(doc)};
+  }catch(e){ console.error(e); $('loaded').innerHTML=''; setStatus(''); alert(`Couldn't read "${f.name}". It may be damaged or password-protected.`); return; }
+  $('loaded').innerHTML = `<div class="loaded"><span class="name">${esc(src.name.replace(/\.pdf$/i,''))}</span><span class="pages">${src.pages} pages</span><button class="icon del" id="unload" title="Remove" aria-label="Remove">✕</button></div>`;
+  $('unload').onclick = ()=>{ src=null; $('loaded').innerHTML=''; $('work').hidden=true; };
+  $('work').hidden = false;
+  $('prefix').value = guessTitle(src.name);
+  $('fillBookmarks').hidden = !src.bookmarks.length;
+  if (src.bookmarks.length && !$('key').value.trim()) fillFromBookmarks();
+  update();
+  renderThumbs();
+}
+function guessTitle(n){
+  return n.replace(/\.pdf$/i,'').replace(/\s*[-–_]\s*(packet|combined|scan(ned)?|all)\s*$/i,'').trim();
+}
+
+function readBookmarks(doc){
+  try{
+    const ctx = doc.context;
+    const pageRefs = doc.getPages().map(p=>p.ref.toString());
+    const outlines = doc.catalog.lookupMaybe(PDFName.of('Outlines'), PDFDict);
+    if (!outlines) return [];
+    const out = [];
+    let item = outlines.lookupMaybe(PDFName.of('First'), PDFDict), guard=0;
+    while (item && guard++ < 500){
+      const t = item.lookup(PDFName.of('Title'));
+      const title = t && t.decodeText ? t.decodeText() : '';
+      let dest = item.lookup(PDFName.of('Dest'));
+      if (!dest){
+        const a = item.lookupMaybe(PDFName.of('A'), PDFDict);
+        if (a) dest = a.lookup(PDFName.of('D'));
+      }
+      if (dest instanceof PDFArray){
+        const ref = dest.get(0);
+        const idx = ref ? pageRefs.indexOf(ref.toString()) : -1;
+        if (idx >= 0 && title) out.push({title:title.trim(), page:idx+1});
+      }
+      item = item.lookupMaybe(PDFName.of('Next'), PDFDict);
+    }
+    return out.sort((a,b)=>a.page-b.page);
+  }catch(e){ console.warn(e); return []; }
+}
+function fillFromBookmarks(){
+  // strip a leading "00  " number the combiner adds, and the shared title
+  const title = $('prefix').value.trim().toLowerCase();
+  $('key').value = src.bookmarks.map(b=>{
+    let n = b.title.replace(/^\d{1,3}\s+/,'');
+    if (title && n.toLowerCase().startsWith(title)) n = n.slice(title.length).replace(/^[\s\-–_:]+/,'') || n;
+    return `${b.page} ${n}`;
+  }).join('\n');
+  update();
+}
+
+/* ---------- Key parsing ---------- */
+const PAGES = '(\\d+(?:\\s*(?:-|–|—|to)\\s*\\d+)?(?:\\s*,\\s*\\d+(?:\\s*(?:-|–|—|to)\\s*\\d+)?)*)';
+const reFront = new RegExp('^\\s*(?:p(?:ages?|gs?|p)?\\.?\\s*)?' + PAGES + '\\s*[:.)\\-–]?\\s+(.+)$','i');
+const reBack  = new RegExp('^(.+?)\\s*[:=\\-–]?\\s*(?:p(?:ages?|gs?|p)?\\.?\\s*)?' + PAGES + '\\s*$','i');
+function parseSpec(spec){
+  const pages = [], parts = spec.split(',');
+  for (const p of parts){
+    const m = p.trim().match(/^(\d+)(?:\s*(?:-|–|—|to)\s*(\d+))?$/i);
+    if (!m) return null;
+    const a = +m[1], b = m[2] ? +m[2] : a;
+    for (let i=Math.min(a,b); i<=Math.max(a,b); i++) pages.push(i);
+  }
+  return {pages, single: parts.length===1 && !/-|–|—|to/i.test(spec)};
+}
+function parseKey(text){
+  const lines = text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const rows = [], errors = [];
+  lines.forEach((line, i)=>{
+    let m = line.match(reFront), spec, name;
+    if (m && /\D/.test(m[2])) { spec=m[1]; name=m[2]; }
+    else if ((m = line.match(reBack))) {
+      // pages at the end need a clear sign (a colon, "p." or a range), so "Alto 1" alone isn't read as page 1
+      const between = line.slice(m[1].length, line.length - m[2].length);
+      if (/[:=]|p/i.test(between) || /[-–—,]|to/i.test(m[2])) { spec=m[2]; name=m[1]; }
+    }
+    if (!spec){
+      if (/^\d[\d\s,\-–]*$/.test(line)) { errors.push(`Line ${i+1} ("${line}") — couldn't find a name.`); return; }
+      rows.push({name:line, pages:null, single:false, line:i+1}); // name only
+      return;
+    }
+    const r = parseSpec(spec);
+    if (!r){ errors.push(`Line ${i+1} ("${line}") — couldn't read the pages.`); return; }
+    rows.push({name: name.replace(/^[\s:\-–]+|[\s:\-–]+$/g,''), pages:r.pages, single:r.single, line:i+1});
+  });
+  // "every N pages": names with no pages get the next N pages, in order
+  const every = parseInt(($('every')||{}).value, 10);
+  let nextPage = 1, everyMode = false;
+  rows.forEach(r=>{
+    if (r.pages) { nextPage = Math.max(nextPage, Math.max(...r.pages)+1); return; }
+    if (every > 0){ everyMode = true; r.pages = []; for (let k=0;k<every;k++) r.pages.push(nextPage+k); nextPage += every; }
+  });
+  for (let k=rows.length-1;k>=0;k--) if (!rows[k].pages) rows.splice(k,1);
+  if (everyMode) return {rows, errors, startMode:false, everyMode};
+  // start-pages mode: every line is a single number
+  let startMode = false;
+  if (rows.length > 1 && rows.every(r=>r.single)){
+    startMode = true;
+    const sorted = [...rows].sort((a,b)=>a.pages[0]-b.pages[0]);
+    sorted.forEach((r,k)=>{
+      const end = k < sorted.length-1 ? sorted[k+1].pages[0]-1 : (src ? src.pages : r.pages[0]);
+      const s = r.pages[0], pages = [];
+      for (let p=s; p<=Math.max(s,end); p++) pages.push(p);
+      r.pages = pages;
+    });
+  }
+  return {rows, errors, startMode};
+}
+function fmtPages(arr){
+  const out=[]; let i=0;
+  while (i<arr.length){ let j=i; while (j+1<arr.length && arr[j+1]===arr[j]+1) j++; out.push(i===j?`${arr[i]}`:`${arr[i]}–${arr[j]}`); i=j+1; }
+  return out.join(', ');
+}
+
+/* ---------- Plan + render ---------- */
+function update(){
+  if (!src) return;
+  const {rows, errors, startMode, everyMode} = parseKey($('key').value);
+  const total = src.pages, msgs = [...errors];
+  const owner = {};
+  rows.forEach(r=>{
+    const bad = r.pages.filter(p=>p<1||p>total);
+    if (bad.length) msgs.push(`"${r.name}" asks for page ${bad[0]}, but the PDF only has ${total} pages.`);
+    r.pages = r.pages.filter(p=>p>=1&&p<=total);
+    r.pages.forEach(p=>{ (owner[p] = owner[p]||[]).push(r.name); });
+  });
+  const shared = Object.entries(owner).filter(([p,n])=>n.length>1);
+  if (shared.length && !startMode) msgs.push(`Page${shared.length>1?'s':''} ${shared.map(s=>s[0]).slice(0,6).join(', ')}${shared.length>6?'…':''} ${shared.length>1?'are':'is'} in more than one part. That's fine if you meant it.`);
+  const numbers = $('numbers').checked, title = safe($('prefix').value);
+  const hasScore = false;
+  plan = rows.filter(r=>r.pages.length).map((r,i)=>{
+    const n = String(i + (hasScore?0:1)).padStart(2,'0');
+    const base = safe((title ? title + ' - ' : '') + r.name) || 'Part';
+    return {...r, file: (numbers ? n + ' ' : '') + base + '.pdf'};
+  });
+  const leftover = everyMode && rows.length ? total - Math.max(0,...rows.flatMap(r=>r.pages)) : 0;
+  if (leftover > 0) msgs.push(`${leftover} page${leftover>1?'s':''} at the end ${leftover>1?'aren\'t':'isn\'t'} in any file. Add more names if you need them.`);
+  $('keyMsg').innerHTML = (startMode ? `<p class="hint" style="margin:8px 0 0">Reading these as start pages. Each file runs until the next one starts.</p>` : '') +
+    (msgs.length ? `<div class="warnbox">${msgs.map(esc).join('<br>')}</div>` : '');
+  const tb = $('plan').querySelector('tbody');
+  tb.innerHTML = plan.map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.file)}</td><td>${fmtPages(p.pages)} <span class="hint">(${p.pages.length} pg)</span></td><td><button class="icon" data-i="${i}" title="Download just this part" aria-label="Download ${esc(p.file)}">⬇</button></td></tr>`).join('');
+  $('plan').hidden = !plan.length;
+  ['saveAll','saveZip','shareAll'].forEach(id=>$(id).disabled = !plan.length);
+  // label thumbnails
+  document.querySelectorAll('.thumb').forEach(t=>{
+    const p = +t.dataset.p, who = owner[p];
+    t.classList.toggle('none', !who);
+    t.classList.toggle('start', plan.some(x=>x.pages[0]===p));
+    t.querySelector('.who').textContent = who ? who.join(' + ') : 'not in any file';
+  });
+}
+
+async function renderThumbs(){
+  const box = $('thumbs'); box.innerHTML = '';
+  for (let p=1; p<=src.pages; p++){
+    const d = document.createElement('div'); d.className='thumb'; d.dataset.p=p;
+    d.innerHTML = `<canvas width="80" height="104"></canvas><span class="pn">Page ${p}</span><span class="who"></span>`;
+    box.appendChild(d);
+  }
+  update();
+  try{
+    const mine = src;
+    const pdf = await pdfjsLib.getDocument({data: src.bytes.slice()}).promise;
+    for (let p=1; p<=pdf.numPages; p++){
+      if (src !== mine) return;
+      const page = await pdf.getPage(p);
+      const vp0 = page.getViewport({scale:1}), scale = 160/vp0.width, vp = page.getViewport({scale});
+      const c = box.querySelector(`.thumb[data-p="${p}"] canvas`); if (!c) continue;
+      c.width = vp.width; c.height = vp.height;
+      await page.render({canvasContext:c.getContext('2d'), viewport:vp}).promise;
+    }
+  }catch(e){ console.warn('thumbnails', e); }
+}
+
+$('thumbs').addEventListener('click', e=>{
+  const t = e.target.closest('.thumb'); if (!t) return;
+  const p = +t.dataset.p;
+  const name = prompt(`Name of the file that starts on page ${p}:`, '');
+  if (!name || !name.trim()) return;
+  // switch the key into start-page form if it isn't already
+  const {rows, startMode} = parseKey($('key').value);
+  let lines;
+  if (!rows.length || startMode){
+    lines = rows.map(r=>({s:r.pages[0], n:r.name})).filter(r=>r.s!==p);
+  } else {
+    lines = rows.map(r=>({s:r.pages[0], n:r.name})).filter(r=>r.s!==p);
+  }
+  lines.push({s:p, n:name.trim()});
+  lines.sort((a,b)=>a.s-b.s);
+  $('key').value = lines.map(l=>`${l.s} ${l.n}`).join('\n');
+  update();
+});
+
+/* ---------- Build + save ---------- */
+let srcDoc = null;
+async function buildPart(part){
+  if (!srcDoc || srcDoc._for !== src){ srcDoc = await PDFDocument.load(src.bytes, {ignoreEncryption:true}); srcDoc._for = src; }
+  const out = await PDFDocument.create();
+  const pages = await out.copyPages(srcDoc, part.pages.map(p=>p-1));
+  pages.forEach(pg=>out.addPage(pg));
+  out.setTitle(part.file.replace(/\.pdf$/i,''));
+  return await out.save();
+}
+function download(bytes, name, type){
+  const url = URL.createObjectURL(new Blob([bytes],{type: type||'application/pdf'}));
+  const a = document.createElement('a'); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 60000);
+}
+async function withBusy(fn){
+  const btns = ['saveAll','saveZip','shareAll'].map($); btns.forEach(b=>b.disabled=true);
+  try{ await fn(); }catch(e){ if (e && e.name==='AbortError'){ setStatus(''); } else { console.error(e); setStatus('Something went wrong: ' + e.message, true); } }
+  finally{ btns.forEach(b=>b.disabled=!plan.length); }
+}
+$('saveAll').onclick = ()=>withBusy(async ()=>{
+  for (let i=0;i<plan.length;i++){
+    setStatus(`Making ${i+1} of ${plan.length}: ${plan[i].file}`);
+    download(await buildPart(plan[i]), plan[i].file);
+    await new Promise(r=>setTimeout(r, 350));
+  }
+  setStatus(`Done: ${plan.length} files.`);
+});
+$('saveZip').onclick = ()=>withBusy(async ()=>{
+  const zip = new JSZip();
+  for (let i=0;i<plan.length;i++){ setStatus(`Making ${i+1} of ${plan.length}: ${plan[i].file}`); zip.file(plan[i].file, await buildPart(plan[i])); }
+  setStatus('Zipping…');
+  const z = await zip.generateAsync({type:'uint8array'});
+  const name = (safe($('prefix').value) || 'Split') + ' - Files.zip';
+  download(z, name, 'application/zip');
+  setStatus(`Done: ${name}`);
+});
+$('shareAll').onclick = ()=>withBusy(async ()=>{
+  const files = [];
+  for (let i=0;i<plan.length;i++){ setStatus(`Making ${i+1} of ${plan.length}: ${plan[i].file}`); files.push(new File([await buildPart(plan[i])], plan[i].file, {type:'application/pdf'})); }
+  setStatus('');
+  await navigator.share({files});
+  setStatus(`Shared ${files.length} files.`);
+});
+try{
+  const test = new File([new Uint8Array(1)], 't.pdf', {type:'application/pdf'});
+  if (navigator.canShare && navigator.canShare({files:[test]}) && /iPhone|iPad|iPod|Android|Macintosh/.test(navigator.userAgent) && ('ontouchend' in document)) $('shareAll').hidden = false;
+}catch(e){}
+$('plan').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-i]'); if (!b) return;
+  const part = plan[+b.dataset.i];
+  withBusy(async ()=>{ download(await buildPart(part), part.file); setStatus(`Downloaded ${part.file}`); });
+});
+
+$('key').addEventListener('input', update);
+$('prefix').addEventListener('input', update);
+$('numbers').addEventListener('change', update);
+$('every').addEventListener('input', update);
+$('fillBookmarks').onclick = ()=>{ if (!$('key').value.trim() || confirm('Replace the key with the PDF\'s bookmarks?')) fillFromBookmarks(); };
+$('clearKey').onclick = ()=>{ $('key').value=''; update(); };
+
+/* ---------- Drop zone ---------- */
+const drop = $('drop'), fileInput = $('file');
+drop.addEventListener('click', ()=>fileInput.click());
+drop.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();fileInput.click();} });
+fileInput.addEventListener('change', ()=>{ loadFile(fileInput.files[0]); fileInput.value=''; });
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,()=>drop.classList.remove('over')));
+drop.addEventListener('drop', e=>{ e.preventDefault(); loadFile(e.dataTransfer.files[0]); });
+document.addEventListener('dragover', e=>{ if(e.dataTransfer.types.includes('Files')) e.preventDefault(); });
+document.addEventListener('drop', e=>{ if(e.dataTransfer.files.length && !drop.contains(e.target)){ e.preventDefault(); loadFile(e.dataTransfer.files[0]);} });
+
+/* ---------- Dropbox Chooser ---------- */
+const DROPBOX_APP_KEY = '5jxkjuui66sig4h';
+if (DROPBOX_APP_KEY){
+  const sc = document.createElement('script');
+  sc.src = 'https://www.dropbox.com/static/api/2/dropins.js';
+  sc.id = 'dropboxjs'; sc.dataset.appKey = DROPBOX_APP_KEY;
+  sc.onload = ()=>{ if (window.Dropbox && Dropbox.isBrowserSupported()) $('dbx').hidden = false; };
+  document.head.appendChild(sc);
+}
+$('dbx').onclick = ()=>{
+  Dropbox.choose({
+    linkType:'direct', multiselect:false, extensions:['.pdf'], folderselect:false,
+    success: async picked => {
+      const p = picked[0];
+      setStatus(`Getting ${p.name} from Dropbox…`);
+      try{
+        const r = await fetch(p.link); if (!r.ok) throw new Error(r.status);
+        await loadFile(new File([await r.blob()], p.name, {type:'application/pdf'}));
+        setStatus('');
+      }catch(e){ console.error(e); alert(`Couldn't get "${p.name}" from Dropbox.`); setStatus(''); }
+    }
+  });
+};
+</script>
+</body>
+</html>

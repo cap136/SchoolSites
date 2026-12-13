@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Story Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600&family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f4ef; --card:#ffffff; --ink:#26313b; --muted:#6b7680; --line:#e3ded4;
+  --accent:#3f7d74; --accent-soft:#e3f0ed; --warn:#b5562f; --warn-soft:#fbeae2;
+  --radius:14px; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+.hidden{display:none!important}
+/* book view (book.html in a full-screen frame) */
+.book-frame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:45;background:#e9e6df}
+.story-card .meta .book-btn{float:right;margin-top:-30px}
+.story-card .meta .card-acts{display:flex;gap:6px;margin-top:8px}
+
+/* top bar */
+header.top{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header.top h1{font-size:1.15rem;margin:0;font-weight:700;display:flex;align-items:center;gap:8px;cursor:pointer}
+header.top h1 .logo{width:30px;height:30px;border-radius:9px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:1rem}
+header.top .spacer{flex:1}
+
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:#cfc8ba}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.05)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:#efebe3}
+.btn.small{padding:5px 10px;font-size:.88rem;border-radius:8px}
+.btn.danger{color:var(--warn)}
+.btn:disabled{opacity:.45;cursor:default}
+
+main{max-width:1180px;margin:0 auto;padding:22px 20px 80px}
+
+/* library */
+.lib-head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.lib-head h2{margin:0;font-size:1.5rem}
+.lib-head p{margin:2px 0 0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.story-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .12s}
+.story-card:hover{transform:translateY(-2px)}
+.story-card .thumb{height:130px;background:#faf8f4;display:grid;place-items:center;border-bottom:1px solid var(--line)}
+.story-card .thumb svg{width:100%;height:100%;display:block}
+.story-card .thumb img{max-height:110px;max-width:85%;object-fit:contain}
+.story-card .thumb .ph{font-size:2.4rem;opacity:.35}
+.story-card .meta{padding:12px 14px}
+.story-card .meta b{display:block}
+.story-card .meta span{color:var(--muted);font-size:.86rem}
+.section-label{margin:28px 0 10px;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.tpl-card{background:var(--accent-soft);border:1px dashed #b9d6cf;border-radius:var(--radius);padding:14px;cursor:pointer}
+.tpl-card:hover{background:#d6ebe6}
+.tpl-card b{display:block}
+.tpl-card span{font-size:.86rem;color:var(--muted)}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);padding:28px;text-align:center;color:var(--muted)}
+
+/* editor */
+.ed-wrap{display:grid;grid-template-columns:290px 1fr;gap:20px;align-items:start}
+@media (max-width:860px){.ed-wrap{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.panel h3{margin:0 0 10px;font-size:1rem}
+.side{position:sticky;top:76px}
+@media (max-width:860px){.side{position:static}}
+label.f{display:block;font-size:.82rem;color:var(--muted);margin:10px 0 4px;font-weight:700}
+input.t,select.t,textarea.t{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff}
+input.t:focus,select.t:focus,textarea.t:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:700}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.help{font-size:.82rem;color:var(--muted);margin:6px 0 0}
+.side .actions{display:grid;gap:8px;margin-top:14px}
+
+.ed-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.ed-title input{font-size:1.4rem;font-weight:700;border:1px solid transparent;background:transparent;border-radius:10px;padding:4px 8px;flex:1;min-width:220px}
+.ed-title input:hover{border-color:var(--line)}
+.ed-title input:focus{background:#fff;border-color:var(--accent);outline:none}
+
+.page-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.page-card .pc-head{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:#fbfaf7;flex-wrap:wrap}
+.page-card .pc-head .num{font-weight:700;min-width:62px}
+.page-card .pc-head select{border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:#fff;font-size:.88rem}
+.page-card .pc-head .sp{flex:1}
+.page-card .pc-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;padding:14px}
+@media (max-width:640px){.page-card .pc-body{grid-template-columns:1fr}}
+.pics{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;min-height:120px;border:2px dashed var(--line);border-radius:12px;padding:10px;background:#fcfbf8}
+.pic{position:relative;width:120px;height:120px;border-radius:10px;background:#fff;border:1px solid var(--line);display:grid;place-items:center}
+.pic img{max-width:108px;max-height:108px;object-fit:contain}
+.pic .x{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:.8rem;line-height:1;display:grid;place-items:center}
+.pic .x:hover{color:var(--warn);border-color:var(--warn)}
+.pic .lock{position:absolute;left:4px;bottom:4px;font-size:.7rem;background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 6px}
+.addpic{width:120px;height:120px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.88rem;font-weight:700}
+.addpic .plus{font-size:1.6rem;line-height:1}
+.addpic:hover{background:var(--accent-soft)}
+.pc-text textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical;font-size:1.08rem}
+.pc-text textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.pc-text .hint{display:flex;gap:8px;align-items:center;margin-top:8px}
+.pc-text .hint input{flex:1;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:.88rem}
+.pc-text .hint span{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.cover-tag{font-size:.75rem;background:#f1e6c9;color:#7d5d12;padding:2px 8px;border-radius:999px;font-weight:700}
+.add-page{width:100%;padding:14px;border:2px dashed #b9d6cf;background:var(--accent-soft);color:var(--accent);border-radius:var(--radius);font-weight:700}
+.add-page:hover{background:#d6ebe6}
+
+/* scenes */
+.scene-edit{position:relative;width:100%;aspect-ratio:400/260;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff;touch-action:none;user-select:none}
+.scene-bg{position:absolute;inset:0}
+.scene-bg svg,.scene-bg img{width:100%;height:100%;display:block;object-fit:cover}
+.stk{position:absolute;transform:translate(-50%,-50%);cursor:grab;line-height:0}
+.stk img{width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
+.stk.flip img{transform:scaleX(-1)}
+.stk.sel{outline:2px dashed var(--accent);outline-offset:3px;border-radius:4px}
+.stk .lk{position:absolute;left:0;bottom:0;font-size:10px;line-height:1;background:#fff;border-radius:6px;padding:2px}
+.scene-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.scene-tools .sel-tools{display:flex;gap:4px;align-items:center;padding-left:6px;border-left:1px solid var(--line)}
+.bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.bg-opt{border:2px solid var(--line);border-radius:12px;background:#fff;padding:0;overflow:hidden;text-align:center}
+.bg-opt:hover,.bg-opt.on{border-color:var(--accent)}
+.bg-opt .th{aspect-ratio:400/260}
+.bg-opt .th svg{width:100%;height:100%;display:block}
+.bg-opt span{display:block;font-size:.82rem;padding:5px}
+.place-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;cursor:pointer;box-shadow:var(--shadow)}
+.place-card:hover{border-color:var(--accent)}
+.place-card .th{aspect-ratio:400/260}
+.place-card .th svg{width:100%;height:100%;display:block}
+.place-card b{display:block;padding:8px 10px;font-size:.92rem}
+.add-bg{margin-top:8px}
+.sp-scene{position:relative;aspect-ratio:400/260;width:100%;max-width:100%;overflow:hidden;border-radius:8px;flex:0 0 auto}
+.sp-scene .scene-bg svg,.sp-scene .scene-bg img{width:100%;height:100%;object-fit:cover;display:block}
+.sp-scene .stk{cursor:default}
+
+/* drawing pad */
+.draw-bg{position:fixed;inset:0;background:#efeae1;z-index:70;display:flex;flex-direction:column}
+.draw-top{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.draw-top h3{margin:0;font-size:1.05rem}
+.draw-top input{border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:200px;flex:1}
+.draw-main{flex:1;display:flex;gap:12px;padding:12px;min-height:0}
+@media (max-width:760px){.draw-main{flex-direction:column}}
+.draw-tools{display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;overflow:auto;flex:0 0 auto}
+@media (max-width:760px){.draw-tools{flex-direction:row;flex-wrap:wrap}}
+.swatches{display:grid;grid-template-columns:repeat(3,40px);gap:8px}
+@media (max-width:760px){.swatches{grid-template-columns:repeat(12,34px)}}
+.sw{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #ccc}
+@media (max-width:760px){.sw{width:34px;height:34px}}
+.sw.on{box-shadow:0 0 0 3px var(--accent)}
+.tool-row{display:flex;gap:6px;flex-wrap:wrap}
+.tbtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;font-size:1.05rem;min-width:46px}
+.tbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.draw-stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0}
+.draw-board{position:relative;box-shadow:0 6px 24px rgba(0,0,0,.12);border-radius:12px;overflow:hidden;touch-action:none}
+.draw-board canvas{position:absolute;inset:0;width:100%;height:100%}
+.draw-board.checker{background:repeating-conic-gradient(#f1f1f1 0 25%,#fff 0 50%) 0 0/24px 24px}
+.dot{border-radius:50%;background:#26313b;display:inline-block}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:14px}
+.gal .res{position:relative}
+.res{position:relative}
+.res .addlib{position:absolute;top:4px;right:4px;border:1px solid var(--line);background:#fff;border-radius:999px;font-size:.72rem;padding:2px 6px;line-height:1.2;color:var(--accent);font-weight:700}
+.res .addlib:hover{background:var(--accent-soft)}
+.lib-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.lib-item-del{position:absolute;top:4px;right:4px;border:1px solid var(--line);background:#fff;border-radius:50%;width:22px;height:22px;font-size:.7rem;line-height:1;color:var(--warn)}
+.gal .res .del{position:absolute;top:4px;right:4px;border:1px solid var(--line);background:#fff;border-radius:50%;width:22px;height:22px;font-size:.7rem;line-height:1}
+
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(30,36,40,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--card);border-radius:18px;width:min(900px,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal .m-head{padding:16px 18px 0;display:flex;align-items:center;gap:10px}
+.modal .m-head h3{margin:0;flex:1}
+.tabs{display:flex;gap:6px;padding:12px 18px 0;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:.9rem}
+.tab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.m-search{display:flex;gap:8px;padding:12px 18px}
+.m-search input{flex:1}
+.m-body{overflow:auto;padding:0 18px 18px;min-height:240px}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.res{border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.res:hover{border-color:var(--accent);background:var(--accent-soft)}
+.res img{width:92px;height:92px;object-fit:contain}
+.res small{font-size:.74rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.m-note{font-size:.8rem;color:var(--muted);padding:10px 18px;border-top:1px solid var(--line)}
+.status{color:var(--muted);padding:18px 0;text-align:center}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:30px;text-align:center;color:var(--muted);background:#fcfbf8}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+
+/* story page rendering (shared by present + print) */
+.sp-page{background:#fff;display:flex;gap:4%;padding:5%;color:#1d2328}
+.sp-page.l-top{flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.sp-page.l-left{flex-direction:row;align-items:center}
+.sp-page.l-left .sp-pics{flex:1 1 48%}
+.sp-page.l-left .sp-text{flex:1 1 52%;text-align:left}
+.sp-page.l-textfirst{flex-direction:column-reverse;align-items:center;justify-content:center;text-align:center}
+.sp-pics{display:flex;gap:4%;justify-content:center;align-items:center;flex-wrap:nowrap;width:100%}
+.sp-pics img{object-fit:contain;max-width:100%}
+.sp-text{white-space:pre-wrap;width:100%}
+.sp-page.border{outline:3px solid var(--accent);outline-offset:-14px;border-radius:6px}
+.sp-page.cover .sp-text{font-weight:700}
+.sp-page .by{font-size:.55em;font-weight:400;color:#5c666e;margin-top:.6em}
+
+/* present */
+.present{position:fixed;inset:0;background:#e9e6df;z-index:60;display:flex;flex-direction:column}
+.present .p-bar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(255,255,255,.85)}
+.present .p-bar .sp{flex:1}
+.present .p-stage{flex:1;display:flex;align-items:center;justify-content:center;padding:2vh 2vw;min-height:0}
+.present .sp-page{width:min(96vw,calc(78vh * 1.45));aspect-ratio:1.45;box-shadow:0 10px 40px rgba(0,0,0,.12);border-radius:16px;font-size:min(3.6vw,5.2vh)}
+.present .sp-pics img{max-height:38vh}
+.present .sp-scene{width:auto;height:44vh}
+.present .sp-page.l-left .sp-scene{height:auto;width:100%}
+.present .sp-page.l-left .sp-pics img{max-height:56vh}
+.present .p-nav{display:flex;justify-content:center;align-items:center;gap:16px;padding:12px}
+.present .p-nav .btn{font-size:1.1rem;padding:12px 22px}
+.dots{display:flex;gap:6px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#c9c3b6}
+.dots i.on{background:var(--accent)}
+
+/* print */
+#printArea{display:none}
+@media print{
+  @page{size:letter;margin:0.4in}
+  body{background:#fff}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block}
+  .pr-sheet{width:7.7in;height:10.15in;page-break-after:always;break-after:page;display:grid;gap:.2in}
+  .pr-sheet:last-child{page-break-after:auto;break-after:auto}
+  .pr-sheet.n1{grid-template-rows:1fr}
+  .pr-sheet.n2{grid-template-rows:1fr 1fr}
+  .pr-sheet.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+  .pr-sheet .sp-page{border:1.5px solid #9aa3a9;border-radius:10px;overflow:hidden;min-height:0;min-width:0}
+  .pr-sheet.n1 .sp-page{font-size:30pt}
+  .pr-sheet.n2 .sp-page{font-size:22pt}
+  .pr-sheet.n4 .sp-page{font-size:14pt;padding:6%}
+  .pr-sheet.n1 .sp-pics img{max-height:4.6in}
+  .pr-sheet.n1 .sp-scene{width:auto;height:4.9in}
+  .pr-sheet.n2 .sp-scene{width:auto;height:2.7in}
+  .pr-sheet.n4 .sp-scene{width:auto;height:1.95in}
+  .pr-sheet .sp-page.l-left .sp-scene{width:100%;height:auto}
+  .pr-sheet.n2 .sp-pics img{max-height:2.4in}
+  .pr-sheet.n4 .sp-pics img{max-height:1.9in}
+  .pr-sheet.n4 .sp-page.l-left{flex-direction:column;text-align:center}
+  .pr-sheet.n4 .sp-page.l-left .sp-text{text-align:center}
+  .pr-sheet.n1 .sp-page.l-left .sp-pics img{max-height:6in}
+  .pr-credits{font-size:8pt;color:#555;margin-top:.15in;grid-column:1/-1}
+  .sp-page.border{outline-color:#9aa3a9}
+}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26313b;color:#fff;padding:10px 18px;border-radius:999px;z-index:90;font-size:.92rem;box-shadow:var(--shadow)}
+footer.foot{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1 id="homeLink" title="All stories"><span class="logo">📖</span> Social Story Builder</h1>
+  <div class="spacer"></div>
+  <button class="btn ghost small" id="btnSync" title="Keep stories the same on every device">☁ Sync</button>
+  <button class="btn ghost small" id="btnLib" title="Shared picture library for this site">📚 Library</button>
+  <button class="btn ghost small" id="btnDrive" title="Connect a private Google Drive folder of student photos">🔒 Drive photos</button>
+  <button class="btn ghost small" id="btnImport" title="Open a story file someone shared, or a backup">⬆ Import</button>
+  <button class="btn ghost small" id="btnBackup" title="Download every story as one backup file">⬇ Back up all</button>
+  <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+</header>
+
+<main id="app"></main>
+<div id="printArea"></div>
+<script src="config.js"></script>
+<script src="scenes.js"></script>
+<script src="sync.js"></script>
+<footer class="foot">Stories are saved in this browser on this device. Use <b>Back up all</b> or <b>Download story file</b> to keep a copy or move stories to another device.</footer>
+
+<script>
+/* =========================================================
+   Social Story Builder — single-file app (GitHub Pages)
+   Pictures: ARASAAC pictograms, Iconify icons/emoji,
+   Openverse CC photos, or your own uploads.
+   ========================================================= */
+
+const BOOKS = window.SSB_MODE === 'books';                // Social Story Books site: every story is built in the book
+const STORE_KEY = BOOKS ? 'ssb.books.v1' : 'ssb.stories.v1';
+if (BOOKS) { document.title = 'Social Story Books'; const h = document.getElementById('homeLink'); if (h) h.innerHTML = '<span class="logo">📖</span> Social Story Books'; }
+const RECENT_KEY = 'ssb.recentPics.v1';
+const DRIVE_KEY = 'ssb.driveConnector.v1';
+const DRAW_KEY = 'ssb.drawings.v1';
+let drawings = (() => { try { return JSON.parse(localStorage.getItem(DRAW_KEY) || '[]'); } catch(e) { return []; } })();
+function saveDrawings(){ try { localStorage.setItem(DRAW_KEY, JSON.stringify(drawings)); return true; } catch(e) { toast('This device is out of space for drawings. Delete some old drawings first.', 5000); return false; } }
+const isPrivate = im => im && (im.source === 'drive' || im.source === 'upload');
+function driveUrl(){ try { return localStorage.getItem(DRIVE_KEY) || ''; } catch(e) { return ''; } }
+const ARASAAC_CREDIT = 'Pictographic symbols: Sergio Palao. Origin: ARASAAC (https://arasaac.org). License: CC BY-NC-SA. Owner: Government of Aragón (Spain).';
+
+const SENTENCE_TYPES = [
+  ['', 'Sentence type…'],
+  ['descriptive', 'Descriptive'],
+  ['perspective', 'Perspective'],
+  ['affirmative', 'Affirmative'],
+  ['cooperative', 'Cooperative'],
+  ['directive', 'Directive / coaching'],
+  ['control', 'Control (student-written)'],
+];
+const TYPE_HELP = {
+  descriptive:'Facts about what happens: where, who, what, why.',
+  perspective:'What others think or feel.',
+  affirmative:'A shared value or reassurance ("This is okay.").',
+  cooperative:'Who will help.',
+  directive:'What I can try (gentle, "I can…" / "I will try…").',
+  control:'A strategy the student writes to remember.'
+};
+
+/* ---------------- templates ---------------- */
+const TEMPLATES = [
+  { title:'Waiting My Turn', desc:'Lines, games and talking turns',
+    pages:[
+      {text:'Waiting My Turn', cover:true, hint:'wait', scene:'classroom'},
+      {text:'At school, there are lots of times when I have to wait my turn.', type:'descriptive', hint:'school'},
+      {text:'I might wait in line, wait for a game, or wait to talk.', type:'descriptive', hint:'line up'},
+      {text:'Waiting can feel hard. That is okay.', type:'affirmative', hint:'sad'},
+      {text:'My friends are waiting too. They want a turn just like me.', type:'perspective', hint:'friends'},
+      {text:'While I wait, I can take a deep breath or count to 10.', type:'directive', hint:'breathe'},
+      {text:'My teacher can help me know when it is my turn.', type:'cooperative', hint:'teacher'},
+      {text:'When I wait, everyone gets a turn. My friends and teachers feel happy.', type:'perspective', hint:'happy'},
+    ]},
+  { title:'Fire Drill', desc:'Loud alarm, lining up, going outside',
+    pages:[
+      {text:'Fire Drills', cover:true, hint:'fire alarm', scene:'hallway'},
+      {text:'Sometimes my school has a fire drill.', type:'descriptive', hint:'school'},
+      {text:'A fire drill is practice. It helps everyone learn how to stay safe.', type:'descriptive', hint:'safe'},
+      {text:'The fire alarm is very loud. Some kids do not like the loud sound.', type:'descriptive', hint:'loud'},
+      {text:'I can cover my ears or wear my headphones.', type:'directive', hint:'cover ears'},
+      {text:'I will try to walk with my class and line up outside.', type:'directive', hint:'line up', scene:'outside'},
+      {text:'My teacher will stay with us and keep us safe.', type:'cooperative', hint:'teacher'},
+      {text:'When the drill is over, we walk back to our classroom. Practice is all done!', type:'descriptive', hint:'classroom'},
+    ]},
+  { title:'Lunch in the Cafeteria', desc:'Line, tray, seat, noise',
+    pages:[
+      {text:'Lunch in the Cafeteria', cover:true, hint:'lunch', scene:'cafeteria'},
+      {text:'Every day, my class goes to the cafeteria to eat lunch.', type:'descriptive', hint:'cafeteria', scene:'cafeteria'},
+      {text:'Lots of kids eat lunch at the same time, so it can be noisy.', type:'descriptive', hint:'noise'},
+      {text:'I get my lunch and find my seat.', type:'descriptive', hint:'tray'},
+      {text:'I can talk to my friends using a quiet voice.', type:'directive', hint:'talk'},
+      {text:'If it gets too loud, I can ask for a break.', type:'directive', hint:'break'},
+      {text:'The lunch helpers can help me if I need something.', type:'cooperative', hint:'help'},
+      {text:'When lunch is over, I throw away my trash and line up with my class.', type:'descriptive', hint:'throw away'},
+    ]},
+  { title:'When Plans Change', desc:'Schedule changes and surprises',
+    pages:[
+      {text:'When Plans Change', cover:true, hint:'change', scene:'classroom'},
+      {text:'I like to know what is going to happen in my day.', type:'descriptive', hint:'schedule'},
+      {text:'Sometimes plans change. A special can be cancelled, or we might have a visitor.', type:'descriptive', hint:'change'},
+      {text:'Changes can feel surprising or upsetting. Lots of people feel that way.', type:'affirmative', hint:'surprised'},
+      {text:'My teacher will show me the new plan on my schedule.', type:'cooperative', hint:'teacher'},
+      {text:'I can take a deep breath and look at what comes next.', type:'directive', hint:'breathe'},
+      {text:'Most of the time, the new plan turns out okay.', type:'affirmative', hint:'okay'},
+    ]},
+];
+
+/* generic "place" story: same frame for any location */
+function placeStory(key){
+  const sc = (window.SSB_SCENES||{})[key]; const name = sc ? sc.name : 'New Place';
+  const SPECIAL = {
+    car:['Riding in the Car','In the car','Sometimes I ride in the car.'],
+    bus:['Riding the School Bus','On the bus','Sometimes I ride the school bus.'],
+    outside:['Lining Up Outside','Outside','Sometimes my class lines up outside.'],
+    school:['Arriving at School','At school','Every school day, I arrive at school.'],
+    kitchen:['In the Kitchen','In the kitchen','Sometimes I am in the kitchen.','Being in the kitchen is okay.'],
+    bedroom:['In My Bedroom','In my bedroom','Every night, I go to my bedroom.','Going to my bedroom is okay.'],
+    livingroom:['In the Living Room','In the living room','Sometimes I am in the living room.','Being in the living room is okay.'],
+  };
+  const low = name.toLowerCase();
+  const [title, at, first, okLine] = SPECIAL[key] || [`Going to the ${name}`, `At the ${low}`, `Sometimes I go to the ${low}.`];
+  const atLow = at.charAt(0).toLowerCase() + at.slice(1);
+  const P = (text, type, hint) => ({text, type, hint, scene:key});
+  return { title, pages:[
+    {text:title, cover:true, hint:'', scene:key},
+    P(first, 'descriptive', ''),
+    P(`${at}, I might see ____.`, 'descriptive', ''),
+    P(`${at}, I might hear ____.`, 'descriptive', 'listen'),
+    P(`Other people ${atLow} are ____. They feel ____.`, 'perspective', 'people'),
+    P(`I can ____.`, 'directive', ''),
+    P(`If I need help, I can ask ____.`, 'cooperative', 'help'),
+    P(okLine || `${title.charAt(0) + title.slice(1).toLowerCase()} is okay.`, 'affirmative', 'happy'),
+  ]};
+}
+
+/* ---------------- storage ---------------- */
+let stories = load(STORE_KEY, []);
+let recentPics = load(RECENT_KEY, []);
+function load(k, fallback){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; } }
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(stories)); if (window.ssbSync) ssbSync.changed(); }
+  catch(e){ toast('Storage is full — download a story file or remove some uploaded photos.', 5000); }
+}
+function saveRecent(){ try{ localStorage.setItem(RECENT_KEY, JSON.stringify(recentPics.slice(0,24))); }catch(e){} }
+let saveTimer; function saveSoon(){ clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); }
+
+/* ---------------- helpers ---------------- */
+const $ = (s, el=document) => el.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 10);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg, ms=2200){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), ms); }
+function fmtDate(ts){ return new Date(ts).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}); }
+function download(name, text){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'application/json'})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000); }
+function safeName(s){ return (s||'story').replace(/[^\p{L}\p{N} _.-]/gu,'').trim() || 'story'; }
+
+function newStory(tpl){
+  const s = {
+    id: uid(), title: tpl ? tpl.title : 'My New Story', student:'', author:'',
+    font:'Atkinson Hyperlegible', size:'m', layout:'top', border:true, readAloud:true,
+    updated: Date.now(),
+    pages: tpl ? tpl.pages.map(p => ({ id:uid(), text:p.text, type:p.type||'', hint:p.hint||'', cover:!!p.cover, imgs:[], bg: p.scene ? {kind:'scene', key:p.scene} : null }))
+               : [ {id:uid(), text:'My New Story', cover:true, type:'', hint:'', imgs:[]}, {id:uid(), text:'', type:'descriptive', hint:'', imgs:[]} ]
+  };
+  stories.unshift(s); save(); return s;
+}
+function getStory(id){ return stories.find(s => s.id === id); }
+function hasPrivate(s){ return s.pages.some(p => (p.imgs||[]).some(isPrivate) || isPrivate(p.bg)); }
+function stripPrivate(s){ const c = JSON.parse(JSON.stringify(s)); c.pages.forEach(p => { p.imgs = (p.imgs||[]).filter(im => !isPrivate(im)); if (isPrivate(p.bg)) p.bg = null; }); return c; }
+function touch(s){ s.updated = Date.now(); saveSoon(); }
+function personalize(text, s){ return (text||'').replace(/\{name\}/gi, s.student || 'I'); }
+
+/* ---------------- routing ---------------- */
+let current = null; // story id
+function route(){
+  const m = location.hash.match(/^#\/story\/(\w+)/);
+  if (m && getStory(m[1]) && BOOKS) { current = null; renderLibrary(); if (!bookFrame) openBook(m[1], true); }
+  else if (m && getStory(m[1])) { current = m[1]; renderEditor(); }
+  else { current = null; renderLibrary(); }
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', route);
+$('#homeLink').onclick = () => { location.hash = '#/'; };
+
+/* ---------------- library view ---------------- */
+function firstImg(s){ for (const p of s.pages) if (p.imgs && p.imgs[0]) return p.imgs[0].src; return ''; }
+function firstScene(s){ const p = s.pages.find(p => p.bg && p.bg.kind === 'scene'); return p ? p.bg.key : ''; }
+function renderLibrary(){
+  const app = $('#app');
+  app.innerHTML = `
+    <div class="lib-head">
+      <div style="flex:1"><h2>${BOOKS ? 'My Story Books' : 'My Stories'}</h2><p>${BOOKS ? 'Build a social story as a book: tap anything on a page to move it, add pictures, shapes and words, then read it on screen or print it.' : 'Build a story page by page, add pictures, then present it on screen or print it.'}</p></div>
+      <button class="btn primary" id="btnNew">＋ New blank story</button>
+    </div>
+    ${stories.length ? `<div class="grid">${stories.map(s => `
+      <div class="story-card" data-id="${s.id}">
+        <div class="thumb" ${firstScene(s) ? 'style="padding:0;display:block;overflow:hidden"' : ''}>${firstScene(s) ? sceneSVGFull(firstScene(s)) : firstImg(s) ? `<img src="${esc(firstImg(s))}" alt="">` : `<div class="ph">📖</div>`}</div>
+        <div class="meta"><b>${esc(s.title || 'Untitled')}</b><span>${s.pages.length} pages${s.student ? ' · ' + esc(s.student) : ''} · ${fmtDate(s.updated)}</span>${BOOKS ? `<span class="card-acts"><button class="btn small" data-copy="${s.id}" title="Make a copy">Copy</button><button class="btn small danger" data-delete="${s.id}" title="Delete this book">Delete</button></span>` : `<button class="btn small book-btn" data-book="${s.id}" title="Open as a book">Book</button>`}</div>
+      </div>`).join('')}</div>`
+      : `<div class="empty">No stories yet. Start with a blank story or one of the starters below.</div>`}
+    <div class="section-label">Starter stories</div>
+    <div class="grid">${TEMPLATES.map((t,i) => `
+      <div class="tpl-card" data-tpl="${i}"><b>${esc(t.title)}</b><span>${esc(t.desc)} · ${t.pages.length} pages</span></div>`).join('')}
+    </div>
+    <div class="section-label">Start from a place</div>
+    <p class="help" style="margin:-4px 0 10px">A ready-made story frame with the place as the background on every page. Fill in the blanks, then add pictures as stickers.</p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">${Object.entries(window.SSB_SCENES||{}).map(([k,v]) => `
+      <div class="place-card" data-place="${k}"><div class="th">${sceneSVGFull(k)}</div><b>${esc(v.name)}</b></div>`).join('')}</div>
+    <p class="help" style="margin-top:12px">Starters come with the text and a picture search word for each page. Open one and press <b>Fill empty pictures</b> to add pictures automatically, then change anything you like.</p>`;
+  $('#btnNew').onclick = () => { const s = newStory(); location.hash = '#/story/' + s.id; };
+  app.querySelectorAll('.story-card').forEach(el => el.onclick = e => {
+    const b = e.target.closest('[data-book]'); if (b) return openBook(b.dataset.book, false);
+    const cp = e.target.closest('[data-copy]'), dl = e.target.closest('[data-delete]');
+    if (cp) { const o = getStory(cp.dataset.copy), c = JSON.parse(JSON.stringify(o)); c.id = uid(); c.title = o.title + ' (copy)'; c.updated = Date.now(); c.pages.forEach(p => p.id = uid()); stories.unshift(c); save(); return renderLibrary(); }
+    if (dl) { const o = getStory(dl.dataset.delete); if (confirm(`Delete "${o.title}"? This can't be undone unless you backed it up.`)) { stories = stories.filter(x => x.id !== o.id); save(); renderLibrary(); } return; }
+    if (BOOKS) return openBook(el.dataset.id, false);
+    location.hash = '#/story/' + el.dataset.id; });
+  app.querySelectorAll('.tpl-card').forEach(el => el.onclick = () => { const s = newStory(TEMPLATES[+el.dataset.tpl]); location.hash = '#/story/' + s.id; });
+  app.querySelectorAll('.place-card').forEach(el => el.onclick = () => { const s = newStory(placeStory(el.dataset.place)); location.hash = '#/story/' + s.id; });
+}
+
+/* ---------------- editor view ---------------- */
+function ratioInfo(s){
+  let support = 0, direct = 0;
+  s.pages.forEach(p => { if (p.cover) return;
+    if (['descriptive','perspective','affirmative','cooperative'].includes(p.type)) support++;
+    else if (['directive','control'].includes(p.type)) direct++; });
+  if (!direct) return {label: support ? `${support} describing · 0 directing` : 'Tag pages to check balance', ok: true};
+  const r = support / direct;
+  return {label:`${support} describing : ${direct} directing`, ok: r >= 2};
+}
+
+function renderEditor(){
+  const s = getStory(current); if (!s) return renderLibrary();
+  const app = $('#app');
+  const r = ratioInfo(s);
+  app.innerHTML = `
+    <div class="ed-title">
+      <button class="btn ghost small" id="back">← All stories</button>
+      <input id="title" value="${esc(s.title)}" aria-label="Story title">
+    </div>
+    <div class="ed-wrap">
+      <aside class="side">
+        <div class="panel">
+          <h3>Story settings</h3>
+          <label class="f">Student name (optional)</label>
+          <input class="t" id="student" value="${esc(s.student)}" placeholder="Leave blank to keep it general">
+          <p class="help">Type <b>{name}</b> in any page and it becomes this name.</p>
+          <label class="f">Written by</label>
+          <input class="t" id="author" value="${esc(s.author)}" placeholder="e.g. Ms. Phillips">
+          <div class="row">
+            <div><label class="f">Font</label>
+              <select class="t" id="font">${['Atkinson Hyperlegible','Lexend','Andika','Arial'].map(f=>`<option ${s.font===f?'selected':''}>${f}</option>`).join('')}</select></div>
+            <div><label class="f">Text size</label>
+              <select class="t" id="size">${[['s','Small'],['m','Medium'],['l','Large'],['xl','Extra large']].map(([v,l])=>`<option value="${v}" ${s.size===v?'selected':''}>${l}</option>`).join('')}</select></div>
+          </div>
+          <label class="f">Page layout</label>
+          <select class="t" id="layout">
+            <option value="top" ${s.layout==='top'?'selected':''}>Picture above words</option>
+            <option value="left" ${s.layout==='left'?'selected':''}>Picture beside words</option>
+            <option value="textfirst" ${s.layout==='textfirst'?'selected':''}>Words above picture</option>
+          </select>
+          <label class="f" style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:400;color:var(--ink)"><input type="checkbox" id="border" ${s.border?'checked':''}> Colored border on pages</label>
+          <div style="margin-top:14px">
+            <span class="chip ${r.ok?'':'warn'}" title="Carol Gray's guideline: at least 2 describing sentences (descriptive, perspective, affirmative, cooperative) for every directing sentence">${r.ok?'✓':'!'} ${esc(r.label)}</span>
+            ${r.ok?'':'<p class="help">Try adding more describing pages (aim for about 2 for every “I can / I will try” page).</p>'}
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="openBook" title="Read, decorate and build this story as a book">Open as a book</button>
+            <button class="btn primary" id="present">▶ Present on screen</button>
+            <div class="row">
+              <select class="t" id="perSheet" title="Story pages per printed sheet">
+                <option value="1">1 page per sheet</option>
+                <option value="2" selected>2 pages per sheet</option>
+                <option value="4">4 pages per sheet</option>
+              </select>
+              <button class="btn" id="print">🖨 Print</button>
+            </div>
+            <button class="btn" id="autofill">✨ Fill empty pictures</button>
+            <button class="btn" id="dl">⬇ Download story file</button>
+            <button class="btn ${hasPrivate(s) ? '' : 'hidden'}" id="rmPrivate" title="Take student photos out of this story on this device">🔒 Remove student photos</button>
+            <button class="btn" id="dup">⧉ Make a copy</button>
+            <button class="btn danger" id="del">Delete story</button>
+          </div>
+        </div>
+      </aside>
+      <section>
+        <div id="pages"></div>
+        <button class="add-page" id="addPage">＋ Add a page</button>
+      </section>
+    </div>`;
+
+  $('#back').onclick = () => location.hash = '#/';
+  $('#title').oninput = e => { s.title = e.target.value; touch(s); };
+  $('#student').oninput = e => { s.student = e.target.value; touch(s); };
+  $('#author').oninput = e => { s.author = e.target.value; touch(s); };
+  ['font','size','layout'].forEach(k => $('#'+k).onchange = e => { s[k] = e.target.value; touch(s); });
+  $('#border').onchange = e => { s.border = e.target.checked; touch(s); };
+  $('#present').onclick = () => present(s);
+  $('#openBook').onclick = () => openBook(s.id, true);
+  $('#print').onclick = () => printStory(s, +$('#perSheet').value);
+  $('#autofill').onclick = () => autoFill(s);
+  $('#dl').onclick = () => {
+    let out = s;
+    if (hasPrivate(s) && confirm('This story has student photos (🔒).\n\nOK = leave the student photos out of the file (safer for sharing).\nCancel = keep them in the file (only for your own backup).')) out = stripPrivate(s);
+    download(safeName(s.title) + '.story.json', JSON.stringify({app:'SocialStoryBuilder', version:1, stories:[out]}, null, 1));
+  };
+  const rp = $('#rmPrivate'); if (rp) rp.onclick = () => {
+    if (!confirm('Remove every student photo (🔒) from this story on this device? The photos stay in your Drive folder.')) return;
+    const clean = stripPrivate(s); s.pages = clean.pages; touch(s); save(); renderEditor(); toast('Student photos removed from this device');
+  };
+  $('#dup').onclick = () => { const c = JSON.parse(JSON.stringify(s)); c.id = uid(); c.title = s.title + ' (copy)'; c.updated = Date.now(); c.pages.forEach(p=>p.id=uid()); stories.unshift(c); save(); location.hash = '#/story/' + c.id; toast('Copy made'); };
+  $('#del').onclick = () => { if (confirm(`Delete "${s.title}"? This can't be undone unless you downloaded a story file.`)) { stories = stories.filter(x => x.id !== s.id); save(); location.hash = '#/'; } };
+  $('#addPage').onclick = () => { s.pages.push({id:uid(), text:'', type:'', hint:'', imgs:[]}); touch(s); renderPages(s); const cards = document.querySelectorAll('.page-card'); cards[cards.length-1].scrollIntoView({behavior:'smooth', block:'center'}); cards[cards.length-1].querySelector('textarea').focus(); };
+  renderPages(s);
+}
+
+function refreshRatio(s){
+  const chip = document.querySelector('.side .chip'); if (!chip) return;
+  const r = ratioInfo(s);
+  chip.className = 'chip ' + (r.ok ? '' : 'warn');
+  chip.textContent = (r.ok ? '✓ ' : '! ') + r.label;
+  const help = chip.parentElement.querySelector('.help');
+  if (!r.ok && !help) chip.insertAdjacentHTML('afterend','<p class="help">Try adding more describing pages (aim for about 2 for every “I can / I will try” page).</p>');
+  if (r.ok && help) help.remove();
+}
+
+function renderPages(s){
+  const wrap = $('#pages');
+  const rpb = $('#rmPrivate'); if (rpb) rpb.classList.toggle('hidden', !hasPrivate(s));
+  wrap.innerHTML = s.pages.map((p, i) => `
+    <div class="page-card" data-i="${i}">
+      <div class="pc-head">
+        <span class="num">${p.cover ? 'Cover' : 'Page ' + i}</span>
+        ${p.cover ? '<span class="cover-tag">Title page</span>' : `
+          <select data-act="type" title="${esc(TYPE_HELP[p.type] || 'Carol Gray sentence type')}">${SENTENCE_TYPES.map(([v,l]) => `<option value="${v}" ${p.type===v?'selected':''}>${l}</option>`).join('')}</select>`}
+        <span class="sp"></span>
+        <button class="btn ghost small" data-act="up" ${i===0?'disabled':''} title="Move up">↑</button>
+        <button class="btn ghost small" data-act="down" ${i===s.pages.length-1?'disabled':''} title="Move down">↓</button>
+        <button class="btn ghost small" data-act="copy" title="Duplicate page">⧉</button>
+        <button class="btn ghost small danger" data-act="remove" title="Delete page">🗑</button>
+      </div>
+      <div class="pc-body">
+        ${p.bg ? sceneEditorHTML(p) : `<div><div class="pics">
+          ${(p.imgs||[]).map((im, j) => `<div class="pic"><img src="${esc(im.src)}" alt="${esc(im.alt||'')}" title="${esc(im.alt||'')}">${isPrivate(im) ? '<span class="lock" title="Private photo: kept only on this device">🔒</span>' : ''}<button class="x" data-act="rmimg" data-j="${j}" title="Remove picture">✕</button></div>`).join('')}
+          ${(p.imgs||[]).length < 3 ? `<button class="addpic" data-act="addimg"><span class="plus">＋</span>Add picture</button>` : ''}
+        </div><button class="btn small add-bg" data-act="bg">🏞 Add a place background</button></div>`}
+        <div class="pc-text">
+          <textarea data-act="text" placeholder="${p.cover ? 'Story title for the cover' : 'Write what happens on this page…'}">${esc(p.text)}</textarea>
+          <div class="hint"><span>Picture search word</span><input data-act="hint" value="${esc(p.hint||'')}" placeholder="e.g. line up"></div>
+        </div>
+      </div>
+    </div>`).join('');
+
+  wrap.querySelectorAll('.page-card').forEach(card => {
+    const i = +card.dataset.i, p = s.pages[i];
+    card.querySelector('[data-act=text]').oninput = e => { p.text = e.target.value; touch(s); };
+    card.querySelector('[data-act=hint]').oninput = e => { p.hint = e.target.value; touch(s); };
+    const typeSel = card.querySelector('[data-act=type]');
+    if (typeSel) typeSel.onchange = e => { p.type = e.target.value; typeSel.title = TYPE_HELP[p.type] || ''; touch(s); refreshRatio(s); };
+    card.querySelectorAll('button[data-act]').forEach(b => b.onclick = () => {
+      const act = b.dataset.act;
+      if (act === 'up' && i > 0) { [s.pages[i-1], s.pages[i]] = [s.pages[i], s.pages[i-1]]; }
+      else if (act === 'down' && i < s.pages.length-1) { [s.pages[i+1], s.pages[i]] = [s.pages[i], s.pages[i+1]]; }
+      else if (act === 'copy') { const c = JSON.parse(JSON.stringify(p)); c.id = uid(); c.cover = false; s.pages.splice(i+1, 0, c); }
+      else if (act === 'remove') { if (s.pages.length === 1) return toast('A story needs at least one page'); if ((p.text || p.imgs.length) && !confirm('Delete this page?')) return; s.pages.splice(i, 1); }
+      else if (act === 'rmimg') { p.imgs.splice(+b.dataset.j, 1); }
+      else if (act === 'addimg') { return openPicker(p.hint || '', im => { if (p.bg) placeSticker(p, im); p.imgs.push(im); touch(s); renderPages(s); }); }
+      else if (act === 'bg') { return openBgPicker(s, p); }
+      else if (act === 'drawstk') { return openDrawPad({mode:'sticker', onSave: d => { const im = {src:d.src, alt:d.alt, source:'drawing', credit:''}; placeSticker(p, im); p.imgs.push(im); selSticker[p.id] = p.imgs.length-1; touch(s); renderPages(s); }}); }
+      else if (act === 'nobg') { p.bg = null; }
+      else if (act === 'bigger' || act === 'smaller' || act === 'flip' || act === 'rmsel' || act === 'front') {
+        const j = selSticker[p.id]; const im = p.imgs[j]; if (!im) return;
+        if (act === 'bigger') im.w = Math.min(95, (im.w||28) + 5);
+        if (act === 'smaller') im.w = Math.max(6, (im.w||28) - 5);
+        if (act === 'flip') im.flip = !im.flip;
+        if (act === 'front') { p.imgs.splice(j,1); p.imgs.push(im); selSticker[p.id] = p.imgs.length-1; }
+        if (act === 'rmsel') { p.imgs.splice(j,1); selSticker[p.id] = -1; }
+      }
+      touch(s); renderPages(s); refreshRatio(s);
+    });
+    const se = card.querySelector('.scene-edit'); if (se) wireScene(se, s, p);
+  });
+}
+
+/* ---------------- scenes & stickers ---------------- */
+const selSticker = {};
+function placeSticker(p, im){
+  const n = p.imgs.length;
+  im.x = [50, 30, 70, 40, 60, 20, 80, 50][n % 8]; im.y = [62, 66, 66, 45, 45, 70, 70, 35][n % 8];
+  im.w = im.source === 'upload' || im.source === 'drive' || im.source === 'openverse' ? 30 : 24;
+}
+function bgHTML(bg){
+  if (!bg) return '';
+  if (bg.kind === 'scene') return `<div class="scene-bg">${sceneSVGFull(bg.key)}</div>`;
+  return `<div class="scene-bg"><img src="${esc(bg.src)}" alt=""></div>`;
+}
+function stickerHTML(im, j, sel, edit){
+  return `<div class="stk ${im.flip?'flip':''} ${sel?'sel':''}" data-j="${j}" style="left:${im.x??50}%;top:${im.y??60}%;width:${im.w??24}%"><img src="${esc(im.src)}" alt="${esc(im.alt||'')}" draggable="false">${edit && isPrivate(im) ? '<span class="lk">🔒</span>' : ''}</div>`;
+}
+function sceneEditorHTML(p){
+  const sel = selSticker[p.id] ?? -1;
+  return `<div>
+    <div class="scene-edit">${bgHTML(p.bg)}${(p.imgs||[]).map((im,j) => stickerHTML(im, j, j===sel, true)).join('')}</div>
+    <div class="scene-tools">
+      ${(p.imgs||[]).length < 8 ? '<button class="btn small" data-act="addimg">＋ Add sticker</button><button class="btn small" data-act="drawstk">✏️ Draw a sticker</button>' : ''}
+      <button class="btn small" data-act="bg">🏞 Change place</button>
+      <button class="btn small ghost danger" data-act="nobg" title="Remove the background">No background</button>
+      ${sel >= 0 && p.imgs[sel] ? `<span class="sel-tools">
+        <button class="btn small" data-act="smaller" title="Smaller">－</button>
+        <button class="btn small" data-act="bigger" title="Bigger">＋</button>
+        <button class="btn small" data-act="flip" title="Flip">⇋</button>
+        <button class="btn small" data-act="front" title="Bring to front">⬆</button>
+        <button class="btn small danger" data-act="rmsel" title="Remove sticker">✕</button></span>` : '<span class="help" style="margin:0">Drag stickers to move them. Tap one to resize or flip it.</span>'}
+    </div></div>`;
+}
+function wireScene(se, s, p){
+  se.querySelectorAll('.stk').forEach(el => {
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      const j = +el.dataset.j, im = p.imgs[j]; if (!im) return;
+      const wasSel = selSticker[p.id] === j;
+      const rect = se.getBoundingClientRect();
+      const sx = e.clientX, sy = e.clientY, ox = im.x ?? 50, oy = im.y ?? 60;
+      let moved = false;
+      el.setPointerCapture(e.pointerId);
+      const move = ev => {
+        const dx = (ev.clientX - sx) / rect.width * 100, dy = (ev.clientY - sy) / rect.height * 100;
+        if (Math.abs(dx) + Math.abs(dy) > .5) moved = true;
+        im.x = Math.max(0, Math.min(100, ox + dx)); im.y = Math.max(0, Math.min(100, oy + dy));
+        el.style.left = im.x + '%'; el.style.top = im.y + '%';
+      };
+      const up = () => {
+        el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+        touch(s);
+        if (!moved || !wasSel) { selSticker[p.id] = j; renderPages(s); }
+      };
+      el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    });
+  });
+  se.addEventListener('pointerdown', e => { if (e.target.closest('.stk')) return; if ((selSticker[p.id] ?? -1) >= 0) { selSticker[p.id] = -1; renderPages(s); } });
+}
+
+function openBgPicker(s, p){
+  const bg = document.createElement('div'); bg.className = 'modal-bg'; bg.id = 'bgPicker';
+  const cur = p.bg && p.bg.kind === 'scene' ? p.bg.key : '';
+  bg.innerHTML = `
+    <div class="modal" role="dialog" aria-label="Choose a place">
+      <div class="m-head"><h3>🏞 Choose a place</h3><button class="btn ghost small" id="bgClose">✕ Close</button></div>
+      <div class="m-search" style="flex-wrap:wrap;align-items:center">
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="bgAll"> Use on every page of this story</label>
+        <span style="flex:1"></span>
+        <button class="btn" id="bgDraw">✏️ Draw a place</button>
+        <button class="btn" id="bgPhoto">📷 Use a photo or picture instead</button>
+      </div>
+      <div class="m-body">${drawings.some(d => d.kind === 'place') ? `<div class="section-label" style="margin-top:0">My drawn places</div><div class="bg-grid" style="margin-bottom:16px">${drawings.filter(d => d.kind === 'place').map(d => `<button class="bg-opt" data-draw="${d.id}"><div class="th"><img src="${d.src}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div><span>${esc(d.alt||'My place')}</span></button>`).join('')}</div><div class="section-label">Places</div>` : ''}<div class="bg-grid">${Object.entries(window.SSB_SCENES||{}).map(([k,v]) => `
+        <button class="bg-opt ${k===cur?'on':''}" data-k="${k}"><div class="th">${sceneSVGFull(k)}</div><span>${esc(v.name)}</span></button>`).join('')}</div></div>
+      <div class="m-note">Places are simple drawings with no words, so they work for any student. Add pictures on top as stickers. For a real place (your actual classroom), use a photo, including one from your 🔒 Drive photos.</div>
+    </div>`;
+  document.body.appendChild(bg);
+  const close = () => bg.remove();
+  bg.onclick = e => { if (e.target === bg) close(); };
+  $('#bgClose').onclick = close;
+  const apply = val => {
+    const targets = $('#bgAll').checked ? s.pages : [p];
+    targets.forEach(pg => {
+      const had = !!pg.bg; pg.bg = JSON.parse(JSON.stringify(val));
+      if (!had) { const imgs = pg.imgs || []; pg.imgs = []; imgs.forEach(im => { placeSticker(pg, im); pg.imgs.push(im); }); }
+    });
+    touch(s); close(); renderPages(s);
+  };
+  bg.querySelectorAll('.bg-opt[data-k]').forEach(b => b.onclick = () => apply({kind:'scene', key:b.dataset.k}));
+  bg.querySelectorAll('.bg-opt[data-draw]').forEach(b => b.onclick = () => { const d = drawings.find(x => x.id === b.dataset.draw); if (d) apply({kind:'img', src:d.src, alt:d.alt, source:'drawing', credit:''}); });
+  $('#bgDraw').onclick = () => {
+    const all = $('#bgAll').checked; close();
+    openDrawPad({mode:'place', baseScene: p.bg && p.bg.kind === 'scene' ? p.bg.key : '', onSave: d => {
+      const val = {kind:'img', src:d.src, alt:d.alt, source:'drawing', credit:''};
+      (all ? s.pages : [p]).forEach(pg => { const had = !!pg.bg; pg.bg = JSON.parse(JSON.stringify(val)); if (!had) { const imgs = pg.imgs || []; pg.imgs = []; imgs.forEach(x => { placeSticker(pg, x); pg.imgs.push(x); }); } });
+      touch(s); renderPages(s);
+    }});
+  };
+  $('#bgPhoto').onclick = () => {
+    const all = $('#bgAll').checked; close();
+    openPicker('', im => {
+      const val = {kind:'img', src:im.src, alt:im.alt, source:im.source, credit:im.credit};
+      (all ? s.pages : [p]).forEach(pg => { const had = !!pg.bg; pg.bg = JSON.parse(JSON.stringify(val)); if (!had) { const imgs = pg.imgs || []; pg.imgs = []; imgs.forEach(x => { placeSticker(pg, x); pg.imgs.push(x); }); } });
+      touch(s); renderPages(s);
+    });
+  };
+}
+
+/* ---------------- picture picker ---------------- */
+const SOURCES = {
+  arasaac: { label:'Pictograms (ARASAAC)', note:'AAC-style pictures. Free for school and family use; credit is added to printouts automatically. Not for selling.' },
+  emoji:   { label:'Emoji & feelings', note:'Colorful emoji from open-source sets (Fluent Emoji, OpenMoji, Noto). Try words like “face”, “bus”, “school”.' },
+  icons:   { label:'Simple icons', note:'Line icons from open-source icon sets via Iconify. Good for small symbols.' },
+  photos:  { label:'Photos', note:'Creative Commons photos from Openverse. Each photo’s credit is saved and printed. Check the license before sharing widely.' },
+  library: { label:'📚 Library', note:'Pictures saved on this site for everyone to use. Add your own in 📚 Library at the top of the page.' },
+  drive:   { label:'🔒 Drive photos', note:'Photos from your private Google Drive folder. They stay private in Drive; a copy is kept only inside this story on this device.' },
+  upload:  { label:'My photos', note:'Use your own photos — a picture of the real place or person often works best. They stay on this device.' },
+  draw:    { label:'✏️ Draw', note:'Draw your own picture. It has a see-through background, so it sits right on top of a place.' },
+  recent:  { label:'Recently used', note:'' },
+};
+let pickerState = { src:'arasaac', q:'', onPick:null };
+
+async function searchSource(src, q){
+  q = q.trim(); if (!q) return [];
+  const enc = encodeURIComponent(q.toLowerCase());
+  if (src === 'arasaac') {
+    const r = await fetch(`https://api.arasaac.org/v1/pictograms/en/search/${enc}`);
+    if (r.status === 404) { const pref = LIB_PREFERRED[q.toLowerCase()]; return pref ? [{src:`https://static.arasaac.org/pictograms/${pref}/${pref}_500.png`, thumb:`https://static.arasaac.org/pictograms/${pref}/${pref}_300.png`, alt:q, source:'arasaac', credit:'ARASAAC'}] : []; }
+    if (!r.ok) throw new Error('ARASAAC ' + r.status);
+    let d = await r.json();
+    const pref = LIB_PREFERRED[q.toLowerCase()];
+    if (pref) d = [{_id:pref, keywords:[{keyword:q}]}].concat(d.filter(x => x._id !== pref));
+    return d.filter(x => !x.sex && !x.violence).slice(0, 60).map(x => ({
+      src:`https://static.arasaac.org/pictograms/${x._id}/${x._id}_500.png`,
+      thumb:`https://static.arasaac.org/pictograms/${x._id}/${x._id}_300.png`,
+      alt:(x.keywords && x.keywords[0] && x.keywords[0].keyword) || q, source:'arasaac', credit:'ARASAAC' }));
+  }
+  if (src === 'emoji' || src === 'icons') {
+    const pre = src === 'emoji' ? '&prefixes=fluent-emoji-flat,openmoji,noto' : '';
+    const r = await fetch(`https://api.iconify.design/search?query=${enc}&limit=96${pre}`);
+    if (!r.ok) throw new Error('Iconify ' + r.status);
+    const d = await r.json();
+    return (d.icons || []).map(id => { const [prefix, name] = id.split(':'); const col = (d.collections||{})[prefix] || {};
+      return { src:`https://api.iconify.design/${prefix}/${name}.svg?height=300`, thumb:`https://api.iconify.design/${prefix}/${name}.svg?height=120`,
+        alt:name.replace(/-/g,' '), source:'iconify', credit:`${col.name || prefix}${col.license ? ' (' + col.license.title + ')' : ''}` }; });
+  }
+  if (src === 'photos') {
+    const r = await fetch(`https://api.openverse.org/v1/images/?q=${enc}&page_size=20&mature=false`);
+    if (!r.ok) throw new Error('Openverse ' + r.status);
+    const d = await r.json();
+    return (d.results || []).map(x => ({ src:x.thumbnail || x.url, thumb:x.thumbnail || x.url, alt:x.title || q, source:'openverse',
+      credit:`“${x.title || 'Photo'}” by ${x.creator || 'unknown'} (CC ${String(x.license||'').toUpperCase()} ${x.license_version||''}) via Openverse` }));
+  }
+  return [];
+}
+
+function openPicker(q, onPick){
+  pickerState.q = q || ''; pickerState.onPick = onPick;
+  if (pickerState.src === 'recent' && !recentPics.length) pickerState.src = 'arasaac';
+  const bg = document.createElement('div'); bg.className = 'modal-bg'; bg.id = 'picker';
+  bg.innerHTML = `
+    <div class="modal" role="dialog" aria-label="Add a picture">
+      <div class="m-head"><h3>Add a picture</h3><button class="btn ghost small" id="pkClose">✕ Close</button></div>
+      <div class="tabs">${Object.entries(SOURCES).map(([k,v]) => `<button class="tab ${pickerState.src===k?'on':''}" data-src="${k}">${v.label}</button>`).join('')}</div>
+      <div class="m-search" id="pkSearchRow">
+        <input class="t" id="pkQ" placeholder="Search: wait, line up, bus, happy, teacher…" value="${esc(pickerState.q)}">
+        <button class="btn primary" id="pkGo">Search</button>
+      </div>
+      <div class="m-body" id="pkBody"></div>
+      <div class="m-note" id="pkNote"></div>
+    </div>`;
+  document.body.appendChild(bg);
+  const close = () => { bg.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  bg.onclick = e => { if (e.target === bg) close(); };
+  $('#pkClose').onclick = close;
+  bg.querySelectorAll('.tab').forEach(t => t.onclick = () => { pickerState.src = t.dataset.src; bg.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t)); runPicker(); });
+  $('#pkGo').onclick = () => { pickerState.q = $('#pkQ').value; runPicker(); };
+  $('#pkQ').onkeydown = e => { if (e.key === 'Enter') { pickerState.q = e.target.value; runPicker(); } };
+  pickerState.close = close;
+  runPicker();
+  setTimeout(() => { const i = $('#pkQ'); if (i && pickerState.src !== 'upload') i.focus(); }, 30);
+}
+
+function pick(im){
+  const clean = { src:im.src, alt:im.alt, source:im.source, credit:im.credit };
+  if (im.source !== 'upload' && im.source !== 'drawing') { recentPics = [clean, ...recentPics.filter(r => r.src !== im.src)].slice(0, 24); saveRecent(); }
+  pickerState.onPick(clean); pickerState.close();
+}
+
+let searchSeq = 0;
+async function runPicker(){
+  const body = $('#pkBody'), note = $('#pkNote'), src = pickerState.src;
+  note.textContent = SOURCES[src].note || '';
+  $('#pkSearchRow').classList.toggle('hidden', src === 'upload' || src === 'recent' || src === 'drive' || src === 'draw');
+  if (src === 'library') {
+    $('#pkSearchRow').classList.remove('hidden');
+    body.innerHTML = '<div class="status">Loading the library…</div>';
+    await loadLibrary();
+    const q = pickerState.q.trim().toLowerCase();
+    const cat = pickerState.libCat || '';
+    const all = libItems();
+    const items = all.filter(i => (!cat || i.cat === cat) && (!q || i.name.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q)));
+    body.innerHTML = `<div class="lib-chips"><button class="tab ${!cat?'on':''}" data-c="">All</button>${libCategories().map(c => `<button class="tab ${cat===c?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` +
+      (items.length ? libraryGridHTML(items, false) : `<div class="status">${q ? 'Nothing in the library matches “' + esc(q) + '”. Try Pictograms or another tab.' : 'The library is empty.'}</div>`);
+    body.querySelectorAll('.lib-chips .tab').forEach(b => b.onclick = () => { pickerState.libCat = b.dataset.c; runPicker(); });
+    body.querySelectorAll('.res').forEach(el => el.onclick = () => { const i = all.find(x => x.id === el.dataset.id); if (i) pick({src: libSrc(i), alt:i.name, source: ['arasaac','iconify','openverse'].includes(i.source) ? i.source : 'library', credit:i.credit || ''}); });
+    return;
+  }
+  if (src === 'draw') {
+    $('#pkSearchRow').classList.add('hidden');
+    const mine = drawings.filter(d => d.kind === 'sticker');
+    body.innerHTML = `
+      <div class="drop"><p style="font-size:1.05rem;margin-top:0"><b>Draw a picture</b></p>
+        <button class="btn primary" id="newDraw">✏️ Start drawing</button></div>
+      ${mine.length ? `<div class="section-label" style="margin-top:16px">My drawings</div><div class="gal">${mine.map(d => `<div class="res" data-id="${d.id}" role="button" tabindex="0"><img src="${d.src}" alt=""><small>${esc(d.alt||'Drawing')}</small><button class="del" data-del="${d.id}" title="Delete drawing">✕</button>${ghToken() ? `<button class="addlib" data-lib="${d.id}" style="right:30px" title="Add to the shared library">＋📚</button>` : ''}</div>`).join('')}</div>` : ''}`;
+    $('#newDraw').onclick = () => { const done = pickerState.onPick; pickerState.close(); openDrawPad({mode:'sticker', onSave: d => done({src:d.src, alt:d.alt, source:'drawing', credit:''})}); };
+    body.querySelectorAll('.gal .res').forEach(el => el.onclick = e => {
+      if (e.target.dataset.lib) { e.stopPropagation(); const d = drawings.find(x => x.id === e.target.dataset.lib); if (d) askAddToLibrary({src:d.src, alt:d.alt, source:'drawing', credit:''}); return; }
+      if (e.target.dataset.del) { if (confirm('Delete this drawing from My drawings?')) { drawings = drawings.filter(x => x.id !== e.target.dataset.del); saveDrawings(); runPicker(); } return; }
+      const d = drawings.find(x => x.id === el.dataset.id); if (d) pick({src:d.src, alt:d.alt, source:'drawing', credit:''});
+    });
+    return;
+  }
+  if (src === 'recent') {
+    body.innerHTML = recentPics.length ? `<div class="results">${recentPics.map((r,i) => `<button class="res" data-i="${i}"><img src="${esc(r.src)}" alt=""><small>${esc(r.alt||'')}</small></button>`).join('')}</div>` : '<div class="status">Pictures you add will show up here.</div>';
+    body.querySelectorAll('.res').forEach(b => b.onclick = () => pick(recentPics[+b.dataset.i]));
+    return;
+  }
+  if (src === 'drive') {
+    const url = driveUrl();
+    body.innerHTML = url ? `
+      <div class="drop">
+        <p style="font-size:1.05rem;margin-top:0"><b>Pick a photo from your private Drive folder</b></p>
+        <button class="btn primary" id="openDrive">📂 Open my Drive photos</button>
+        <p class="help" style="margin-top:14px">A small window opens. Sign in to Google if it asks, then click a photo. If nothing opens, allow pop-ups for this site.</p>
+      </div>` : `
+      <div class="drop">
+        <p style="font-size:1.05rem;margin-top:0"><b>No Drive folder connected yet</b></p>
+        <p class="help">Set up the photo connector once (about 5 minutes) and your student photos stay in your own private Google Drive.</p>
+        <button class="btn primary" id="setupDrive">Connect a Drive folder</button>
+      </div>`;
+    if (url) $('#openDrive').onclick = () => openDrivePopup();
+    else $('#setupDrive').onclick = () => { pickerState.close(); openDriveSettings(); };
+    return;
+  }
+  if (src === 'upload') {
+    body.innerHTML = `
+      <div class="drop" id="drop">
+        <p style="font-size:1.05rem;margin-top:0"><b>Drop a photo here</b> or</p>
+        <label class="btn primary">Choose photo / take picture<input type="file" accept="image/*" id="upFile" class="hidden"></label>
+        <p class="help" style="margin-top:14px">Photos are shrunk to save space on this device.</p>
+      </div>
+      <div style="margin-top:16px"><label class="f">…or paste a picture link</label>
+        <div class="row"><input class="t" id="urlIn" placeholder="https://…/picture.png"><button class="btn" id="urlGo" style="flex:0 0 auto">Use link</button></div></div>`;
+    const handle = f => { if (!f || !f.type.startsWith('image/')) return toast('Please choose a picture file'); shrinkImage(f).then(src => pick({src, alt:f.name.replace(/\.[^.]+$/,''), source:'upload', credit:''})); };
+    $('#upFile').onchange = e => handle(e.target.files[0]);
+    const drop = $('#drop');
+    drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+    drop.ondragleave = () => drop.classList.remove('over');
+    drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); handle(e.dataTransfer.files[0]); };
+    $('#urlGo').onclick = () => { const u = $('#urlIn').value.trim(); if (!/^https?:\/\//.test(u)) return toast('Paste a link that starts with https://'); pick({src:u, alt:'', source:'link', credit:''}); };
+    return;
+  }
+  const q = pickerState.q.trim();
+  if (!q) { body.innerHTML = '<div class="status">Type a word and press Search.</div>'; return; }
+  const my = ++searchSeq;
+  body.innerHTML = '<div class="status">Searching…</div>';
+  try {
+    const res = await searchSource(src, q);
+    if (my !== searchSeq) return;
+    if (!res.length) { body.innerHTML = `<div class="status">No pictures found for “${esc(q)}”. Try a simpler word (for example “bus” instead of “riding the bus”)${src==='emoji'?', or try Pictograms':''}.</div>`; return; }
+    body.innerHTML = `<div class="results">${res.map((r,i) => `<div class="res" role="button" tabindex="0" data-i="${i}" title="${esc(r.credit)}"><img loading="lazy" src="${esc(r.thumb)}" alt=""><small>${esc(r.alt)}</small>${ghToken() ? `<button class="addlib" data-lib="${i}" title="Add to the shared library">＋📚</button>` : ''}</div>`).join('')}</div>`;
+    body.querySelectorAll('.res').forEach(b => b.onclick = e => { if (e.target.dataset.lib) { e.stopPropagation(); const r = res[+e.target.dataset.lib]; return askAddToLibrary({src:r.src, alt:r.alt, source:r.source, credit:r.credit}); } pick(res[+b.dataset.i]); });
+  } catch (e) {
+    if (my !== searchSeq) return;
+    body.innerHTML = `<div class="status">Couldn’t reach the picture library right now. Check your internet and try again, or upload your own photo.</div>`;
+  }
+}
+
+/* ---------------- shared picture library (lives in this GitHub repo) ---------------- */
+const GH_KEY = 'ssb.ghToken.v1', LIB_PENDING_KEY = 'ssb.libPending.v1';
+const LIB_PREFERRED = { 'line up':35123, 'wash hands':2443, 'drink water':2276, 'take a walk':8651, 'break':3299, 'rest':3299, 'squeeze ball':37858, 'stress ball':37858 };
+let library = { categories: [], items: [] }, libLoaded = false, libPending = (() => { try { return JSON.parse(localStorage.getItem(LIB_PENDING_KEY) || '{"add":[],"del":[]}'); } catch(e) { return {add:[],del:[]}; } })();
+function ghToken(){ try { return localStorage.getItem(GH_KEY) || ''; } catch(e) { return ''; } }
+function repoInfo(){
+  const owner = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : 'cap136';
+  const repo = location.hostname.endsWith('.github.io') ? (location.pathname.split('/')[1] || 'SocialStoryBuilder') : 'SocialStoryBuilder';
+  return { owner, repo };
+}
+async function loadLibrary(force){
+  if (libLoaded && !force) return library;
+  try { const r = await fetch('library/library.json?t=' + Date.now()); if (r.ok) library = await r.json(); } catch(e) {}
+  libLoaded = true;
+  // drop pending changes that are already live
+  const liveIds = new Set(library.items.map(i => i.id));
+  libPending.add = libPending.add.filter(i => !liveIds.has(i.id));
+  libPending.del = libPending.del.filter(id => liveIds.has(id));
+  try { localStorage.setItem(LIB_PENDING_KEY, JSON.stringify(libPending)); } catch(e) {}
+  return library;
+}
+function libItems(){
+  const del = new Set(libPending.del);
+  return library.items.filter(i => !del.has(i.id)).concat(libPending.add.filter(i => !library.items.some(x => x.id === i.id)));
+}
+function libCategories(){ const set = new Set(library.categories || []); libItems().forEach(i => set.add(i.cat)); return [...set]; }
+function libSrc(i){ return /^https?:|^data:/.test(i.src) ? i.src : i.src; }
+
+async function gh(path, opts={}){
+  const {owner, repo} = repoInfo();
+  const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}` + (opts.method ? '' : '?t=' + Date.now()), { cache:'no-store', ...opts, headers: { 'Authorization':'Bearer ' + ghToken(), 'Accept':'application/vnd.github+json', ...(opts.headers||{}) } });
+  if (!r.ok) { const t = await r.text(); throw new Error(r.status === 401 ? 'The GitHub key was not accepted. Check it in 📚 Library → Settings.' : r.status === 403 || r.status === 404 ? 'The GitHub key can\'t write to this repo. Make sure it has Contents: Read and write for this repository.' : 'GitHub said: ' + r.status + ' ' + t.slice(0,120)); }
+  return r.json();
+}
+function b64utf8(str){ return btoa(unescape(encodeURIComponent(str))); }
+async function updateLibraryJSON(mutator, message, retry=true){
+  const cur = await gh('library/library.json');
+  const data = JSON.parse(decodeURIComponent(escape(atob(cur.content.replace(/\n/g,'')))));
+  mutator(data);
+  try { await gh('library/library.json', { method:'PUT', body: JSON.stringify({ message, content: b64utf8(JSON.stringify(data, null, 1)), sha: cur.sha }) }); }
+  catch(e) { if (retry && /409|422/.test(e.message)) { await new Promise(r => setTimeout(r, 1500)); return updateLibraryJSON(mutator, message, false); } throw e; }
+  return data;
+}
+async function addToLibrary(im, name, cat){
+  if (!ghToken()) { openLibraryManager('settings'); return false; }
+  if (im.source === 'drive') { toast('Student photos from Drive can\'t go in the shared library — it is public.', 5000); return false; }
+  const id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+  const item = { id, name: name || im.alt || 'picture', cat: cat || 'My pictures', src: im.src, source: im.source || 'upload', credit: im.credit || '' };
+  if (/^data:image\//.test(im.src)) {
+    const m = im.src.match(/^data:image\/(png|jpeg|jpg|webp|gif);base64,(.*)$/);
+    if (!m) { toast('That picture type can\'t be added'); return false; }
+    const ext = m[1] === 'jpeg' ? 'jpg' : m[1];
+    const slug = (item.name || 'picture').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40) || 'picture';
+    const path = `library/img/${slug}-${id}.${ext}`;
+    await gh(path, { method:'PUT', body: JSON.stringify({ message:`Library: add ${item.name}`, content: m[2] }) });
+    item.src = path;
+  }
+  await updateLibraryJSON(d => { d.items.push(item); if (!d.categories.includes(item.cat)) d.categories.push(item.cat); }, `Library: add ${item.name}`);
+  libPending.add.push({ ...item, src: im.src }); // show right away (live copy appears after GitHub Pages updates)
+  try { localStorage.setItem(LIB_PENDING_KEY, JSON.stringify(libPending)); } catch(e) {}
+  return true;
+}
+async function removeFromLibrary(id){
+  await updateLibraryJSON(d => { d.items = d.items.filter(i => i.id !== id); }, 'Library: remove picture');
+  libPending.add = libPending.add.filter(i => i.id !== id); libPending.del.push(id);
+  try { localStorage.setItem(LIB_PENDING_KEY, JSON.stringify(libPending)); } catch(e) {}
+}
+
+function askAddToLibrary(im, after){
+  if (!ghToken()) return openLibraryManager('settings');
+  if (im.source === 'drive') return toast('Student photos from Drive can\'t go in the shared library — it is public.', 5000);
+  const bg = document.createElement('div'); bg.className = 'modal-bg'; bg.style.zIndex = 80;
+  const cats = libCategories();
+  bg.innerHTML = `<div class="modal" style="width:min(460px,100%)">
+    <div class="m-head"><h3>📚 Add to the library</h3><button class="btn ghost small" id="alClose">✕</button></div>
+    <div class="m-body" style="padding-top:10px;min-height:0">
+      <div style="text-align:center"><img src="${esc(im.src)}" alt="" style="max-width:140px;max-height:140px;object-fit:contain"></div>
+      <label class="f">Name</label><input class="t" id="alName" value="${esc(im.alt||'')}" maxlength="60">
+      <label class="f">Category</label>
+      <input class="t" id="alCat" list="alCats" value="${esc(cats.includes('My pictures') ? 'My pictures' : (cats[0]||'My pictures'))}" placeholder="Pick or type a new category">
+      <datalist id="alCats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+      ${im.source === 'upload' || im.source === 'drawing' ? '<p class="help" style="color:var(--warn)">⚠ The library is public on this website. Only add pictures with no students or private information in them.</p>' : ''}
+      <div class="row" style="margin-top:14px"><button class="btn primary" id="alGo">Add to library</button></div>
+    </div></div>`;
+  document.body.appendChild(bg);
+  const close = () => bg.remove();
+  $('#alClose').onclick = close; bg.onclick = e => { if (e.target === bg) close(); };
+  $('#alGo').onclick = async () => {
+    const btn = $('#alGo'); btn.disabled = true; btn.textContent = 'Adding…';
+    try { if (await addToLibrary(im, $('#alName').value.trim(), $('#alCat').value.trim() || 'My pictures')) { toast('Added to the library'); close(); after && after(); } else { btn.disabled = false; btn.textContent = 'Add to library'; } }
+    catch(e) { toast(e.message, 6000); btn.disabled = false; btn.textContent = 'Add to library'; }
+  };
+}
+
+function libraryGridHTML(items, manage){
+  return `<div class="results">${items.map(i => `<div class="res" data-id="${esc(i.id)}" role="button" tabindex="0"><img loading="lazy" src="${esc(libSrc(i))}" alt=""><small>${esc(i.name)}</small>${manage && ghToken() ? `<button class="lib-item-del" data-del="${esc(i.id)}" title="Remove from library">✕</button>` : ''}</div>`).join('')}</div>`;
+}
+
+function openLibraryManager(view){
+  const bg = document.createElement('div'); bg.className = 'modal-bg'; bg.id = 'libMgr';
+  bg.innerHTML = `<div class="modal"><div class="m-head"><h3>📚 Picture Library</h3><button class="btn ghost small" id="lmClose">✕ Close</button></div>
+    <div class="tabs"><button class="tab" data-v="browse">Browse</button><button class="tab" data-v="add">＋ Add pictures</button><button class="tab" data-v="settings">⚙ Settings</button></div>
+    <div class="m-body" id="lmBody" style="padding-top:14px"></div>
+    <div class="m-note">This library lives on this website, so it shows up on every device and for anyone using the site. Use it for pictures without students in them. Student photos belong in 🔒 Drive photos.</div></div>`;
+  document.body.appendChild(bg);
+  const close = () => bg.remove();
+  $('#lmClose').onclick = close; bg.onclick = e => { if (e.target === bg) close(); };
+  let cat = '';
+  const show = async v => {
+    bg.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v));
+    const body = $('#lmBody');
+    if (v === 'settings') {
+      const {owner, repo} = repoInfo();
+      body.innerHTML = `
+        <p style="margin-top:0">Anyone can <b>use</b> the library. To <b>add or remove</b> pictures from this page, connect a GitHub key once on each device you edit from. The key is saved only in this browser.</p>
+        <ol style="padding-left:20px">
+          <li>On GitHub, open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Settings → Developer settings → Fine-grained tokens → Generate new token</a>.</li>
+          <li>Name it <b>Story Builder library</b> and pick an expiration date.</li>
+          <li>Repository access: <b>Only select repositories</b> → <b>${esc(owner)}/${esc(repo)}</b>.</li>
+          <li>Permissions → Repository permissions → <b>Contents: Read and write</b>.</li>
+          <li>Click <b>Generate token</b>, copy it, and paste it here.</li>
+        </ol>
+        <label class="f">GitHub key</label>
+        <input class="t" id="ghIn" type="password" placeholder="github_pat_…" value="${ghToken() ? '••••••••••••' : ''}" autocomplete="off">
+        <p class="help">Don't connect a key on a shared or student device. Anyone using that browser could change the library.</p>
+        <div class="row" style="margin-top:12px"><button class="btn primary" id="ghSave">Save key</button>${ghToken() ? '<button class="btn" id="ghTest">Test</button><button class="btn danger" id="ghClear">Remove key from this device</button>' : ''}</div>`;
+      $('#ghSave').onclick = () => { const v = $('#ghIn').value.trim(); if (!v || v.startsWith('•')) return toast('Paste your GitHub key first'); try { localStorage.setItem(GH_KEY, v); } catch(e) {} toast('Key saved on this device'); show('settings'); };
+      const t = $('#ghTest'); if (t) t.onclick = async () => { try { await gh('library/library.json'); toast('Connected ✓ You can add pictures'); } catch(e) { toast(e.message, 6000); } };
+      const c = $('#ghClear'); if (c) c.onclick = () => { try { localStorage.removeItem(GH_KEY); } catch(e) {} toast('Key removed from this device'); show('settings'); };
+      return;
+    }
+    if (v === 'add') {
+      if (!ghToken()) { body.innerHTML = '<div class="drop"><p style="margin-top:0"><b>Connect GitHub first</b></p><p class="help">Adding pictures saves them into this website, so it needs your GitHub key (one time per device).</p><button class="btn primary" id="goSet">Set it up</button></div>'; $('#goSet').onclick = () => show('settings'); return; }
+      const cats = libCategories();
+      body.innerHTML = `
+        <div class="drop" id="lmDrop">
+          <p style="margin-top:0"><b>Drop pictures here</b> or</p>
+          <label class="btn primary">Choose pictures<input type="file" accept="image/*" multiple id="lmFiles" class="hidden"></label>
+          <p class="help">You can pick several at once. Each is named from its file name.</p>
+        </div>
+        <label class="f">Category for these pictures</label>
+        <input class="t" id="lmCat" list="lmCats" value="My pictures"><datalist id="lmCats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+        <p class="help" style="color:var(--warn)">⚠ The library is public on this website. Only add pictures with no students or private information in them.</p>
+        <p class="help">Tip: in any picture search, the <b>＋📚</b> button on a picture adds it to the library too, and so does the same button on your drawings.</p>
+        <div id="lmProg" class="help"></div>`;
+      const handle = async files => {
+        const list = [...files].filter(f => f.type.startsWith('image/')); if (!list.length) return;
+        const catv = $('#lmCat').value.trim() || 'My pictures'; let ok = 0;
+        for (const f of list) {
+          $('#lmProg').textContent = `Adding ${ok+1} of ${list.length}…`;
+          try { const src = await shrinkImage(f, 700); if (await addToLibrary({src, alt:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '), source:'upload', credit:''}, '', catv)) ok++; }
+          catch(e) { toast(e.message, 6000); break; }
+        }
+        $('#lmProg').textContent = `Added ${ok} picture${ok===1?'':'s'}. They show up right away here, and on other devices in about a minute.`;
+      };
+      $('#lmFiles').onchange = e => handle(e.target.files);
+      const drop = $('#lmDrop'); drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over');
+      drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); handle(e.dataTransfer.files); };
+      return;
+    }
+    body.innerHTML = '<div class="status">Loading the library…</div>';
+    await loadLibrary();
+    const cats = libCategories();
+    const items = libItems().filter(i => !cat || i.cat === cat);
+    body.innerHTML = `<div class="lib-chips"><button class="tab ${!cat?'on':''}" data-c="">All (${libItems().length})</button>${cats.map(c => `<button class="tab ${cat===c?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>${items.length ? libraryGridHTML(items, true) : '<div class="status">No pictures here yet.</div>'}`;
+    body.querySelectorAll('.lib-chips .tab').forEach(b => b.onclick = () => { cat = b.dataset.c; show('browse'); });
+    body.querySelectorAll('[data-del]').forEach(b => b.onclick = async e => { e.stopPropagation(); if (!confirm('Remove this picture from the library? Stories that already use it keep their copy only if it was a search picture.')) return; try { await removeFromLibrary(b.dataset.del); toast('Removed'); show('browse'); } catch(err) { toast(err.message, 6000); } });
+  };
+  bg.querySelectorAll('.tab[data-v]').forEach(t => t.onclick = () => show(t.dataset.v));
+  show(view || 'browse');
+}
+$('#btnLib').onclick = () => openLibraryManager('browse');
+
+/* ---------------- drawing pad ---------------- */
+const PEN_COLORS = ['#26313b','#7a7a7a','#ffffff','#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa','#f48fb1','#8d6e63','#ffcc99'];
+function openDrawPad({mode='sticker', baseScene='', onSave}){
+  const W = mode === 'place' ? 1200 : 800, H = mode === 'place' ? 780 : 800;
+  const el = document.createElement('div'); el.className = 'draw-bg';
+  el.innerHTML = `
+    <div class="draw-top">
+      <h3>${mode === 'place' ? '✏️ Draw a place' : '✏️ Draw a picture'}</h3>
+      <input id="dpName" placeholder="${mode === 'place' ? 'What place is it? (e.g. My classroom)' : 'What did you draw? (e.g. Me waiting)'}" maxlength="60">
+      <button class="btn" id="dpCancel">Cancel</button>
+      <button class="btn primary" id="dpSave">✓ Save drawing</button>
+    </div>
+    <div class="draw-main">
+      <div class="draw-tools">
+        <div class="swatches">${PEN_COLORS.map((c,i) => `<button class="sw ${i===0?'on':''}" data-c="${c}" style="background:${c}" aria-label="Color"></button>`).join('')}</div>
+        <div class="tool-row">${[6,14,30].map((w,i) => `<button class="tbtn sz ${i===1?'on':''}" data-w="${w}" title="Pen size"><span class="dot" style="width:${Math.max(6,w/2)}px;height:${Math.max(6,w/2)}px"></span></button>`).join('')}</div>
+        <div class="tool-row">
+          <button class="tbtn tl on" data-tool="pen" title="Pen">✏️</button>
+          <button class="tbtn tl" data-tool="erase" title="Eraser">🧽</button>
+        </div>
+        <div class="tool-row">
+          <button class="tbtn" id="dpUndo" title="Undo">↩️</button>
+          <button class="tbtn" id="dpClear" title="Start over">🗑</button>
+        </div>
+        ${mode === 'place' ? `<label class="f" style="margin:4px 0 0">Start from</label>
+          <select class="t" id="dpBase"><option value="">Blank paper</option>${Object.entries(window.SSB_SCENES||{}).map(([k,v]) => `<option value="${k}" ${k===baseScene?'selected':''}>${esc(v.name)}</option>`).join('')}</select>` : ''}
+      </div>
+      <div class="draw-stage"><div class="draw-board ${mode === 'sticker' ? 'checker' : ''}" id="dpBoard"><canvas id="dpBase2" width="${W}" height="${H}"></canvas><canvas id="dpInk" width="${W}" height="${H}"></canvas></div></div>
+    </div>`;
+  document.body.appendChild(el);
+  const board = $('#dpBoard', el), ink = $('#dpInk', el), base = $('#dpBase2', el);
+  const ctx = ink.getContext('2d'), bctx = base.getContext('2d');
+  let color = PEN_COLORS[0], width = 14, tool = 'pen', drawing = false, last = null, history = [], dirty = false;
+
+  function fit(){
+    const stage = $('.draw-stage', el).getBoundingClientRect();
+    const scale = Math.min(stage.width / W, stage.height / H);
+    board.style.width = Math.floor(W * scale) + 'px'; board.style.height = Math.floor(H * scale) + 'px';
+  }
+  fit(); window.addEventListener('resize', fit);
+
+  function drawBase(key){
+    bctx.clearRect(0,0,W,H);
+    if (mode !== 'place') return;
+    bctx.fillStyle = '#fff'; bctx.fillRect(0,0,W,H);
+    if (!key) return;
+    const img = new Image();
+    img.onload = () => { bctx.drawImage(img, 0, 0, W, H); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sceneSVGFull(key).replace('<svg ', `<svg width="${W}" height="${H}" `));
+  }
+  drawBase(baseScene);
+  const baseSel = $('#dpBase', el); if (baseSel) baseSel.onchange = () => drawBase(baseSel.value);
+
+  function snap(){ history.push(ctx.getImageData(0,0,W,H)); if (history.length > 25) history.shift(); }
+  function pos(e){ const r = ink.getBoundingClientRect(); return { x:(e.clientX - r.left) * W / r.width, y:(e.clientY - r.top) * H / r.height }; }
+  function stroke(a, b){
+    ctx.globalCompositeOperation = tool === 'erase' ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = color; ctx.lineWidth = tool === 'erase' ? width * 2 : width; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  ink.addEventListener('pointerdown', e => { e.preventDefault(); ink.setPointerCapture(e.pointerId); snap(); drawing = true; dirty = true; last = pos(e); stroke(last, {x:last.x+.1, y:last.y+.1}); });
+  ink.addEventListener('pointermove', e => { if (!drawing) return; const pts = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; for (const ev of pts) { const p2 = pos(ev); stroke(last, p2); last = p2; } });
+  const end = () => { drawing = false; };
+  ink.addEventListener('pointerup', end); ink.addEventListener('pointercancel', end);
+
+  el.querySelectorAll('.sw').forEach(b => b.onclick = () => { color = b.dataset.c; tool = 'pen'; el.querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x === b)); el.querySelectorAll('.tl').forEach(x => x.classList.toggle('on', x.dataset.tool === 'pen')); });
+  el.querySelectorAll('.sz').forEach(b => b.onclick = () => { width = +b.dataset.w; el.querySelectorAll('.sz').forEach(x => x.classList.toggle('on', x === b)); });
+  el.querySelectorAll('.tl').forEach(b => b.onclick = () => { tool = b.dataset.tool; el.querySelectorAll('.tl').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#dpUndo', el).onclick = () => { const h = history.pop(); if (h) ctx.putImageData(h, 0, 0); };
+  $('#dpClear', el).onclick = () => { if (!confirm('Start over? This clears your drawing.')) return; snap(); ctx.clearRect(0,0,W,H); };
+  const close = () => { window.removeEventListener('resize', fit); el.remove(); };
+  $('#dpCancel', el).onclick = () => { if (dirty && !confirm('Close without saving your drawing?')) return; close(); };
+
+  $('#dpSave', el).onclick = () => {
+    if (!dirty && !(baseSel && baseSel.value)) return toast('Draw something first!');
+    const name = $('#dpName', el).value.trim() || (mode === 'place' ? 'My place' : 'My drawing');
+    let src;
+    if (mode === 'place') {
+      const out = document.createElement('canvas'); out.width = W; out.height = H;
+      const o = out.getContext('2d'); o.drawImage(base, 0, 0); o.drawImage(ink, 0, 0);
+      src = out.toDataURL('image/jpeg', .85);
+    } else {
+      // trim empty space around the drawing
+      const d = ctx.getImageData(0,0,W,H).data; let x0=W, y0=H, x1=-1, y1=-1;
+      for (let y=0; y<H; y+=2) for (let x=0; x<W; x+=2) if (d[(y*W+x)*4+3] > 8) { if (x<x0) x0=x; if (x>x1) x1=x; if (y<y0) y0=y; if (y>y1) y1=y; }
+      if (x1 < 0) return toast('Draw something first!');
+      const pad = 12; x0 = Math.max(0,x0-pad); y0 = Math.max(0,y0-pad); x1 = Math.min(W,x1+pad); y1 = Math.min(H,y1+pad);
+      const cw = x1-x0, ch = y1-y0, sc = Math.min(1, 500 / Math.max(cw, ch));
+      const out = document.createElement('canvas'); out.width = Math.round(cw*sc); out.height = Math.round(ch*sc);
+      out.getContext('2d').drawImage(ink, x0, y0, cw, ch, 0, 0, out.width, out.height);
+      src = out.toDataURL('image/png');
+    }
+    const item = { id: uid(), kind: mode === 'place' ? 'place' : 'sticker', src, alt: name, created: Date.now() };
+    drawings.unshift(item);
+    if (!saveDrawings()) { drawings.shift(); }
+    close(); onSave && onSave(item); toast('Drawing saved');
+  };
+}
+
+/* ---------------- Google Drive photo connector ---------------- */
+let drivePopup = null;
+function openDrivePopup(){
+  const url = driveUrl(); if (!url) return openDriveSettings();
+  drivePopup = window.open(url + (url.includes('?') ? '&' : '?') + 'origin=' + encodeURIComponent(location.origin), 'ssbDrivePhotos', 'width=920,height=720');
+  if (!drivePopup) toast('Your browser blocked the window. Allow pop-ups for this site and try again.', 4500);
+}
+window.addEventListener('message', async e => {
+  const d = e.data;
+  if (!d || d.type !== 'ssb-drive-photo' || typeof d.dataUrl !== 'string') return;
+  if (!/^https:\/\/[\w.-]+\.(googleusercontent\.com|google\.com)$/.test(e.origin)) return;
+  if (!/^data:image\//.test(d.dataUrl)) return;
+  if (!pickerState.onPick || !document.getElementById('picker')) return toast('Open “Add picture” on a page first, then choose the photo again.', 4000);
+  try { const src = await shrinkImage(d.dataUrl); pick({src, alt:String(d.name||'').slice(0,80), source:'drive', credit:''}); toast('Photo added'); }
+  catch(err) { toast('That photo could not be added'); }
+});
+
+function openDriveSettings(){
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  const cur = driveUrl();
+  bg.innerHTML = `
+    <div class="modal" style="width:min(640px,100%)">
+      <div class="m-head"><h3>🔒 Student photos from Google Drive</h3><button class="btn ghost small" id="dsClose">✕</button></div>
+      <div class="m-body" style="padding-top:12px">
+        <p style="margin-top:0">Keep student photos in a <b>private</b> Google Drive folder. A small Google Apps Script in <b>your</b> account lets this site show them to you only after you sign in to Google. Nothing is made public and no photos are stored on GitHub.</p>
+        <ol style="padding-left:20px;margin:0 0 12px">
+          <li>Make a Drive folder for photos (optional: one subfolder per student).</li>
+          <li>Set up the connector using the <a href="https://github.com/cap136/SocialStoryBuilder/blob/main/connector/SETUP.md" target="_blank" rel="noopener">step-by-step guide</a>.</li>
+          <li>Paste the web app link that ends in <b>/exec</b> here.</li>
+        </ol>
+        <label class="f">Connector link</label>
+        <input class="t" id="dsUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(cur)}">
+        <p class="help">This link is saved only in this browser. It is not a password: Google still asks who you are before showing any photo.</p>
+        <div class="row" style="margin-top:14px">
+          <button class="btn primary" id="dsSave">Save</button>
+          ${cur ? '<button class="btn" id="dsTest">Test it</button><button class="btn danger" id="dsClear">Disconnect</button>' : ''}
+        </div>
+      </div>
+    </div>`;
+  document.body.appendChild(bg);
+  const close = () => bg.remove();
+  bg.onclick = e => { if (e.target === bg) close(); };
+  $('#dsClose').onclick = close;
+  $('#dsSave').onclick = () => {
+    const u = $('#dsUrl').value.trim();
+    if (!/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec$/.test(u)) return toast('Paste the web app link that starts with https://script.google.com/macros/s/ and ends with /exec', 5000);
+    try { localStorage.setItem(DRIVE_KEY, u); } catch(e) {}
+    toast('Drive folder connected'); close();
+  };
+  const t = $('#dsTest'); if (t) t.onclick = () => openDrivePopup();
+  const c = $('#dsClear'); if (c) c.onclick = () => { try { localStorage.removeItem(DRIVE_KEY); } catch(e) {} toast('Disconnected'); close(); };
+}
+$('#btnDrive').onclick = openDriveSettings;
+
+function shrinkImage(file, max=900){
+  return new Promise((resolve, reject) => {
+    const isStr = typeof file === 'string';
+    const img = new Image(); const url = isStr ? file : URL.createObjectURL(file);
+    img.onload = () => {
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+      if (!isStr) URL.revokeObjectURL(url);
+      resolve(!isStr && file.type === 'image/png' && file.size < 200000 ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => { if (!isStr) URL.revokeObjectURL(url); reject(new Error('bad image')); toast('That picture could not be opened'); };
+    img.src = url;
+  });
+}
+
+async function autoFill(s){
+  const todo = s.pages.filter(p => !p.imgs.length && (p.hint || '').trim());
+  const skipped = s.pages.filter(p => !p.imgs.length && !(p.hint || '').trim()).length;
+  if (!todo.length) return toast(skipped ? 'Add a picture search word to the empty pages first' : 'Every page already has a picture');
+  toast('Finding pictures…');
+  let added = 0;
+  for (const p of todo) {
+    try { const r = await searchSource('arasaac', p.hint); if (r[0]) { const im = {src:r[0].src, alt:r[0].alt, source:'arasaac', credit:'ARASAAC'}; if (p.bg) placeSticker(p, im); p.imgs.push(im); added++; } } catch(e) {}
+  }
+  touch(s); renderPages(s);
+  toast(`Added ${added} picture${added===1?'':'s'}${skipped ? ` · ${skipped} page${skipped===1?'':'s'} need a search word` : ''}. Click ✕ to swap any you don't like.`, 4200);
+}
+
+/* ---------------- page rendering (present + print) ---------------- */
+const SIZE_SCALE = { s:.8, m:1, l:1.2, xl:1.45 };
+function pageHTML(s, p){
+  const cls = ['sp-page', 'l-' + (s.layout || 'top'), s.border ? 'border' : '', p.cover ? 'cover' : ''].join(' ');
+  const n = (p.imgs||[]).length;
+  if (p.bg) {
+    const scene = `<div class="sp-scene">${bgHTML(p.bg)}${(p.imgs||[]).map((im,j) => stickerHTML(im, j, false, false)).join('')}</div>`;
+    const by2 = p.cover && (s.author || s.student) ? `<div class="by">${s.student ? 'A story for ' + esc(s.student) : ''}${s.student && s.author ? ' · ' : ''}${s.author ? 'by ' + esc(s.author) : ''}</div>` : '';
+    return `<div class="${cls}" style="font-family:'${esc(s.font)}',sans-serif">${scene}<div class="sp-text" style="font-size:${(SIZE_SCALE[s.size]||1) * (p.cover ? 1.35 : 1)}em">${esc(personalize(p.text, s))}${by2}</div></div>`;
+  }
+  const imgs = n ? `<div class="sp-pics">${p.imgs.map(im => `<img src="${esc(im.src)}" alt="${esc(im.alt||'')}" style="max-width:${Math.floor(96/n)}%">`).join('')}</div>` : '';
+  const by = p.cover && (s.author || s.student) ? `<div class="by">${s.student ? 'A story for ' + esc(s.student) : ''}${s.student && s.author ? ' · ' : ''}${s.author ? 'by ' + esc(s.author) : ''}</div>` : '';
+  const text = `<div class="sp-text" style="font-size:${(SIZE_SCALE[s.size]||1) * (p.cover ? 1.35 : 1)}em">${esc(personalize(p.text, s))}${by}</div>`;
+  return `<div class="${cls}" style="font-family:'${esc(s.font)}',sans-serif">${imgs}${text}</div>`;
+}
+function creditsFor(s){
+  const set = new Set(); let arasaac = false;
+  s.pages.forEach(p => (p.imgs||[]).concat(p.bg && p.bg.kind === 'img' ? [p.bg] : []).forEach(im => { if (im.source === 'arasaac') arasaac = true; else if (im.credit) set.add(im.credit); }));
+  const lines = []; if (arasaac) lines.push(ARASAAC_CREDIT); set.forEach(c => lines.push(c));
+  return lines;
+}
+
+/* ---------------- present mode ---------------- */
+function present(s){
+  let i = 0;
+  const el = document.createElement('div'); el.className = 'present';
+  document.body.appendChild(el);
+  const canSpeak = 'speechSynthesis' in window;
+  function speak(){ if (!canSpeak) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(personalize(s.pages[i].text, s)); u.rate = .9; speechSynthesis.speak(u); }
+  function draw(){
+    el.innerHTML = `
+      <div class="p-bar"><b>${esc(s.title)}</b><span class="sp"></span>
+        ${canSpeak ? '<button class="btn small" id="pSpeak">🔊 Read aloud</button>' : ''}
+        <button class="btn small" id="pFull">⛶ Full screen</button>
+        <button class="btn small" id="pClose">✕ Close</button></div>
+      <div class="p-stage">${pageHTML(s, s.pages[i])}</div>
+      <div class="p-nav">
+        <button class="btn" id="pPrev" ${i===0?'disabled':''}>◀ Back</button>
+        <div class="dots">${s.pages.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+        <button class="btn primary" id="pNext">${i===s.pages.length-1 ? 'The End ✓' : 'Next ▶'}</button>
+      </div>`;
+    $('#pPrev', el).onclick = () => { if (i>0) { i--; draw(); } };
+    $('#pNext', el).onclick = () => { if (i < s.pages.length-1) { i++; draw(); } else close(); };
+    $('#pClose', el).onclick = close;
+    $('#pFull', el).onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen && el.requestFullscreen().catch(()=>{}); };
+    const sp = $('#pSpeak', el); if (sp) sp.onclick = speak;
+  }
+  function onKey(e){
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); if (i < s.pages.length-1) { i++; draw(); } }
+    else if (e.key === 'ArrowLeft') { if (i>0) { i--; draw(); } }
+    else if (e.key === 'Escape' && !document.fullscreenElement) close();
+  }
+  // swipe on touch screens
+  let sx = null;
+  el.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive:true});
+  el.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) { if (dx < 0 && i < s.pages.length-1) i++; else if (dx > 0 && i > 0) i--; draw(); } sx = null; });
+  function close(){ if (canSpeak) speechSynthesis.cancel(); if (document.fullscreenElement) document.exitFullscreen().catch(()=>{}); document.removeEventListener('keydown', onKey); el.remove(); }
+  document.addEventListener('keydown', onKey);
+  draw();
+}
+
+/* ---------------- print ---------------- */
+function printStory(s, n){
+  const area = $('#printArea');
+  const sheets = [];
+  for (let k = 0; k < s.pages.length; k += n) sheets.push(s.pages.slice(k, k+n));
+  const credits = creditsFor(s);
+  area.innerHTML = sheets.map((group, gi) => `
+    <div class="pr-sheet n${n}">
+      ${group.map(p => pageHTML(s, p)).join('')}
+      ${gi === sheets.length-1 && credits.length ? `<div class="pr-credits">${credits.map(esc).join('<br>')}</div>` : ''}
+    </div>`).join('');
+  // wait for images before printing
+  const imgs = [...area.querySelectorAll('img')];
+  Promise.all(imgs.map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))).then(() => setTimeout(() => window.print(), 100));
+}
+
+/* ---------------- import / backup ---------------- */
+$('#btnBackup').onclick = () => {
+  if (!stories.length) return toast('No stories to back up yet');
+  if (stories.some(hasPrivate) && !confirm('Some stories have student photos (🔒), and this backup file will include them. Keep the file somewhere private. Continue?')) return;
+  download(`Social Stories backup ${new Date().toISOString().slice(0,10)}.json`, JSON.stringify({app:'SocialStoryBuilder', version:1, stories}, null, 1));
+};
+$('#btnImport').onclick = () => $('#importFile').click();
+$('#importFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    const list = Array.isArray(d.stories) ? d.stories : (d.pages ? [d] : []);
+    if (!list.length) throw new Error();
+    let added = 0;
+    list.forEach(st => {
+      if (!st || !Array.isArray(st.pages)) return;
+      const copy = JSON.parse(JSON.stringify(st));
+      if (getStory(copy.id)) copy.id = uid();
+      copy.pages.forEach(p => { p.id = p.id || uid(); p.imgs = Array.isArray(p.imgs) ? p.imgs : []; });
+      stories.unshift(copy); added++;
+    });
+    save(); toast(`Imported ${added} stor${added===1?'y':'ies'}`);
+    if (added === 1) location.hash = '#/story/' + stories[0].id; else route();
+  } catch (err) { toast('That file is not a Social Story Builder file'); }
+};
+
+/* ---------------- book view ----------------
+   The story opens in book.html (same site, same saved stories) in a full-screen frame.
+   The book borrows this page's picture search and drawing pad, and tells us when to close. */
+let bookFrame = null;
+function openBook(id, edit){
+  clearTimeout(saveTimer); save();                       // the book reads the saved copy
+  if (bookFrame) bookFrame.remove();
+  bookFrame = document.createElement('iframe'); bookFrame.className = 'book-frame'; bookFrame.title = 'Story book';
+  bookFrame.src = 'book.html?s=' + encodeURIComponent(id) + (edit ? '&edit=1' : '');
+  document.body.appendChild(bookFrame); document.body.style.overflow = 'hidden';
+}
+function closeBook(){
+  if (!bookFrame) return; bookFrame.remove(); bookFrame = null; document.body.style.overflow = '';
+  stories = load(STORE_KEY, []);                         // pick up what changed in the book
+  if (BOOKS && location.hash.startsWith('#/story/')) history.replaceState(null, '', location.pathname + '#/');
+  route();
+  if (window.ssbSync) ssbSync.changed();
+}
+window.addEventListener('message', e => {
+  if (e.origin !== location.origin || !e.data || e.data.ssb !== 'book' || !bookFrame || e.source !== bookFrame.contentWindow) return;
+  const d = e.data, reply = result => bookFrame && bookFrame.contentWindow.postMessage({ ssb:'host', id:d.id, result }, location.origin);
+  if (d.type === 'close') return closeBook();
+  if (d.type === 'pick') return openPicker(d.q || '', im => reply(im));
+  if (d.type === 'draw') return openDrawPad({ mode: d.mode === 'place' ? 'place' : 'sticker', baseScene: d.base || '', onSave: dr => reply({ src: dr.src, alt: dr.alt }) });
+  if (d.type === 'saved' && window.ssbSync) window.ssbSync.changed(d.story);
+});
+
+/* Google Sheet sync (sync.js + sync/Code.gs) */
+window.SSB_SYNC_HOST = {
+  kind: BOOKS ? 'books' : 'stories',
+  live: () => stories,
+  replace: list => { stories = list; try { localStorage.setItem(STORE_KEY, JSON.stringify(stories)); } catch(e) {} route(); },
+  save: () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(stories)); } catch(e) {} },
+  busy: () => !!bookFrame || !!document.querySelector('.modal-bg, .draw-bg, .present') || (document.activeElement && /input|textarea|select/i.test(document.activeElement.tagName) && !!document.querySelector('#pages'))
+};
+
+route();
+if (window.ssbSync) ssbSync.boot();
+</script>
+</body>
+</html>

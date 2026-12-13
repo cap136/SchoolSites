@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF Combiner – Visuals Studio</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<style>
+  :root{
+    --bg:#f6f3ee; --card:#fffdf9; --ink:#2b2a28; --muted:#7a756d;
+    --line:#e3ddd3; --accent:#5b3c88; --accent-soft:#efe6f8; --warn:#b5542f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  main{max-width:760px;margin:0 auto;padding:32px 20px 60px}
+  h1{font-size:1.7rem;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 24px}
+  #drop{border:2px dashed var(--line);border-radius:14px;background:var(--card);padding:34px 20px;text-align:center;cursor:pointer;transition:.15s}
+  #drop.over{border-color:var(--accent);background:var(--accent-soft)}
+  #drop strong{display:block;font-size:1.1rem;margin-bottom:4px}
+  #drop span{color:var(--muted);font-size:.92rem}
+  .sources{display:flex;justify-content:center;margin-top:10px}
+  #dbx{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-color:#0061fe;color:#0061fe;font-weight:600}
+  #dbx:hover{background:#eef4ff}
+  #dbx[hidden]{display:none}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0 10px}
+  .toolbar .count{margin-right:auto;color:var(--muted);font-size:.92rem}
+  button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 13px;border-radius:8px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;padding:11px 20px;font-size:1rem}
+  button.primary:disabled{opacity:.45;cursor:not-allowed}
+  ol#list{list-style:none;margin:0;padding:0}
+  #list li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-bottom:6px;cursor:grab;user-select:none}
+  #list li.dragging{opacity:.4}
+  #list li.drop-above{box-shadow:0 -3px 0 var(--accent)}
+  #list li.drop-below{box-shadow:0 3px 0 var(--accent)}
+  .num{width:28px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+  .grip{color:#b9b2a6;font-size:1.1rem}
+  .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pages{color:var(--muted);font-size:.85rem;white-space:nowrap}
+  .tag{font-size:.75rem;background:var(--accent-soft);color:var(--accent);border-radius:20px;padding:2px 8px;white-space:nowrap}
+  .icon{border:none;background:none;padding:4px 6px;color:var(--muted);font-size:1rem}
+  .icon:hover{color:var(--ink)}
+  .icon.del:hover{color:var(--warn)}
+  .empty{color:var(--muted);text-align:center;padding:18px;font-size:.95rem}
+  .options{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:20px 0}
+  .options label{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:.95rem}
+  .options input[type=text]{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;width:100%;max-width:360px;margin-top:4px}
+  .hint{color:var(--muted);font-size:.85rem}
+  .go{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  #status{font-size:.92rem;color:var(--muted)}
+  #status.err{color:var(--warn)}
+  .help{margin-top:48px;border-top:1px solid var(--line);padding-top:28px}
+  .help h2{font-size:1.35rem;margin:0 0 6px}
+  .help h3{font-size:1.05rem;margin:0 0 4px}
+  .steps{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;counter-reset:s}
+  .steps li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;position:relative}
+  .steps li:before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:.9rem;margin-bottom:6px}
+  .steps p{margin:0;font-size:.92rem}
+  .order{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px;padding:0;list-style:none}
+  .order li{font-size:.85rem;background:var(--accent-soft);color:var(--accent);border-radius:20px;padding:3px 10px}
+  .help section{margin:30px 0}
+  details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 14px;margin-bottom:8px}
+  summary{cursor:pointer;font-weight:600;padding:12px 0}
+  details p,details ul{margin:0 0 12px;font-size:.95rem}
+  details ul{padding-left:20px}
+  .toplink{font-size:.92rem}
+
+  .back{display:inline-block;margin:0 0 10px;font-size:.92rem;color:var(--accent);text-decoration:none;font-weight:600}
+  .tabs{display:flex;gap:6px;margin:0 0 18px}
+  .tabs a{padding:7px 14px;border:1px solid var(--line);border-radius:20px;text-decoration:none;color:var(--ink);background:var(--card);font-size:.92rem}
+  .tabs a.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  footer{margin-top:40px;color:var(--muted);font-size:.82rem;text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../timers/">← Visuals Studio</a>
+  <nav class="tabs"><a class="on" href="./">Combine PDFs</a><a href="split.html">Split a PDF</a></nav>
+  <h1>📄 PDF Combiner</h1>
+  <p class="sub">Put worksheets, visuals, data sheets or lesson pages together into one PDF packet. Drop them in, put them in order, and download. Everything happens in your browser. Nothing is uploaded. <a class="toplink" href="#help">How it works &amp; questions ↓</a></p>
+
+  <div id="drop" tabindex="0" role="button" aria-label="Add PDF files">
+    <strong>Drop PDFs here or tap to choose</strong>
+    <span>You can add more at any time</span>
+    <input id="file" type="file" accept="application/pdf,.pdf" multiple hidden>
+  </div>
+  <div class="sources">
+    <button id="dbx" type="button" hidden>
+      Choose from Dropbox
+    </button>
+  </div>
+
+  <div class="toolbar">
+    <span class="count" id="count">No files yet</span>
+    <button id="sortAZ" title="Sorts by file name, with numbers in order (2 before 10)">A → Z, 1 → 10</button>
+    <button id="clear">Clear all</button>
+  </div>
+
+  <ol id="list"></ol>
+  <div class="empty" id="empty">Your files will show up here. Drag them to change the order.</div>
+
+  <div class="options">
+    <label><input type="checkbox" id="duplex"> <span>Start every file on a new sheet for double-sided printing<br><span class="hint">Adds a blank page after any file that ends on an odd page.</span></span></label>
+    <label><input type="checkbox" id="bookmarks" checked> <span>Add a bookmark for each file<br><span class="hint">So you can jump to any page set from the PDF sidebar.</span></span></label>
+    <label style="display:block">File name for the combined PDF
+      <input type="text" id="outname" placeholder="Packet.pdf">
+    </label>
+  </div>
+
+  <div class="go">
+    <button class="primary" id="merge" disabled>Combine &amp; download</button>
+    <span id="status"></span>
+  </div>
+
+  <div class="help" id="help">
+    <section>
+      <h2>How it works</h2>
+      <p class="hint">Four steps. Most packets take under a minute.</p>
+      <ol class="steps">
+        <li><h3>Add your PDFs</h3><p>Drop them on the box, tap it to pick files, or tap <b>Choose from Dropbox</b>. Add more any time.</p></li>
+        <li><h3>Put them in order</h3><p>Drag a file, or use ▲ ▼. <b>A → Z, 1 → 10</b> sorts by file name. <b>✕</b> takes a file out.</p></li>
+        <li><h3>Pick your options</h3><p>Turn on double-sided printing if you need it, keep bookmarks on, and name your packet.</p></li>
+        <li><h3>Combine &amp; download</h3><p>Tap <b>Combine &amp; download</b>. You get one PDF ready to print, post or share.</p></li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Ideas for your classroom</h2>
+      <ul class="order"><li>Weekly work packets</li><li>A visual schedule plus its picture cards</li><li>Data sheets for the whole week</li><li>Sub plans in one file</li><li>IEP-at-a-glance pages for your team</li><li>Center or station directions</li><li>Morning work for the month</li><li>Take-home folders</li></ul>
+      <p class="hint">Made something in Visuals Studio? Print it to PDF (choose <b>Save as PDF</b> in the print window), then add it here with your worksheets.</p>
+    </section>
+
+    <section>
+      <h2>Questions</h2>
+      <details><summary>Does it cost anything? Do I need to sign up?</summary><p>No and no. Open the page and start.</p></details>
+      <details><summary>Are my files uploaded anywhere? Is this OK for student work?</summary><p>Nothing is uploaded. The PDFs are put together right in your browser, on your own device, and nothing is sent to this site or saved. Your original files aren't changed. Still follow your district's rules about where student information can be stored.</p></details>
+      <details><summary>How does the Choose from Dropbox button work?</summary><p>It opens Dropbox's own file picker. Sign in if Dropbox asks, tick every file you want, and tap <b>Choose</b>. The site downloads only those files. It can't see the rest of your Dropbox. You don't need the Dropbox app.</p></details>
+      <details><summary>My files are in Google Drive. How do I add them?</summary><p>On a computer with Google Drive for desktop, pick them from your Drive folder in the file picker. On an iPhone or iPad with the Google Drive app, tap the box, choose <b>Browse</b>, then <b>Drive</b>. Or download them from Drive first. Google Docs and Slides need to be downloaded as PDF (<b>File → Download → PDF</b>).</p></details>
+      <details><summary>How do I pick several files at once?</summary><p>On a computer, hold Ctrl (Cmd on a Mac) and click each file, or press Ctrl+A to pick them all. On an iPhone or iPad, tap the box, choose <b>Browse</b>, tap <b>Select</b>, then tap each file.</p></details>
+      <details><summary>What does "Start every file on a new sheet" do?</summary><p>It's for double-sided printing. If a file ends on an odd page, a blank page is added after it. That way, the next worksheet starts on a new sheet of paper instead of on the back of the last one.</p></details>
+      <details><summary>What are bookmarks?</summary><p>They're a list of every file in the PDF's sidebar or table of contents. Tap one to jump straight to it. This is handy for long packets and sub plans.</p></details>
+      <details><summary>What will the packet be called?</summary><p>If you leave the name blank, the site uses the beginning that all your file names share, plus "Packet" (like <i>Week 12 - Packet.pdf</i>). Otherwise it's <i>Packet.pdf</i>. You can type any name you want.</p></details>
+      <details><summary>A file says it couldn't be read.</summary><p>The PDF may be damaged or password-protected. Some sites lock their printables. Open the file on its own to check, then save a fresh copy and try again.</p></details>
+      <details><summary>Can I split a big PDF into smaller ones?</summary><p>Yes. Use the <a href="split.html">Split a PDF</a> tab.</p></details>
+      <details><summary>Does it work on a Chromebook, iPad or phone?</summary><p>Yes. The packet goes to your Downloads folder. On an iPhone or iPad, it's in the Files app.</p></details>
+    </section>
+  </div>
+
+  <footer>Part of Visuals Studio. Built with pdf-lib. Works on phones, tablets and computers.</footer>
+</main>
+
+<script>
+const { PDFDocument, PDFName, PDFString, PDFNumber, PDFArray, PDFDict } = PDFLib;
+let items = []; // {id, file, name, pages, bytes, rank, tag}
+let uid = 0;
+
+const $ = id => document.getElementById(id);
+const list = $('list');
+
+/* ---------- Band/score ordering ---------- */
+const ORDER = [
+  {tag:'Score',    re:/\b(score|conductor|full\s*score)\b/i, rank:0},
+  {tag:'Piccolo',  re:/\bpicc(olo)?\b/i, rank:5},
+  {tag:'Flute',    re:/\b(flute|fl)\b/i, rank:6},
+  {tag:'Oboe',     re:/\boboe\b/i, rank:7},
+  {tag:'Clarinet', re:/\b(clarinet|clar|cl)\b/i, rank:8},
+  {tag:'Alto Sax', re:/\balto\b/i, rank:10},
+  {tag:'Tenor Sax',re:/\btenor\b/i, rank:20},
+  {tag:'Bari Sax', re:/\bbari(tone)?\s*(sax)?\b/i, rank:30},
+  {tag:'Horn',     re:/\b(french\s*)?horn\b/i, rank:35},
+  {tag:'Trumpet',  re:/\b(trumpet|trpt|tpt|trp)\b/i, rank:40},
+  {tag:'Trombone', re:/\b(trombone|trbn|tbn|trb)\b/i, rank:50},
+  {tag:'Euphonium',re:/\beuph(onium)?\b/i, rank:55},
+  {tag:'Tuba',     re:/\btuba\b/i, rank:56},
+  {tag:'Vocal',    re:/\b(vocal|voice|vox)\b/i, rank:58},
+  {tag:'Guitar',   re:/\b(guitar|gtr)\b/i, rank:60},
+  {tag:'Piano',    re:/\b(piano|pno|keys|keyboard)\b/i, rank:61},
+  {tag:'Vibes',    re:/\b(vibes|vibraphone|mallets)\b/i, rank:62},
+  {tag:'Bass',     re:/\bbass\b/i, rank:63},
+  {tag:'Drums',    re:/\b(drums?|drum\s*set|kit)\b/i, rank:64},
+  {tag:'Perc',     re:/\b(perc(ussion)?|aux)\b/i, rank:65},
+];
+function classify(name){
+  return {tag:'', rank:0, sub:0};
+  const n = name.replace(/\.pdf$/i,'').replace(/[_\-–]+/g,' ');
+  // bass trombone should sit with trombones, at the end
+  if (/\bbass\s*(trombone|trbn|tbn|trb)\b/i.test(n)) return {tag:'Bass Trbn', rank:50, sub:4.5};
+  for (const o of ORDER){
+    if (o.re.test(n)){
+      const m = n.match(/(\d+)(?!.*\d)/);
+      return {tag:o.tag, rank:o.rank, sub: m ? parseInt(m[1],10) : 0};
+    }
+  }
+  return {tag:'', rank:999, sub:0};
+}
+function sortBand(){
+  items.sort((a,b)=> a.rank-b.rank || a.sub-b.sub || a.name.localeCompare(b.name, undefined, {numeric:true}));
+  render();
+}
+function sortAZ(){
+  items.sort((a,b)=> a.name.localeCompare(b.name, undefined, {numeric:true, sensitivity:'base'}));
+  render();
+}
+
+/* ---------- Adding files ---------- */
+async function addFiles(fileList){
+  const pdfs = [...fileList].filter(f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
+  if (!pdfs.length){ setStatus('Only PDF files can be added.', true); return; }
+  setStatus('Reading files…');
+  for (const f of pdfs){
+    try{
+      const bytes = await f.arrayBuffer();
+      const doc = await PDFDocument.load(bytes, {ignoreEncryption:true});
+      const c = classify(f.name);
+      items.push({id:++uid, name:f.name, bytes, pages:doc.getPageCount(), ...c});
+    }catch(e){
+      setStatus(`Couldn't read "${f.name}". It may be damaged or password-protected.`, true);
+    }
+  }
+  render();
+  if (!$('status').classList.contains('err')) setStatus('');
+}
+
+/* ---------- Rendering & drag reorder ---------- */
+function render(){
+  list.innerHTML = '';
+  const off = 1;
+  items.forEach((it, i)=>{
+    it.label = String(i+off).padStart(2,'0');
+    const li = document.createElement('li');
+    li.draggable = true; li.dataset.id = it.id;
+    li.innerHTML = `
+      <span class="num">${it.label}</span><span class="grip">⋮⋮</span>
+      <span class="name" title="${esc(it.name)}">${esc(it.name.replace(/\.pdf$/i,''))}</span>
+      ${it.tag ? `<span class="tag">${esc(it.tag)}</span>` : ''}
+      <span class="pages">${it.pages} pg</span>
+      <button class="icon" data-act="up" title="Move up" aria-label="Move up">▲</button>
+      <button class="icon" data-act="down" title="Move down" aria-label="Move down">▼</button>
+      <button class="icon del" data-act="del" title="Remove" aria-label="Remove">✕</button>`;
+    list.appendChild(li);
+  });
+  const total = items.reduce((s,i)=>s+i.pages,0);
+  $('count').textContent = items.length ? `${items.length} file${items.length>1?'s':''} · ${total} pages` : 'No files yet';
+  $('empty').style.display = items.length ? 'none' : 'block';
+  $('merge').disabled = !items.length;
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+list.addEventListener('click', e=>{
+  const btn = e.target.closest('button'); if(!btn) return;
+  const id = +btn.closest('li').dataset.id;
+  const i = items.findIndex(x=>x.id===id);
+  if (btn.dataset.act==='del') items.splice(i,1);
+  if (btn.dataset.act==='up' && i>0) [items[i-1],items[i]]=[items[i],items[i-1]];
+  if (btn.dataset.act==='down' && i<items.length-1) [items[i+1],items[i]]=[items[i],items[i+1]];
+  render();
+});
+
+let dragId = null;
+list.addEventListener('dragstart', e=>{
+  const li = e.target.closest('li'); if(!li) return;
+  dragId = +li.dataset.id; li.classList.add('dragging');
+  e.dataTransfer.effectAllowed='move';
+});
+list.addEventListener('dragend', ()=>{ dragId=null; clearMarks(); render(); });
+list.addEventListener('dragover', e=>{
+  if (dragId===null) return;
+  e.preventDefault();
+  const li = e.target.closest('li'); clearMarks(); if(!li) return;
+  const r = li.getBoundingClientRect();
+  li.classList.add(e.clientY < r.top + r.height/2 ? 'drop-above' : 'drop-below');
+});
+list.addEventListener('drop', e=>{
+  if (dragId===null) return;
+  e.preventDefault(); e.stopPropagation();
+  const li = e.target.closest('li'); if(!li){return;}
+  const targetId = +li.dataset.id; if (targetId===dragId) return;
+  const below = li.classList.contains('drop-below');
+  const from = items.findIndex(x=>x.id===dragId);
+  const [moved] = items.splice(from,1);
+  let to = items.findIndex(x=>x.id===targetId) + (below?1:0);
+  items.splice(to,0,moved);
+});
+function clearMarks(){ list.querySelectorAll('li').forEach(l=>l.classList.remove('drop-above','drop-below','dragging')); }
+
+/* ---------- Drop zone ---------- */
+const drop = $('drop'), fileInput = $('file');
+drop.addEventListener('click', ()=>fileInput.click());
+drop.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();fileInput.click();} });
+fileInput.addEventListener('change', ()=>{ addFiles(fileInput.files); fileInput.value=''; });
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{ if(dragId!==null) return; e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,()=>drop.classList.remove('over')));
+drop.addEventListener('drop', e=>{ if(dragId!==null) return; e.preventDefault(); addFiles(e.dataTransfer.files); });
+// allow dropping files anywhere on the page
+document.addEventListener('dragover', e=>{ if(dragId===null && e.dataTransfer.types.includes('Files')) e.preventDefault(); });
+document.addEventListener('drop', e=>{ if(dragId===null && e.dataTransfer.files.length && !drop.contains(e.target)){ e.preventDefault(); addFiles(e.dataTransfer.files);} });
+
+$('sortAZ').onclick = sortAZ;
+$('clear').onclick = ()=>{ items=[]; render(); setStatus(''); };
+
+/* ---------- Merge ---------- */
+function setStatus(msg, err){ const s=$('status'); s.textContent=msg; s.classList.toggle('err', !!err); }
+
+function defaultName(){
+  if (!items.length) return 'Combined.pdf';
+  // common prefix of names, e.g. "Quasi Modal"
+  const names = items.map(i=>i.name.replace(/\.pdf$/i,''));
+  let p = names[0];
+  for (const n of names) while (p && !n.toLowerCase().startsWith(p.toLowerCase())) p = p.slice(0,-1);
+  p = p.replace(/[\s\-–_]+$/,'').trim();
+  return (p.length>=3 ? p + ' - Packet' : 'Packet') + '.pdf';
+}
+
+$('merge').onclick = async ()=>{
+  const btn = $('merge'); btn.disabled = true;
+  try{
+    const out = await PDFDocument.create();
+    const duplex = $('duplex').checked;
+    const marks = [];
+    for (let k=0;k<items.length;k++){
+      const it = items[k];
+      setStatus(`Adding ${k+1} of ${items.length}: ${it.name}`);
+      const src = await PDFDocument.load(it.bytes, {ignoreEncryption:true});
+      const startIndex = out.getPageCount();
+      const pages = await out.copyPages(src, src.getPageIndices());
+      pages.forEach(p=>out.addPage(p));
+      marks.push({title: it.label + '  ' + it.name.replace(/\.pdf$/i,''), index: startIndex});
+      if (duplex && pages.length % 2 === 1 && k < items.length-1){
+        const {width,height} = pages[pages.length-1].getSize();
+        out.addPage([width,height]);
+      }
+    }
+    if ($('bookmarks').checked) addOutline(out, marks);
+    out.setTitle(($('outname').value.trim() || defaultName()).replace(/\.pdf$/i,''));
+    const bytes = await out.save();
+    let name = $('outname').value.trim() || defaultName();
+    if (!/\.pdf$/i.test(name)) name += '.pdf';
+    if (artifactDownloads){
+      await artifactDownloads.save({filename:name, data:bytes});
+    } else {
+      const url = URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+      const a = document.createElement('a'); a.href=url; a.download=name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url), 60000);
+    }
+    setStatus(`Done: ${name} (${out.getPageCount()} pages)`);
+  }catch(e){
+    console.error(e); setStatus('Something went wrong while combining: ' + e.message, true);
+  }finally{ btn.disabled = !items.length; }
+};
+
+function addOutline(doc, marks){
+  if (!marks.length) return;
+  const ctx = doc.context;
+  const pageRefs = doc.getPages().map(p=>p.ref);
+  const outlineRef = ctx.nextRef();
+  const refs = marks.map(()=>ctx.nextRef());
+  marks.forEach((m,i)=>{
+    const dest = PDFArray.withContext(ctx);
+    dest.push(pageRefs[m.index]); dest.push(PDFName.of('Fit'));
+    const d = ctx.obj({});
+    d.set(PDFName.of('Title'), PDFString.of(m.title));
+    d.set(PDFName.of('Parent'), outlineRef);
+    d.set(PDFName.of('Dest'), dest);
+    if (i>0) d.set(PDFName.of('Prev'), refs[i-1]);
+    if (i<marks.length-1) d.set(PDFName.of('Next'), refs[i+1]);
+    ctx.assign(refs[i], d);
+  });
+  const outline = ctx.obj({});
+  outline.set(PDFName.of('Type'), PDFName.of('Outlines'));
+  outline.set(PDFName.of('First'), refs[0]);
+  outline.set(PDFName.of('Last'), refs[refs.length-1]);
+  outline.set(PDFName.of('Count'), PDFNumber.of(marks.length));
+  ctx.assign(outlineRef, outline);
+  doc.catalog.set(PDFName.of('Outlines'), outlineRef);
+}
+
+/* ---------- Dropbox Chooser ---------- */
+const DROPBOX_APP_KEY = '5jxkjuui66sig4h'; // paste the App key from dropbox.com/developers here
+if (DROPBOX_APP_KEY){
+  const sc = document.createElement('script');
+  sc.src = 'https://www.dropbox.com/static/api/2/dropins.js';
+  sc.id = 'dropboxjs'; sc.dataset.appKey = DROPBOX_APP_KEY;
+  sc.onload = ()=>{ if (window.Dropbox && Dropbox.isBrowserSupported()) $('dbx').hidden = false; };
+  document.head.appendChild(sc);
+}
+$('dbx').onclick = ()=>{
+  Dropbox.choose({
+    linkType: 'direct', multiselect: true, extensions: ['.pdf'], folderselect: false,
+    success: async picked => {
+      const files = [];
+      for (let k=0;k<picked.length;k++){
+        const p = picked[k];
+        setStatus(`Getting ${k+1} of ${picked.length} from Dropbox: ${p.name}`);
+        try{
+          const r = await fetch(p.link);
+          if (!r.ok) throw new Error(r.status);
+          files.push(new File([await r.blob()], p.name, {type:'application/pdf'}));
+        }catch(e){ console.error(e); setStatus(`Couldn't get "${p.name}" from Dropbox.`, true); }
+      }
+      if (files.length) addFiles(files);
+    }
+  });
+};
+
+let artifactDownloads = null;
+try{ if (window.claude && typeof window.claude.use==='function'){ window.claude.use('downloads').then(d=>{artifactDownloads=d;}).catch(()=>{}); } }catch(e){}
+render();
+</script>
+</body>
+</html>

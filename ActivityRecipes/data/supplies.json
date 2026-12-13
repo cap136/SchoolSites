@@ -1,0 +1,1650 @@
+[
+{
+"name": "Butcher paper",
+"cat": "Paper & Drawing",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Cardstock",
+"cat": "Paper & Drawing",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Clear contact paper",
+"cat": "Paper & Drawing",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Colored pencils",
+"cat": "Paper & Drawing",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Crayons",
+"cat": "Paper & Drawing",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Envelopes",
+"cat": "Paper & Drawing",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Fabric markers",
+"cat": "Paper & Drawing",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Labels",
+"cat": "Paper & Drawing",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Markers",
+"cat": "Paper & Drawing",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Notebooks",
+"cat": "Paper & Drawing",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Paper",
+"cat": "Paper & Drawing",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Pencils",
+"cat": "Paper & Drawing",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Poster board",
+"cat": "Paper & Drawing",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Sidewalk chalk",
+"cat": "Paper & Drawing",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Stencils",
+"cat": "Paper & Drawing",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Stickers",
+"cat": "Paper & Drawing",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Textured paper",
+"cat": "Paper & Drawing",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Tissue paper",
+"cat": "Paper & Drawing",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Watercolor paper",
+"cat": "Paper & Drawing",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Acrylic paint",
+"cat": "Paint",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Craft salad spinner",
+"cat": "Paint",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Paintbrushes",
+"cat": "Paint",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Sealant",
+"cat": "Paint",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Small canvases",
+"cat": "Paint",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Sponges",
+"cat": "Paint",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Washable paint",
+"cat": "Paint",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Watercolors",
+"cat": "Paint",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Fabric glue",
+"cat": "Adhesives & Cutting",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Glue",
+"cat": "Adhesives & Cutting",
+"age": "3+",
+"sup": "Level 2",
+"level": "2",
+"hazards": "Ingestion; eye contact; spills"
+},
+{
+"name": "Scissors",
+"cat": "Adhesives & Cutting",
+"age": "3+",
+"sup": "Level 2",
+"level": "2",
+"hazards": "Cuts; eye injury if misused"
+},
+{
+"name": "Tape",
+"cat": "Adhesives & Cutting",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Assorted craft supplies",
+"cat": "Craft Materials",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Beads (small)",
+"cat": "Craft Materials",
+"age": "4+ only if no mouthing risk",
+"sup": "Level 2–3",
+"level": "3",
+"hazards": "Choking; ingestion; eye hazards"
+},
+{
+"name": "Cotton balls",
+"cat": "Craft Materials",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Craft foam",
+"cat": "Craft Materials",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Glitter",
+"cat": "Craft Materials",
+"age": "Avoid fine loose glitter with young children",
+"sup": "Level 2–3",
+"level": "3",
+"hazards": "Eye irritation; inhalation; ingestion"
+},
+{
+"name": "Keychain rings",
+"cat": "Craft Materials",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Large beads",
+"cat": "Craft Materials",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Large decorative pieces",
+"cat": "Craft Materials",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Large pom-poms",
+"cat": "Craft Materials",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Old magazines",
+"cat": "Craft Materials",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Blunt plastic needles",
+"cat": "Fabric & Fiber",
+"age": "4+ (planning guide)",
+"sup": "Level 2–3",
+"level": "3",
+"hazards": "Puncture; choking depending on size"
+},
+{
+"name": "Canvas tote bags",
+"cat": "Fabric & Fiber",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Cord / lacing",
+"cat": "Fabric & Fiber",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Embroidery floss",
+"cat": "Fabric & Fiber",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Fabric scraps",
+"cat": "Fabric & Fiber",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Felt",
+"cat": "Fabric & Fiber",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Fiberfill stuffing",
+"cat": "Fabric & Fiber",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Large crochet hooks",
+"cat": "Fabric & Fiber",
+"age": "6+ (planning guide)",
+"sup": "Level 1–2",
+"level": "2",
+"hazards": "Minor punctures; small parts"
+},
+{
+"name": "Old T-shirts",
+"cat": "Fabric & Fiber",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Ribbon",
+"cat": "Fabric & Fiber",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Yarn",
+"cat": "Fabric & Fiber",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Aluminum foil",
+"cat": "Building & Recyclables",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Bottle caps",
+"cat": "Building & Recyclables",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Boxes / shoeboxes",
+"cat": "Building & Recyclables",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Cardboard",
+"cat": "Building & Recyclables",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Cardboard tubes",
+"cat": "Building & Recyclables",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Craft sticks",
+"cat": "Building & Recyclables",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Gift bags",
+"cat": "Building & Recyclables",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Paper bags",
+"cat": "Building & Recyclables",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Paper clips",
+"cat": "Building & Recyclables",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Plastic bags",
+"cat": "Building & Recyclables",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Rubber bands",
+"cat": "Building & Recyclables",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Straws",
+"cat": "Building & Recyclables",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "String",
+"cat": "Building & Recyclables",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Coin-cell batteries",
+"cat": "STEM & Building",
+"age": "Adult-controlled; never loose in child access",
+"sup": "Level 4",
+"level": "4",
+"hazards": "Potentially fatal internal chemical burns if swallowed"
+},
+{
+"name": "Copper tape",
+"cat": "STEM & Building",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "LED lights",
+"cat": "STEM & Building",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "LEGO / building blocks",
+"cat": "STEM & Building",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Magnets",
+"cat": "STEM & Building",
+"age": "4+",
+"sup": "Level 2",
+"level": "2",
+"hazards": "Pinching; swallowing if small/detachable; device interference"
+},
+{
+"name": "Magnifiers",
+"cat": "STEM & Building",
+"age": "3+",
+"sup": "Level 1–2",
+"level": "2",
+"hazards": "Eye injury from focused sunlight"
+},
+{
+"name": "Marbles",
+"cat": "STEM & Building",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Ruler / measuring tape",
+"cat": "STEM & Building",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Small balls",
+"cat": "STEM & Building",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Small weights",
+"cat": "STEM & Building",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Baskets",
+"cat": "Sensory & Containers",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Bubble solution",
+"cat": "Sensory & Containers",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Bubble wands",
+"cat": "Sensory & Containers",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Clear plastic bottles",
+"cat": "Sensory & Containers",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Funnels",
+"cat": "Sensory & Containers",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Kinetic sand",
+"cat": "Sensory & Containers",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Plastic cups",
+"cat": "Sensory & Containers",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Scented items",
+"cat": "Sensory & Containers",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Scoops & molds",
+"cat": "Sensory & Containers",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Small containers with lids",
+"cat": "Sensory & Containers",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Small toys to freeze",
+"cat": "Sensory & Containers",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Squeeze bottles",
+"cat": "Sensory & Containers",
+"age": "3+",
+"sup": "Level 2",
+"level": "2",
+"hazards": "Ingestion; eye exposure"
+},
+{
+"name": "Tongs",
+"cat": "Sensory & Containers",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Trays",
+"cat": "Sensory & Containers",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Leaves & grasses",
+"cat": "Nature & Garden",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Pots",
+"cat": "Nature & Garden",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Potting soil",
+"cat": "Nature & Garden",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Rocks",
+"cat": "Nature & Garden",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Seeds",
+"cat": "Nature & Garden",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Textured objects",
+"cat": "Nature & Garden",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Allergy-safe spread / binder",
+"cat": "Pantry & Food",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Birdseed",
+"cat": "Pantry & Food",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Cereal",
+"cat": "Pantry & Food",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Cooking oil",
+"cat": "Pantry & Food",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Cornstarch",
+"cat": "Pantry & Food",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Cupcake decorations",
+"cat": "Pantry & Food",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Dried fruit",
+"cat": "Pantry & Food",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Eggs",
+"cat": "Pantry & Food",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Flour",
+"cat": "Pantry & Food",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Food coloring",
+"cat": "Pantry & Food",
+"age": "3+",
+"sup": "Level 1–2",
+"level": "2",
+"hazards": "Staining; eye contact; ingestion"
+},
+{
+"name": "Fresh fruit (prepped)",
+"cat": "Pantry & Food",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Frosting",
+"cat": "Pantry & Food",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Mini marshmallows",
+"cat": "Pantry & Food",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Oats",
+"cat": "Pantry & Food",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Pizza bases",
+"cat": "Pantry & Food",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Pizza sauce",
+"cat": "Pantry & Food",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Pizza toppings",
+"cat": "Pantry & Food",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Plain cupcakes",
+"cat": "Pantry & Food",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Pretzels",
+"cat": "Pantry & Food",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Salt",
+"cat": "Pantry & Food",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Shredded cheese",
+"cat": "Pantry & Food",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Spaghetti",
+"cat": "Pantry & Food",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Water",
+"cat": "Pantry & Food",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Child-safe utensils",
+"cat": "Kitchen Tools",
+"age": "4+",
+"sup": "Level 2–3",
+"level": "3",
+"hazards": "Minor cuts; misuse"
+},
+{
+"name": "Paper plates",
+"cat": "Kitchen Tools",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Spoons",
+"cat": "Kitchen Tools",
+"age": "3+",
+"sup": "Level 1–2",
+"level": "2",
+"hazards": "Spills; contamination"
+},
+{
+"name": "Clean clothing",
+"cat": "Life Skills",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Cleaning cloths",
+"cat": "Life Skills",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Pretend money",
+"cat": "Life Skills",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Safe cleaning supplies",
+"cat": "Life Skills",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Store ads / catalogs",
+"cat": "Life Skills",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Unscented lotion / bath products",
+"cat": "Life Skills",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Beanbags",
+"cat": "Games & Movement",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Combination locks",
+"cat": "Games & Movement",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Cones",
+"cat": "Games & Movement",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Dice",
+"cat": "Games & Movement",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Game pieces",
+"cat": "Games & Movement",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Hoops",
+"cat": "Games & Movement",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Props / dress-up items",
+"cat": "Games & Movement",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Puzzles",
+"cat": "Games & Movement",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Timer",
+"cat": "Games & Movement",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Camera / tablet",
+"cat": "Tech & Media",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Headphones",
+"cat": "Tech & Media",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Music playlist",
+"cat": "Tech & Media",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Recording device",
+"cat": "Tech & Media",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Speaker",
+"cat": "Tech & Media",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Stop-motion app",
+"cat": "Tech & Media",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Participant projects",
+"cat": "Printables",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Printable templates",
+"cat": "Printables",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Prompt / picture cards",
+"cat": "Printables",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Reference books / pictures",
+"cat": "Printables",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Worksheets / checklists",
+"cat": "Printables",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Washable glue sticks",
+"cat": "Tools & Equipment (Craft & Art)",
+"age": "2+",
+"sup": "Level 1–2",
+"level": "2",
+"hazards": "Ingestion; eye contact"
+},
+{
+"name": "Glue dots",
+"cat": "Tools & Equipment (Craft & Art)",
+"age": "4+",
+"sup": "Level 2",
+"level": "2",
+"hazards": "Choking; sticking to skin/hair"
+},
+{
+"name": "Low-temperature hot glue gun",
+"cat": "Tools & Equipment (Craft & Art)",
+"age": "8+ (planning guide)",
+"sup": "Level 3",
+"level": "3",
+"hazards": "Burns; hot nozzle/glue; electrical cord"
+},
+{
+"name": "High-temperature hot glue gun",
+"cat": "Tools & Equipment (Craft & Art)",
+"age": "Adult-operated",
+"sup": "Level 4",
+"level": "4",
+"hazards": "Severe burns; electrical hazards"
+},
+{
+"name": "Fabric scissors/shears",
+"cat": "Tools & Equipment (Craft & Art)",
+"age": "8+ (planning guide)",
+"sup": "Level 3",
+"level": "3",
+"hazards": "Cuts; sharp points"
+},
+{
+"name": "Craft knife / hobby knife",
+"cat": "Tools & Equipment (Craft & Art)",
+"age": "Adult-operated; older youth only under formal instruction",
+"sup": "Level 4",
+"level": "4",
+"hazards": "Severe cuts; punctures"
+},
+{
+"name": "Rotary fabric cutter",
+"cat": "Tools & Equipment (Craft & Art)",
+"age": "Adult-operated",
+"sup": "Level 4",
+"level": "4",
+"hazards": "Severe lacerations"
+},
+{
+"name": "Blunt yarn needle",
+"cat": "Tools & Equipment (Craft & Art)",
+"age": "5+ (planning guide)",
+"sup": "Level 2–3",
+"level": "3",
+"hazards": "Puncture; choking/lost item"
+},
+{
+"name": "Hand-sewing needle",
+"cat": "Tools & Equipment (Craft & Art)",
+"age": "8+ (planning guide)",
+"sup": "Level 3",
+"level": "3",
+"hazards": "Punctures; lost needles"
+},
+{
+"name": "Embroidery needle",
+"cat": "Tools & Equipment (Craft & Art)",
+"age": "10+ (planning guide)",
+"sup": "Level 3",
+"level": "3",
+"hazards": "Punctures; lost needles"
+},
+{
+"name": "Straight pins",
+"cat": "Tools & Equipment (Craft & Art)",
+"age": "Adult-controlled; older youth only with direct supervision",
+"sup": "Level 3–4",
+"level": "4",
+"hazards": "Punctures; ingestion"
+},
+{
+"name": "Safety pins",
+"cat": "Tools & Equipment (Craft & Art)",
+"age": "8+ (planning guide)",
+"sup": "Level 3",
+"level": "3",
+"hazards": "Pinching; puncture"
+},
+{
+"name": "Stapler",
+"cat": "Tools & Equipment (Craft & Art)",
+"age": "5+ (planning guide)",
+"sup": "Level 2–3",
+"level": "3",
+"hazards": "Pinched fingers; puncture"
+},
+{
+"name": "Hot laminator",
+"cat": "Tools & Equipment (Craft & Art)",
+"age": "Adult-operated",
+"sup": "Level 4",
+"level": "4",
+"hazards": "Burns; electrical hazards"
+},
+{
+"name": "Hole punch",
+"cat": "Tools & Equipment (Craft & Art)",
+"age": "4+ (planning guide)",
+"sup": "Level 2",
+"level": "2",
+"hazards": "Pinched fingers"
+},
+{
+"name": "Jewelry wire",
+"cat": "Tools & Equipment (Craft & Art)",
+"age": "8+ (planning guide)",
+"sup": "Level 3",
+"level": "3",
+"hazards": "Punctures; sharp cut ends"
+},
+{
+"name": "Pipe cleaners",
+"cat": "Tools & Equipment (Craft & Art)",
+"age": "4+ (planning guide)",
+"sup": "Level 2",
+"level": "2",
+"hazards": "Wire ends; eye injury"
+},
+{
+"name": "Modeling clay",
+"cat": "Tools & Equipment (Craft & Art)",
+"age": "2+ with supervision",
+"sup": "Level 1–2",
+"level": "2",
+"hazards": "Ingestion; allergy/skin reaction"
+},
+{
+"name": "Air-dry clay",
+"cat": "Tools & Equipment (Craft & Art)",
+"age": "4+ (planning guide)",
+"sup": "Level 2–3",
+"level": "3",
+"hazards": "Dust; ingestion; skin irritation"
+},
+{
+"name": "Polymer clay",
+"cat": "Tools & Equipment (Craft & Art)",
+"age": "8+ (planning guide)",
+"sup": "Level 3; adult handles oven",
+"level": "3",
+"hazards": "Ingestion; heat/oven hazards; fumes if overheated"
+},
+{
+"name": "Plaster of Paris",
+"cat": "Tools & Equipment (Craft & Art)",
+"age": "Adult-prepared; older youth only with direct supervision",
+"sup": "Level 3–4",
+"level": "4",
+"hazards": "Dust inhalation; skin irritation; heat during setting"
+},
+{
+"name": "Resin / epoxy",
+"cat": "Tools & Equipment (Craft & Art)",
+"age": "Adult-operated; exclude from child activity area",
+"sup": "Level 4",
+"level": "4",
+"hazards": "Skin sensitization; eye injury; fumes; chemical exposure"
+},
+{
+"name": "Child-safe microscope",
+"cat": "Tools & Equipment (Science & STEM)",
+"age": "5+ (planning guide)",
+"sup": "Level 2",
+"level": "2",
+"hazards": "Breakage; eye strain"
+},
+{
+"name": "Glass microscope slides",
+"cat": "Tools & Equipment (Science & STEM)",
+"age": "Adult handles for younger children; older youth only with direct supervision",
+"sup": "Level 3–4",
+"level": "4",
+"hazards": "Broken glass; cuts"
+},
+{
+"name": "Measuring cups / cylinders",
+"cat": "Tools & Equipment (Science & STEM)",
+"age": "4+",
+"sup": "Level 1–2",
+"level": "2",
+"hazards": "Spills; breakage if glass"
+},
+{
+"name": "Plastic test tubes",
+"cat": "Tools & Equipment (Science & STEM)",
+"age": "5+ (planning guide)",
+"sup": "Level 2–3",
+"level": "3",
+"hazards": "Spills; ingestion"
+},
+{
+"name": "Glass test tubes",
+"cat": "Tools & Equipment (Science & STEM)",
+"age": "Adult-controlled; older youth only with direct supervision",
+"sup": "Level 3–4",
+"level": "4",
+"hazards": "Breakage; cuts; thermal hazards"
+},
+{
+"name": "Baking soda + vinegar",
+"cat": "Tools & Equipment (Science & STEM)",
+"age": "4+ (planning guide)",
+"sup": "Level 2–3",
+"level": "3",
+"hazards": "Splashing; eye irritation; pressure if sealed"
+},
+{
+"name": "Slime kits / slime ingredients",
+"cat": "Tools & Equipment (Science & STEM)",
+"age": "6+ only with close review; some recipes unsuitable",
+"sup": "Level 3",
+"level": "3",
+"hazards": "Skin/eye irritation; ingestion; ingredient-specific chemical risks"
+},
+{
+"name": "Crystal-growing kits",
+"cat": "Tools & Equipment (Science & STEM)",
+"age": "8+ (planning guide; kit-dependent)",
+"sup": "Level 3–4",
+"level": "4",
+"hazards": "Chemical exposure; ingestion; eye contact"
+},
+{
+"name": "pH paper / indicator",
+"cat": "Tools & Equipment (Science & STEM)",
+"age": "6+ (planning guide)",
+"sup": "Level 2–3",
+"level": "3",
+"hazards": "Ingestion; eye contact; chemical risk depends on indicator"
+},
+{
+"name": "High-powered / small strong magnets",
+"cat": "Tools & Equipment (Science & STEM)",
+"age": "Do not provide as loose child materials",
+"sup": "Level 4",
+"level": "4",
+"hazards": "Severe internal injury if swallowed; pinching"
+},
+{
+"name": "AA / AAA batteries",
+"cat": "Tools & Equipment (Science & STEM)",
+"age": "6+ with supervision",
+"sup": "Level 2–3",
+"level": "3",
+"hazards": "Leakage; short circuit; heat; ingestion"
+},
+{
+"name": "Snap circuits / enclosed circuit kits",
+"cat": "Tools & Equipment (Science & STEM)",
+"age": "6+ (kit-dependent)",
+"sup": "Level 2–3",
+"level": "3",
+"hazards": "Small parts; incorrect connections; overheating"
+},
+{
+"name": "Low-voltage battery circuit kit",
+"cat": "Tools & Equipment (Science & STEM)",
+"age": "8+ (planning guide)",
+"sup": "Level 3",
+"level": "3",
+"hazards": "Short circuits; heat; small components"
+},
+{
+"name": "Soldering iron",
+"cat": "Tools & Equipment (Science & STEM)",
+"age": "Adult-operated in general youth programming",
+"sup": "Level 4",
+"level": "4",
+"hazards": "Severe burns; fumes; fire; electrical hazard"
+},
+{
+"name": "Hot plate",
+"cat": "Tools & Equipment (Science & STEM)",
+"age": "Adult-operated",
+"sup": "Level 4",
+"level": "4",
+"hazards": "Burns; fire; hot liquids"
+},
+{
+"name": "Digital thermometer",
+"cat": "Tools & Equipment (Science & STEM)",
+"age": "4+ (planning guide)",
+"sup": "Level 2–3",
+"level": "3",
+"hazards": "Probe misuse; breakage; contamination"
+},
+{
+"name": "Dry ice",
+"cat": "Tools & Equipment (Science & STEM)",
+"age": "Adult-operated; children do not handle",
+"sup": "Level 4",
+"level": "4",
+"hazards": "Frostbite; CO₂ buildup; pressure explosion if sealed"
+},
+{
+"name": "Water testing kit",
+"cat": "Tools & Equipment (Science & STEM)",
+"age": "8+ (kit-dependent)",
+"sup": "Level 3",
+"level": "3",
+"hazards": "Chemical exposure; ingestion"
+},
+{
+"name": "Plastic measuring cups / spoons",
+"cat": "Tools & Equipment (Home Economics)",
+"age": "3+",
+"sup": "Level 1–2",
+"level": "2",
+"hazards": "Spills; ingestion of non-food materials"
+},
+{
+"name": "Hand whisk",
+"cat": "Tools & Equipment (Home Economics)",
+"age": "4+",
+"sup": "Level 2",
+"level": "2",
+"hazards": "Minor scrapes; spills"
+},
+{
+"name": "Vegetable peeler",
+"cat": "Tools & Equipment (Home Economics)",
+"age": "8+ (planning guide)",
+"sup": "Level 3",
+"level": "3",
+"hazards": "Cuts; slips"
+},
+{
+"name": "Kitchen knife",
+"cat": "Tools & Equipment (Home Economics)",
+"age": "Older youth only after skills instruction; direct supervision",
+"sup": "Level 3",
+"level": "3",
+"hazards": "Deep cuts; punctures"
+},
+{
+"name": "Mandoline slicer",
+"cat": "Tools & Equipment (Home Economics)",
+"age": "Adult-operated",
+"sup": "Level 4",
+"level": "4",
+"hazards": "Severe lacerations"
+},
+{
+"name": "Box grater",
+"cat": "Tools & Equipment (Home Economics)",
+"age": "8+ (planning guide)",
+"sup": "Level 3",
+"level": "3",
+"hazards": "Abrasion; cuts"
+},
+{
+"name": "Hand mixer",
+"cat": "Tools & Equipment (Home Economics)",
+"age": "8+ (planning guide)",
+"sup": "Level 3",
+"level": "3",
+"hazards": "Moving beaters; electrical hazard; entanglement"
+},
+{
+"name": "Blender",
+"cat": "Tools & Equipment (Home Economics)",
+"age": "Adult-operated",
+"sup": "Level 4",
+"level": "4",
+"hazards": "Sharp blades; electrical hazard; hot-liquid pressure"
+},
+{
+"name": "Toaster",
+"cat": "Tools & Equipment (Home Economics)",
+"age": "Adult-operated or older youth with direct supervision",
+"sup": "Level 4 for younger children",
+"level": "4",
+"hazards": "Burns; fire; electrical hazard"
+},
+{
+"name": "Microwave",
+"cat": "Tools & Equipment (Home Economics)",
+"age": "Older youth with direct supervision",
+"sup": "Level 3–4",
+"level": "4",
+"hazards": "Burns; steam; hot-liquid eruption; electrical hazard"
+},
+{
+"name": "Stovetop",
+"cat": "Tools & Equipment (Home Economics)",
+"age": "Older youth only with direct adult supervision",
+"sup": "Level 4",
+"level": "4",
+"hazards": "Burns; fire; hot oil; gas hazards"
+},
+{
+"name": "Oven",
+"cat": "Tools & Equipment (Home Economics)",
+"age": "Older youth only with direct adult supervision",
+"sup": "Level 4",
+"level": "4",
+"hazards": "Severe burns; fire"
+},
+{
+"name": "Iron",
+"cat": "Tools & Equipment (Home Economics)",
+"age": "Adult-operated for younger children; older youth direct supervision",
+"sup": "Level 4",
+"level": "4",
+"hazards": "Burns; fire; electrical hazard"
+},
+{
+"name": "Sewing machine",
+"cat": "Tools & Equipment (Home Economics)",
+"age": "8+ (planning guide; machine-dependent)",
+"sup": "Level 3",
+"level": "3",
+"hazards": "Needle punctures; moving parts; entanglement"
+},
+{
+"name": "Knitting needles",
+"cat": "Tools & Equipment (Home Economics)",
+"age": "8+ (planning guide)",
+"sup": "Level 2–3",
+"level": "3",
+"hazards": "Punctures; eye injury if misused"
+},
+{
+"name": "Can opener",
+"cat": "Tools & Equipment (Home Economics)",
+"age": "10+ (planning guide)",
+"sup": "Level 3",
+"level": "3",
+"hazards": "Sharp lid edges; pinching"
+},
+{
+"name": "Cotton swabs",
+"cat": "Craft Materials",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Shaving cream",
+"cat": "Sensory & Containers",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+},
+{
+"name": "Velcro dots",
+"cat": "Adhesives & Cutting",
+"age": "",
+"sup": "",
+"level": "",
+"hazards": ""
+}
+]

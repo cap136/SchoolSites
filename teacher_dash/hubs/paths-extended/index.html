@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../scope.js"></script>
+<script src="../../swap.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PATHS Extended</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lilita+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bright, kind, classroom-arcade; short sentences a 1st to 5th grader can read
+   IDEA: a classroom game cabinet: six lesson doors, three games behind each
+   PICTURE: the game card itself, big and centred, with chunky answer buttons
+   COLOUR and TYPE: teal + sunshine yellow + ink, one colour per lesson; Lilita One + Nunito
+   LAYOUT: modest masthead, lesson tiles grid, then one game card at a time in an 820px column */
+:root{color-scheme:light dark;--bg:light-dark(#f2fbfa,#0f1c1e);--card:light-dark(#fff,#1b2b2e);--ink:light-dark(#13201f,#eefaf8);--mute:light-dark(#4d6260,#a9c2bf);--line:light-dark(#13201f,#eefaf8);--teal:#0d8f8a;--yel:#ffd60a;--soft:light-dark(#fff7c2,#33301a);--ok:light-dark(#d4f5c6,#21401c);--no:light-dark(#ffd9d4,#4a1f1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Lilita One",Impact,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.mast{background:var(--teal);color:#fff;padding:22px max(5vw,16px) 18px;border-bottom:4px solid #13201f;position:relative}
+.mast h1{font-size:clamp(32px,6vw,50px);text-shadow:3px 3px 0 #13201f;max-width:14ch}
+.mast p{margin:6px 0 0;font-weight:700;max-width:54ch}
+.mast a{color:#fff}
+.burst{position:absolute;right:max(5vw,16px);top:14px;width:88px;height:88px;display:grid;place-items:center;transform:rotate(-10deg)}
+.burst svg{position:absolute;inset:0}.burst b{position:relative;font-family:"Lilita One";color:#13201f;font-size:16px;font-weight:400;text-align:center;line-height:1}
+@media(max-width:520px){.burst{width:64px;height:64px;top:10px}.burst b{font-size:12px}}
+</style>
+<header class="mast">
+  <h1>PATHS Extended</h1>
+  <p>Games, Stand or Sit and printable worksheets for every PATHS lesson, Units 1 to 10. Pick a unit, then a lesson, then a game.</p>
+  <div class="burst" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon fill="#ffd60a" stroke="#13201f" stroke-width="3" points="50,2 60,22 82,12 78,36 98,46 80,60 90,82 66,80 58,98 46,82 26,94 26,70 4,64 18,46 6,26 30,26 34,4"/></svg><b>10 units!</b></div>
+</header>
+
+<style>
+.crumbs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:16px 0 6px;font-weight:900}
+.crumbs button{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;min-height:44px;font-weight:900}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:12px 0 24px}
+.tile{position:relative;text-align:left;border:4px solid var(--line);border-radius:18px;background:var(--card);padding:16px 16px 14px;box-shadow:6px 6px 0 var(--line);transition:transform .12s;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.tile:hover{transform:translate(-2px,-2px)}
+.tile .num{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;border:3px solid #13201f;font-family:"Lilita One";font-size:20px;color:#13201f}
+.tile h3{font-size:25px}
+.tile p{margin:0;color:var(--mute);font-weight:700;font-size:15px}
+.tile .stars{margin-top:auto;font-weight:900;font-size:14px}
+.chip{display:inline-block;background:var(--yel);color:#13201f;border:2px solid #13201f;border-radius:8px;padding:1px 8px;font-weight:900;font-size:13px}
+</style>
+<main class="wrap">
+<nav class="crumbs" id="crumbs"></nav>
+<div id="view"></div>
+<div class="modal" id="adm" role="dialog" aria-modal="true" aria-labelledby="adh"><div class="mbox"><h2 id="adh">Adapt</h2><p class="lede" style="margin:0">Change how the games look and work. Settings stay on this device.</p><div id="adbody"></div><div class="row"><button class="btn" data-act="adclose">Done</button></div></div></div>
+<div class="modal" id="pim" role="dialog" aria-modal="true" aria-labelledby="pih"><div class="mbox"><h2 id="pih">Add a picture</h2><p class="lede" id="pik" style="margin:0"></p><div class="picprev" id="piprev"></div><div class="row"><label class="btn filebtn">Choose picture<input type="file" accept="image/*" id="pifile"></label><button class="btn ghost" data-act="pirm">Remove picture</button><button class="btn alt" data-act="piclose">Done</button></div><p class="note" id="pimsg">Use a photo, a drawing, or a picture symbol you have saved. Pictures stay on this device.</p></div></div>
+
+<style>
+.card{margin:10px 0 24px;background:var(--card);border:4px solid var(--line);border-radius:18px;box-shadow:7px 7px 0 var(--line);padding:clamp(18px,4vw,30px)}
+.card h2{font-size:clamp(28px,5vw,40px);margin:10px 0 4px}
+.lede{color:var(--mute);margin:0 0 14px;font-weight:700}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:900;margin-bottom:10px}
+.bar{height:12px;border:2px solid var(--line);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--teal);transition:width .3s}
+.sit{font-size:clamp(20px,3.4vw,25px);font-weight:900;line-height:1.35;margin:0 0 14px;background:var(--soft);border:2px dashed var(--line);border-radius:12px;padding:16px}
+.opts{display:grid;gap:10px}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.opt{border:3px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;min-height:56px;text-align:left;font-weight:800;font-size:18px;transition:transform .12s}
+.bins .opt{text-align:center;font-family:"Lilita One";font-weight:400;font-size:21px;color:#13201f;display:flex;align-items:center;justify-content:center;gap:8px}
+.opt:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--line)}
+.opt.ok{background:var(--ok)!important;color:var(--ink)!important}.opt.no{background:var(--no)!important;color:var(--ink)!important}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;border:3px solid var(--line);border-radius:12px;padding:12px 14px}
+.fb b{font-family:"Lilita One";font-weight:400;font-size:22px}
+.fb p{margin:2px 0 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.btn{border:3px solid #13201f;background:var(--teal);color:#fff;border-radius:12px;padding:10px 18px;min-height:46px;font-weight:900;box-shadow:3px 3px 0 #13201f}
+.btn.alt{background:var(--yel);color:#13201f}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:none}
+.say{border:2px solid var(--line);background:none;border-radius:10px;padding:6px 12px;min-height:44px;font-weight:900}
+.end{text-align:center}
+.end .big{font-size:clamp(56px,12vw,88px);color:var(--teal);text-shadow:3px 3px 0 var(--line)}
+.end p{font-weight:800;font-size:19px;margin:6px 0 0}
+.end .row{justify-content:center}
+.thumb{width:28px;height:28px;flex:none}
+input[type=text],input[type=number]{border:3px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;background:var(--card);width:100%;font-size:17px}
+.field{display:grid;gap:6px;margin:12px 0}
+.field label{font-weight:900}
+.box{border:3px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:var(--card)}
+.box h3{font-size:21px;margin-bottom:6px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;min-height:44px;font-weight:800}
+.pill[aria-pressed=true]{background:var(--yel);color:#13201f}
+.bag{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.bag li{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:800}
+.bag li button{border:2px solid var(--line);background:var(--card);border-radius:8px;min-height:36px;min-width:36px;font-weight:900}
+.empty{color:var(--mute);font-weight:700;font-style:italic}
+.count{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.count .big{font-size:40px;min-width:2ch;text-align:center}
+.count button{width:48px;height:48px;border-radius:12px;border:3px solid var(--line);background:var(--card);font-weight:900;font-size:22px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.seq{display:flex;gap:8px;flex-wrap:wrap;min-height:50px;margin:10px 0;padding:8px;border:2px dashed var(--line);border-radius:12px}
+.seq span{background:var(--yel);color:#13201f;border:2px solid #13201f;border-radius:10px;padding:6px 12px;font-weight:900}
+.flash{font-family:"Lilita One";font-size:clamp(40px,9vw,64px);text-align:center;min-height:90px;display:grid;place-items:center;color:var(--teal)}
+.result{font-family:"Lilita One";font-size:clamp(34px,7vw,52px);text-align:center;margin:14px 0;color:var(--teal);min-height:60px}
+.die{width:96px;height:96px;margin:0 auto}
+.note{color:var(--mute);font-size:14px;font-weight:700;margin-top:12px}
+.stage{font-size:clamp(26px,5vw,44px);font-weight:900;line-height:1.25;text-align:center;background:var(--soft);border:3px dashed var(--line);border-radius:16px;padding:clamp(18px,4vw,34px);margin:0 0 16px}
+.ss{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.side{border:4px solid var(--line);border-radius:16px;padding:16px;text-align:center;color:#13201f;transition:opacity .2s,transform .2s}
+.side h3{font-size:clamp(34px,7vw,56px)}.side p{margin:6px 0 0;font-weight:900;font-size:clamp(18px,3vw,24px)}
+.side.dim{opacity:.3}.side.win{transform:scale(1.03);box-shadow:6px 6px 0 var(--line)}
+.ws{background:#fff;color:#111;border:2px solid var(--line);border-radius:8px;padding:28px;font-size:15px}
+.ws h2{font-size:30px;margin:0}.ws h3{font-size:19px;margin:18px 0 6px;border-bottom:2px solid #111;padding-bottom:3px}
+.ws .nd{display:flex;gap:24px;margin:10px 0 4px;font-weight:800}.ws .nd span{flex:1;border-bottom:1.5px solid #111;padding-bottom:2px}
+.ws ol{margin:6px 0;padding-left:24px}.ws li{margin:0 0 10px;break-inside:avoid}
+.ws .ch{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:3px}
+.ws .ch span::before{content:"\25CB  ";}.ws.key .ch .a::before{content:"\25CF  "}.ws.key .ch .a{font-weight:900;text-decoration:underline}
+.ws .ln{border-bottom:1.5px solid #111;height:30px}.ws .bx{border:1.5px solid #111;border-radius:6px;height:90px;margin-top:4px}
+.ws .kh{display:none}.ws.key .kh{display:inline;color:#0d8f8a;font-weight:900}
+.opts-ws{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0}
+.opts-ws label{display:flex;gap:8px;align-items:center;font-weight:800;min-height:44px}.opts-ws input{width:22px;height:22px}
+.crumbs .adapt{margin-left:auto;background:var(--yel);color:#13201f;border-color:#13201f}
+.ico{width:44px;height:44px;flex:none;display:inline-grid;place-items:center}.ico svg,.ico img{width:100%;height:100%;object-fit:contain;border-radius:8px}
+.opts .opt{display:flex;align-items:center;gap:12px}
+.sitpic{display:block;max-height:180px;max-width:100%;margin:0 auto 10px;border-radius:10px}
+.dirs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.dirs span{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:6px 12px 6px 8px;font-weight:900;background:var(--card)}.dirs span i{font-style:normal;background:var(--yel);color:#13201f;border:2px solid #13201f;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:14px}.dirs svg{width:30px;height:30px}
+.editbar{background:var(--yel);color:#13201f;border:3px solid #13201f;border-radius:12px;padding:10px 14px;font-weight:900;margin:0 0 14px}
+html.ad-edit [data-k]{outline:3px dashed #0d8f8a;outline-offset:2px;cursor:copy}
+html.ad-big .opt{font-size:24px;min-height:76px}html.ad-big .sit{font-size:clamp(26px,5vw,34px)}html.ad-big .ico{width:64px;height:64px}html.ad-big .lede,html.ad-big .fb p{font-size:20px}
+html.ad-font body,html.ad-font .opt,html.ad-font .bins .opt,html.ad-font .sit,html.ad-font .stage,html.ad-font .side p{font-family:"Atkinson Hyperlegible",Nunito,sans-serif}
+.modal{position:fixed;inset:0;background:rgba(10,20,20,.55);display:none;place-items:center;padding:16px;z-index:50}.modal.on{display:grid}
+.mbox{background:var(--card);color:var(--ink);border:4px solid var(--line);border-radius:18px;box-shadow:7px 7px 0 var(--line);padding:20px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
+.mbox h2{font-size:30px;margin-bottom:6px}
+.tg{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 20%,transparent)}.tg input{width:24px;height:24px;margin-top:2px}.tg b{display:block}.tg small{color:var(--mute);font-weight:700}
+.mbox textarea{width:100%;min-height:90px;border:2px solid var(--line);border-radius:10px;padding:8px;font:13px monospace;background:var(--card);color:var(--ink)}
+.picprev{display:grid;place-items:center;min-height:140px;border:2px dashed var(--line);border-radius:12px;margin:10px 0}.picprev img{max-height:200px;max-width:100%}
+.filebtn{position:relative;overflow:hidden;display:inline-flex;align-items:center}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.cgrid{display:grid;gap:0;margin-top:14px;background:#fff;color:#111}
+.cgrid.c1{grid-template-columns:1fr}.cgrid.c2{grid-template-columns:1fr 1fr}
+.rc{border:2px dashed #888;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;break-inside:avoid;page-break-inside:avoid;gap:8px}
+.rc .in{border:6px solid #111;border-radius:22px;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
+.rc .ic{width:55%;max-width:240px;aspect-ratio:1}.rc .ic svg,.rc .ic img{width:100%;height:100%;object-fit:contain}
+.rc b{font-family:"Lilita One";font-weight:400;line-height:1.05}
+.sz-2 .rc{height:4.9in}.sz-2 .rc b{font-size:54px}.sz-4 .rc{height:4.9in}.sz-4 .rc b{font-size:34px}.sz-6 .rc{height:3.2in}.sz-6 .rc b{font-size:26px}.sz-6 .rc .ic{width:45%}
+.cue .rc{height:3.2in}.cue .rc .in{border-width:4px;justify-content:center;position:relative}.cue .rc p{font-size:22px;font-weight:800;margin:0;line-height:1.3}.cue .rc .num{position:absolute;top:10px;left:14px}.cue .rc .num{align-self:flex-start;font-weight:900;color:#555}.cue .rc img{max-height:1.2in;max-width:80%;object-fit:contain}.cue .rc .ans{margin-top:auto;font-size:13px;color:#555;font-weight:700}
+.secth{font-family:"Lilita One";font-size:22px;margin:18px 0 0;break-before:page}.secth:first-child{break-before:auto}
+@page{margin:.4in}
+@media print{.mast,.crumbs,.noprint{display:none!important}body{background:#fff}.wrap{max-width:none;padding:0}.card{border:0;box-shadow:none;padding:0;margin:0}.ws{border:0;padding:0}}
+</style>
+</main>
+
+<script>
+var PE=[];
+var UP='<svg class="thumb" viewBox="0 0 24 24" aria-hidden="true"><path fill="#13201f" d="M2 10h4v12H2zM8 22h10.3a2 2 0 0 0 2-1.6l1.6-8A2 2 0 0 0 20 10h-6l.9-4.4A2 2 0 0 0 13 3.3L8 9z"/></svg>';
+var DN=UP.replace('class="thumb"','class="thumb" style="transform:rotate(180deg)"');
+function S(id,t,d,bins,items){return {id:id,ty:"sort",t:t,d:d,bins:bins,items:items}}
+function Q(id,t,d,items){return {id:id,ty:"quiz",t:t,d:d,items:items.map(function(a){return {s:a[0],o:a[1],x:a[2]||""}})}}
+var OKB=[["OK","#a3cb38",UP],["Not OK","#ff5a5f",DN]];
+var GOODB=[["Good plan","#a3cb38",UP],["Not a good plan","#ff5a5f",DN]];
+</script>
+<script src="data/unit01.js"></script>
+<script src="data/unit02.js"></script>
+<script src="data/unit03.js"></script>
+<script src="data/unit04.js"></script>
+<script src="data/unit05.js"></script>
+<script src="data/unit06.js"></script>
+<script src="data/unit07.js"></script>
+<script src="data/unit08.js"></script>
+<script src="data/unit09.js"></script>
+<script src="data/unit10.js"></script>
+<script>
+{
+const C=["#ff8a3d","#ffd23f","#ff5a5f","#3dc1d3","#a3cb38","#9b6bff","#4b8bff","#f78fb3","#26de81","#ffa94d"];
+const L=PE.sort((a,b)=>a.n-b.n).flatMap(u=>u.lessons.map(l=>(l.u=u,l)));
+const LN=n=>L.find(x=>x.n===n);
+const UC=u=>C[(u.n-1)%C.length];
+
+/* ---------- lesson data ---------- */
+const EXTRA=[{id:"move",ty:"move",t:"Stand or Sit",d:"Whole-class game for the big screen: stand for one answer, sit for the other."},{id:"sheet",ty:"sheet",t:"Printable Worksheet",d:"Turn this lesson's games into a worksheet, with an answer key."},{id:"cards",ty:"cards",t:"Cue and Response Cards",d:"Print big picture cards for the answer choices and the situations, ready to laminate."}];
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem("u1g-"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("u1g-"+k,JSON.stringify(v))}catch(e){}}};
+let best=store.get("best",{}),bag=store.get("bag",[]),sotw=store.get("sotw","");
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+const canSpeak=(()=>{try{return "speechSynthesis" in window}catch(e){return false}})();
+const sayBtn=t=>canSpeak?`<button class="say" data-say="${esc(t)}">Read it to me</button>`:"";
+function copy(t,btn){try{navigator.clipboard.writeText(t).then(()=>{btn.textContent="Copied!"},()=>{btn.textContent="Copy didn't work"})}catch(e){btn.textContent="Copy didn't work"}}
+const V=()=>$("#view");
+let cur=null; // current game state
+
+/* ---------- views ---------- */
+function crumbs(l,g){
+ const u=l&&(l.u||l);$("#crumbs").innerHTML=(!l?"":`<button data-go="">All units</button>${l.u?`<button data-go="u${u.n}">Unit ${u.n}</button>`:""}${g?`<button data-go="l${l.n}">Lesson ${l.n}: ${esc(l.t)}</button>`:""}`)+`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button>`;
+}
+function home(){
+ crumbs();
+ V().innerHTML=`<div class="grid">${PE.map(u=>{const n=u.lessons.reduce((a,l)=>a+l.g.length+2,0);return `<button class="tile" data-go="u${u.n}"><span class="num" style="background:${UC(u)}">${u.n}</span><h3>${esc(u.t)}</h3><p>${esc(u.d)}</p><span class="stars"><span class="chip">Lessons ${u.lessons[0].n} to ${u.lessons[u.lessons.length-1].n}</span></span></button>`}).join("")}</div>`;
+}
+function unit(u){
+ crumbs(u);
+ V().innerHTML=`<section class="card"><span class="chip">Unit ${u.n}</span><h2>${esc(u.t)}</h2><p class="lede">${esc(u.d)}</p>
+ <div class="grid" style="margin-bottom:0">${u.lessons.map(l=>{const s=l.g.filter(g=>best[l.n+'-'+g.id]!==undefined).length;return `<button class="tile" data-go="l${l.n}"><span class="num" style="background:${UC(u)}">${l.n}</span><h3>${esc(l.t)}</h3><p>${esc(l.q)}</p><span class="stars"><span class="chip">${s} of ${l.g.length} played</span></span></button>`}).join("")}</div></section>`;
+}
+function lesson(l){
+ crumbs(l);
+ const col=UC(l.u);
+ V().innerHTML=`<section class="card"><span class="chip">Unit ${l.u.n} · Lesson ${l.n}</span><h2>${esc(l.t)}</h2><p class="lede">${esc(l.q)}</p>
+ <div class="grid" style="margin-bottom:0">${l.g.concat(EXTRA).map(g=>`<button class="tile" data-go="l${l.n}-${g.id}"><span class="num" style="background:${col}">${g.ty==="quiz"||g.ty==="sort"?"?":g.ty==="move"?"!":g.ty==="sheet"?"P":g.ty==="cards"?"C":"+"}</span><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p><span class="stars">${best[l.n+'-'+g.id]!==undefined?`<span class="chip">Best: ${esc(best[l.n+'-'+g.id])}</span>`:`<span class="chip">${g.ty==="quiz"||g.ty==="sort"?"Game":g.ty==="move"?"Whole class":g.ty==="sheet"||g.ty==="cards"?"Print":"Activity"}</span>`}</span></button>`).join("")}</div></section>`;
+}
+function head(l,g){return `<span class="chip">Lesson ${l.n} · ${esc(l.t)}</span><h2>${esc(g.t)}</h2><p class="lede">${esc(g.d)}</p>`}
+
+/* --- quiz & sort engine --- */
+function play(l,g){
+ crumbs(l,g);
+ const items=g.ty==="quiz"?shuf(g.items).map(d=>({s:d.s,o:shuf(d.o.map((t,n)=>({t,ok:n===0}))),x:d.x})):shuf(g.items).map(d=>({s:d[0],a:d[1],x:d[2]||""}));
+ if(AD.two&&g.ty==="quiz")items.forEach(d=>{const r=d.o.find(o=>o.ok),w=shuf(d.o.filter(o=>!o.ok))[0];d.o=shuf([r,w])});
+ if(AD.two&&g.ty==="sort"&&g.bins.length>2)items.forEach(d=>{const o=shuf(g.bins.map((_,k)=>k).filter(k=>k!==d.a))[0];d.show=shuf([d.a,o])});
+ cur={l,g,items,i:0,score:0,done:false};
+ step();
+}
+function step(){
+ const {l,g,items,i,score}=cur,d=items[i];cur.done=false;
+ const body=g.ty==="quiz"
+  ?`<div class="opts">${d.o.map((o,n)=>`<button class="opt" data-pick="${n}" data-k="${esc(o.t)}">${pic(o.t)}<span>${esc(o.t)}</span></button>`).join("")}</div>`
+  :`<div class="bins">${binsFor(d,g).map(n=>{const b=g.bins[n];return `<button class="opt" data-pick="${n}" data-k="${esc(b[0])}" style="background:${b[1]}">${pic(b[0],b[2])}<span>${esc(b[0])}</span></button>`}).join("")}</div>`;
+ const read=g.ty==="quiz"?d.s+" "+d.o.map(o=>o.t).join(". Or, "):d.s;
+ V().innerHTML=`<section class="card" aria-live="polite">${head(l,g)}
+ <div class="meta"><span>${i+1} / ${items.length}</span><span id="sc">Score: ${score}</span></div>
+ <div class="bar"><i style="width:${i/items.length*100}%"></i></div>
+ ${editBar()}${dirs(g.ty)}<p class="sit" data-k="${esc(d.s)}">${bigPic(d.s)}${esc(d.s)}</p><div class="row" style="margin:-4px 0 14px">${sayBtn(read)}</div>${body}<div id="fb"></div></section>`;
+ redraw=step;if(AD.auto)speak(read);
+}
+function pick(n){
+ if(cur.done)return;cur.done=true;
+ const {g,items,i}=cur,d=items[i];
+ const ok=g.ty==="quiz"?d.o[n].ok:d.a===n;
+ if(ok)cur.score++;
+ document.querySelectorAll("[data-pick]").forEach(b=>{const k=+b.dataset.pick;b.disabled=true;const right=g.ty==="quiz"?d.o[k].ok:d.a===k;if(right)b.classList.add("ok");else if(k===n)b.classList.add("no")});
+ $("#sc").textContent="Score: "+cur.score;
+ const ans=g.ty==="quiz"?"":` It goes in <strong>${esc(g.bins[d.a][0])}</strong>.`;
+ $("#fb").innerHTML=`<div class="fb"><b>${ok?"Yes!":"Not quite."}</b><p>${ans} ${esc(d.x||"")}</p></div><div class="row"><button class="btn" data-act="next">${i+1<items.length?"Next":"See my score"}</button></div>`;
+ document.querySelector('[data-act="next"]').focus();
+}
+function finish(){
+ redraw=null;
+ const {l,g,items,score}=cur,n=items.length;
+ const r=`${score}/${n}`;
+ const prev=best[l.n+'-'+g.id];if(prev===undefined||score>+String(prev).split("/")[0]){best[l.n+'-'+g.id]=r;store.set("best",best)}
+ const msg=score>=n-1?"Amazing! You really know this.":score>=n/2?"Nice work! Try again to beat your score.":"Good practice! Play again and you'll get even better.";
+ const gi=l.g.indexOf(g),nx=l.g[gi+1];
+ V().innerHTML=`<section class="card end">${head(l,g)}<div class="big">${r}</div><p>${msg}</p>
+ <div class="row"><button class="btn" data-go="l${l.n}-${g.id}" data-again="1">Play again</button>${nx?`<button class="btn alt" data-go="l${l.n}-${nx.id}">Next: ${esc(nx.t)}</button>`:LN(l.n+1)?`<button class="btn alt" data-go="l${l.n+1}">Next lesson</button>`:""}</div></section>`;
+}
+
+/* --- Compliment Maker --- */
+const ST={look:["I like your ","Your ","That "],have:["Cool ","I really like your ","Your "],do:["You are really good at ","Great job ","You are awesome at "],behave:["You are so ","Thank you for ","I like how you "]};
+const EX={look:["haircut!","smile is so friendly.","color looks great on you."],have:["backpack!","new shoes.","lunchbox is awesome."],do:["drawing.","reading out loud.","soccer."],behave:["kind.","sharing with me.","helped me today."]};
+const CN={look:"The way people look",have:"The things people have",do:"The things people do",behave:"The ways people behave"};
+function maker(l,g){
+ crumbs(l,g);
+ cur={cat:"behave",st:ST.behave[0]};
+ drawMaker(l,g);
+}
+function drawMaker(l,g){
+ const c=cur.cat;
+ V().innerHTML=`<section class="card">${head(l,g)}
+ <div class="box"><h3>1. Pick a kind</h3><div class="pills">${Object.keys(CN).map(k=>`<button class="pill" data-cat="${k}" aria-pressed="${k===c}">${CN[k]}</button>`).join("")}</div></div>
+ <div class="box"><h3>2. Pick a start</h3><div class="pills">${ST[c].map(s=>`<button class="pill" data-st="${esc(s)}" aria-pressed="${s===cur.st}">${esc(s.trim())}...</button>`).join("")}</div></div>
+ <div class="box"><h3>3. Finish it</h3><div class="field"><label for="end">Who is it for? (optional)</label><input type="text" id="to" placeholder="Name" value="${esc(cur.to||"")}"></div>
+ <div class="field"><label for="end">Finish the compliment</label><input type="text" id="end" placeholder="${esc(EX[c][ST[c].indexOf(cur.st)]||"")}" value="${esc(cur.end||"")}"></div>
+ <p class="sit" id="prev"></p>
+ <div class="row"><button class="btn" data-act="addbag">Add to the Student of the Week bag</button>${sayBtn("")}</div><p class="note" id="msg"></p></div></section>`;
+ prev();
+}
+function prev(){
+ const to=($("#to")||{}).value||"",e=($("#end")||{}).value||"";
+ cur.to=to;cur.end=e;
+ const t=(to.trim()?to.trim()+", ":"")+(to.trim()?cur.st.charAt(0).toLowerCase()+cur.st.slice(1):cur.st)+(e.trim()||"___");
+ const p=$("#prev");if(p)p.textContent=t;
+ const s=document.querySelector("[data-say]");if(s)s.dataset.say=t;
+ return t;
+}
+
+/* --- Student of the Week bag --- */
+const IDEAS=["You are a great friend.","You always try your best.","Thank you for helping me.","You are a good listener.","You make me laugh.","You play fair.","You are really creative.","You have good manners."];
+function bagView(l,g){
+ crumbs(l,g);
+ V().innerHTML=`<section class="card">${head(l,g)}
+ <div class="field"><label for="sotw">Student of the Week</label><input type="text" id="sotw" placeholder="Name" value="${esc(sotw)}"></div>
+ <div class="box"><h3>Write a compliment</h3><div class="field"><label for="nc">Your compliment</label><input type="text" id="nc" placeholder="You are a great helper."></div><div class="row" style="margin-top:4px"><button class="btn" data-act="addc">Add to bag</button></div></div>
+ <div class="box"><h3>Or take one from the list</h3><div class="pills">${IDEAS.map(t=>`<button class="pill" data-idea="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>
+ <div class="box"><h3>The bag <span class="chip" id="bc">${bag.length}</span></h3><ul class="bag" id="bag"></ul>
+ <div class="row"><button class="btn alt" data-act="copybag">Copy the list</button><button class="btn ghost" data-act="clearbag">Empty the bag</button></div>
+ <p class="note">The bag is saved on this device only. Copy the list to print it or write it on note cards.</p></div></section>`;
+ drawBag();
+}
+function drawBag(){
+ const b=$("#bag");if(!b)return;
+ b.innerHTML=bag.length?bag.map((t,i)=>`<li><span>${esc(t)}</span><button data-del="${i}" aria-label="Remove">x</button></li>`).join(""):`<li class="empty" style="background:none;border-style:dashed">No compliments yet. Add the first one!</li>`;
+ $("#bc").textContent=bag.length;
+}
+function addBag(t){t=t.trim();if(!t)return false;bag.push(t);store.set("bag",bag);return true}
+
+/* --- Listen and Tap --- */
+const WORDS=["pencil","apple","crayon","book","chair","ball","glue","paper","lunch","bus","desk","clock","scissors","marker","backpack","teacher"];
+function echo(l,g){crumbs(l,g);cur={l,g,len:3,round:1,score:0};newEcho()}
+function newEcho(){
+ const {l,g}=cur;cur.seq=shuf(WORDS).slice(0,cur.len);cur.pool=shuf(shuf(WORDS.filter(w=>!cur.seq.includes(w))).slice(0,Math.max(2,8-cur.len)).concat(cur.seq));cur.got=[];cur.heard=false;
+ V().innerHTML=`<section class="card" aria-live="polite">${head(l,g)}
+ <div class="meta"><span>Round ${cur.round} · ${cur.len} words</span><span>Score: ${cur.score}</span></div>
+ <div class="flash" id="flash">Ready?</div>
+ <div class="row" style="justify-content:center;margin-top:0">${canSpeak?`<button class="btn" data-act="hear">Listen</button>`:""}<button class="btn ${canSpeak?"ghost":""}" data-act="show">${canSpeak?"Show me instead":"Show me the words"}</button></div>
+ <div class="seq" id="seq" aria-label="Your answer"></div>
+ <div class="tiles">${cur.pool.map(w=>`<button class="opt" data-w="${w}" style="text-align:center">${w}</button>`).join("")}</div>
+ <div id="fb"></div>
+ <p class="note">Listening tip: look at the speaker, stay quiet and focus on the words. Teachers can also say the words out loud and have kids tap.</p></section>`;
+}
+function hear(){cur.heard=true;speak(cur.seq.join(". ... "));$("#flash").textContent="Listen..."}
+function show(){
+ cur.heard=true;const f=$("#flash");let k=0;
+ const t=setInterval(()=>{if(!document.body.contains(f)){clearInterval(t);return}if(k<cur.seq.length){f.textContent=cur.seq[k++]}else{f.textContent="Now tap them!";clearInterval(t)}},1000);
+}
+function tapW(w,btn){
+ if(cur.got.length>=cur.seq.length||btn.disabled)return;
+ cur.got.push(w);btn.disabled=true;
+ $("#seq").innerHTML=cur.got.map(x=>`<span>${x}</span>`).join("");
+ if(cur.got.length===cur.seq.length){
+  const ok=cur.got.every((x,i)=>x===cur.seq[i]);
+  if(ok){cur.score++;cur.len=Math.min(6,cur.len+1)}
+  const r=`${cur.score}`;if(best['4-echo']===undefined||cur.score>+best['4-echo']){best['4-echo']=r;store.set("best",best)}
+  $("#flash").textContent=ok?"Great listening!":"Almost!";
+  $("#fb").innerHTML=`<div class="fb"><b>${ok?"Yes!":"Not quite."}</b><p>The words were: <strong>${cur.seq.join(", ")}</strong>.${ok&&cur.len<6?" Next round has one more word!":""}</p></div><div class="row"><button class="btn" data-act="nextecho">Next round</button></div>`;
+ }
+}
+
+/* --- Discovery Page --- */
+function disc(l,g){
+ crumbs(l,g);
+ const D=store.get("disc",{pets:[],food:"",foodAll:false,book:"",car:0,bus:0});cur={D};
+ V().innerHTML=`<section class="card">${head(l,g)}
+ <div class="box"><h3>1. How many pets do the kids in your group have in all?</h3><p class="lede" style="margin:0 0 6px">Listen to each person's number, then add it.</p>
+  <div class="row" style="margin-top:0"><input type="number" id="pn" min="0" max="50" placeholder="0" style="max-width:110px"><button class="btn" data-act="addpet">Add</button><button class="btn ghost" data-act="clrpet">Start over</button></div>
+  <p class="sit" style="margin-top:12px" id="pets"></p></div>
+ <div class="box"><h3>2. A food that EVERYONE in your group likes</h3><div class="field"><label for="food">Food</label><input type="text" id="food" value="${esc(cur.D.food)}" placeholder="Pizza"></div>
+  <label style="font-weight:800;display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="fall" ${cur.D.foodAll?"checked":""} style="width:24px;height:24px"> Everyone had a chance to say yes or no</label></div>
+ <div class="box"><h3>3. A book or story EVERYONE has read or heard</h3><div class="field"><label for="book">Book or story</label><input type="text" id="book" value="${esc(cur.D.book)}" placeholder="The Three Little Pigs"></div></div>
+ <div class="box"><h3>4. How do the kids in your group get to school?</h3>
+  <div class="count"><span style="font-weight:900;min-width:9ch">Car</span><button data-cnt="car" data-d="-1" aria-label="One less car">-</button><span class="big" id="car">${cur.D.car}</span><button data-cnt="car" data-d="1" aria-label="One more car">+</button></div>
+  <div class="count" style="margin-top:8px"><span style="font-weight:900;min-width:9ch">Van or bus</span><button data-cnt="bus" data-d="-1" aria-label="One less bus">-</button><span class="big" id="bus">${cur.D.bus}</span><button data-cnt="bus" data-d="1" aria-label="One more bus">+</button></div></div>
+ <div class="row"><button class="btn alt" data-act="copydisc">Copy our Discovery Page</button><button class="btn ghost" data-act="clrdisc">Clear the page</button></div>
+ <p class="note">Your answers are saved on this device only.</p></section>`;
+ drawPets();
+}
+function drawPets(){const p=cur.D.pets,s=p.reduce((a,b)=>a+b,0);$("#pets").textContent=p.length?`${p.join(" + ")} = ${s} pets`:"No numbers yet.";}
+function saveDisc(){const D=cur.D;D.food=$("#food").value;D.book=$("#book").value;D.foodAll=$("#fall").checked;store.set("disc",D)}
+function discText(){const D=cur.D,s=D.pets.reduce((a,b)=>a+b,0);return `Our Discovery Page\n1. Total pets: ${s}\n2. A food everyone likes: ${D.food||"-"}\n3. A book everyone knows: ${D.book||"-"}\n4. Car: ${D.car}, Van or bus: ${D.bus}`}
+
+/* --- Who Goes First --- */
+const PIPS={1:[[50,50]],2:[[28,28],[72,72]],3:[[28,28],[50,50],[72,72]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]]};
+const die=n=>`<svg class="die" viewBox="0 0 100 100" aria-label="Die showing ${n}"><rect x="4" y="4" width="92" height="92" rx="18" fill="#fff" stroke="#13201f" stroke-width="5"/>${PIPS[n].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="8" fill="#13201f"/>`).join("")}</svg>`;
+function first(l,g){
+ crumbs(l,g);cur={p1:"Player 1",p2:"Player 2"};
+ V().innerHTML=`<section class="card">${head(l,g)}
+ <div class="row" style="margin-top:0"><div class="field" style="flex:1 1 160px;margin:0"><label for="p1">Player 1</label><input type="text" id="p1" placeholder="Player 1"></div><div class="field" style="flex:1 1 160px;margin:0"><label for="p2">Player 2</label><input type="text" id="p2" placeholder="Player 2"></div></div>
+ <div class="box"><h3>Flip a coin</h3><p class="lede" style="margin:0">Player 1 is heads. Player 2 is tails.</p><div class="result" id="coin"></div><div class="row" style="justify-content:center;margin-top:0"><button class="btn" data-act="coin">Flip!</button></div></div>
+ <div class="box"><h3>Roll the dice</h3><p class="lede" style="margin:0">Each player rolls. The higher number goes first.</p><div class="row" style="justify-content:center" id="dice"></div><div class="result" id="dres" style="font-size:28px"></div><div class="row" style="justify-content:center;margin-top:0"><button class="btn" data-act="dice">Roll!</button></div></div>
+ <div class="box"><h3>Rock, paper, scissors</h3><p class="lede" style="margin:0">Play against the computer for practice. Rock beats scissors, scissors beat paper, paper beats rock.</p><div class="pills" style="justify-content:center;margin-top:10px">${["Rock","Paper","Scissors"].map(x=>`<button class="pill" data-rps="${x}">${x}</button>`).join("")}</div><div class="result" id="rps" style="font-size:28px"></div></div>
+ <div class="box"><h3>Other fair ideas</h3><p style="margin:0;font-weight:700">Let the person who went last before go first. Play tic-tac-toe. And remember, your teachers are here to help!</p></div></section>`;
+}
+const nm=k=>(($("#"+k)||{}).value||"").trim()||(k==="p1"?"Player 1":"Player 2");
+function rpsPlay(me){
+ const all=["Rock","Paper","Scissors"],cpu=all[Math.floor(Math.random()*3)];
+ const win={Rock:"Scissors",Paper:"Rock",Scissors:"Paper"};
+ $("#rps").textContent=me===cpu?`Both picked ${me}. Tie! Go again.`:win[me]===cpu?`${me} beats ${cpu}. You win!`:`${cpu} beats ${me}. Computer wins!`;
+}
+
+/* --- Stand or Sit --- */
+function move(l,g){
+ crumbs(l,g);const it=[];
+ l.g.forEach(x=>{
+  if(x.ty==="sort")x.items.forEach(d=>{const a=x.bins[d[1]][0];let b,st;if(x.bins.length===2){b=x.bins[1-d[1]][0];st=d[1]===0}else{const o=x.bins.filter((_,k)=>k!==d[1]);b=o[Math.floor(Math.random()*o.length)][0];st=Math.random()<.5}it.push({s:d[0],stand:st?a:b,sit:st?b:a,ans:st?0:1,x:d[2]||""})});
+  else if(x.ty==="quiz")x.items.forEach(d=>{const w=d.o[1+Math.floor(Math.random()*(d.o.length-1))],st=Math.random()<.5;it.push({s:d.s,stand:st?d.o[0]:w,sit:st?w:d.o[0],ans:st?0:1,x:d.x})});
+ });
+ cur={l,g,items:shuf(it).slice(0,10),i:0};mstep();
+}
+function mstep(){
+ const {l,g,items,i}=cur,d=items[i];
+ V().innerHTML=`<section class="card" aria-live="polite">${head(l,g)}
+ <div class="meta"><span>${i+1} / ${items.length}</span><span>Everyone choose, then reveal!</span></div>
+ ${editBar()}${dirs("move")}<p class="stage" data-k="${esc(d.s)}">${bigPic(d.s)}${esc(d.s)}</p>
+ <div class="ss"><div class="side" id="s0" style="background:#ffd60a"><h3>Stand</h3><p data-k="${esc(d.stand)}">${pic(d.stand)} ${esc(d.stand)}</p></div><div class="side" id="s1" style="background:#3dc1d3"><h3>Sit</h3><p data-k="${esc(d.sit)}">${pic(d.sit)} ${esc(d.sit)}</p></div></div>
+ <div id="fb"></div>
+ <div class="row">${sayBtn(d.s+". Stand if: "+d.stand+". Sit if: "+d.sit)}<button class="btn" data-act="reveal">Reveal</button></div></section>`;
+ redraw=mstep;if(AD.auto)speak(d.s+". Stand if: "+d.stand+". Sit if: "+d.sit);
+}
+function reveal(){
+ const d=cur.items[cur.i];
+ $("#s"+d.ans).classList.add("win");$("#s"+(1-d.ans)).classList.add("dim");
+ $("#fb").innerHTML=`<div class="fb"><b>${d.ans===0?"Stand up!":"Sit down!"}</b><p>${esc(d.x)}</p></div>`;
+ const r=document.querySelector('[data-act="reveal"]');r.dataset.act=cur.i+1<cur.items.length?"mnext":"mdone";r.textContent=cur.i+1<cur.items.length?"Next":"Finish";r.focus();
+}
+function mdone(){redraw=null;const {l,g}=cur;best[l.n+'-move']=best[l.n+'-move']||'played';V().innerHTML=`<section class="card end">${head(l,g)}<div class="big">Done!</div><p>Great moving and thinking, everyone.</p><div class="row"><button class="btn" data-go="l${l.n}-move" data-again="1">Play again (new mix)</button><button class="btn alt" data-go="l${l.n}-sheet">Make the worksheet</button></div></section>`}
+
+/* --- Printable worksheet --- */
+const LET="ABCD";
+function sheet(l,g){
+ crumbs(l,g);
+ const parts=l.g.map((x,k)=>({k,t:x.t}));
+ cur={l,g,on:parts.map(()=>true),key:false,mix:l.g.map(x=>x.ty==="sort"?shuf(x.items):x.ty==="quiz"?shuf(x.items).map(d=>({s:d.s,o:shuf(d.o.map((t,j)=>({t,ok:j===0})))})):null)};
+ V().innerHTML=`<section class="card"><div class="noprint">${head(l,g)}
+ <p style="font-weight:800;margin:0">Choose the parts to include:</p>
+ <div class="opts-ws">${parts.map(p=>`<label><input type="checkbox" data-part="${p.k}" checked> ${esc(p.t)}</label>`).join("")}<label><input type="checkbox" id="keyon"> Show answer key</label></div>
+ <div class="row" style="margin:0 0 16px"><button class="btn" data-act="print">Print worksheet</button><button class="btn ghost" data-go="l${l.n}-sheet" data-again="1">Mix up the order</button></div>
+ <p class="note" id="pmsg">Tip: in the print window, choose "Save as PDF" to keep a copy. Printing works on the GitHub link; some previews block it.</p></div>
+ <div id="ws"></div></section>`;
+ drawSheet();
+}
+function drawSheet(){
+ const {l}=cur;let n=0;redraw=drawSheet;
+ const sec=l.g.map((x,k)=>{
+  if(!cur.on[k])return "";
+  n++;let body="";
+  if(x.ty==="sort")body=`<p>Circle the right answer.</p><ol>${cur.mix[k].map(d=>`<li>${wsPic(d[0],1)}${esc(d[0])}<div class="ch">${x.bins.map((b,j)=>`<span class="${j===d[1]?"a":""}">${wsPic(b[0])}${esc(b[0])}</span>`).join("")}</div></li>`).join("")}</ol>`;
+  else if(x.ty==="quiz")body=`<p>Fill in the circle next to the best answer.</p><ol>${cur.mix[k].map(d=>`<li>${wsPic(d.s,1)}${esc(d.s)}<div class="ch">${d.o.map(o=>`<span class="${o.ok?"a":""}">${wsPic(o.t)}${esc(o.t)}</span>`).join("")}</div></li>`).join("")}</ol>`;
+  else if(x.ty==="maker")body=`<p>Write a compliment for each kind.</p><ol>${Object.keys(CN).map(c=>`<li>${CN[c]}: ${esc(ST[c][0])}<div class="ln"></div><span class="kh">Example: ${esc(ST[c][0]+EX[c][0])}</span></li>`).join("")}</ol>`;
+  else if(x.ty==="bag")body=`<p>Write two compliments for our Student of the Week, then say how getting a compliment makes you feel.</p><ol><li>Compliment 1<div class="ln"></div></li><li>Compliment 2<div class="ln"></div></li><li>When I get a compliment I feel<div class="ln"></div></li></ol>`;
+  else if(x.ty==="echo")body=`<p>Good listeners do 3 things. Write them.</p><ol><li><div class="ln"></div><span class="kh">Look at the person who is talking.</span></li><li><div class="ln"></div><span class="kh">Be quiet while the other person is talking.</span></li><li><div class="ln"></div><span class="kh">Focus on what the person is telling you.</span></li></ol>`;
+  else if(x.ty==="disc")body=`<p>Work as a team. Listen to everyone before you write.</p><ol><li>Total number of pets in our group<div class="ln"></div></li><li>A food everyone in our group likes<div class="ln"></div></li><li>A book or story everyone has read or heard<div class="ln"></div></li><li>How many ride in a car? ____ How many ride a van or bus? ____</li></ol>`;
+  else if(x.ty==="first")body=`<p>Write or draw 2 fair ways to decide who goes first.</p><ol><li><div class="bx"></div></li><li><div class="bx"></div></li></ol><span class="kh">Examples: rock, paper, scissors; flip a coin; roll a die; the person who went last before goes first.</span>`;
+  return `<h3>Part ${LET[n-1]||n}: ${esc(x.t)}</h3>${body}`;
+ }).join("");
+ $("#ws").innerHTML=`<div class="ws${cur.key?" key":""}"><h2>Lesson ${l.n}: ${esc(l.t)}${cur.key?" (Answer key)":""}</h2><p style="margin:4px 0 0;font-weight:700">${esc(l.q)}</p><div class="nd"><span>Name:</span><span>Date:</span></div>${sec||"<p>Pick at least one part above.</p>"}</div>`;
+}
+
+/* ---------- Adapt: settings, picture supports, own pictures ---------- */
+let redraw=null;
+const AD=Object.assign({pics:true,big:false,two:false,auto:false,font:false,steps:false,edit:false},store.get("adapt",{}));
+let PICS=store.get("pics",{});
+function applyAD(){const c=document.documentElement.classList;c.toggle("ad-big",AD.big);c.toggle("ad-font",AD.font);c.toggle("ad-edit",AD.edit)}
+applyAD();
+const FW={happy:["big","#ffd23f"],excited:["big","#ffd23f"],delighted:["big","#ffd23f"],proud:["smile","#ffd23f"],content:["smile","#ffd23f"],satisfied:["smile","#ffd23f"],generous:["smile","#a3cb38"],kind:["smile","#a3cb38"],included:["smile","#a3cb38"],love:["big","#ff8fb3"],like:["smile","#ffd23f"],hopeful:["smile","#ffd23f"],calm:["smile","#a3cb38"],relaxed:["smile","#a3cb38"],safe:["smile","#a3cb38"],fine:["smile","#ffe58a"],curious:["o","#26de81"],interested:["o","#26de81"],confident:["smile","#4b8bff"],comfortable:["smile","#ffd23f"],comfy:["smile","#ffd23f"],surprised:["o","#ffd23f"],pleased:["smile","#ffd23f"],important:["smile","#ffd23f"],
+ sad:["frown","#3dc1d3"],lonely:["frown","#3dc1d3"],disappointed:["frown","#3dc1d3"],rejected:["frown","#3dc1d3"],uncomfortable:["frown","#3dc1d3"],uncomfy:["frown","#3dc1d3"],hurt:["frown","#3dc1d3"],
+ mad:["angry","#ff5a5f"],angry:["angry","#ff5a5f"],furious:["angry","#ff5a5f"],frustrated:["angry","#ff8a3d"],hate:["angry","#ff5a5f"],malicious:["angry","#ff5a5f"],dislike:["frown","#ff8a3d"],
+ scared:["worried","#9b6bff"],afraid:["worried","#9b6bff"],worried:["worried","#9b6bff"],nervous:["worried","#9b6bff"],
+ shy:["blush","#f78fb3"],embarrassed:["blush","#f78fb3"],humiliated:["blush","#c77dff"],"self-conscious":["blush","#f78fb3"],ashamed:["blush","#c77dff"],guilty:["blush","#c77dff"],
+ tired:["sleepy","#b8b8b8"],bored:["flat","#b8b8b8"],private:["blank","#ffffff"],confused:["confused","#ff8a3d"],disgusted:["wavy","#a3cb38"],jealous:["side","#a3cb38"],greedy:["side","#ff8a3d"],selfish:["side","#ff8a3d"]};
+function face(t,c){
+ let eyes='<circle cx="36" cy="42" r="5" fill="#13201f"/><circle cx="64" cy="42" r="5" fill="#13201f"/>',m="",x="";
+ if(t==="big")m='<path d="M28 58 Q50 86 72 58 Z" fill="#13201f"/>';
+ else if(t==="smile")m='<path d="M31 62 Q50 78 69 62" stroke="#13201f" stroke-width="5" fill="none" stroke-linecap="round"/>';
+ else if(t==="frown")m='<path d="M32 74 Q50 58 68 74" stroke="#13201f" stroke-width="5" fill="none" stroke-linecap="round"/>';
+ else if(t==="angry"){m='<path d="M32 74 Q50 62 68 74" stroke="#13201f" stroke-width="5" fill="none" stroke-linecap="round"/>';x='<path d="M26 30 L44 37 M74 30 L56 37" stroke="#13201f" stroke-width="5" stroke-linecap="round"/>'}
+ else if(t==="worried"){m='<ellipse cx="50" cy="70" rx="9" ry="7" fill="#13201f"/>';x='<path d="M28 34 L44 29 M72 34 L56 29" stroke="#13201f" stroke-width="4" stroke-linecap="round"/>'}
+ else if(t==="blush"){eyes='<path d="M30 46 Q36 50 42 46 M58 46 Q64 50 70 46" stroke="#13201f" stroke-width="4" fill="none" stroke-linecap="round"/>';m='<path d="M40 68 Q50 72 60 68" stroke="#13201f" stroke-width="4" fill="none" stroke-linecap="round"/>';x='<circle cx="28" cy="58" r="7" fill="#ff7aa8" opacity=".7"/><circle cx="72" cy="58" r="7" fill="#ff7aa8" opacity=".7"/>'}
+ else if(t==="sleepy"){eyes='<path d="M30 43 H42 M58 43 H70" stroke="#13201f" stroke-width="4" stroke-linecap="round"/>';m='<ellipse cx="50" cy="68" rx="7" ry="5" fill="#13201f"/>'}
+ else if(t==="flat")m='<path d="M34 66 H66" stroke="#13201f" stroke-width="5" stroke-linecap="round"/>';
+ else if(t==="o")m='<circle cx="50" cy="68" r="8" fill="#13201f"/>';
+ else if(t==="wavy"){m='<path d="M30 68 q5 -7 10 0 t10 0 t10 0 t10 0" stroke="#13201f" stroke-width="4" fill="none" stroke-linecap="round"/>';x='<path d="M28 32 L42 36 M72 32 L58 36" stroke="#13201f" stroke-width="4" stroke-linecap="round"/>'}
+ else if(t==="confused"){m='<path d="M32 68 q6 -6 12 0 t12 0 t12 0" stroke="#13201f" stroke-width="4" fill="none" stroke-linecap="round"/>';x='<path d="M28 32 Q36 26 44 32" stroke="#13201f" stroke-width="4" fill="none"/>'}
+ else if(t==="side"){eyes='<circle cx="31" cy="42" r="6" fill="#fff" stroke="#13201f" stroke-width="2"/><circle cx="59" cy="42" r="6" fill="#fff" stroke="#13201f" stroke-width="2"/><circle cx="35" cy="42" r="3" fill="#13201f"/><circle cx="63" cy="42" r="3" fill="#13201f"/>';m='<path d="M36 68 Q50 64 64 70" stroke="#13201f" stroke-width="4" fill="none" stroke-linecap="round"/>'}
+ else if(t==="blank"){eyes="";m=""}
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="${c}" stroke="#13201f" stroke-width="4"/>${eyes}${m}${x}</svg>`;
+}
+const LIGHT=c=>`<svg viewBox="0 0 60 100" aria-hidden="true"><rect x="8" y="4" width="44" height="92" rx="12" fill="#13201f"/><circle cx="30" cy="22" r="11" fill="${c==="r"?"#ff3b30":"#5a3030"}"/><circle cx="30" cy="50" r="11" fill="${c==="y"?"#ffd60a":"#5a5230"}"/><circle cx="30" cy="78" r="11" fill="${c==="g"?"#34c759":"#2d4a33"}"/></svg>`;
+const PERSON=s=>s?`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="40" cy="20" r="10" fill="#13201f"/><path d="M40 32 V60 H64 V88 M40 44 L60 52 M24 60 H70 M28 60 V90" stroke="#13201f" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`:`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="16" r="10" fill="#13201f"/><path d="M50 28 V62 M50 62 L38 92 M50 62 L62 92 M50 38 L30 56 M50 38 L70 56" stroke="#13201f" stroke-width="7" fill="none" stroke-linecap="round"/></svg>`;
+function autoIcon(t){
+ const s=String(t).toLowerCase().replace(/[“”".!?,:]/g,"").trim(),w=s.split(/\s+/);
+ if(/^red light/.test(s))return LIGHT("r");if(/^yellow light/.test(s))return LIGHT("y");if(/^green light/.test(s))return LIGHT("g");
+ if(s==="stand")return PERSON(0);if(s==="sit")return PERSON(1);
+ if(w.length<=5&&/^(yes|ok|okay)\b/.test(s))return UP;
+ if(w.length<=5&&/^(no|not ok)\b/.test(s))return DN;
+ if(w.length>4)return "";
+ for(const x of w){const k=x.replace(/^(un)?comfy$/,m=>m);if(FW[x])return face(...FW[x])}
+ const m=s.match(/(\w+)\s*:/);return m&&FW[m[1]]?face(...FW[m[1]]):"";
+}
+const picFor=t=>PICS[t];
+function pic(t,fallback){const p=picFor(t);if(p)return `<span class="ico"><img src="${p}" alt=""></span>`;if(!AD.pics)return fallback?`<span class="ico">${fallback}</span>`:"";const a=fallback||autoIcon(t);return a?`<span class="ico">${a}</span>`:""}
+function bigPic(t){const p=picFor(t);return p?`<img class="sitpic" src="${p}" alt="">`:""}
+function wsPic(t,big){const p=picFor(t);if(p)return `<img src="${p}" alt="" style="height:${big?60:22}px;vertical-align:middle;margin-right:6px;border-radius:4px">`;if(!AD.pics||big)return "";const a=autoIcon(t);return a?`<span style="display:inline-block;width:20px;height:20px;vertical-align:middle;margin-right:4px">${a}</span>`:""}
+function binsFor(d,g){return d.show||g.bins.map((_,k)=>k)}
+const DI={read:'<svg viewBox="0 0 40 40"><path d="M4 20 Q20 4 36 20 Q20 36 4 20Z" fill="#fff" stroke="#13201f" stroke-width="3"/><circle cx="20" cy="20" r="6" fill="#13201f"/></svg>',think:'<svg viewBox="0 0 40 40"><path d="M8 20a10 9 0 0 1 12-12a9 8 0 0 1 14 6a8 8 0 0 1-4 14H12a7 7 0 0 1-4-8z" fill="#fff" stroke="#13201f" stroke-width="3"/><circle cx="10" cy="34" r="3" fill="#13201f"/></svg>',tap:'<svg viewBox="0 0 40 40"><path d="M16 36 L10 24 Q8 20 12 20 L16 24 V8 Q16 4 20 4 Q24 4 24 8 V18 L32 20 Q36 21 35 26 L33 36Z" fill="#fff" stroke="#13201f" stroke-width="3" stroke-linejoin="round"/></svg>',move:PERSON(0),check:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#a3cb38" stroke="#13201f" stroke-width="3"/><path d="M12 20 L18 26 L29 14" stroke="#13201f" stroke-width="4" fill="none" stroke-linecap="round"/></svg>'};
+function dirs(ty){if(!AD.steps)return "";const s=ty==="move"?[["read","Read it"],["think","Think"],["move","Stand or sit"],["check","Check"]]:[["read","Read or listen"],["think","Think"],["tap",ty==="sort"?"Tap the group":"Tap your answer"]];return `<div class="dirs" aria-label="Directions">${s.map((x,i)=>`<span><i>${i+1}</i>${DI[x[0]]}${x[1]}</span>`).join("")}</div>`}
+function editBar(){return AD.edit?`<div class="editbar">Picture mode is on. Tap the situation or any choice to add your own picture. Turn it off in Adapt to play.</div>`:""}
+const ADOPT=[["pics","Picture supports","Show feeling faces, thumbs and traffic lights next to choices."],["big","Bigger text and buttons","Larger words and touch targets."],["two","Fewer choices","Show only 2 choices at a time."],["auto","Read aloud automatically","Reads each question when it appears (after the first tap)."],["font","Easy-to-read font","Switch to Atkinson Hyperlegible, a font made for low vision readers."],["steps","Visual directions","Show picture steps: read, think, tap."],["edit","Picture mode: add my own pictures","Tap any question or choice to add a photo or picture symbol. Turn off to play."]];
+function adOpen(){
+ $("#adbody").innerHTML=ADOPT.map(o=>`<label class="tg"><input type="checkbox" data-ad="${o[0]}" ${AD[o[0]]?"checked":""}><span><b>${o[1]}</b><small>${o[2]}</small></span></label>`).join("")+
+ `<details style="margin-top:12px"><summary style="font-weight:900;cursor:pointer;min-height:44px">Back up or move my pictures (${Object.keys(PICS).length} saved)</summary><p class="note">Copy this backup and paste it into PATHS Extended on another device to bring your pictures along.</p><div class="row" style="margin-top:6px"><button class="btn alt" data-act="pcopy">Copy backup</button></div><textarea id="pin" placeholder="Paste a backup here"></textarea><div class="row" style="margin-top:6px"><button class="btn" data-act="prestore">Restore from backup</button></div><p class="note" id="pnote"></p></details>`;
+ $("#adm").classList.add("on");$("#adm input").focus();
+}
+function adClose(){$("#adm").classList.remove("on");crumbsRefresh();(redraw||route)()}
+function crumbsRefresh(){const b=document.querySelector(".crumbs .adapt");if(b)b.textContent="Adapt"+(AD.edit?": picture mode on":"")}
+let PK="";
+function openPic(k){PK=k;$("#pik").textContent=k;$("#pimsg").textContent="Use a photo, a drawing, or a picture symbol you have saved. Pictures stay on this device.";drawPrev();$("#pim").classList.add("on")}
+function drawPrev(){const p=PICS[PK];$("#piprev").innerHTML=p?`<img src="${p}" alt="">`:`<span class="empty">No picture yet</span>`}
+function savePics(){try{localStorage.setItem("u1g-pics",JSON.stringify(PICS));return true}catch(e){return false}}
+function loadPic(file){
+ const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=320,s=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);PICS[PK]=c.toDataURL("image/jpeg",.82);if(!savePics()){delete PICS[PK];$("#pimsg").textContent="This device is out of picture space. Remove a few pictures and try again."}drawPrev()};im.onerror=()=>{$("#pimsg").textContent="That file couldn't be opened as a picture."};im.src=r.result};r.readAsDataURL(file);
+}
+
+/* --- Cue and response cards --- */
+function cards(l,g){crumbs(l,g);cur={l,g,resp:true,cue:true,ss:false,sz:"4",ans:false};drawCardsPage()}
+function respSet(l){const m=new Map();l.g.forEach(x=>{if(x.ty==="sort")x.bins.forEach(b=>{const k=b[0].toLowerCase();if(!m.has(k))m.set(k,{t:b[0],c:b[1],i:b[2]})});if(x.ty==="quiz")x.items.forEach(d=>d.o.forEach(o=>{let t=o.replace(/[“”".!]/g,"").trim();const yn=t.match(/^(yes|no)\b/i);if(yn)t=yn[1][0].toUpperCase()+yn[1].slice(1).toLowerCase();else if(t.split(/\s+/).length>2||!autoIcon(t))return;const k=t.toLowerCase();if(!m.has(k))m.set(k,{t:t,c:yn?(t==="Yes"?"#a3cb38":"#ff5a5f"):"#ffd60a",i:yn?(t==="Yes"?UP:DN):""})}))});return [...m.values()]}
+function cueSet(l){const a=[];l.g.forEach(x=>{if(x.ty==="sort")x.items.forEach(d=>a.push({t:d[0],a:x.bins[d[1]][0]}));if(x.ty==="quiz")x.items.forEach(d=>a.push({t:d.s,a:d.o[0]}))});return a}
+function rcard(t,c,ic){const p=picFor(t);const art=p?`<img src="${p}" alt="">`:(ic||autoIcon(t));return `<div class="rc"><div class="in" style="border-color:${c||"#111"}">${art?`<div class="ic">${art}</div>`:""}<b>${esc(t)}</b></div></div>`}
+function drawCardsPage(){
+ const {l,g}=cur;redraw=drawCardsPage;const R=respSet(l),Q=cueSet(l);
+ const cols=cur.sz==="2"?"c1":"c2";
+ let out="";
+ if(cur.resp)out+=`<div class="secth">Response cards</div><div class="cgrid ${cols} sz-${cur.sz}">${R.map(r=>rcard(r.t,r.c,r.i)).join("")}</div>`;
+ if(cur.ss)out+=`<div class="secth">Stand and Sit signs</div><div class="cgrid c1 sz-2">${rcard("Stand","#ffd60a",PERSON(0))}${rcard("Sit","#3dc1d3",PERSON(1))}</div>`;
+ if(cur.cue)out+=`<div class="secth">Cue cards</div><div class="cgrid c2 cue">${Q.map((q,i)=>{const p=picFor(q.t);return `<div class="rc"><div class="in"><span class="num">${i+1}</span>${p?`<img src="${p}" alt="">`:""}<p>${esc(q.t)}</p>${cur.ans?`<span class="ans">Answer: ${esc(q.a)}</span>`:""}</div></div>`}).join("")}</div>`;
+ V().innerHTML=`<section class="card"><div class="noprint">${head(l,g)}
+ <div class="opts-ws"><label><input type="checkbox" data-cd="resp" ${cur.resp?"checked":""}> Response cards (${R.length})</label><label><input type="checkbox" data-cd="cue" ${cur.cue?"checked":""}> Cue cards (${Q.length})</label><label><input type="checkbox" data-cd="ss" ${cur.ss?"checked":""}> Stand and Sit signs</label><label><input type="checkbox" data-cd="ans" ${cur.ans?"checked":""}> Show answers on cue cards</label></div>
+ <div class="pills" role="group" aria-label="Response card size" style="margin-bottom:8px">${[["2","Large: 2 per page"],["4","Medium: 4 per page"],["6","Small: 6 per page"]].map(s=>`<button class="pill" data-csz="${s[0]}" aria-pressed="${cur.sz===s[0]}">${s[1]}</button>`).join("")}</div>
+ <div class="row" style="margin:0 0 8px"><button class="btn" data-act="print">Print cards</button></div>
+ <p class="note" id="pmsg">Print on card stock, cut on the dashed lines, then laminate. Want a different picture on a card? Turn on picture mode in Adapt and add it in a game; your picture shows up here too. Printing works on the GitHub link.</p></div>${out}</section>`;
+}
+
+/* ---------- routing ---------- */
+function route(){
+ const h=(location.hash||"").slice(1),mu=h.match(/^u(\d+)$/);
+ if(mu){const u=PE.find(x=>x.n===+mu[1]);if(u){try{speechSynthesis.cancel()}catch(e){}unit(u);window.scrollTo(0,0);return}}
+ const m=h.match(/^l(\d+)(?:-(\w+))?$/),l=m&&LN(+m[1]);
+ try{speechSynthesis.cancel()}catch(e){}
+ if(!l){home();return}
+ const g=m[2]&&l.g.concat(EXTRA).find(x=>x.id===m[2]);
+ if(!g){lesson(l);window.scrollTo(0,0);return}
+ ({quiz:play,sort:play,maker,bag:bagView,echo,disc,first,move,sheet,cards})[g.ty](l,g);
+ window.scrollTo(0,0);
+}
+document.addEventListener("click",e=>{
+ if(e.target.classList&&e.target.classList.contains("modal")){e.target.classList.remove("on");if(e.target.id==="adm")adClose();else (redraw||route)();return}
+ if(AD.edit&&!e.target.closest(".modal")&&!e.target.closest(".crumbs")){const k=e.target.closest("[data-k]");if(k){e.preventDefault();openPic(k.dataset.k);return}}
+ const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.csz){cur.sz=t.dataset.csz;drawCardsPage();return}
+ if(t.dataset.go!==undefined){const h=t.dataset.go;if(t.dataset.again&&location.hash.slice(1)===h)route();else location.hash=h;return}
+ if(t.dataset.say!==undefined){speak(t.dataset.say);return}
+ if(t.dataset.pick!==undefined){pick(+t.dataset.pick);return}
+ if(t.dataset.cat){cur.cat=t.dataset.cat;cur.st=ST[cur.cat][0];prev();drawMaker(...curLG());return}
+ if(t.dataset.st){cur.st=t.dataset.st;prev();drawMaker(...curLG());return}
+ if(t.dataset.idea){addBag(t.dataset.idea);drawBag();return}
+ if(t.dataset.del!==undefined){bag.splice(+t.dataset.del,1);store.set("bag",bag);drawBag();return}
+ if(t.dataset.w){tapW(t.dataset.w,t);return}
+ if(t.dataset.cnt){const D=cur.D,k=t.dataset.cnt;D[k]=Math.max(0,D[k]+ +t.dataset.d);$("#"+k).textContent=D[k];saveDisc();return}
+ if(t.dataset.rps){rpsPlay(t.dataset.rps);return}
+ const a=t.dataset.act;
+ if(a==="adopen"){adOpen();return}
+ if(a==="adclose"){adClose();return}
+ if(a==="piclose"){$("#pim").classList.remove("on");(redraw||route)();return}
+ if(a==="pirm"){delete PICS[PK];savePics();drawPrev();return}
+ if(a==="pcopy"){copy(JSON.stringify(PICS),t);return}
+ if(a==="prestore"){try{const o=JSON.parse($("#pin").value);Object.assign(PICS,o);$("#pnote").textContent=savePics()?`Restored ${Object.keys(o).length} pictures.`:"Not enough space on this device for all of them."}catch(err){$("#pnote").textContent="That backup couldn't be read. Copy it again and paste the whole thing."}return}
+ if(a==="next"){cur.i++;cur.i<cur.items.length?step():finish()}
+ else if(a==="addbag"){const txt=prev();if(cur.end&&cur.end.trim()){addBag(txt);$("#msg").textContent="Added! It's in the Student of the Week bag (Lesson 3).";cur.end="";$("#end").value="";prev()}else $("#msg").textContent="Finish the compliment first."}
+ else if(a==="addc"){if(addBag($("#nc").value)){$("#nc").value="";drawBag()}}
+ else if(a==="copybag"){copy((sotw?`Compliments for ${sotw}:\n`:"")+bag.map(x=>"- "+x).join("\n"),t)}
+ else if(a==="clearbag"){if(t.dataset.sure){bag=[];store.set("bag",bag);drawBag();t.textContent="Empty the bag";delete t.dataset.sure}else{t.dataset.sure=1;t.textContent="Tap again to empty"}}
+ else if(a==="reveal")reveal();
+ else if(a==="mnext"){cur.i++;mstep()}
+ else if(a==="mdone")mdone();
+ else if(a==="print"){try{window.print()}catch(e){$("#pmsg").textContent="Printing is blocked in this preview. Open the GitHub link to print."}}
+ else if(a==="hear")hear();
+ else if(a==="show")show();
+ else if(a==="nextecho"){cur.round++;newEcho()}
+ else if(a==="addpet"){const v=parseInt($("#pn").value,10);if(v>=0){cur.D.pets.push(v);$("#pn").value="";drawPets();saveDisc()}}
+ else if(a==="clrpet"){cur.D.pets=[];drawPets();saveDisc()}
+ else if(a==="copydisc"){saveDisc();copy(discText(),t)}
+ else if(a==="clrdisc"){if(t.dataset.sure){store.set("disc",{pets:[],food:"",foodAll:false,book:"",car:0,bus:0});route()}else{t.dataset.sure=1;t.textContent="Tap again to clear"}}
+ else if(a==="coin"){const h=Math.random()<.5;$("#coin").textContent=h?`Heads! ${nm("p1")} goes first.`:`Tails! ${nm("p2")} goes first.`}
+ else if(a==="dice"){let x,y;do{x=1+Math.floor(Math.random()*6);y=1+Math.floor(Math.random()*6)}while(x===y&&Math.random()<.5);$("#dice").innerHTML=`<div style="text-align:center;font-weight:900">${die(x)}${esc(nm("p1"))}</div><div style="text-align:center;font-weight:900">${die(y)}${esc(nm("p2"))}</div>`;$("#dres").textContent=x===y?"A tie! Roll again.":`${x>y?nm("p1"):nm("p2")} goes first!`}
+});
+function curLG(){const m=location.hash.slice(1).match(/^l(\d+)-(\w+)$/),l=LN(+m[1]);return [l,l.g.concat(EXTRA).find(x=>x.id===m[2])]}
+document.addEventListener("input",e=>{
+ const id=e.target.id;
+ if(id==="to"||id==="end")prev();
+ else if(id==="sotw"){sotw=e.target.value;store.set("sotw",sotw)}
+ else if(id==="food"||id==="book")saveDisc();
+});
+document.addEventListener("change",e=>{
+ if(e.target.dataset.ad){AD[e.target.dataset.ad]=e.target.checked;store.set("adapt",AD);applyAD();return}
+ if(e.target.id==="pifile"&&e.target.files[0]){loadPic(e.target.files[0]);e.target.value="";return}
+ if(e.target.dataset.cd){cur[e.target.dataset.cd]=e.target.checked;drawCardsPage();return}if(e.target.id==="fall")saveDisc();else if(e.target.dataset.part!==undefined){cur.on[+e.target.dataset.part]=e.target.checked;drawSheet()}else if(e.target.id==="keyon"){cur.key=e.target.checked;drawSheet()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"){if(e.target.id==="nc")document.querySelector('[data-act="addc"]').click();if(e.target.id==="pn")document.querySelector('[data-act="addpet"]').click();if(e.target.id==="end")document.querySelector('[data-act="addbag"]').click()}});
+window.addEventListener("hashchange",()=>{redraw=null;route()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#adm").classList.contains("on"))adClose();else if($("#pim").classList.contains("on")){$("#pim").classList.remove("on");(redraw||route)()}}});
+route();
+}
+</script>
+<!-- Teacher Dash: back button (added when this hub was copied into Teacher Dash) -->
+<a href="../../index.html#tools" id="td-back" style="position:fixed;left:12px;bottom:12px;z-index:9999;background:#5b3c88;color:#fff;font:900 14px/1 Nunito,system-ui,sans-serif;text-decoration:none;padding:10px 14px;border:3px solid #1d1626;border-radius:12px;box-shadow:3px 3px 0 #1d1626">&#8592; Teacher Dash</a>
+<style>@media print{#td-back{display:none!important}}</style>
+</body>
+</html>

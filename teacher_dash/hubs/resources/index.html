@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../../scope.js"></script>
+  <script src="../../config.js"></script>
+  <meta charset="UTF-8">
+<script src="../../swap.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resource Directory</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f5f3;
+      color: #1a1a1a;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #fff;
+      border-bottom: 1px solid #e5e5e3;
+      padding: 1.25rem 0;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 20px;
+      font-weight: 500;
+      color: #1a1a1a;
+    }
+
+    header p {
+      font-size: 14px;
+      color: #888;
+    }
+
+    .search-bar {
+      background: #fff;
+      border-bottom: 1px solid #e5e5e3;
+      padding: 1rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fafafa;
+      color: #1a1a1a;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus { border-color: #aaa; background: #fff; }
+
+    select {
+      height: 36px;
+      padding: 0 32px 0 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fafafa;
+      color: #1a1a1a;
+      outline: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    select:focus { border-color: #aaa; }
+
+    main { padding: 1.5rem 0 3rem; }
+
+    .meta {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e5e5e3;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s;
+    }
+
+    .card:hover { border-color: #ccc; }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: #1a1a1a;
+      line-height: 1.4;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: #666;
+      line-height: 1.55;
+      flex: 1;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+
+    .tag-type { background: #e8f0fe; color: #1a56b0; }
+    .tag-topic { background: #f1f0ee; color: #555; border: 1px solid #e5e5e3; }
+
+    .link-btn {
+      font-size: 12px;
+      color: #1a56b0;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .link-btn:hover { text-decoration: underline; }
+
+    .state-msg {
+      grid-column: 1 / -1;
+      padding: 2.5rem;
+      text-align: center;
+      color: #888;
+      font-size: 14px;
+    }
+
+    .error-banner {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      border-radius: 8px;
+      padding: 0.875rem 1rem;
+      font-size: 13px;
+      margin-bottom: 1rem;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 600px) {
+      .header-inner { flex-direction: column; gap: 2px; }
+      .controls { flex-direction: column; }
+      input[type="text"], select { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="header-inner">
+      <h1 id="libTitle">Resource directory</h1>
+      <p>Find guides, worksheets, videos and templates</p>
+    </div>
+  </div>
+</header>
+
+<div class="search-bar">
+  <div class="container">
+    <div class="controls">
+      <input type="text" id="search" placeholder="Search by name or keyword..." oninput="renderGrid()">
+      <select id="filterType" onchange="renderGrid()">
+        <option value="">All types</option>
+      </select>
+      <select id="filterTopic" onchange="renderGrid()">
+        <option value="">All topics</option>
+      </select>
+      <select id="filterGrade" onchange="renderGrid()" hidden>
+        <option value="">All grades</option>
+      </select>
+      <select id="filterSource" onchange="renderGrid()" hidden>
+        <option value="">All sources</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="container">
+    <section id="mine" style="display:none;margin:0 0 1.5rem">
+      <h2 style="font-size:1.1rem;margin-bottom:.25rem">✂️ My adapted work <small style="font-weight:500;color:#777">on this device</small></h2>
+      <p style="color:#777;font-size:.85rem;margin-bottom:.6rem">Worksheets you saved or sent from Adapt. Sent ones also live in your Google sheets above once they're published.</p>
+      <div class="grid" id="mineGrid"></div>
+    </section>
+    <div class="meta" id="count"></div>
+    <div id="error"></div>
+    <div class="grid" id="grid">
+      <div class="state-msg">Loading resources...</div>
+    </div>
+  </div>
+</main>
+
+<script>
+/* My adapted work: read from Adapt Studio on this device */
+(function(){try{var S=JSON.parse(localStorage.getItem('td:adaptStudio')||'{}');var lib=(S.library||[]).filter(function(d){return d.type==='adapt'});var sent=S.sent||[];
+ if(!lib.length&&!sent.length)return;
+ var e=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+ var pdfFor=function(t){var x=sent.find(function(s){return s.title===t&&s.pdf});return x?x.pdf:''};
+ var cards=lib.map(function(d){var p=pdfFor(d.title);return '<div class="card"><div style="font-weight:600;margin-bottom:.3rem">✂️ '+e(d.title||'Untitled')+'</div><div style="color:#777;font-size:.8rem;margin-bottom:.5rem">'+(d.updated?new Date(d.updated).toLocaleDateString():'')+(d.domain?' · ABLLS-R '+e(d.domain):'')+(d.theme&&d.theme.id?' · 🎨 themed':'')+'</div>'+
+  '<div style="display:flex;gap:.5rem;flex-wrap:wrap"><a href="../adapt/index.html#open='+encodeURIComponent(d.id)+'">Open in Adapt</a>'+(p?' · <a href="'+e(p)+'" target="_blank" rel="noopener">PDF in Drive</a>':'')+'</div></div>'});
+ sent.filter(function(s){return s.pdf&&!lib.some(function(d){return d.title===s.title})}).forEach(function(s){cards.push('<div class="card"><div style="font-weight:600;margin-bottom:.3rem">📄 '+e(s.title)+'</div><div style="color:#777;font-size:.8rem;margin-bottom:.5rem">Sent '+new Date(s.at).toLocaleDateString()+'</div><a href="'+e(s.pdf)+'" target="_blank" rel="noopener">PDF in Drive</a></div>')});
+ document.getElementById('mineGrid').innerHTML=cards.join('');document.getElementById('mine').style.display='';}catch(err){}})();
+var CSV_URL = (window.TEACHER_DASH && TEACHER_DASH.resourceSheetCsv !== undefined) ? TEACHER_DASH.resourceSheetCsv : "";
+var LIB_TITLE = (window.TEACHER_DASH && TEACHER_DASH.resourceLibraryName) || "";
+if (LIB_TITLE) { document.getElementById('libTitle').textContent = LIB_TITLE; document.title = LIB_TITLE; }
+var allResources = [];
+var PAGE = 60, shown = PAGE;
+
+/* Reads a CSV file, including quoted cells with commas, quotes and line breaks. */
+function parseRows(text) {
+  var rows = [], row = [], cur = '', inQ = false;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text[i];
+    if (inQ) {
+      if (ch === '"') { if (text[i+1] === '"') { cur += '"'; i++; } else inQ = false; }
+      else cur += ch;
+    } else if (ch === '"') inQ = true;
+    else if (ch === ',') { row.push(cur); cur = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i+1] === '\n') i++;
+      row.push(cur); rows.push(row); row = []; cur = '';
+    } else cur += ch;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+
+/* Works with the simple sheet (Name, Type, Topic, Description, Link)
+   and with the Ohio Standards Resource Library columns. */
+var ALIASES = {
+  Name: ['Name', 'Resource Name', 'Title'],
+  Type: ['Type', 'Category', 'Format'],
+  Topic: ['Topic', 'Subject', 'Subcategory'],
+  Description: ['Description', 'Notes'],
+  Link: ['Link', 'URL', 'Url'],
+  Grade: ['Grade Bands', 'Grade Band', 'Grade Level', 'Grade'],
+  Source: ['Source'],
+  Cost: ['Cost'],
+  Standards: ['Ohio Standards', 'Standards'],
+  Extended: ['Extended Standards'],
+  SEL: ['SEL Standards'],
+  Skill: ['Skill'],
+  Show: ['Show on Site', 'Show']
+};
+function parseCSV(text) {
+  var rows = parseRows(text.replace(/^﻿/, ''));
+  if (rows.length < 2) return [];
+  var headers = rows[0].map(function(h) { return h.trim(); });
+  var idx = {};
+  Object.keys(ALIASES).forEach(function(k) {
+    for (var a = 0; a < ALIASES[k].length; a++) {
+      var j = headers.indexOf(ALIASES[k][a]);
+      if (j > -1) { idx[k] = j; break; }
+    }
+  });
+  return rows.slice(1).map(function(c) {
+    var o = {};
+    Object.keys(idx).forEach(function(k) { o[k] = (c[idx[k]] || '').trim(); });
+    return o;
+  }).filter(function(r) {
+    if (!r.Name) return false;
+    if (r.Show && /^(false|no|0)$/i.test(r.Show)) return false;
+    return true;
+  });
+}
+
+function splitList(v) { return (v || '').split(/[,;|]/).map(function(x) { return x.trim(); }).filter(Boolean); }
+
+function fillSelect(id, values) {
+  var el = document.getElementById(id);
+  if (!values.length) return;
+  values.forEach(function(t) { var o = document.createElement('option'); o.value = t; o.textContent = t; el.appendChild(o); });
+  el.hidden = false;
+}
+function populateFilters(resources) {
+  function uniq(fn) { var s = {}; resources.forEach(function(r) { fn(r).forEach(function(v) { s[v] = 1; }); }); return Object.keys(s).sort(); }
+  fillSelect('filterType',   uniq(function(r) { return r.Type ? [r.Type] : []; }));
+  fillSelect('filterTopic',  uniq(function(r) { return splitList(r.Topic); }));
+  fillSelect('filterGrade',  uniq(function(r) { return splitList(r.Grade); }));
+  fillSelect('filterSource', uniq(function(r) { return r.Source ? [r.Source] : []; }));
+}
+
+function renderGrid(keepPage) {
+  if (!keepPage) shown = PAGE;
+  var q      = document.getElementById('search').value.toLowerCase().trim();
+  var type   = document.getElementById('filterType').value;
+  var topic  = document.getElementById('filterTopic').value;
+  var grade  = document.getElementById('filterGrade').value;
+  var source = document.getElementById('filterSource').value;
+  var words  = q ? q.split(/\s+/) : [];
+
+  var filtered = allResources.filter(function(r) {
+    if (type   && r.Type !== type) return false;
+    if (topic  && splitList(r.Topic).indexOf(topic) < 0) return false;
+    if (grade  && splitList(r.Grade).indexOf(grade) < 0) return false;
+    if (source && r.Source !== source) return false;
+    if (!words.length) return true;
+    var hay = [r.Name, r.Description, r.Topic, r.Type, r.Skill, r.Source, r.Standards, r.Extended, r.SEL].join(' ').toLowerCase();
+    return words.every(function(w) { return hay.indexOf(w) > -1; });
+  });
+
+  document.getElementById('count').textContent =
+    filtered.length + ' resource' + (filtered.length !== 1 ? 's' : '');
+
+  var grid = document.getElementById('grid');
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="state-msg">No resources match your search.</div>';
+    return;
+  }
+
+  var html = filtered.slice(0, shown).map(function(r) {
+    var safeLink = /^https?:\/\//i.test(r.Link || '') ? r.Link : '';
+    var linkBtn = safeLink
+      ? '<a class="link-btn" href="' + escHtml(safeLink) + '" target="_blank" rel="noopener">↗ Open</a>'
+      : '';
+    var tags = '';
+    if (r.Type)  tags += '<span class="tag tag-type">'  + escHtml(r.Type)  + '</span>';
+    if (r.Topic) tags += '<span class="tag tag-topic">' + escHtml(r.Topic) + '</span>';
+    if (r.Grade) tags += '<span class="tag tag-topic">' + escHtml(r.Grade) + '</span>';
+    if (r.Cost && r.Cost !== 'Free') tags += '<span class="tag tag-topic">' + escHtml(r.Cost) + '</span>';
+    var std = [r.Standards, r.Extended, r.SEL].filter(Boolean).join(', ');
+    var desc = r.Description ? '<div class="card-desc">' + escHtml(r.Description) + '</div>' : '';
+    var sub  = r.Source ? '<div class="card-desc" style="font-size:11px;color:#999">' + escHtml(r.Source) + (std ? ' · ' + escHtml(std.length > 80 ? std.slice(0, 80) + '…' : std) : '') + '</div>' : '';
+    return '<div class="card">' +
+      '<div class="card-title">' + escHtml(r.Name) + '</div>' + desc + sub +
+      '<div class="card-footer"><div class="tags">' + tags + '</div>' + linkBtn + '</div>' +
+    '</div>';
+  }).join('');
+  if (filtered.length > shown) {
+    html += '<div class="state-msg"><button id="more" style="font:inherit;padding:8px 16px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer">Show more (' + (filtered.length - shown) + ' left)</button></div>';
+  }
+  grid.innerHTML = html;
+  var more = document.getElementById('more');
+  if (more) more.onclick = function() { shown += PAGE * 2; renderGrid(true); };
+}
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+var urls = Array.isArray(CSV_URL) ? CSV_URL.filter(Boolean) : (CSV_URL ? [CSV_URL] : []);
+if (!urls.length) {
+  document.getElementById('grid').innerHTML = '<div class="state-msg">No resource sheet connected yet. Open config.js in your Teacher Dash and paste your published Google Sheet link next to resourceSheetCsv. Settings shows how.</div>';
+} else Promise.all(urls.map(function(u) {
+    return fetch(u).then(function(res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); });
+  }))
+  .then(function(texts) {
+    allResources = [].concat.apply([], texts.map(parseCSV));
+    if (allResources.length === 0) {
+      document.getElementById('grid').innerHTML =
+        '<div class="state-msg">No resources found. Make sure your sheet has Name, Type, Topic, Description, and Link columns and is published as CSV.</div>';
+      return;
+    }
+    populateFilters(allResources);
+    renderGrid();
+  })
+  .catch(function(err) {
+    document.getElementById('error').innerHTML =
+      '<div class="error-banner"><strong>Could not load resources.</strong> ' +
+      'Make sure the sheet is published (File → Share → Publish to web → CSV) or shared as "Anyone with the link can view".<br>Error: ' + escHtml(err.message) + '</div>';
+    document.getElementById('grid').innerHTML = '';
+  });
+</script>
+
+<!-- Teacher Dash: back button (added when this hub was copied into Teacher Dash) -->
+<a href="../../index.html#tools" id="td-back" style="position:fixed;left:12px;bottom:12px;z-index:9999;background:#5b3c88;color:#fff;font:900 14px/1 Nunito,system-ui,sans-serif;text-decoration:none;padding:10px 14px;border:3px solid #1d1626;border-radius:12px;box-shadow:3px 3px 0 #1d1626">&#8592; Teacher Dash</a>
+<style>@media print{#td-back{display:none!important}}</style>
+</body>
+</html>

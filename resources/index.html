@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resource Directory</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f5f3;
+      color: #1a1a1a;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #fff;
+      border-bottom: 1px solid #e5e5e3;
+      padding: 1.25rem 0;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 20px;
+      font-weight: 500;
+      color: #1a1a1a;
+    }
+
+    header p {
+      font-size: 14px;
+      color: #888;
+    }
+
+    .search-bar {
+      background: #fff;
+      border-bottom: 1px solid #e5e5e3;
+      padding: 1rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fafafa;
+      color: #1a1a1a;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus { border-color: #aaa; background: #fff; }
+
+    select {
+      height: 36px;
+      padding: 0 32px 0 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fafafa;
+      color: #1a1a1a;
+      outline: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    select:focus { border-color: #aaa; }
+
+    main { padding: 1.5rem 0 3rem; }
+
+    .meta {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e5e5e3;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s;
+    }
+
+    .card:hover { border-color: #ccc; }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: #1a1a1a;
+      line-height: 1.4;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: #666;
+      line-height: 1.55;
+      flex: 1;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+
+    .tag-type { background: #e8f0fe; color: #1a56b0; }
+    .tag-topic { background: #f1f0ee; color: #555; border: 1px solid #e5e5e3; }
+
+    .link-btn {
+      font-size: 12px;
+      color: #1a56b0;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .link-btn:hover { text-decoration: underline; }
+
+    .state-msg {
+      grid-column: 1 / -1;
+      padding: 2.5rem;
+      text-align: center;
+      color: #888;
+      font-size: 14px;
+    }
+
+    .error-banner {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      border-radius: 8px;
+      padding: 0.875rem 1rem;
+      font-size: 13px;
+      margin-bottom: 1rem;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 600px) {
+      .header-inner { flex-direction: column; gap: 2px; }
+      .controls { flex-direction: column; }
+      input[type="text"], select { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="header-inner">
+      <h1>Resource directory</h1>
+      <p>Find guides, worksheets, videos and templates</p>
+    </div>
+  </div>
+</header>
+
+<div class="search-bar">
+  <div class="container">
+    <div class="controls">
+      <input type="text" id="search" placeholder="Search by name or keyword..." oninput="renderGrid()">
+      <select id="filterType" onchange="renderGrid()">
+        <option value="">All types</option>
+      </select>
+      <select id="filterTopic" onchange="renderGrid()">
+        <option value="">All topics</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="container">
+    <div class="meta" id="count"></div>
+    <div id="error"></div>
+    <div class="grid" id="grid">
+      <div class="state-msg">Loading resources...</div>
+    </div>
+  </div>
+</main>
+
+<script>
+var CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRWAN8pMFvdNAFxWKD5jm4_1O98BDQC3XtYhKVGCE6N7AihJ3ehU9wxQTywTR7OsvJMuYbWAuohE7rT/pub?output=csv";
+var allResources = [];
+
+function parseCSV(text) {
+  var lines = text.trim().split("\n");
+  if (lines.length < 2) return [];
+  var headers = lines[0].split(",").map(function(h) {
+    return h.trim().replace(/^"|"$/g, '');
+  });
+  return lines.slice(1).map(function(line) {
+    var cols = [];
+    var cur = '';
+    var inQ = false;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line[i];
+      if (ch === '"') { inQ = !inQ; }
+      else if (ch === ',' && !inQ) { cols.push(cur.trim()); cur = ''; }
+      else { cur += ch; }
+    }
+    cols.push(cur.trim());
+    var obj = {};
+    headers.forEach(function(h, i) {
+      obj[h] = (cols[i] || '').replace(/^"|"$/g, '').trim();
+    });
+    return obj;
+  }).filter(function(r) { return r.Name; });
+}
+
+function populateFilters(resources) {
+  var types  = [...new Set(resources.map(function(r) { return r.Type;  }).filter(Boolean))].sort();
+  var topics = [...new Set(resources.map(function(r) { return r.Topic; }).filter(Boolean))].sort();
+  var ts = document.getElementById('filterType');
+  var tp = document.getElementById('filterTopic');
+  types.forEach(function(t)  {
+    var o = document.createElement('option'); o.value = t; o.textContent = t; ts.appendChild(o);
+  });
+  topics.forEach(function(t) {
+    var o = document.createElement('option'); o.value = t; o.textContent = t; tp.appendChild(o);
+  });
+}
+
+function renderGrid() {
+  var q     = document.getElementById('search').value.toLowerCase();
+  var type  = document.getElementById('filterType').value;
+  var topic = document.getElementById('filterTopic').value;
+
+  var filtered = allResources.filter(function(r) {
+    var matchQ     = !q || (r.Name||'').toLowerCase().includes(q) || (r.Description||'').toLowerCase().includes(q) || (r.Topic||'').toLowerCase().includes(q);
+    var matchType  = !type  || r.Type  === type;
+    var matchTopic = !topic || r.Topic === topic;
+    return matchQ && matchType && matchTopic;
+  });
+
+  document.getElementById('count').textContent =
+    filtered.length + ' resource' + (filtered.length !== 1 ? 's' : '');
+
+  var grid = document.getElementById('grid');
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="state-msg">No resources match your search.</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(function(r) {
+    var linkBtn = r.Link
+      ? '<a class="link-btn" href="' + r.Link + '" target="_blank" rel="noopener"><i class="ti ti-external-link"></i> Open</a>'
+      : '';
+    var typeTag  = r.Type  ? '<span class="tag tag-type">'  + escHtml(r.Type)  + '</span>' : '';
+    var topicTag = r.Topic ? '<span class="tag tag-topic">' + escHtml(r.Topic) + '</span>' : '';
+    var desc     = r.Description
+      ? '<div class="card-desc">' + escHtml(r.Description) + '</div>'
+      : '';
+    return '<div class="card">' +
+      '<div class="card-title">' + escHtml(r.Name) + '</div>' +
+      desc +
+      '<div class="card-footer">' +
+        '<div class="tags">' + typeTag + topicTag + '</div>' +
+        linkBtn +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+fetch(CSV_URL)
+  .then(function(res) {
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.text();
+  })
+  .then(function(text) {
+    allResources = parseCSV(text);
+    if (allResources.length === 0) {
+      document.getElementById('grid').innerHTML =
+        '<div class="state-msg">No resources found. Make sure your sheet has Name, Type, Topic, Description, and Link columns and is published as CSV.</div>';
+      return;
+    }
+    populateFilters(allResources);
+    renderGrid();
+  })
+  .catch(function(err) {
+    document.getElementById('error').innerHTML =
+      '<div class="error-banner"><strong>Could not load resources.</strong> ' +
+      'Make sure the sheet is published: File → Share → Publish to web → CSV.<br>Error: ' + err.message + '</div>';
+    document.getElementById('grid').innerHTML = '';
+  });
+</script>
+
+</body>
+</html>

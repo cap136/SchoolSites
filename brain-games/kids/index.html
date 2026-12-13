@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brain Buddies Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bouncy, warm, kid-sized words; short sentences a 6-10 year old can read or hear read aloud
+   IDEA: a sticker-book quiz from 2007: tabs, starbursts, big chunky buttons, buddy badges
+   PICTURE: the game card itself, with big coloured buddy badges
+   COLOUR and TYPE: sky blue + sunshine yellow + ink; nine buddy colours; Fredoka + Nunito
+   LAYOUT: modest masthead, tab row, one game card, 760px column, huge tap targets */
+:root{color-scheme:light dark;
+--bg:light-dark(#eaf7ff,#111a24);--card:light-dark(#ffffff,#1c2734);--ink:light-dark(#15202b,#f2f8ff);
+--mute:light-dark(#4f5d6b,#a9b8c7);--line:light-dark(#15202b,#f2f8ff);--sky:#2b9cf2;--yel:#ffd60a;--soft:light-dark(#fff3b0,#33301c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;font-weight:600;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+.mast{background:var(--sky);color:#fff;padding:22px max(5vw,16px) 18px;border-bottom:4px solid #15202b;position:relative}
+.mast h1{font-size:clamp(32px,6vw,50px);text-shadow:3px 3px 0 #15202b}
+.mast p{margin:6px 0 0;font-weight:800;max-width:60ch}
+.burst{position:absolute;right:max(5vw,16px);top:12px;width:90px;height:90px;display:grid;place-items:center;transform:rotate(-10deg)}
+.burst svg{position:absolute;inset:0}.burst b{position:relative;font-family:Fredoka;color:#15202b;font-size:17px;text-align:center;line-height:1}
+@media(max-width:600px){.burst{display:none}}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:14px max(5vw,16px) 0;border-bottom:4px solid var(--line)}
+.tabs a{flex:none;text-decoration:none;color:var(--ink);font-weight:900;padding:10px 16px;border:3px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;background:var(--card);min-height:44px}
+.tabs a[aria-current=page]{background:var(--yel);color:#15202b}
+main{max-width:780px;margin:0 auto;padding:24px 16px 60px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:22px;box-shadow:6px 6px 0 var(--line);padding:clamp(18px,4vw,32px)}
+.card h2{font-size:clamp(28px,5vw,40px)}
+.kicker{display:inline-block;background:var(--yel);color:#15202b;font-weight:900;padding:2px 12px;border-radius:999px;border:2px solid #15202b;margin-bottom:10px;font-size:14px}
+.lede{color:var(--mute);margin:8px 0 18px}
+.q{font-size:22px;font-weight:900;margin:0 0 14px;font-family:Fredoka}
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+button{font:inherit;color:inherit;cursor:pointer}
+.opt{text-align:left;background:var(--bg);border:3px solid var(--line);border-radius:16px;padding:14px 16px;font-weight:800;min-height:54px;transition:transform .12s}
+.opt:hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--line)}
+.opt:focus-visible,.btn:focus-visible,.tabs a:focus-visible{outline:4px solid #ff4fa3;outline-offset:2px}
+.opt.right{background:#c9f7c1;color:#15202b}.opt.wrong{background:#ffd0c9;color:#15202b}
+.opt[disabled]{cursor:default;transform:none;box-shadow:none}
+.btn{background:#ff4fa3;color:#fff;border:3px solid #15202b;border-radius:999px;padding:10px 24px;font-weight:900;min-height:50px;box-shadow:3px 3px 0 #15202b}
+.btn.alt{background:var(--yel);color:#15202b}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.bar{height:16px;border:3px solid var(--line);border-radius:999px;overflow:hidden;margin:0 0 18px;background:var(--bg)}
+.bar i{display:block;height:100%;background:#ff4fa3;transition:width .3s}
+.meta{display:flex;justify-content:space-between;gap:10px;font-weight:900;color:var(--mute);font-size:15px;margin-bottom:6px}
+.badge{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;border:3px solid #15202b;color:#15202b;flex:none}
+.badge svg{width:62%;height:62%}
+.res{display:grid;gap:14px}
+.reshead{display:flex;gap:16px;align-items:center}
+.reshead .badge{width:92px;height:92px;box-shadow:4px 4px 0 var(--line)}
+.reshead h3{font-size:clamp(30px,5vw,42px)}
+.pill{display:inline-block;border:2px solid var(--line);border-radius:999px;padding:3px 11px;margin:3px 4px 3px 0;font-weight:800;font-size:15px;background:var(--soft)}
+.box{border:3px dashed var(--line);border-radius:16px;padding:12px 14px}
+.box b{display:block;font-weight:900}
+.clues{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.clues li{border:3px solid var(--line);border-radius:16px;padding:10px 14px;background:var(--soft);font-weight:800;animation:pop .25s ease-out}
+.clues li span{display:block;font-size:13px;color:var(--mute);font-weight:900}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px}
+.parts .opt{display:flex;gap:8px;align-items:center;font-size:15px;padding:8px}
+.parts .badge{width:38px;height:38px}
+.scene{font-size:19px;font-weight:800;border-left:8px solid #ff4fa3;padding:4px 0 4px 14px;margin:0 0 16px}
+.scene em{display:block;font-style:normal;font-size:14px;color:var(--mute);font-weight:900}
+.fb{margin-top:14px;font-weight:800;font-size:18px}
+.order .opt b{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--yel);color:#15202b;border:2px solid #15202b;margin-right:8px}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.steps3 div{border:3px solid var(--line);border-radius:16px;padding:8px;text-align:center;font-weight:900;font-size:15px}
+.steps3 div.on{background:var(--yel);color:#15202b}
+.foot{max-width:780px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:14px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr));gap:10px}.mcard{min-height:110px;border:3px solid var(--line);border-radius:16px;background:#ff4fa3;color:#fff;font-weight:900;padding:8px;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;text-align:center;font-size:15px;line-height:1.25}.mcard .q{font-size:40px}.mcard.up{background:var(--card);color:var(--ink)}.mcard.done{background:#c9f7c1;color:#17131c}.mcard .badge{width:38px;height:38px;font-size:13px}.mcard:focus-visible{outline:4px solid #2a7fff;outline-offset:2px}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <h1>Meet Your Brain Buddies!</h1>
+  <p>Nine helpers live in your brain. Play the games to meet them, with friends from Bluey, Pixar and Disney.</p>
+  <div class="burst" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon fill="#ffd60a" stroke="#15202b" stroke-width="3" points="50,2 60,22 82,12 78,36 98,46 80,60 90,82 66,80 58,98 46,80 24,92 24,68 2,58 20,44 8,22 32,24 40,4"/></svg><b>FOR<br>KIDS!</b></div>
+</header>
+<nav class="tabs" id="tabs">
+  <a href="#quiz">Which buddy are you?</a>
+  <a href="#purpose">Guess my job!</a>
+  <a href="#driving">Who's driving?</a>
+  <a href="#order">Calm, Connect, Think</a>
+  <a href="#match">Memory match</a>
+  <a href="#helper">What would help?</a>
+  <a href="#myth">True or not true?</a>
+</nav>
+<main id="app" aria-live="polite"></main>
+<p class="foot">A kids' version of the Relaxed &amp; Regulated games. Brain facts follow the grown-up deck (Harvard Center on the Developing Child; Siegel &amp; Bryson; Nagoski &amp; Nagoski; Mahler; Fletcher; Perry &amp; Winfrey). Shows and movies are named only as examples to watch and talk about.</p>
+
+<script>
+{
+const ICON={
+ pfc:'<path d="M4 20h16M6 20V9l6-5 6 5v11M10 20v-5h4v5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>',
+ acc:'<path d="M5 12l4 4 10-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+ amy:'<path d="M12 3a6 6 0 0 0-6 6v5l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>',
+ ins:'<circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M14.5 14.5L20 20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
+ hip:'<path d="M14 3c-4 0-6 3-5 6 1 2 4 2 4 5s-3 4-5 3c0 3 3 5 6 3 3-2 3-6 1-8-1-2 1-3 2-4 1-2 0-5-3-5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>',
+ hyp:'<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>',
+ rew:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>',
+ soc:'<circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="16.5" cy="9" r="2.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M2.5 20c0-4 2.5-6 5.5-6s5.5 2 5.5 6M14 14.5c3 0 6 1.5 6 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+ dmn:'<path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.3 3.3 0 0 1 17.5 18z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>'
+};
+const P={
+ pfc:{n:"The Boss",sci:"Prefrontal Cortex",c:"#ff9f43",
+  blurb:"You're the planner AND the brakes. You help your body wait, take turns and remember the steps. You keep growing until grown-ups are in their 20s, and when feelings get really big, you can go offline for a bit.",
+  twins:["Jack (Bluey, \"Army\")","Bluey & Bingo waiting in \"Takeaway\"","Luca (\"Silenzio, Bruno!\")"],
+  tip:"Picture schedules, checklists, one step at a time, and a calm grown-up nearby."},
+ acc:{n:"The Checker",sci:"Anterior Cingulate Cortex",c:"#ffd60a",
+  blurb:"You check: is my plan working? When you try SO hard and it isn't working yet, you feel frustrated. Then you help decide: try again, try a new way, or take a break.",
+  twins:["Bluey learning to ride in \"Bike\"","Chilli in \"Baby Race\" (\"run your own race\")","Joy (Inside Out)"],
+  tip:"Small goals, seeing how far you've come, and knowing it's okay to change the plan."},
+ amy:{n:"The Alarm",sci:"Amygdala",c:"#ff6b6b",
+  blurb:"You're always on the lookout for danger. When you go off, you shout FIGHT, RUN or FREEZE! While you're ringing, The Boss can't hear very well. That's called flipping your lid.",
+  twins:["Fear & Anxiety (Inside Out 1 and 2)","Mei the red panda (Turning Red)","Elsa (Frozen)"],
+  tip:"A calm grown-up, knowing what's coming next, and feeling safe."},
+ ins:{n:"The Body Detective",sci:"Insula",c:"#ff8fc7",
+  blurb:"You notice clues inside your body: a fast heartbeat, a rumbly tummy, tight muscles, needing the bathroom. Then you help turn those clues into feeling words.",
+  twins:["Bingo's potty dance in \"Takeaway\"","Mei taking deep breaths to calm her panda (Turning Red)","Elsa (Frozen)"],
+  tip:"Body check-ins, a feelings thermometer, and naming what you notice."},
+ hip:{n:"The Memory Keeper",sci:"Hippocampus",c:"#22c3d6",
+  blurb:"You're shaped like a seahorse! You save memories and remember where they happened. You also help your brain know, \"That scary thing is over now.\"",
+  twins:["Dory (Finding Dory)","Carl and his adventure book (Up)","Riley's core memories (Inside Out)","Miguel (Coco)"],
+  tip:"The same routines, lots of practice, and plenty of happy times."},
+ hyp:{n:"The Engine",sci:"Hypothalamus + Brainstem",c:"#9fd33c",
+  blurb:"You're a team of two that runs your heartbeat and breathing and turns on the stress power. After a big feeling, your body needs to finish the wave: move, breathe, laugh, hug or have a good cry.",
+  twins:["Luisa (Encanto)","Bluey's family in \"Dance Mode\"","Bandit letting go in \"Takeaway\""],
+  tip:"Wiggle, dance, take big breaths, laugh, and get a hug."},
+ rew:{n:"The Spark",sci:"Reward System",c:"#a17cff",
+  blurb:"You run on dopamine, the \"I want to try again!\" feeling. Choices, fun and things you love power you up.",
+  twins:["Phineas and Ferb","Remy (Ratatouille)","Lightning McQueen (Cars)"],
+  tip:"Choices, special interests, and cheering for small wins."},
+ soc:{n:"The Friend Finder",sci:"Social Brain",c:"#4d8dff",
+  blurb:"You guess what other people are thinking and feeling. You help you make friends, share and trust. Friends are great at calming stress too!",
+  twins:["Rusty & Jack (Bluey, \"Army\")","Luca & Alberto (Luca)","Woody & Buzz (Toy Story)"],
+  tip:"Ask instead of guessing, and play together."},
+ dmn:{n:"The Daydreamer",sci:"Default Mode Network",c:"#2ed98a",
+  blurb:"You switch on when you're resting: daydreaming, remembering and imagining. Rest isn't lazy. Your brain needs breaks to recharge!",
+  twins:["Bingo's dream in \"Sleepytime\"","Bing Bong & Imagination Land (Inside Out)","22 (Soul)"],
+  tip:"Breaks, quiet time, and lots of pretend play."}
+};
+const K=Object.keys(P);
+const badge=k=>`<span class="badge" style="background:${P[k].c}" aria-hidden="true"><svg viewBox="0 0 24 24">${ICON[k]}</svg></span>`;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const app=document.getElementById('app');
+
+/* ---------- Game 1 ---------- */
+const QZ=[
+ {q:"It's recess! You…",a:[["Make up the rules for the game","pfc"],["Keep trying the monkey bars until you get it","acc"],["Look for someone sitting alone to play with","soc"],["Run and run until you're out of breath","hyp"]]},
+ {q:"Your favourite part of the school day is…",a:[["Lunch! My tummy has been rumbling","ins"],["Earning stars and prizes","rew"],["Story time, so I can imagine","dmn"],["Show and tell, so I can share my memories","hip"]]},
+ {q:"Which Bluey moment is SO you?",a:[["Bingo flying through space in her dream (\"Sleepytime\")","dmn"],["Bluey yelling \"Why can't I do it straightaway?!\" (\"Bike\")","acc"],["Rusty inviting the new kid to play (\"Army\")","soc"],["Bluey and Bingo trying sooo hard to wait (\"Takeaway\")","pfc"]]},
+ {q:"Something surprising and scary happens. You…",a:[["Jump or freeze right away","amy"],["Need a big hug and a dance party after","hyp"],["Feel it in your tummy first","ins"],["Remember the last time it turned out okay","hip"]]},
+ {q:"Your superpower is…",a:[["Making a plan","pfc"],["Knowing when a friend feels sad","soc"],["Never giving up","rew"],["Spotting trouble super fast","amy"]]},
+ {q:"Pick a movie buddy:",a:[["Dory (Finding Dory)","hip"],["Phineas and Ferb","rew"],["Mei the red panda (Turning Red)","amy"],["Luisa (Encanto)","hyp"]]},
+ {q:"At bedtime you…",a:[["Daydream about tomorrow","dmn"],["Notice you're thirsty, too hot, too cold…","ins"],["Check: did I finish everything today?","acc"],["Want one more hug","soc"]]}
+];
+let qi=0,tally={},last=null;
+function quiz(){
+ if(qi>=QZ.length)return quizResult();
+ const q=QZ[qi];
+ app.innerHTML=`<section class="card"><span class="kicker">Quiz</span>
+ <h2>Which Brain Buddy Are You?</h2><p class="lede">Seven questions. Every answer is a good answer!</p>
+ <div class="meta"><span>Question ${qi+1} of ${QZ.length}</span></div><div class="bar"><i style="width:${qi/QZ.length*100}%"></i></div>
+ <p class="q">${q.q}</p><div class="opts">${shuffle(q.a).map(([t,k])=>`<button class="opt" data-k="${k}">${t}</button>`).join('')}</div></section>`;
+ app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=b.dataset.k;tally[k]=(tally[k]||0)+1;last=k;qi++;quiz()});
+}
+function quizResult(){
+ let best=last,max=0;for(const k of K){const v=tally[k]||0;if(v>max||(v===max&&k===last)){max=v;best=k}}
+ const p=P[best];
+ app.innerHTML=`<section class="card res"><span class="kicker">You got…</span>
+ <div class="reshead">${badge(best)}<div><h3>${p.n}!</h3><p style="margin:2px 0 0;font-weight:900;color:var(--mute)">Science name: ${p.sci}</p></div></div>
+ <p style="margin:0;font-size:18px">${p.blurb}</p>
+ <div><b>Your buddies on screen</b><br>${p.twins.map(t=>`<span class="pill">${t}</span>`).join('')}</div>
+ <div class="box"><b>Ways to help ${p.n}</b>${p.tip}</div>
+ <div class="row"><button class="btn" id="again">Play again</button></div></section>`;
+ document.getElementById('again').onclick=()=>{qi=0;tally={};last=null;quiz()};
+}
+
+/* ---------- Game 2 ---------- */
+const CL={
+ pfc:["I'm at the front of your brain, right behind your forehead.","I'm your brakes. I help you wait, take turns and remember the steps.","I keep growing until grown-ups are in their 20s!","On screen: in Bluey's \"Army,\" Jack forgets his hat and can't sit still. His new friend Rusty helps him."],
+ acc:["I live deep in the middle front of your brain.","I check if your plan is working.","When you try SO hard and it's not working yet, I make you feel frustrated.","On screen: in \"Bike,\" Bluey yells, \"Why can't I do it straightaway?!\""],
+ amy:["There are two of me, and we're shaped like almonds.","I'm always looking out for danger.","When I go off, you fight, run away or freeze.","On screen: in Turning Red, Mei turns into a giant red panda when her feelings get big."],
+ ins:["I'm folded up deep inside your brain.","I notice heartbeats, rumbly tummies and tight muscles.","I'm the one who tells you that you need the bathroom!","On screen: in \"Takeaway,\" Bingo does the potty dance while they wait."],
+ hip:["I'm shaped like a seahorse.","I save memories and remember where they happened.","I tell your brain, \"That scary thing is over now.\"","On screen: in Finding Dory, Dory follows little bits of memory to find her family."],
+ hyp:["We're a team of two, down near the bottom of your brain.","We run your heartbeat and your breathing.","After a big feeling, we need you to move, breathe, laugh or cry to finish the wave.","On screen: in Encanto, Luisa feels the pressure of carrying everyone's stuff."],
+ rew:["I make a chemical called dopamine.","I'm the \"I want to try again!\" feeling.","Choices, fun and things you love power me up.","On screen: Phineas and Ferb build something HUGE every day of summer."],
+ soc:["I'm a team of brain parts spread out across your brain.","I guess what other people think and feel.","I help you make friends and trust people.","On screen: in Bluey's \"Army,\" Rusty invites Jack, the new kid, to play."],
+ dmn:["I switch on when you're NOT busy.","Daydreaming, remembering and imagining are my favourite things.","Rest isn't lazy. I need breaks!","On screen: in \"Sleepytime,\" Bingo flies through the solar system in her dream."]
+};
+let pr=[],pi=0,pc=0,pscore=0,pdone=false;
+function purposeStart(){pr=shuffle(K);pi=0;pscore=0;pc=1;pdone=false;purposeDraw()}
+function purposeDraw(msg=""){
+ if(pi>=pr.length){
+  app.innerHTML=`<section class="card res"><span class="kicker">All done!</span><h2>You got ${pscore} out of ${pr.length*4} points!</h2>
+  <p class="lede">${pscore>=30?"Brain Buddy expert! Gold star!":pscore>=20?"Awesome guessing! Your Memory Keeper is working hard.":"Great try! The Checker says: let's go again."}</p>
+  <div class="row"><button class="btn" id="pa">Play again</button></div></section>`;
+  document.getElementById('pa').onclick=purposeStart;return}
+ const k=pr[pi];
+ app.innerHTML=`<section class="card"><span class="kicker">Guess who</span><h2>Guess My Job!</h2>
+ <p class="lede">A brain buddy gives you clues. Guess early to get more points!</p>
+ <div class="meta"><span>Buddy ${pi+1} of ${pr.length}</span><span>Points: ${pscore}</span></div><div class="bar"><i style="width:${pi/pr.length*100}%"></i></div>
+ <ol class="clues">${CL[k].slice(0,pc).map((c,i)=>`<li><span>Clue ${i+1}</span>${c}</li>`).join('')}</ol>
+ <div class="parts">${K.map(x=>`<button class="opt" data-k="${x}" ${pdone?'disabled':''}>${badge(x)}${P[x].n}</button>`).join('')}</div>
+ <p class="fb">${msg}</p>
+ <div class="row">${pdone?`<button class="btn" id="pn">Next buddy</button>`:pc<4?`<button class="btn alt" id="pm">Another clue, please!</button>`:''}</div></section>`;
+ app.querySelectorAll('.parts .opt').forEach(b=>b.onclick=()=>{
+  const g=b.dataset.k;
+  if(g===k){const pts=5-pc;pscore+=pts;pdone=true;purposeDraw(`Yes! It's ${P[k].n} (${P[k].sci}). +${pts} points!`);mark(k,true)}
+  else if(pc<4){pc++;purposeDraw(`Not ${P[g].n}. Here's another clue!`)}
+  else{pdone=true;purposeDraw(`It was ${P[k].n} (${P[k].sci}).`);mark(k,true);mark(g,false)}
+ });
+ const m=document.getElementById('pm');if(m)m.onclick=()=>{pc++;purposeDraw()};
+ const n=document.getElementById('pn');if(n)n.onclick=()=>{pi++;pc=1;pdone=false;purposeDraw()};
+}
+function mark(k,ok){const b=app.querySelector(`.parts .opt[data-k="${k}"]`);if(b)b.classList.add(ok?'right':'wrong')}
+
+/* ---------- Game 3 ---------- */
+const SC=[
+ {w:"Inside Out 2",t:"Anxiety grabs the controls and worries about every \"what if.\"",k:"amy",x:"The Alarm is ringing! A calm grown-up and feeling safe help it quiet down."},
+ {w:"Turning Red",t:"Mei gets embarrassed and POOF, she's a giant red panda.",k:"amy",x:"Big feelings set off The Alarm, and the panda pops out."},
+ {w:"Luca",t:"Luca tells the scared voice in his head, \"Silenzio, Bruno!\" and goes for it.",k:"pfc",x:"The Boss is helping put the brakes on the scared thought."},
+ {w:"Bluey: \"Takeaway\"",t:"Bluey and Bingo have to wait five whole minutes, and they just can't stop wiggling.",k:"pfc",x:"Waiting is a Boss job, and it's really hard for a brain that's still growing!"},
+ {w:"Bluey: \"Sticky Gecko\"",t:"Mum needs everyone out the door, but Bluey can't find her hat, Bingo hasn't brushed her teeth, and they're still waiting for a gecko to drop.",k:"pfc",x:"Planning, remembering and switching activities are all Boss jobs."},
+ {w:"Bluey: \"Bike\"",t:"Bluey can't ride her bike yet, so she gets mad and wants to quit.",k:"acc",x:"The Checker sees lots of trying and not much working yet. That feels frustrating!"},
+ {w:"Bluey: \"Baby Race\"",t:"Chilli stops comparing Bluey to other babies and decides to \"run your own race.\"",k:"acc",x:"The Checker changes the goal to one that fits."},
+ {w:"Bluey: \"Takeaway\"",t:"Bingo suddenly realises she really, REALLY needs to pee.",k:"ins",x:"The Body Detective noticed a body clue!"},
+ {w:"Finding Dory",t:"Dory follows little bits of memory to find her way back to her family.",k:"hip",x:"The Memory Keeper connects memories to places."},
+ {w:"Up",t:"Carl looks through the adventure book full of memories with Ellie.",k:"hip",x:"The Memory Keeper stores the moments we love."},
+ {w:"Encanto",t:"Luisa feels the pressure of carrying everything for everyone.",k:"hyp",x:"The Engine is running on high stress power. She needs a way to let it out."},
+ {w:"Bluey: \"Dance Mode\"",t:"After Dad eats her last chip, Bingo gets to put the family into Dance Mode, and everyone ends up dancing together.",k:"hyp",x:"Moving and laughing help The Engine finish the stress wave."},
+ {w:"Phineas and Ferb",t:"They want to make the most of every day of summer vacation, so they build something gigantic.",k:"rew",x:"The Spark loves big, exciting new ideas!"},
+ {w:"Cars",t:"Lightning McQueen only cares about winning the trophy, until his new friends matter more.",k:"rew",x:"Same Spark, better prize."},
+ {w:"Bluey: \"Army\"",t:"Rusty invites Jack, the new kid, to play Army.",k:"soc",x:"The Friend Finder helps us include others."},
+ {w:"Toy Story",t:"Woody gets jealous when he thinks Andy likes Buzz better.",k:"soc",x:"The Friend Finder is guessing what someone else thinks. Ask instead of guessing!"},
+ {w:"Bluey: \"Sleepytime\"",t:"Bingo dreams she's floating from planet to planet.",k:"dmn",x:"The Daydreamer loves to imagine, even while you sleep."},
+ {w:"Inside Out",t:"Bing Bong shows Joy around Imagination Land.",k:"dmn",x:"Imagination Land is The Daydreamer's favourite place!"}
+];
+let ds=[],di=0,dscore=0;
+function drivingStart(){ds=shuffle(SC).slice(0,10).map(s=>({...s,o:shuffle([s.k,...shuffle(K.filter(x=>x!==s.k)).slice(0,3)])}));di=0;dscore=0;drivingDraw()}
+function drivingDraw(ans){
+ if(di>=ds.length){
+  app.innerHTML=`<section class="card res"><span class="kicker">All done!</span><h2>${dscore} out of ${ds.length}!</h2>
+  <p class="lede">${dscore>=8?"Wow, you could teach this to your class!":dscore>=5?"Great job! Some of those were tricky.":"Nice try! Take a big breath and go again."}</p>
+  <div class="row"><button class="btn" id="da">New scenes</button></div></section>`;
+  document.getElementById('da').onclick=drivingStart;return}
+ const s=ds[di],done=ans!==undefined;
+ app.innerHTML=`<section class="card"><span class="kicker">On screen</span><h2>Who's Driving?</h2>
+ <p class="lede">Which brain buddy is in charge in this scene?</p>
+ <div class="meta"><span>Scene ${di+1} of ${ds.length}</span><span>Points: ${dscore}</span></div><div class="bar"><i style="width:${di/ds.length*100}%"></i></div>
+ <p class="scene"><em>${s.w}</em>${s.t}</p>
+ <div class="opts two">${s.o.map(k=>`<button class="opt ${done&&k===s.k?'right':done&&k===ans?'wrong':''}" data-k="${k}" ${done?'disabled':''} style="display:flex;gap:10px;align-items:center">${badge(k)}<span>${P[k].n}</span></button>`).join('')}</div>
+ ${done?`<p class="fb">${ans===s.k?'You got it!':'Not quite!'} ${s.x}</p><div class="row"><button class="btn" id="dn">Next scene</button></div>`:''}</section>`;
+ if(!done)app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const g=b.dataset.k;if(g===s.k)dscore++;drivingDraw(g)});
+ else document.getElementById('dn').onclick=()=>{di++;drivingDraw()};
+}
+
+/* ---------- Game 4 ---------- */
+const OR=[
+ {w:"Bluey: \"Bike\"",t:"Bluey is so frustrated with her bike that she quits.",s:["She sits on the bench and lets the mad feeling settle","Dad sits with her, and they watch her friends keep trying","She decides to give it another go"]},
+ {w:"At school",t:"Your block tower falls down right before you finish.",s:["Take five big, slow breaths","Tell a friend or your teacher, \"I'm so mad!\"","Plan how to build it stronger"]},
+ {w:"In line",t:"Someone takes your spot in line.",s:["Squeeze your hands and breathe","Find a grown-up you trust","Use your words: \"I was here first. Can I have my spot back?\""]},
+ {w:"At home",t:"Your little brother knocked over your art project.",s:["Go to your calm spot and hug a pillow","Get a hug from a grown-up who loves you","Figure out together how to fix it"]}
+];
+const LBL=["Calm","Connect","Think"];
+let oi=0,picked=[],oscore=0,omsg="",sh=null;
+function orderDraw(){
+ if(oi>=OR.length){
+  app.innerHTML=`<section class="card res"><span class="kicker">All done!</span><h2>${oscore} out of ${OR.length} in the right order!</h2>
+  <p class="lede">Remember: first calm your body, then connect with someone who cares, then think and solve the problem.</p>
+  <div class="row"><button class="btn" id="oa">Play again</button></div></section>`;
+  document.getElementById('oa').onclick=orderStart;return}
+ const r=OR[oi];if(!sh)sh=shuffle([0,1,2]);
+ const done=picked.length===3||omsg.startsWith('Oops');
+ app.innerHTML=`<section class="card"><span class="kicker">Put it in order</span><h2>Calm, Connect, Then Think</h2>
+ <p class="lede">Tap the steps in the order your brain needs them.</p>
+ <div class="meta"><span>Round ${oi+1} of ${OR.length}</span><span>Points: ${oscore}</span></div><div class="bar"><i style="width:${oi/OR.length*100}%"></i></div>
+ <p class="scene"><em>${r.w}</em>${r.t}</p>
+ <div class="steps3">${LBL.map((l,i)=>`<div class="${picked.length>i?'on':''}">${i+1}. ${l}</div>`).join('')}</div>
+ <div class="opts order">${sh.map(i=>{const pos=picked.indexOf(i);return `<button class="opt ${pos>-1?'right':''}" data-i="${i}" ${pos>-1||done?'disabled':''}>${pos>-1?`<b>${pos+1}</b>`:''}${r.s[i]}</button>`}).join('')}</div>
+ <p class="fb">${omsg}</p>${done?`<div class="row"><button class="btn" id="on">Next round</button></div>`:''}</section>`;
+ if(!done)app.querySelectorAll('.order .opt').forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.i;
+  if(i===picked.length){picked.push(i);if(picked.length===3){oscore++;omsg="Perfect! Calm, then connect, then think."}orderDraw()}
+  else{omsg=`Oops! Step ${picked.length+1} is ${LBL[picked.length]}: "${r.s[picked.length]}"`;orderDraw();const w=app.querySelector(`.order .opt[data-i="${i}"]`);if(w)w.classList.add('wrong')}
+ });
+ else document.getElementById('on').onclick=()=>{oi++;picked=[];omsg="";sh=null;orderDraw()};
+}
+function orderStart(){oi=0;oscore=0;picked=[];omsg="";sh=null;orderDraw()}
+
+
+const TX={mk:"Memory game",mt:"Brain Buddy Match",ml:"Flip two cards at a time. Match each brain buddy with its friend from TV or movies!",moves:"Moves",again:"Play again",myes:"Match!",mno:"Not a match. Try to remember where they are!",
+ mfin:m=>`You matched them all in ${m} moves! ${m<=9?"Your Memory Keeper is amazing!":"Great job! Practice makes memories stick."}`,
+ hk:"Helper time",ht:"What Would Help?",hl:"Read what's happening. Which helper would work best?",pts:"Points",next:"Next",done:"All done!",right:"You got it!",wrong:"Good try!",
+ hfin:(s,n)=>s>=n-1?"You're a helper superstar!":s>=n/2?"Awesome job! Your brain buddies are proud.":"Great try! Let's play again.",
+ fk:"True or false",ft:"True or Not True?",fl:"Is it true, or not true?",fy:"True!",fn:"Not true!",isF:"That's true.",isM:"That's not true.",
+ ffin:(s,n)=>s>=n-1?"Wow, you're a brain expert!":s>=n/2?"Great job! You know your brain buddies.":"Nice try! Now you know even more."};
+const MP=[
+ ["pfc","Jack (Bluey, \"Army\")","His new friend Rusty helps him use all that energy in a game."],
+ ["acc","Bluey learning to ride her bike","\"Why can't I do it straightaway?!\""],
+ ["amy","Mei the red panda","Big feelings… POOF! Panda!"],
+ ["ins","Bingo's potty dance","A body clue: she REALLY needs to pee!"],
+ ["hip","Dory","Little bits of memory help her find her family."],
+ ["hyp","Luisa (Encanto)","She feels the pressure of carrying everyone's stuff."],
+ ["rew","Phineas and Ferb","A HUGE new project every day of summer!"],
+ ["soc","Rusty (Bluey)","He invites the new kid to play."],
+ ["dmn","Bingo's dream in \"Sleepytime\"","Floating from planet to planet in her dream."]
+];
+const HL=[
+ {s:"Your block tower keeps falling down and you want to quit.",o:["Take a break, or try building it a new way","Knock everyone else's tower down","Say \"I'm bad at this\"","Never build again"],k:"acc",x:"The Checker helps you decide: try again, try a new way, or take a break."},
+ {s:"You have to wait in a really long line.",o:["Play a game in your head, like counting colors","Push to the front","Run around the room","Yell \"Hurry up!\""],k:"pfc",x:"Waiting is hard! The Boss helps you find something to do while you wait."},
+ {s:"Your tummy feels wobbly before a test.",o:["Notice the feeling, name it, and take slow breaths","Pretend it isn't there","Eat a giant snack","Hide under your desk"],k:"ins",x:"The Body Detective found a clue. Naming it (\"I feel nervous\") helps."},
+ {s:"You come in from recess and you're too wiggly to sit.",o:["Shake it out, then take three big breaths","Sit on your hands and hold it in","Keep running around the classroom","Tell yourself to stop being wiggly"],k:"hyp",x:"The Engine needs to finish the wave. Move first, then breathe."},
+ {s:"You see a kid sitting all alone at recess.",o:["Ask them to play with you","Ignore them","Laugh at them","Tell everyone to look"],k:"soc",x:"The Friend Finder helps us notice others and include them, just like Rusty!"},
+ {s:"Something scary happened at school today.",o:["Tell a grown-up you trust","Keep it a secret","Try not to think about it ever","Get really mad at everyone"],k:"amy",x:"When The Alarm rings, a calm grown-up helps you feel safe again."},
+ {s:"You feel bored and grumpy.",o:["Pick something you love to do or learn about","Bug your brother","Stare at the wall","Say \"Everything is boring\" over and over"],k:"rew",x:"The Spark powers up with choices and things you're interested in!"},
+ {s:"You keep forgetting your new spelling words.",o:["Practice them a little bit every day","Read them once the night before","Give up on spelling","Hope you remember"],k:"hip",x:"Practice helps the Memory Keeper make memories stick."},
+ {s:"Your brain feels so tired after a long, busy day.",o:["Have some quiet time or a daydream break","Do more homework right away","Watch scary videos","Keep rushing around"],k:"dmn",x:"Rest isn't lazy. The Daydreamer needs breaks to recharge!"},
+ {s:"You're super upset, and a grown-up wants to talk about what happened.",o:["Calm your body first, then talk","Talk while you're still yelling","Run away","Say \"I don't care!\""],k:"pfc",x:"Calm first, then connect, then think. The Boss can't help until your body is calm."}
+];
+const MF=[
+ ["Brains are all done growing by age 10.",false,"Brains keep growing until grown-ups are in their 20s!","pfc"],
+ ["When The Alarm rings, The Boss can't hear very well.",true,"That's called flipping your lid.","amy"],
+ ["Resting and daydreaming is lazy.",false,"Your brain needs breaks to recharge!","dmn"],
+ ["Your body gives clues about feelings, like a fast heartbeat.",true,"The Body Detective notices those clues.","ins"],
+ ["If you hide a feeling, it goes away.",false,"Hiding a feeling doesn't make it go away. Just ask Elsa!","amy"],
+ ["Moving, dancing and laughing can help big feelings pass.",true,"They help The Engine finish the stress wave.","hyp"],
+ ["It's best to solve a problem while you're still really upset.",false,"Calm down first, then connect, then think.","pfc"],
+ ["Friends can help you calm down.",true,"The Friend Finder loves that!","soc"],
+ ["Practicing helps memories stick.",true,"The Memory Keeper loves practice.","hip"],
+ ["Feeling frustrated means you're bad at something.",false,"It just means it isn't working YET. Try again, try a new way, or take a break!","acc"]
+];
+
+/* ---------- Game 5: memory match ---------- */
+const NM=k=>P[k].nick||P[k].n;
+let mcards=[],mflip=[],mmoves=0,mlock=false,mmsg="";
+function matchStart(){mcards=shuffle(shuffle(MP).slice(0,6).flatMap(([k,c,w])=>[{k,t:NM(k),kind:"part"},{k,t:c,w,kind:"char"}]));mflip=[];mmoves=0;mlock=false;mmsg="";matchDraw()}
+function matchDraw(){
+ const done=mcards.every(c=>c.m),got=mcards.filter(c=>c.m).length/2;
+ app.innerHTML=`<section class="card"><span class="kicker">${TX.mk}</span><h2>${TX.mt}</h2><p class="lede">${TX.ml}</p>
+ <div class="meta"><span>${TX.moves}: ${mmoves}</span><span>${got} / ${mcards.length/2}</span></div>
+ <div class="mgrid">${mcards.map((c,i)=>{const up=c.m||mflip.includes(i);return `<button class="mcard ${c.m?'done':up?'up':''}" data-i="${i}" ${up?'disabled':''} aria-label="${up?c.t.replace(/"/g,'&quot;'):'Hidden card'}">${up?(c.kind==='part'?badge(c.k):'')+'<span>'+c.t+'</span>':'<span class="q">?</span>'}</button>`}).join('')}</div>
+ <p class="fb">${done?TX.mfin(mmoves):mmsg}</p>${done?`<div class="row"><button class="btn" id="ma">${TX.again}</button></div>`:''}</section>`;
+ if(done){document.getElementById('ma').onclick=matchStart;return}
+ app.querySelectorAll('.mcard:not([disabled])').forEach(b=>b.onclick=()=>{
+  if(mlock)return;const i=+b.dataset.i;mflip.push(i);
+  if(mflip.length===2){mmoves++;const[a,c]=mflip.map(j=>mcards[j]);
+   if(a.k===c.k&&a.kind!==c.kind){a.m=c.m=true;mflip=[];const ch=a.kind==="char"?a:c;mmsg=`${TX.myes} <b>${NM(a.k)}</b> + ${ch.t}: ${ch.w}`;matchDraw()}
+   else{mlock=true;mmsg=TX.mno;matchDraw();setTimeout(()=>{mflip=[];mlock=false;mmsg="";matchDraw()},1100)}
+  }else{mmsg="";matchDraw()}
+ });
+}
+
+/* ---------- Game 6: which helper helps? ---------- */
+let hs=[],hi=0,hscore=0;
+function helperStart(){hs=shuffle(HL).map(h=>({...h,sh:shuffle(h.o.map((t,i)=>({t,ok:i===0})))}));hi=0;hscore=0;helperDraw()}
+function helperDraw(ans){
+ if(hi>=hs.length){
+  app.innerHTML=`<section class="card res"><span class="kicker">${TX.done}</span><h2>${hscore} / ${hs.length}</h2><p class="lede">${TX.hfin(hscore,hs.length)}</p><div class="row"><button class="btn" id="ha">${TX.again}</button></div></section>`;
+  document.getElementById('ha').onclick=helperStart;return}
+ const h=hs[hi],done=ans!==undefined;
+ app.innerHTML=`<section class="card"><span class="kicker">${TX.hk}</span><h2>${TX.ht}</h2><p class="lede">${TX.hl}</p>
+ <div class="meta"><span>${hi+1} / ${hs.length}</span><span>${TX.pts}: ${hscore}</span></div><div class="bar"><i style="width:${hi/hs.length*100}%"></i></div>
+ <p class="scene">${h.s}</p>
+ <div class="opts">${h.sh.map((o,i)=>`<button class="opt ${done&&o.ok?'right':done&&i===ans?'wrong':''}" data-i="${i}" ${done?'disabled':''}>${o.t}</button>`).join('')}</div>
+ ${done?`<p class="fb" style="display:flex;gap:10px;align-items:flex-start">${badge(h.k)}<span>${h.sh[ans].ok?TX.right:TX.wrong} <b>${NM(h.k)}:</b> ${h.x}</span></p><div class="row"><button class="btn" id="hn">${TX.next}</button></div>`:''}</section>`;
+ if(!done)app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(h.sh[i].ok)hscore++;helperDraw(i)});
+ else document.getElementById('hn').onclick=()=>{hi++;helperDraw()};
+}
+
+/* ---------- Game 7: myth or fact ---------- */
+let fs=[],fi=0,fscore=0;
+function factStart(){fs=shuffle(MF);fi=0;fscore=0;factDraw()}
+function factDraw(ans){
+ if(fi>=fs.length){
+  app.innerHTML=`<section class="card res"><span class="kicker">${TX.done}</span><h2>${fscore} / ${fs.length}</h2><p class="lede">${TX.ffin(fscore,fs.length)}</p><div class="row"><button class="btn" id="fa">${TX.again}</button></div></section>`;
+  document.getElementById('fa').onclick=factStart;return}
+ const [st,truth,x,k]=fs[fi],done=ans!==undefined;
+ app.innerHTML=`<section class="card"><span class="kicker">${TX.fk}</span><h2>${TX.ft}</h2><p class="lede">${TX.fl}</p>
+ <div class="meta"><span>${fi+1} / ${fs.length}</span><span>${TX.pts}: ${fscore}</span></div><div class="bar"><i style="width:${fi/fs.length*100}%"></i></div>
+ <p class="q" style="font-size:24px">"${st}"</p>
+ <div class="opts two"><button class="opt ${done&&truth?'right':done&&ans===true?'wrong':''}" data-v="1" ${done?'disabled':''} style="text-align:center;font-size:20px">${TX.fy}</button><button class="opt ${done&&!truth?'right':done&&ans===false?'wrong':''}" data-v="0" ${done?'disabled':''} style="text-align:center;font-size:20px">${TX.fn}</button></div>
+ ${done?`<p class="fb" style="display:flex;gap:10px;align-items:flex-start">${badge(k)}<span>${ans===truth?TX.right:TX.wrong} ${truth?TX.isF:TX.isM} ${x}</span></p><div class="row"><button class="btn" id="fn">${TX.next}</button></div>`:''}</section>`;
+ if(!done)app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const v=b.dataset.v==="1";if(v===truth)fscore++;factDraw(v)});
+ else document.getElementById('fn').onclick=()=>{fi++;factDraw()};
+}
+
+/* ---------- routing ---------- */
+const R={match:matchStart,helper:helperStart,myth:factStart,quiz:()=>{qi=0;tally={};last=null;quiz()},purpose:purposeStart,driving:drivingStart,order:orderStart};
+function route(){const h=(location.hash||'#quiz').slice(1);const key=R[h]?h:'quiz';
+ document.querySelectorAll('#tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+key?'page':'false'));R[key]()}
+window.addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>

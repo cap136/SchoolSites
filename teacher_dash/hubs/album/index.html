@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../scope.js"></script>
+<script src="../../swap.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visuals Album · Teacher Dash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<script src="../../config.js"></script>
+<script src="../shared/album.js"></script>
+<style>
+:root{--plum:#5b3c88;--yel:#ffcf3f;--ink:#1d1626;--soft:#efe8f7;--mute:#6b6177;--card:#fff;--bg:#faf7fd;--coral:#e0573f;--mint:#9be3c4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.35 Nunito,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+header{background:var(--hdr,#f7e0ff);border-bottom:3px solid var(--ink);padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font:700 28px Fredoka,Nunito,sans-serif}
+header p{margin:0;color:var(--mute);font-weight:700;font-size:14px}
+header .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);background:#fff;border-radius:12px;padding:6px 12px;min-height:40px;font-weight:900;text-decoration:none;color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.btn.pri{background:var(--yel)}.btn.mint{background:var(--mint)}.btn.gh{box-shadow:none}.btn.sm{min-height:34px;padding:3px 10px;font-size:14px}.btn.red{color:var(--coral)}
+.btn:disabled{opacity:.45;cursor:default}
+.wrap{display:grid;grid-template-columns:230px 1fr;gap:18px;padding:18px 20px;max-width:1500px;margin:0 auto}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}}
+aside{background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:12px;align-self:start;position:sticky;top:12px}
+aside h2{margin:0 0 6px;font:600 18px Fredoka,sans-serif}
+.fl{display:flex;flex-direction:column;gap:4px}
+.fl button{display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left;border:2px solid transparent;background:transparent;border-radius:10px;padding:6px 8px;font-weight:800}
+.fl button:hover{background:var(--soft)}
+.fl button[aria-pressed=true]{background:var(--yel);border-color:var(--ink)}
+.fl button.drop{border-color:var(--plum);border-style:dashed;background:var(--soft)}
+.fl small{color:var(--mute);font-weight:900}
+.fl .fedit{margin-left:auto;opacity:0;font-size:13px;border:none;background:none;padding:0 2px}.fl button:hover .fedit{opacity:.7}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tools input[type=search]{flex:1;min-width:200px;min-height:42px;border:2px solid var(--ink);border-radius:12px;padding:4px 12px}
+.drop-zone{border:3px dashed var(--plum);border-radius:16px;padding:14px;text-align:center;color:var(--plum);font-weight:900;background:var(--soft);margin-bottom:12px;display:none}
+body.dragging .drop-zone{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pc{background:var(--card);border:2px solid #ddd;border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:4px;position:relative}
+.pc:hover{border-color:var(--plum)}
+.pc.sel{border-color:var(--plum);box-shadow:0 0 0 3px var(--plum)}
+.pc .th{height:120px;display:grid;place-items:center;background:repeating-conic-gradient(#f2f2f2 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:10px;cursor:zoom-in;overflow:hidden}
+.pc .th img{max-width:100%;max-height:120px;object-fit:contain}
+.pc .nm{border:1px solid transparent;border-radius:8px;padding:2px 4px;font-weight:800;font-size:14px;width:100%;background:transparent}
+.pc .nm:hover,.pc .nm:focus{border-color:#ccc;background:#fff}
+.pc .meta{display:flex;flex-wrap:wrap;gap:3px;font-size:11px}
+.pc .tag{background:var(--soft);border-radius:99px;padding:1px 7px;font-weight:800}
+.pc .fo{background:#fff3c4;border-radius:99px;padding:1px 7px;font-weight:800}
+.pc .ck{position:absolute;top:10px;left:10px;width:24px;height:24px;accent-color:var(--plum);opacity:0}
+.pc:hover .ck,.pc .ck:checked,body.selecting .pc .ck{opacity:1}
+.bulk{position:sticky;bottom:12px;background:var(--ink);color:#fff;border-radius:14px;padding:8px 12px;display:none;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px;z-index:5}
+body.selecting .bulk{display:flex}
+.bulk select,.bulk input{border-radius:10px;border:none;min-height:36px;padding:2px 8px;color:var(--ink)}
+.bulk .btn{box-shadow:none;border-color:#fff}
+.empty{background:var(--card);border:3px dashed #ccc;border-radius:16px;padding:30px;text-align:center;color:var(--mute)}
+.note{color:var(--mute);font-size:13px;font-weight:700}
+dialog{border:3px solid var(--ink);border-radius:18px;padding:0;max-width:min(960px,96vw);width:100%}
+dialog::backdrop{background:rgba(20,14,30,.6)}
+.vw{display:grid;grid-template-columns:1.4fr 1fr;gap:0}
+@media(max-width:760px){.vw{grid-template-columns:1fr}}
+.vw .big{background:repeating-conic-gradient(#f2f2f2 0 25%,#fff 0 50%) 0 0/20px 20px;display:grid;place-items:center;min-height:320px;padding:12px}
+.vw .big img{max-width:100%;max-height:70vh;object-fit:contain}
+.vw .side{padding:16px;display:flex;flex-direction:column;gap:10px}
+.vw label{font-weight:900;font-size:14px;display:flex;flex-direction:column;gap:3px}
+.vw input,.vw select{border:2px solid var(--ink);border-radius:10px;min-height:40px;padding:4px 10px}
+.tg{display:flex;flex-wrap:wrap;gap:5px}
+.tg button{border:2px solid var(--ink);border-radius:99px;padding:2px 10px;background:#fff;font-weight:800;font-size:13px}
+.tg button[aria-pressed=true]{background:var(--yel)}
+.cloudbox{background:var(--soft);border:2px solid var(--ink);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.cloudbox b{font-size:14px}.cloudbox .note{margin:0}.cloudbox.on{background:#e3f6ec}.cloudbox.err{background:#fde7e2}
+#cloud{max-width:min(640px,96vw)}#cloud .in{padding:18px;display:flex;flex-direction:column;gap:10px}
+#cloud h2{margin:0;font:600 24px Fredoka,sans-serif}#cloud ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+#cloud input{border:2px solid var(--ink);border-radius:10px;min-height:40px;padding:4px 10px;width:100%}
+#cloud textarea{width:100%;height:90px;border:2px solid #ccc;border-radius:10px;font:12px monospace}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;opacity:0;transition:.2s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <span style="font-size:34px">📁</span>
+  <div><h1>Visuals Album</h1><p>Every picture you upload, in one place. Sort them into folders, tag them, and pick them from any picture button.</p></div>
+  <span class="sp"></span>
+  <a class="btn gh" href="../../index.html#tools">← Teacher Dash</a>
+</header>
+<div class="wrap">
+  <aside>
+    <h2>Folders</h2>
+    <div class="fl" id="folders"></div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">
+      <button class="btn sm" id="newFolder">＋ New folder</button>
+    </div>
+    <p class="note">Drag pictures onto a folder to move them.</p>
+    <hr style="border:none;border-top:2px dashed #ddd;margin:12px 0">
+    <h2>Tags</h2>
+    <div class="tg" id="tagList"></div>
+    <hr style="border:none;border-top:2px dashed #ddd;margin:12px 0">
+    <div class="cloudbox" id="cloudBox"></div>
+    <hr style="border:none;border-top:2px dashed #ddd;margin:12px 0">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <button class="btn sm" id="starter">✨ Add starter symbols</button>
+      <button class="btn sm" id="gather">🔍 Find pictures I already uploaded</button>
+      <button class="btn sm gh" id="backup">⬇️ Download a backup</button>
+      <label class="btn sm gh">⬆️ Restore a backup<input type="file" id="restore" accept=".json,application/json" hidden></label>
+    </div>
+    <p class="note" id="space"></p>
+    <p class="note" style="font-size:11px">Starter symbols: Sergio Palao, ARASAAC (arasaac.org), Government of Aragón, CC BY-NC-SA.</p>
+  </aside>
+  <main>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search by name, tag or folder">
+      <label class="btn pri">📤 Upload pictures<input type="file" id="up" accept="image/*,.zip,application/zip" multiple hidden></label>
+      <label class="btn">📸 Take a picture<input type="file" id="cam" accept="image/*" capture="environment" hidden></label>
+      <select id="sort" class="btn gh" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="name">A to Z</option><option value="used">Used lately</option></select>
+      <button class="btn gh" id="selAll">☑️ Select</button>
+    </div>
+    <div class="drop-zone">Drop pictures or a .zip folder here to add them</div>
+    <p class="note" style="margin:-4px 0 10px">Tip: to bring in a whole Google Drive or Canva folder, download it (it comes as a .zip) and drop the .zip here. Its folder name becomes an album folder.</p>
+    <div id="grid"></div>
+    <div class="bulk" id="bulk">
+      <b id="selN">0 picked</b>
+      <select id="bMove"><option value="">Move to folder…</option></select>
+      <input type="text" id="bTag" placeholder="Add a tag" list="tagDl" style="width:140px"><button class="btn sm" id="bTagGo">Add tag</button>
+      <button class="btn sm red" id="bDel">🗑️ Delete</button>
+      <span style="flex:1"></span>
+      <button class="btn sm" id="bNone">Done</button>
+    </div>
+    <datalist id="tagDl"></datalist>
+  </main>
+</div>
+<dialog id="view"></dialog>
+<dialog id="cloud"></dialog>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const T=window.TEACHER_DASH||{};if(T.accentColor){document.documentElement.style.setProperty("--hdr",T.accentColor);const m=/^#?([0-9a-f]{6})$/i.exec(T.accentColor);if(m){const n=parseInt(m[1],16),L=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255;if(L<.55){const h=document.querySelector("header");h.style.color="#fff";h.querySelectorAll("p").forEach(x=>x.style.color="rgba(255,255,255,.85)")}}}
+let LIST=[],F="",Q="",SEL=new Set(),SORTBY="new";
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
+function allFolders(){const f=TDAlbum.folders();LIST.forEach(x=>{if(x.folder&&!f.includes(x.folder))f.push(x.folder)});return f}
+function allTags(){const t={};LIST.forEach(x=>(x.tags||[]).forEach(g=>t[g]=(t[g]||0)+1));return Object.entries(t).sort((a,b)=>a[0].localeCompare(b[0]))}
+async function load(){LIST=await TDAlbum.all();draw()}
+function shown(){let a=LIST.filter(x=>(!F||(F==="_none"?!x.folder:F.startsWith("#")?(x.tags||[]).includes(F.slice(1)):x.folder===F))&&(!Q||[x.name,x.folder,...(x.tags||[]),x.from].join(" ").toLowerCase().includes(Q)));
+ const by={new:(a,b)=>b.added-a.added,old:(a,b)=>a.added-b.added,name:(a,b)=>(a.name||"~").localeCompare(b.name||"~"),used:(a,b)=>(b.used||0)-(a.used||0)}[SORTBY];return a.sort(by)}
+function draw(){
+ const fs=allFolders(),cnt=f=>LIST.filter(x=>x.folder===f).length;
+ $("#folders").innerHTML=`<button data-f="" aria-pressed="${!F}">🖼️ All pictures <small>${LIST.length}</small></button>
+  <button data-f="_none" aria-pressed="${F==="_none"}">📥 Not sorted <small>${LIST.filter(x=>!x.folder).length}</small></button>`+
+  fs.map(f=>`<button data-f="${esc(f)}" aria-pressed="${F===f}">📁 ${esc(f)} <small>${cnt(f)}</small><span class="fedit" data-fedit="${esc(f)}" title="Rename or delete">✏️</span></button>`).join("");
+ const tags=allTags();$("#tagList").innerHTML=tags.length?tags.map(([t,n])=>`<button data-f="#${esc(t)}" aria-pressed="${F==="#"+t}">${esc(t)} <small>${n}</small></button>`).join(""):'<span class="note">No tags yet. Open a picture to tag it.</span>';
+ $("#tagDl").innerHTML=tags.map(([t])=>`<option value="${esc(t)}">`).join("");
+ $("#bMove").innerHTML=`<option value="">Move to folder…</option><option value="_none">📥 Not sorted</option>`+fs.map(f=>`<option value="${esc(f)}">📁 ${esc(f)}</option>`).join("")+`<option value="_new">＋ New folder…</option>`;
+ const a=shown();
+ $("#grid").innerHTML=!LIST.length?`<div class="empty"><div style="font-size:44px">📁</div><h2 style="font-family:Fredoka">Your album is empty</h2><p>Upload pictures, drag them onto this page, or tap <b>🔍 Find pictures I already uploaded</b> to bring in photos you've used in schedules, home notes and Adapt.</p></div>`
+  :a.length?`<div class="grid">${a.map(x=>`<div class="pc ${SEL.has(x.id)?"sel":""}" draggable="true" data-id="${x.id}"><input type="checkbox" class="ck" data-ck="${x.id}" ${SEL.has(x.id)?"checked":""} aria-label="Pick ${esc(x.name||"picture")}">
+   <div class="th" data-open="${x.id}"><img src="${x.sm}" alt="${esc(x.name||"")}" loading="lazy"></div>
+   <input class="nm" data-nm="${x.id}" value="${esc(x.name||"")}" placeholder="Name it" aria-label="Picture name">
+   <div class="meta">${x.folder?`<span class="fo">📁 ${esc(x.folder)}</span>`:""}${(x.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div></div>`).join("")}</div>`
+  :`<div class="empty">Nothing here${Q?" matches “"+esc(Q)+"”":""}.</div>`;
+ $("#selN").textContent=SEL.size+" picked";document.body.classList.toggle("selecting",SEL.size>0);
+ navigator.storage&&navigator.storage.estimate&&navigator.storage.estimate().then(e=>{$("#space").textContent=`${LIST.length} picture${LIST.length===1?"":"s"} · about ${(e.usage/1048576).toFixed(1)} MB used on this device`});
+}
+/* ---------- adding ---------- */
+async function addFiles(files){files=[...files];const zips=files.filter(f=>/zip/.test(f.type)||/\.zip$/i.test(f.name));if(zips.length){for(const z of zips)await addZip(z);files=files.filter(f=>!zips.includes(f))}
+ files=files.filter(f=>/^image\//.test(f.type));if(!files.length)return;toast(`Adding ${files.length} picture${files.length>1?"s":""}…`);let n=0;
+ const folder=F&&F!=="_none"&&!F.startsWith("#")?F:"",tags=F.startsWith("#")?[F.slice(1)]:[];
+ for(const f of files){try{await TDAlbum.add(f,{folder,tags,from:"Uploaded"});n++}catch(e){}}
+ await load();toast(n?`Added ${n} picture${n>1?"s":""}${folder?" to "+folder:""}.`:"Those files didn't open as pictures.")}
+/* a .zip from Google Drive or Canva: each folder inside becomes an album folder */
+function loadJs(src){return new Promise((ok,no)=>{if([...document.scripts].some(s=>s.src===src))return ok();const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("load"));document.head.appendChild(s)})}
+async function addZip(file){toast("Opening "+file.name+"…");try{await loadJs("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js")}catch(e){toast("Couldn't open .zip files here. Check your internet.");return}
+ const zip=await JSZip.loadAsync(file);const base=file.name.replace(/\.zip$/i,"").replace(/-\d{8}T\d{6}Z(-\d+)?$/,"").replace(/[_]+/g," ").trim();
+ const entries=Object.values(zip.files).filter(f=>!f.dir&&/\.(png|jpe?g|gif|webp|svg)$/i.test(f.name)&&!/(^|\/)(__MACOSX\/|\._|\.DS_Store)/.test(f.name));
+ if(!entries.length){toast("No pictures in that .zip.");return}const fs=TDAlbum.folders();let n=0;
+ for(const f of entries){const parts=f.name.split("/");let nm=parts.pop().replace(/\.[a-z0-9]+$/i,"").replace(/[_-]+/g," ").replace(/\(\d+\)/g,"").trim();if(!nm||/^image$/i.test(nm))nm="";const folder=(parts.filter(Boolean).pop()||base||"").trim();
+  const ext=f.name.split(".").pop().toLowerCase(),type=ext==="svg"?"image/svg+xml":ext==="jpg"||ext==="jpeg"?"image/jpeg":"image/"+ext;
+  try{const b64=await f.async("base64");await TDAlbum.add("data:"+type+";base64,"+b64,{name:nm,folder,from:file.name});if(folder&&!fs.includes(folder))fs.push(folder);n++;if(n%10===0)toast(`Added ${n} of ${entries.length}…`)}catch(e){}}
+ TDAlbum.setFolders(fs);await load();toast(`Added ${n} picture${n===1?"":"s"} from ${file.name}.`)}
+/* starter picture symbols from ARASAAC (free for classroom use; credit: Sergio Palao, ARASAAC, Government of Aragón, CC BY-NC-SA) */
+const STARTER={"Schedules":"arrive,circle time,calendar,reading,writing,math,centers,computer,art,music,gym,library,recess,lunch,snack,bathroom,wash hands,line up,bus,go home,speech,clean up,story,work",
+ "Feelings":"happy,sad,angry,scared,tired,excited,calm,sick,frustrated,surprised,worried,proud",
+ "Communication":"help,break,water,quiet,wait,stop,finished,more,yes,no,my turn,listen,look,sit,stand up,hurt",
+ "Food":"apple,banana,sandwich,pizza,cookie,milk,juice,crackers,cereal,yogurt,grapes,carrot",
+ "Rewards":"tablet,bubbles,play dough,blocks,puzzle,ball,sticker,swing,book,cars,drawing,dance",
+ "Students' things":"backpack,lunch box,coat,folder,water bottle,shoes,eyeglasses,hat,gloves,pencil"};
+$("#starter").onclick=async()=>{const btn=$("#starter");btn.disabled=true;const have=new Set(LIST.filter(x=>x.from==="ARASAAC").map(x=>x.name));const fs=TDAlbum.folders();let n=0,tot=0;
+ for(const[folder,words]of Object.entries(STARTER)){if(!fs.includes(folder))fs.push(folder);for(const w of words.split(",")){tot++;if(have.has(w))continue;
+  try{const r=await fetch("https://api.arasaac.org/v1/pictograms/en/bestsearch/"+encodeURIComponent(w));const j=r.ok?await r.json():[];const id=j[0]&&j[0]._id;if(!id)continue;
+   const b=await(await fetch(`https://static.arasaac.org/pictograms/${id}/${id}_300.png`)).blob();await TDAlbum.add(b,{name:w,folder,tags:["symbol"],from:"ARASAAC"});n++;if(n%8===0)toast(`Added ${n} symbols…`)}catch(e){}}}
+ TDAlbum.setFolders(fs);await load();btn.disabled=false;toast(n?`Added ${n} starter symbols in ${Object.keys(STARTER).length} folders.`:"Your starter symbols are already here.")};
+$("#up").onchange=e=>{addFiles(e.target.files);e.target.value=""};
+$("#cam").onchange=e=>{addFiles(e.target.files);e.target.value=""};
+let dragDepth=0;
+addEventListener("dragenter",e=>{if([...e.dataTransfer.types].includes("Files")){dragDepth++;document.body.classList.add("dragging")}});
+addEventListener("dragleave",()=>{dragDepth=Math.max(0,dragDepth-1);if(!dragDepth)document.body.classList.remove("dragging")});
+addEventListener("dragover",e=>{if([...e.dataTransfer.types].includes("Files"))e.preventDefault()});
+addEventListener("drop",e=>{if(e.dataTransfer.files.length){e.preventDefault();dragDepth=0;document.body.classList.remove("dragging");addFiles(e.dataTransfer.files)}});
+addEventListener("paste",e=>{const f=[...(e.clipboardData||{}).files||[]];if(f.length&&!e.target.closest("input"))addFiles(f)});
+/* ---------- folders ---------- */
+$("#folders").onclick=e=>{const ed=e.target.closest("[data-fedit]");if(ed){e.stopPropagation();editFolder(ed.dataset.fedit);return}const b=e.target.closest("[data-f]");if(b){F=b.dataset.f;SEL.clear();draw()}};
+$("#tagList").onclick=e=>{const b=e.target.closest("[data-f]");if(b){F=F===b.dataset.f?"":b.dataset.f;draw()}};
+$("#newFolder").onclick=()=>{const n=(prompt("Name the new folder")||"").trim();if(!n)return;const f=TDAlbum.folders();if(!f.includes(n)){f.push(n);TDAlbum.setFolders(f)}F=n;draw()};
+async function editFolder(f){const n=prompt(`Rename “${f}”. Leave it empty to delete the folder (its pictures go to Not sorted).`,f);if(n===null)return;const nn=n.trim();
+ const fs=TDAlbum.folders().filter(x=>x!==f);if(nn)fs.splice(TDAlbum.folders().indexOf(f),0,nn);TDAlbum.setFolders([...new Set(fs)]);
+ for(const x of LIST.filter(x=>x.folder===f)){x.folder=nn;await TDAlbum.put(x)}if(F===f)F=nn;await load();toast(nn?"Folder renamed.":"Folder deleted. Its pictures are in Not sorted.")}
+/* drag pictures onto folders */
+$("#grid").addEventListener("dragstart",e=>{const c=e.target.closest(".pc");if(!c)return;if(!SEL.has(c.dataset.id)){SEL.clear();SEL.add(c.dataset.id)}e.dataTransfer.setData("text/td-album",[...SEL].join(","));e.dataTransfer.effectAllowed="move"});
+$("#folders").addEventListener("dragover",e=>{if(![...e.dataTransfer.types].includes("text/td-album"))return;const b=e.target.closest("[data-f]");if(b&&b.dataset.f){e.preventDefault();$$(".fl .drop").forEach(x=>x.classList.remove("drop"));b.classList.add("drop")}});
+$("#folders").addEventListener("dragleave",e=>{const b=e.target.closest("[data-f]");if(b)b.classList.remove("drop")});
+$("#folders").addEventListener("drop",async e=>{const ids=e.dataTransfer.getData("text/td-album");const b=e.target.closest("[data-f]");if(!ids||!b)return;e.preventDefault();e.stopPropagation();const f=b.dataset.f==="_none"?"":b.dataset.f;
+ for(const id of ids.split(",")){const x=LIST.find(y=>y.id===id);if(x){x.folder=f;await TDAlbum.put(x)}}SEL.clear();await load();toast(`Moved to ${f||"Not sorted"}.`)});
+/* ---------- grid ---------- */
+$("#q").oninput=e=>{Q=e.target.value.toLowerCase().trim();draw();const q=$("#q");q.focus()};
+$("#sort").onchange=e=>{SORTBY=e.target.value;draw()};
+$("#grid").addEventListener("change",async e=>{const ck=e.target.closest("[data-ck]");if(ck){ck.checked?SEL.add(ck.dataset.ck):SEL.delete(ck.dataset.ck);draw();return}
+ const nm=e.target.closest("[data-nm]");if(nm){const x=LIST.find(y=>y.id===nm.dataset.nm);x.name=nm.value.trim();await TDAlbum.put(x)}});
+$("#grid").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-nm]"))e.target.blur()});
+$("#grid").addEventListener("click",e=>{const o=e.target.closest("[data-open]");if(o){if(SEL.size){const id=o.dataset.open;SEL.has(id)?SEL.delete(id):SEL.add(id);draw()}else openView(o.dataset.open)}});
+$("#selAll").onclick=()=>{const a=shown();if(SEL.size===a.length&&a.length)SEL.clear();else a.forEach(x=>SEL.add(x.id));draw()};
+$("#bNone").onclick=()=>{SEL.clear();draw()};
+$("#bMove").onchange=async e=>{let f=e.target.value;if(!f)return;if(f==="_new"){f=(prompt("Name the new folder")||"").trim();if(!f){draw();return}const fs=TDAlbum.folders();if(!fs.includes(f)){fs.push(f);TDAlbum.setFolders(fs)}}if(f==="_none")f="";
+ for(const id of SEL){const x=LIST.find(y=>y.id===id);x.folder=f;await TDAlbum.put(x)}const n=SEL.size;SEL.clear();await load();toast(`Moved ${n} to ${f||"Not sorted"}.`)};
+$("#bTagGo").onclick=async()=>{const t=$("#bTag").value.trim();if(!t)return;for(const id of SEL){const x=LIST.find(y=>y.id===id);x.tags=[...new Set([...(x.tags||[]),t])];await TDAlbum.put(x)}$("#bTag").value="";await load();toast(`Tagged “${t}”.`)};
+$("#bDel").onclick=async()=>{if(!confirm(`Delete ${SEL.size} picture${SEL.size>1?"s":""} from the album? Worksheets and schedules already using them keep their copy.`))return;for(const id of SEL)await TDAlbum.del(id);SEL.clear();await load();toast("Deleted.")};
+/* ---------- one picture ---------- */
+function openView(id){const x=LIST.find(y=>y.id===id);if(!x)return;const d=$("#view");const fs=allFolders(),tags=allTags().map(t=>t[0]);
+ const tagBtns=()=>[...new Set([...tags,...(x.tags||[])])].map(t=>`<button data-t="${esc(t)}" aria-pressed="${(x.tags||[]).includes(t)}">${esc(t)}</button>`).join("")||'<span class="note">No tags yet. Type one below.</span>';
+ d.innerHTML=`<div class="vw"><div class="big"><img src="${x.img}" alt="${esc(x.name||"")}"></div><div class="side">
+  <label>Name<input type="text" id="vN" value="${esc(x.name||"")}" placeholder="e.g. Ava's lunch box"></label>
+  <label>Folder<select id="vF"><option value="">📥 Not sorted</option>${fs.map(f=>`<option ${f===x.folder?"selected":""}>${esc(f)}</option>`).join("")}<option value="_new">＋ New folder…</option></select></label>
+  <div><b style="font-size:14px">Tags</b> <span class="note">tap to add or remove</span><div class="tg" id="vT" style="margin-top:4px">${tagBtns()}</div>
+   <div style="display:flex;gap:6px;margin-top:6px"><input type="text" id="vTn" placeholder="New tag" list="tagDl" style="flex:1;border:2px solid var(--ink);border-radius:10px;min-height:36px;padding:2px 8px"><button class="btn sm" id="vTadd">Add</button></div></div>
+  <p class="note" style="margin:0">${x.w}×${x.h} px${x.from?" · from "+esc(x.from):""} · added ${new Date(x.added).toLocaleDateString()}</p>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto"><a class="btn sm" download="${esc((x.name||"picture").replace(/[^\w\- ]+/g,""))}.${x.img.startsWith("data:image/png")?"png":x.img.startsWith("data:image/webp")?"webp":"jpg"}" href="${x.img}">⬇️ Download</a>
+   <button class="btn sm" id="vCopy">📋 Copy</button><button class="btn sm red" id="vDel">🗑️ Delete</button><span style="flex:1"></span><button class="btn sm pri" id="vClose">Done</button></div>
+ </div></div>`;
+ d.showModal();
+ const save=async()=>{await TDAlbum.put(x);await load()};
+ $("#vN").onchange=e=>{x.name=e.target.value.trim();save()};
+ $("#vF").onchange=e=>{let f=e.target.value;if(f==="_new"){f=(prompt("Name the new folder")||"").trim();if(!f){e.target.value=x.folder||"";return}const fs2=TDAlbum.folders();if(!fs2.includes(f)){fs2.push(f);TDAlbum.setFolders(fs2)}e.target.insertAdjacentHTML("beforeend",`<option selected>${esc(f)}</option>`)}x.folder=f;save()};
+ $("#vT").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;const t=b.dataset.t;x.tags=(x.tags||[]).includes(t)?x.tags.filter(y=>y!==t):[...(x.tags||[]),t];b.setAttribute("aria-pressed",x.tags.includes(t));save()};
+ const addT=()=>{const t=$("#vTn").value.trim();if(!t)return;x.tags=[...new Set([...(x.tags||[]),t])];$("#vTn").value="";if(!tags.includes(t))tags.push(t);$("#vT").innerHTML=tagBtns();save()};
+ $("#vTadd").onclick=addT;$("#vTn").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addT()}};
+ $("#vCopy").onclick=async()=>{try{const b=await(await fetch(x.img)).blob();const png=b.type==="image/png"?b:await new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=i.width;c.height=i.height;c.getContext("2d").drawImage(i,0,0);c.toBlob(r,"image/png")};i.src=x.img});await navigator.clipboard.write([new ClipboardItem({"image/png":png})]);toast("Copied. Paste it into Canva, Docs or Slides.")}catch(e){toast("Your browser blocked copying. Use Download instead.")}};
+ $("#vDel").onclick=async()=>{if(!confirm("Delete this picture from the album? Anything already using it keeps its copy."))return;await TDAlbum.del(x.id);d.close();await load();toast("Deleted.")};
+ $("#vClose").onclick=()=>d.close();
+ d.onclick=e=>{if(e.target===d)d.close()};
+}
+/* ---------- gather, backup, restore ---------- */
+$("#gather").onclick=async()=>{toast("Looking for pictures on this device…");const r=await TDAlbum.gather();await load();toast(r.added?`Found ${r.added} new picture${r.added>1?"s":""}. They're in Not sorted.`:r.found?"Those pictures are already in your album.":"No uploaded pictures found on this device.");if(r.added){F="_none";draw()}};
+$("#backup").onclick=async()=>{const data={album:"Teacher Dash Visuals Album",made:new Date().toISOString(),folders:TDAlbum.folders(),pics:await TDAlbum.all()};
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));a.download="Visuals Album backup "+new Date().toISOString().slice(0,10)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+$("#restore").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.pics))throw 0;
+ const have=new Set(LIST.map(x=>x.key));let n=0;for(const p of d.pics){if(p&&p.img&&!have.has(p.key)){await TDAlbum.put(p);n++}}
+ TDAlbum.setFolders([...new Set([...TDAlbum.folders(),...(d.folders||[])])]);await load();toast(`Restored ${n} picture${n===1?"":"s"}.`)}catch(er){toast("That file isn't a Visuals Album backup.")}};
+addEventListener("storage",e=>{if(e.key==="td:albumPing")load()});
+
+/* ---------- ☁️ keep the album in Google Drive ---------- */
+const C=TDAlbum.cloud;
+function ago(t){if(!t)return"";const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" hr ago"}
+function drawCloud(){
+ const b=$("#cloudBox"),s=C.state();
+ if(!C.on()){b.className="cloudbox";b.innerHTML=`<b>☁️ Keep in Google Drive</b><p class="note">Pictures are only on this device right now. Put them in your Google Drive to see them on every device and in your other apps.</p><button class="btn sm pri" id="cOpen">Set it up</button>`}
+ else{b.className="cloudbox "+(s.err?"err":"on");b.innerHTML=`<b>☁️ ${s.err?"Google Drive: problem":"Synced with Google Drive"}</b><p class="note">${esc(s.err||s.msg||"")}${!s.err&&s.last?" · last sync "+ago(s.last):""}</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" id="cSync" ${s.busy?"disabled":""}>🔄 Sync now</button><button class="btn sm gh" id="cOpen">Settings</button></div>`}
+ $("#cOpen").onclick=openCloud;const y=$("#cSync");if(y)y.onclick=()=>C.sync();
+}
+async function openCloud(){
+ const d=$("#cloud"),c=C.config()||{};
+ d.innerHTML=`<div class="in"><h2>☁️ Keep your album in Google Drive</h2>
+  ${C.on()?`<p>Connected. New pictures, names, folders and tags sync to your Drive by themselves, and other devices get them within a couple of minutes.</p>
+   <p><b>Another device:</b> open this link on it once (it holds your key, so only send it to yourself).</p>
+   <input id="cLink" readonly value="${esc(C.link())}" onclick="this.select()"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="cCopyLink">📋 Copy link</button><button class="btn sm red" id="cOff">Disconnect this device</button><span style="flex:1"></span><button class="btn pri" id="cX">Done</button></div>`
+  :`<p class="note" style="margin:0">One-time setup, about 5 minutes. Your pictures go into a private folder in <b>your</b> Google Drive. Nobody else can see them.</p>
+   <ol>
+    <li>Go to <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> to make a new Google Sheet. Name it <b>Visuals Album</b>.</li>
+    <li>In the sheet, open <b>Extensions → Apps Script</b>. Delete what's there and paste the album script: <button class="btn sm" id="cCopy">📋 Copy the script</button></li>
+    <li>Click 💾 Save. Next to ▶ Run, pick <b>setup</b>, then click <b>Run</b> and allow access (it's your own script).</li>
+    <li>Click <b>Deploy → New deployment</b>, choose <b>Web app</b>, set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, then <b>Deploy</b>. Copy the <b>Web app URL</b>.</li>
+    <li>Your <b>Album key</b> is on the <b>Setup</b> tab of the sheet. Paste both below.</li>
+   </ol>
+   <textarea id="cCode" readonly hidden></textarea>
+   <label class="note">Web app URL<input id="cUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(c.url||"")}"></label>
+   <label class="note">Album key<input id="cKey" value="${esc(c.key||"")}" autocomplete="off"></label>
+   <p class="note" style="margin:0">Pictures already in this album upload the first time you connect. That can take a few minutes for a big album.</p>
+   <div style="display:flex;gap:8px"><span style="flex:1"></span><button class="btn gh" id="cX">Cancel</button><button class="btn pri" id="cGo">Connect</button></div>`}
+  <p class="note" id="cMsg" style="margin:0"></p></div>`;
+ d.showModal();
+ $("#cX").onclick=()=>d.close();
+ if($("#cCopy"))$("#cCopy").onclick=async()=>{const t=await (await fetch("../shared/album-cloud.gs")).text();try{await navigator.clipboard.writeText(t);toast("Script copied. Paste it into Apps Script.")}catch(e){const a=$("#cCode");a.hidden=false;a.value=t;a.select();toast("Select all and copy the script below.")}};
+ if($("#cGo"))$("#cGo").onclick=async()=>{const u=$("#cUrl").value.trim(),k=$("#cKey").value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec/.test(u)){$("#cMsg").textContent="That doesn't look like a Web app URL. It ends in /exec.";return}if(!k){$("#cMsg").textContent="Paste the Album key from the Setup tab.";return}
+  $("#cGo").disabled=true;$("#cMsg").textContent="Connecting and syncing…";try{const j=await C.connect(u,k);d.close();toast(`Connected. Your Drive album has ${j.count} picture${j.count===1?"":"s"} so far; this album is syncing.`);drawCloud()}catch(e){$("#cGo").disabled=false;$("#cMsg").textContent="Couldn't connect: "+e.message}};
+ if($("#cCopyLink"))$("#cCopyLink").onclick=async()=>{try{await navigator.clipboard.writeText(C.link());toast("Link copied.")}catch(e){$("#cLink").select()}};
+ if($("#cOff"))$("#cOff").onclick=()=>{C.disconnect();d.close();drawCloud();toast("This device is disconnected. Its pictures stay here; your Drive album stays too.")};
+}
+TDAlbum.onChange(why=>{if(why==="sync"){drawCloud();if(!C.state().busy)load()}});
+setInterval(drawCloud,60000);
+drawCloud();
+load();
+</script>
+</body>
+</html>

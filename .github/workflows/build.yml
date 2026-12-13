@@ -1,0 +1,29 @@
+name: Update the school copy
+on:
+  workflow_dispatch:          # "Run workflow" button = update now
+  schedule:
+    - cron: "7 11-23 * * 1-5" # every hour, 6 am-6 pm Eastern, school days
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency: school-copy
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the current school copy
+        run: |
+          git fetch origin site --depth 1 || true
+          if git rev-parse --verify origin/site >/dev/null 2>&1; then git worktree add out origin/site; else git worktree add --orphan -b site out; fi
+      - name: Build
+        run: python3 build.py out
+      - name: Publish only if something changed
+        working-directory: out
+        run: |
+          git config user.name "school-copy"; git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -qm "Update school copy"
+          git push origin HEAD:site

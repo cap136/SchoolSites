@@ -1,0 +1,26 @@
+# One repo name per line. These get copied to the school address.
+# Add a name here (exactly as on GitHub) to include another site.
+IEPGoalBank
+ETRBuilder
+ControlCenter
+staff-training
+teacher_dash
+VisualsStudio
+made4u
+paths-extended
+behavior-lessons
+behavior-sim
+brain-games
+SocialStoryBuilder
+SocialStoryBooks
+aac4me
+Talk-AAC
+LessonPlanner
+TimelineBuilder
+ActivityPlanner
+ActivityRecipes
+Reinforcers
+TeacherHub
+adapt_studio
+SchoolHub
+resources

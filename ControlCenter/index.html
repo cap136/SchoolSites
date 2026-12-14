@@ -114,6 +114,7 @@ const SITES = [
    edits:[["Edit page","pe"],["Design box","ychDesign"],["Settings","ychSettings"]], mod:null, about:"Main ycarehub site. Admin uses the PIN on the site."},
   {k:"staff-training", name:"Staff Training", repo:"cap136/staff-training", url:"https://cap136.pages.dev/staff-training/",
    pages:[["Home",""],["Page Board","board.html"]], files:[], edits:[["Edit page","pe"]], mod:null,
+   pin:{key:"stt-pe-pin", api:"https://script.google.com/macros/s/AKfycbwV3zygeFlEQ8-wmbO-m1EWiYX3uxbj5nOVFd6Sperlqf635dt68m2AvJhkKLx1ERMK/exec"},
    about:"Page edits save to the Staff Training – Page Edits sheet (Editor PIN). Use Save points on the site to go back."},
   {k:"schoolhub", name:"SchoolHub", repo:"cap136/SchoolHub", url:"https://cap136.pages.dev/SchoolHub/",
    pages:[["Home",""],["Setup","setup.html"]], files:[], edits:[["Edit page","pe"]],
@@ -138,6 +139,17 @@ let openOnce = "";
 let STATUS = JSON.parse(JSON.stringify(window.CC_STATUS || {}));
 function token(){ return raw("cc:ghToken") || raw("igb:ghToken") || raw("td:ghToken") || raw("etr:ghToken"); }
 const site = ()=>SITES.find(s=>s.k===cur) || SITES[0];
+/* a site whose editor checks a PIN with its Google Sheet: Control Center keeps it on this device so Edit opens straight in */
+const hasPin = s=> !s.pin || !!raw(s.pin.key);
+function pinBox(s){ return `<div class="box" id="pinSet"><b>Admin editing on this device</b><p class="note">Type the Editor PIN once (Settings tab of the ${esc(s.name)} sheet). It's checked with the sheet and saved in this browser, so Edit opens straight in from now on.</p>
+  <label class="field">Editor PIN<input id="pinIn" type="password" autocomplete="off"></label><div class="row"><button type="button" class="btn pri" id="pinSave">Save on this device</button></div><p class="note" id="pinMsg"></p></div>`; }
+async function savePin(s){
+  const v = $("#pinIn").value.trim(), m = $("#pinMsg"); if(!v) return; m.textContent = "Checking with the sheet...";
+  try{ const r = await fetch(s.pin.api, {method:"POST", body:JSON.stringify({action:"check", key:v})}); const j = await r.json();
+    if(!j.ok){ m.textContent = "That PIN doesn't match. Check the Settings tab of the sheet."; return; }
+    localStorage.setItem(s.pin.key, JSON.stringify(v)); m.textContent = "Saved. Edit now opens without a PIN on this device.";
+    setTimeout(()=>{ drawPanel(); if(mode==="edit") drawStage(); }, 700);
+  }catch(e){ m.textContent = "Can't reach the sheet right now. Check the internet and try again."; } }
 const gh = (path, opt={})=>fetch("https://api.github.com"+path, {...opt, headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+token(), ...(opt.headers||{})}});
 const when = d=>{ const t = new Date(d), s = (Date.now()-t)/1000; if(s<90) return "just now"; if(s<3600) return Math.round(s/60)+" min ago"; if(s<86400) return Math.round(s/3600)+" hr ago"; return t.toLocaleDateString(undefined,{month:"short",day:"numeric"})+" "+t.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}); };
 
@@ -193,6 +205,7 @@ function drawStage(){
 function runEdit(kind){
   const w = $("#siteFrame") && $("#siteFrame").contentWindow; if(!w) return;
   try{
+    if(kind==="pe" && !hasPin(site())){ note("Type the Editor PIN once in the box on the right. After that, Edit opens straight in."); const i = $("#pinIn"); if(i) i.focus(); return; }
     if(kind==="pe"){ if(w.PageEditor && w.PageEditor.setOn){ w.PageEditor.setOn(true); } else note("This page's editor isn't ready yet, or this device isn't set up as an admin for it (for example, the site's PIN). Use the Edit button on the site."); }
     if(kind==="igbGoals" && w.setEditMode) w.setEditMode(true);
     if(kind==="igbAdmin"){ if(w.openAdmin) w.openAdmin(true); else if(w.document.getElementById("adminToggle")) w.document.getElementById("adminToggle").click(); }
@@ -206,7 +219,7 @@ function note(t){ const m = $(".modebar"); if(m){ let n = m.querySelector(".cc-n
 function drawPanel(){
   const s = site(), st = STATUS[s.k] = STATUS[s.k] || {};
   const p = $(".panel");
-  p.innerHTML = `${token()?"":keyBox()}
+  p.innerHTML = `${hasPin(s)?"":pinBox(s)}${token()?"":keyBox()}
   <h3>Status</h3>
   <div class="box">
     <label class="tg"><input type="checkbox" id="stHold" ${st.hold?"checked":""}><span><b>Put this site on hold</b><br><span class="note">Visitors see a notice instead of the site. Your admin devices still see it.</span></span></label>
@@ -230,6 +243,7 @@ function drawPanel(){
   let tt; const txt = ()=>{ st.title = $("#stTitle").value; st.notice = $("#stNotice").value; clearTimeout(tt); tt = setTimeout(save, 900); };
   $("#stTitle").oninput = txt; $("#stNotice").oninput = txt;
   const kb = $("#keySave"); if(kb) kb.onclick = saveKey;
+  const ps = $("#pinSave"); if(ps){ ps.onclick = ()=>savePin(s); $("#pinIn").onkeydown = e=>{ if(e.key==="Enter") savePin(s); }; }
   loadHistory(s); loadCode(s);
 }
 function keyBox(){ return `<div class="keybox"><b>Add your GitHub key</b><p class="note">Needed to publish status changes and roll backs. Use the same fine-grained key as Teacher Dash, with access to these repositories (Contents: Read and write).</p><label class="field">GitHub key<input type="password" id="keyIn" placeholder="Paste your key"></label><button type="button" class="btn pri" id="keySave">Save on this device</button> <span class="note" id="keyMsg"></span></div>`; }

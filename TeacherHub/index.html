@@ -8,6 +8,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&family=Patrick+Hand&family=Baloo+2:wght@500;700;800&family=Inter:wght@400;600;800&family=Lora:wght@400;500;600&family=Playfair+Display:wght@600;700&family=Kalam:wght@400;700&family=Caveat:wght@500;700&family=Amatic+SC:wght@700&family=Special+Elite&family=Permanent+Marker&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="hub.css?v=th1">
 <script src="config.js?v=th2"></script>
+<script id="enter-newline">/* Enter makes a new line in editable text; tap off or Esc still finishes and saves (Dec 14 2026) */
+(function(){if(window.__enterNL)return;window.__enterNL=1;
+window.addEventListener("keydown",function(e){if(e.key!=="Enter"||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;var t=e.target;if(!t||!t.isContentEditable)return;if(t.closest&&t.closest("[data-lid],[data-enter-keep]"))return;e.stopImmediatePropagation();e.preventDefault();var h=t.closest("[contenteditable]")||t;if(!/pre/.test(getComputedStyle(h).whiteSpace))h.style.whiteSpace="pre-wrap";try{document.execCommand("insertLineBreak")}catch(x){}},true);
+var q=0;function mark(){q=0;var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n;while(n=w.nextNode()){var p=n.parentElement;if(!p||p.dataset.nlDone||/^(SCRIPT|STYLE|TEXTAREA|PRE|CODE|OPTION)$/.test(p.tagName))continue;if(/\S[ \t]*\n\s*\S/.test(n.nodeValue)&&/normal|nowrap/.test(getComputedStyle(p).whiteSpace)){p.style.whiteSpace="pre-line";p.dataset.nlDone="1"}}}
+function soon(){if(!q)q=requestAnimationFrame(mark)}
+function start(){soon();new MutationObserver(soon).observe(document.body,{childList:true,subtree:true,characterData:true})}
+if(document.body)start();else document.addEventListener("DOMContentLoaded",start)})();</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">

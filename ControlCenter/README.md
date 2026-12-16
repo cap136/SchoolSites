@@ -10,3 +10,10 @@ One admin view for Caitlin's shared sites: https://cap136.pages.dev/ControlCente
 Each site loads `cc.js` first in its `<head>`:
 `<script src="https://cap136.pages.dev/ControlCenter/cc.js"></script>`
 Admin devices (a GitHub key or `igb:admin` in this browser) always see sites that are on hold.
+
+## learn/
+
+"How My Sites Work", a tutorial built from real fixes in the repos: https://cap136.pages.dev/ControlCenter/learn/
+
+- `cases.js`: the lessons, the repo list and the word list. `guides.js`: the picture guides. `demos.js`: the Broken / Fixed examples. `app.js` and `style.css`: how it runs and looks.
+- To add a lesson, copy one in `cases.js`, change it, then raise the `?v=` number in `learn/index.html`.

@@ -2,6 +2,11 @@
 const P = new URLSearchParams(location.search);
 const PREVIEW = P.get("preview") === "1";
 let SURVEYS = [], SV = null, R = null, pending = [], hist = [], cur = null;
+/* the Staff Training page editor (../editor.js) works on every screen here: this names the screen that's showing,
+   and draws it again after an undo */
+let SCREEN = "home";
+window.PE_KEY = () => "getknow-" + (SV && SCREEN !== "home" ? SV.id + "-" + (SCREEN === "q" && cur ? cur.id : SCREEN) : "home");
+window.PE_REDRAW = () => { if (SCREEN === "home") home(); else if (SCREEN === "start") startScreen(); else if (SCREEN === "q" && cur) { if ($("#txt") || $("#other") || $("#note")) collect(cur, R.answers[cur.id] || (R.answers[cur.id] = {})); draw(); } };
 
 document.title = CFG.title || "Get to Know Me";
 $("#brand").textContent = CFG.title || "Get to Know Me";
@@ -24,12 +29,14 @@ async function load() {
 }
 
 function home() {
+  SCREEN = "home";
   $("#app").innerHTML = `<div class="hero"><h1>${esc(CFG.title || "Get to Know Me")}</h1><p class="muted">Pick a survey to start.</p></div>
   <div class="grid">${SURVEYS.map(s => `<button class="card pick" data-id="${esc(s.id)}"><b>${esc(s.title)}</b><span class="muted">${esc(s.audience || "")}</span><span class="muted sm">${bigQs(s).length} big questions</span></button>`).join("") || `<p class="muted">No surveys are turned on yet.</p>`}</div>`;
   $$(".pick").forEach(b => b.onclick = () => { SV = SURVEYS.find(s => s.id === b.dataset.id); history.replaceState(null, "", "?s=" + encodeURIComponent(SV.id) + (PREVIEW ? "&preview=1" : "")); startScreen(); });
 }
 
 function startScreen() {
+  SCREEN = "start";
   const saved = !PREVIEW && jget("inprogress:" + SV.id, null);
   $("#app").innerHTML = `<div class="card start">
     <h1>${esc(SV.title)}</h1>
@@ -66,6 +73,7 @@ function progress() {
 }
 
 function draw() {
+  SCREEN = "q";
   const q = cur, a = R.answers[q.id] || {};
   const T = q.type;
   let body = "";
@@ -218,6 +226,7 @@ async function sync(final) {
 
 /* The finished About Me page */
 function finish() {
+  SCREEN = "end";
   R.finished = new Date().toISOString();
   if (!PREVIEW) { localStorage.removeItem(NS + "inprogress:" + SV.id); sync(true); }
   $("#app").innerHTML = `<div class="card done"><h1>${R.name ? "All about " + esc(R.name) : "All about me"}</h1><p class="muted">${PREVIEW ? "This is what the finished page looks like." : "Thanks! Your answers were sent."}</p></div>${aboutMe(SV, R)}

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Get to Know Me</title>
 <link rel="stylesheet" href="app.css?v=1">
+<link rel="stylesheet" href="../editor.css?v=14">
+<link rel="stylesheet" href="../pics.css?v=2">
 <script id="enter-newline">/* Enter makes a new line in editable text; tap off or Esc still finishes and saves (Dec 14 2026) */
 (function(){if(window.__enterNL)return;window.__enterNL=1;
 window.addEventListener("keydown",function(e){if(e.key!=="Enter"||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;var t=e.target;if(!t||!t.isContentEditable)return;if(t.closest&&t.closest("[data-lid],[data-enter-keep]"))return;e.stopImmediatePropagation();e.preventDefault();var h=t.closest("[contenteditable]")||t;if(!/pre/.test(getComputedStyle(h).whiteSpace))h.style.whiteSpace="pre-wrap";try{document.execCommand("insertLineBreak")}catch(x){}},true);
@@ -25,6 +27,8 @@ if(document.body)start();else document.addEventListener("DOMContentLoaded",start
 <div id="previewBar" class="previewbar" hidden>Preview: answers aren't saved. <a href="#" id="exitPreview">Close preview</a></div>
 <script src="config.js?v=1"></script>
 <script src="common.js?v=1"></script>
-<script src="play.js?v=1"></script>
+<script src="play.js?v=2"></script>
+<script src="../pics.js?v=1"></script>
+<script src="../editor.js?v=21"></script>
 </body>
 </html>

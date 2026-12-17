@@ -2,6 +2,11 @@
 const P = new URLSearchParams(location.search);
 const PREVIEW = P.get("preview") === "1";
 let SURVEYS = [], SV = null, R = null, pending = [], hist = [], cur = null;
+/* the Staff Training page editor (../editor.js) works on every screen here: this names the screen that's showing,
+   and draws it again after an undo */
+let SCREEN = "home";
+window.PE_KEY = () => "quiz-" + (SV && SCREEN !== "home" ? SV.id + "-" + (SCREEN === "q" && cur ? cur.id : SCREEN) : "home");
+window.PE_REDRAW = () => { if (SCREEN === "home") home(); else if (SCREEN === "start") startScreen(); else if (SCREEN === "q" && cur) { if ($("#txt") || $("#other") || $("#note")) collect(cur, R.answers[cur.id] || (R.answers[cur.id] = {})); draw(); } };
 
 document.title = CFG.title || "Get to Know Me";
 $("#brand").textContent = CFG.title || "Get to Know Me";
@@ -24,12 +29,14 @@ async function load() {
 }
 
 function home() {
+  SCREEN = "home";
   $("#app").innerHTML = `<div class="hero"><h1>${esc(CFG.title || "Get to Know Me")}</h1><p class="muted">${QUIZ ? "Pick a quiz to start." : "Pick a survey to start."}</p></div>
   <div class="grid">${SURVEYS.map(s => `<button class="card pick" data-id="${esc(s.id)}"><b>${esc(s.title)}</b><span class="muted">${esc(s.audience || "")}</span><span class="muted sm">${bigQs(s).length} ${QUIZ ? "questions" : "big questions"}</span></button>`).join("") || `<p class="muted">No surveys are turned on yet.</p>`}</div>`;
   $$(".pick").forEach(b => b.onclick = () => { SV = SURVEYS.find(s => s.id === b.dataset.id); history.replaceState(null, "", "?s=" + encodeURIComponent(SV.id) + (PREVIEW ? "&preview=1" : "")); startScreen(); });
 }
 
 function startScreen() {
+  SCREEN = "start";
   const saved = !PREVIEW && jget("inprogress:" + SV.id, null);
   $("#app").innerHTML = `<div class="card start">
     <h1>${esc(SV.title)}</h1>
@@ -66,6 +73,7 @@ function progress() {
 }
 
 function draw() {
+  SCREEN = "q";
   const q = cur, a = R.answers[q.id] || {};
   const T = q.type;
   let body = "";
@@ -226,6 +234,7 @@ function quizCard() {
    <details class="qr-all"><summary>See every result</summary>${(SV.results || []).map(x => `<div class="qr-row"><b>${esc(x.name)}</b> <span class="muted sm">${sc.pts[x.id] || 0} pt${sc.pts[x.id] === 1 ? "" : "s"}</span><p class="sm">${esc(x.blurb || "")}</p></div>`).join("")}</details></div>`;
 }
 function finish() {
+  SCREEN = "end";
   R.finished = new Date().toISOString();
   if (QUIZ && (SV.results || []).length) {
     const card = quizCard(); saveLocal();

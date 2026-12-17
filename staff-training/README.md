@@ -13,7 +13,9 @@ Live site: https://cap136.pages.dev/staff-training/
   3. Staying Calm in Hard Moments: de-escalation, following the plan (Lessons 5 to 6)
   Add a lesson by copying a `{n:..}` block. Lesson numbers keep counting up across units. To add a unit, make `data/unit04.js` and add `<script src="data/unit04.js"></script>` after unit03 in `index.html`.
 - Unit looks: change a unit's look, colors or picture in `UT` in `index.html`.
-- Slides, books and videos: `data/resources.js` (`DECKS`, `DECKNAME`, `SLIDE`, `RES`). Empty for now.
+- **Banks** (`banks.js`, `banks.css`): Trainings, Slideshows, Videos, Books and podcasts, Activities, Handouts, Discussion questions, Quotes, Ideas, plus any bank added on the site. Everything can have topics and be connected to anything else (connections show on both sides). Starting content: `slides/index.js` (33 slideshows brought in from Canva Dec 16, 2026), `slides/<name>.json` (each slide's words, shapes and pictures), `slides/img/`, `data/banks.js` (videos, books, quotes, topics). Changes save to the same Page Edits sheet, Pages tab: rows starting `_b:` are bank things, rows starting `s-` are slides that were changed. A slide nobody has changed is never copied to the sheet, and "Put back the original" removes its row.
+  - Addresses: `#banks`, `#build` (Create a training: choose trainings, their slides fill in, tap slides on or off), `#d-good-inside` (slideshow), `#s-good-inside-p5` (one slide), `#i-...` (one thing), `#topics`, `#topic-crisis`.
+- Slides, books and videos for each lesson: `data/resources.js` (`DECKS`, `DECKNAME`, `SLIDE`, `RES`). Empty for now.
 - Saved settings and pictures are kept separate from your other sites (they use their own `stt-` names in the browser).
 - Lesson Planner buttons are off for now. `planner/staff-training.json` is ready if you hook it up later: `node tools/build-planner-feed.js . planner/staff-training.json`
 
@@ -21,5 +23,6 @@ Ways to respond and warm-up ideas adapted from the OTR Mini Poster and OTR Slide
 
 ## Save points
 - **Save point 1 – Start (Dec 12, 2026):** branch `save-point-1` on GitHub (frozen copy of the code; do not edit it). Page edits frozen in the sheet tab "Save point – Save point 1 - Start (Dec 12, 2026 2.32 PM)". Everything after this is listed in the sheet's Change Log tab (newest at the top) and in the Code Log.
+- **Before the banks (Dec 16, 2026):** branch `save-point-2` on GitHub, the code as it was before the Canva slideshows and banks were added.
 - Make a new save point or go back to one on the site: Edit page > More > Save points. Going back first saves the current edits as their own save point ("Before going back").
 - Code: compare any later version with `git diff save-point-1`, or browse it at https://github.com/cap136/staff-training/tree/save-point-1

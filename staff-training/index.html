@@ -22,7 +22,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .wrap{max-width:1280px;margin:0 auto;padding:0 clamp(16px,3vw,40px) 40px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="editor.css?v=12">
+<link rel="stylesheet" href="editor.css?v=13">
+<link rel="stylesheet" href="banks.css?v=3">
 <script id="enter-newline">/* Enter makes a new line in editable text; tap off or Esc still finishes and saves (Dec 14 2026) */
 (function(){if(window.__enterNL)return;window.__enterNL=1;
 window.addEventListener("keydown",function(e){if(e.key!=="Enter"||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;var t=e.target;if(!t||!t.isContentEditable)return;if(t.closest&&t.closest("[data-lid],[data-enter-keep]"))return;e.stopImmediatePropagation();e.preventDefault();var h=t.closest("[contenteditable]")||t;if(!/pre/.test(getComputedStyle(h).whiteSpace))h.style.whiteSpace="pre-wrap";try{document.execCommand("insertLineBreak")}catch(x){}},true);
@@ -350,6 +351,10 @@ var GOODB=[["Good plan","#a3cb38",UP],["Not a good plan","#ff5a5f",DN]];
 <script src="data/unit02.js"></script>
 <script src="data/unit03.js"></script>
 <script src="data/resources.js"></script>
+<!-- banks: slideshows from Canva, slides, videos, books, topics and connections -->
+<script src="slides/index.js?v=1"></script>
+<script src="data/banks.js?v=3"></script>
+<script src="banks.js?v=3"></script>
 <script>
 {
 const C=["#ff8a3d","#ffd23f","#ff5a5f","#3dc1d3","#a3cb38","#9b6bff","#4b8bff","#f78fb3","#26de81","#ffa94d"];
@@ -409,6 +414,7 @@ function crumbs(l,g){
 function home(){
  crumbs();
  V().innerHTML=`<div class="grid">${PE.map(u=>{const n=u.lessons.reduce((a,l)=>a+l.g.length+2,0);const T=UT[u.n]||UT[1];return `<button data-go="u${u.n}" class="tile utile" style="background:${T.bg};color:#13201f;padding-right:96px"><span aria-hidden="true" style="position:absolute;right:10px;top:12px;width:76px">${T.art}</span><span class="num" style="background:${UC(u)}">${u.n}</span><h3>${esc(u.t)}</h3><p>${esc(u.d)}</p><span class="stars"><span class="chip">Lessons ${u.lessons[0].n} to ${u.lessons[u.lessons.length-1].n}</span></span></button>`}).join("")}</div>`;
+ if(window.BK)BK.home(V());
  /* staff surveys and quizzes (their own pages: getknow/ and quiz/) */
  V().insertAdjacentHTML("beforeend",`<h2 class="xtra-h">Get to know your team</h2><div class="grid xtra"><a href="getknow/" class="tile" style="background:#e6f1fb;color:#13201f;text-decoration:none"><h3>Get to Know Me</h3><p>This-or-that surveys that branch into follow-ups: interests, art, links and more.</p><span class="stars"><span class="chip">Surveys</span></span></a><a href="quiz/" class="tile" style="background:#fbeaf0;color:#13201f;text-decoration:none"><h3>Training Quizzes</h3><p>Fun personality-style quizzes, like "Which sitcom character are you during a behavior crisis?"</p><span class="stars"><span class="chip">Quizzes</span></span></a></div>`);
 }
@@ -447,6 +453,7 @@ function unit(u,view){
   body=rows||`<p class="lede">No books or videos are linked for this unit yet. Add them in data/resources.js.</p>`}
  else if(v==="plan")body=`<p class="lede">Opens your Lesson Planner with the lesson ready to add to a plan, with its games, worksheet, cards and slides attached.</p><div class="ulist">${u.lessons.map(l=>`<div class="urow"><b>Lesson ${l.n}: ${esc(l.t)}</b></div>`).join("")}</div>`;
  V().innerHTML=cover+menu+`<div class="upanel">${body}</div>`;
+ if(window.BK)BK.unit(u,V());
 }
 function actKind(g){return g.ty==="quiz"||g.ty==="sort"?"Game":g.ty==="move"?"Whole class":g.ty==="sheet"||g.ty==="cards"?"Print":g.ty==="res"?"Slides and books":"Activity"}
 function actCard(l,g,i){const T=UT[l.u.n]||UT[1],c=T.pal[(i+l.n)%T.pal.length],r=(((i+l.n)*37)%7-3)*.8,b=best[l.n+'-'+g.id];
@@ -1119,6 +1126,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t||
 /* ---------- routing ---------- */
 function route(){
  const h=(location.hash||"").slice(1),mu=h.match(/^u(\d+)(?:-(\w+))?$/);
+ if(window.BK&&BK.route(h)){try{speechSynthesis.cancel()}catch(e){}return}
  if(h==="otr-cards"){otrCards();window.scrollTo(0,0);return}
  const mr=h.match(/^l(\d+)-r-(\w+)$/);if(mr){const l=LN(+mr[1]),r=ROUT.find(x=>x.id===mr[2]);if(l&&r){try{speechSynthesis.cancel()}catch(e){}routineView(l,r);window.scrollTo(0,0);return}}
  if(h==="cards"){crumbs();const l0=(cur&&cur.lib&&cur.l)||L[0];cur={l:l0,g:{t:"Card library",d:"Every cue and response card for every lesson, in one place. Pick a lesson and how students will answer."},only:null,from:null,lib:true,resp:true,cue:true,ss:false,sz:"4",ans:false};drawCardsPage();window.scrollTo(0,0);return}
@@ -1203,6 +1211,6 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#adm").classL
 route();
 }
 </script>
-<script src="editor.js?v=19"></script>
+<script src="editor.js?v=20"></script>
 </body>
 </html>

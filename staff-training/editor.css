@@ -227,3 +227,11 @@ html:not(.pe-showdel) .pe-del{display:none!important}
 html:not(.pe-on) .pe-undochip{display:none}
 @media (max-width:480px){.pe-undochip{bottom:66px}}
 .pe-bar button.undo span{white-space:nowrap}
+
+/* slides brought in from Canva: formatted words, links, videos */
+.pe-rich{width:100%}.pe-rich ul,.pe-rich ol{margin:0;padding-left:1.15em}.pe-rich li{margin:0;padding:0}.pe-rich a{color:inherit}
+.pe-text[contenteditable] ul,.pe-text[contenteditable] ol{margin:0;padding-left:1.15em}
+html:not(.pe-on) .pe-item a,html:not(.pe-on) .pe-item[data-href],html:not(.pe-on) .pe-item[data-vid]{pointer-events:auto;cursor:pointer}
+.pe-play{position:absolute;left:50%;top:50%;width:22%;max-width:70px;min-width:12px;aspect-ratio:1.4;transform:translate(-50%,-50%);background:#e02020;border-radius:24%;display:grid;place-items:center;pointer-events:none}.pe-play svg{width:60%}
+.pe-item iframe,.pe-item video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.pe-link{width:100%;padding:8px 10px;border:2px solid #13201f;border-radius:10px;font:700 15px Nunito,system-ui,sans-serif;background:#fff;color:#13201f}

@@ -14,6 +14,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#11151b;--surface:#1a2029;--sunk:#232b36;--line:#343e4c;--ink:#e6ebf1;--muted:#9eabbb;--accent:#8ea8e0;--accent-ink:#0f1626;--accent-soft:#25314a;--ok:#7fd1a0;--warn:#f0a07c;--hold:#f1b75a;color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
+.rolesl{display:block;margin:4px 12px 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-weight:600;text-decoration:none}.rolesl:hover{background:var(--accent-soft)}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-body)}
 h1,h2,h3{font-family:var(--font-display);font-weight:600;margin:0;line-height:1.2}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -87,6 +88,7 @@ select.pg{border:1px solid var(--line);background:var(--surface);border-radius:1
 <div class="app">
   <aside>
     <div class="brand"><h1>Control Center</h1><small>View, edit and moderate your sites</small></div>
+    <a class="rolesl" href="roles/">Roles and positions</a>
     <ul class="sites" id="sites"></ul>
     <div class="side-f" id="keyState"></div>
   </aside>

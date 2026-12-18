@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Roles and positions · Control Center</title>
+<link rel="stylesheet" href="roles.css?v=1">
+<style>
+body{margin:0;background:#f3f6f9;color:#13201f;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1400px;margin:0 auto;padding:14px 16px 40px}
+.back{display:inline-block;margin-bottom:6px;font-weight:700;color:#2f4b7c}
+.lede{margin:0 0 8px;color:#44514f;max-width:70ch}
+</style></head>
+<body><div class="wrap">
+<a class="back" href="../">Back to Control Center</a>
+<p class="lede">Your private chart for every site. Tag each position with the sites it covers, then use the site picker to see one site's part of the chart. Only someone with the admin PIN can open it.</p>
+<div id="chart"></div>
+</div>
+<script src="api.js?v=1"></script>
+<script src="roles.js?v=1"></script>
+<script>ROLES.mount(document.getElementById("chart"),{api:window.ROLES_API,chart:"master",title:"All my sites: roles and positions",pinKey:"roles-pin",
+ sites:["IEP Goal Bank","ETR Builder","ycarehub","Hiram Farm Hub","Staff Training","SchoolHub","Girls Hub"]});</script>
+</body></html>

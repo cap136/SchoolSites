@@ -49,7 +49,7 @@ function slideBase(id){const m=/^s:([\w-]+):(\w+)$/.exec(id);if(!m)return null;c
 function get(id){const b=base()[id]||slideBase(id),r=rec(id);if(!b&&!r)return null;const o=Object.assign({id,t:"",d:"",tags:[],links:[]},b,r);if(id.startsWith("s:")&&!slideIds(o.deck).includes(o.sid))o.gone=1;return o}
 function set(id,patch,msg){const r=Object.assign({},rec(id)||{},patch);write({[id]:r},msg)}
 function ids(){const s=new Set(Object.keys(base()));for(const k in pages())if(k.startsWith("_b:")&&!k.startsWith("_b:_")&&!k.startsWith("_b:s:"))s.add(k.slice(3));return [...s]}
-const ok=o=>o&&!o.del&&!o.gone;
+const ok=o=>o&&!o.del&&!o.gone&&(!o.priv||mine());  /* priv: licensed files, only on devices with the Editor PIN (Dec 17 2026) */
 function all(bank,drafts){
  if(bank==="slides"){const out=[];all("decks",drafts).forEach(d=>slidesOf(d.id.slice(2)).forEach(s=>out.push(s)));return out}
  const L=ids().map(get).filter(o=>ok(o)&&o.bank===bank&&(drafts||!o.hid));const ord=(rec("_ord:"+bank)||{}).ids;
@@ -192,7 +192,7 @@ function pItem(){const o=get(CUR.id),b=bankOf(o.bank)||{id:"banks",t:"Bank"},y=y
  ${bigPic("item",o.id,o.pic)}
  ${y?o.tags.includes("fix")?'<p class="bk-fix eo">This clip was taken off YouTube. Tap Change the video and paste a new link.</p>':`<div class="bk-player"><iframe src="https://www.youtube-nocookie.com/embed/${y}?rel=0" title="${esc(o.t)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>`:""}
  <div class="bk-acts">${links.map(([n,u])=>`<a class="bk-btn" href="${esc(safe(u))}"${u[0]==="#"?"":' target="_blank" rel="noopener"'}>${IC.out}${esc(n)}</a>`).join("")}<button type="button" class="bk-btn eo" data-bk="urls">${IC.link}${o.bank==="videos"?"Change the video":"Links"}</button>${picBtn("item",o.id,o.pic,1)}</div></div>${connHTML(o.id)}</div>`}
-const safe=u=>/^(https?:|#|mailto:)/i.test(u)?u:"#";
+const safe=u=>/^(https?:|#|mailto:|files\/|cps\/|fba\/)/i.test(u)?u:"#";  /* files/, cps/ and fba/ are this site's own PDFs and fill-in forms */
 function counts(){const c={};ids().map(get).filter(o=>ok(o)&&(ON()||!isHid(o))).forEach(o=>o.tags.forEach(t=>c[t]=(c[t]||0)+1));for(const k in pages())if(k.startsWith("_b:s:")){const o=get(k.slice(3));if(ok(o))o.tags.forEach(t=>c[t]=(c[t]||0)+1)}return c}
 function pTopics(){crumbs([["banks","All banks"]]);const c=counts();V().innerHTML=`<div class="bk"><div class="bk-head"><h2>Topics</h2><p>Pick a topic to see every slideshow, video, handout and training that goes with it.</p></div><div class="bk-topics" data-list="topics">${topics().map(t=>`<div class="bk-topic${t.id==="fix"?" eo":""}" data-id="${esc(t.id)}"><button type="button" class="bk-h eo" aria-label="Drag to move">${IC.grip}</button>${cover(t.pic)}${ed("topic",t.id,t.t,"Name it","b")}${picBtn("topic",t.id,t.pic).replace(/>(<svg.*<\/svg>).*<\/button>$/,(m,s)=>` aria-label="Picture for ${esc(t.t)}" title="${t.pic?"Change picture":"Add a picture"}">${s}</button>`)}<a class="bk-btn" href="#topic-${esc(t.id)}">See all (${c[t.id]||0})</a><button type="button" class="bk-x eo" data-bk="deltopic" data-id="${esc(t.id)}" aria-label="Remove topic">${IC.x}</button></div>`).join("")}</div><button type="button" class="bk-btn eo" data-bk="newtopic">${IC.plus}New topic</button></div>`}
 function pTopic(){const t=CUR.id;crumbs([["topics","Topics"]]);const L=ids().map(get).filter(o=>ok(o)&&(ON()||!isHid(o))&&o.tags.includes(t));for(const k in pages())if(k.startsWith("_b:s:")){const o=get(k.slice(3));if(ok(o)&&o.tags.includes(t))L.push(o)}

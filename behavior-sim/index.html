@@ -338,6 +338,31 @@ fieldset.fs legend{font-weight:700;padding:0 6px}
 #sitAfter{margin:32px 0 48px}#sitAfter h3{margin-bottom:4px}
 .castq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:14px;font-weight:700}
 @media print{#sitAfter,#sitRate{display:none}}
+.bubble.narr{left:50%;top:3%;background:#18202b;color:#fff;border-color:#fff;font-style:italic}
+.bubble.narr::after{display:none}
+.bubble:empty::before{content:"Type what they say";opacity:.45}
+.bcount{position:absolute;left:10px;top:10px;background:rgba(24,32,43,.78);color:#fff;font:700 13px/1 system-ui,sans-serif;padding:6px 10px;border-radius:99px;pointer-events:none;z-index:2}
+.dlbtn{position:absolute;right:10px;bottom:10px;min-height:38px;padding:4px 14px;border-radius:99px;border:2px solid #18202b;background:#fff;color:#18202b;font-weight:700;cursor:pointer;z-index:3}
+.textcard{white-space:pre-line}
+.dlist{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.dl{display:grid;grid-template-columns:30px 20px minmax(110px,.8fr) 2fr auto 44px;gap:8px;align-items:center;padding:6px 8px;border-radius:12px;background:var(--card);border:2px solid transparent}
+.dl.on{border-color:#ffd24a}
+.dl.drag{box-shadow:0 8px 22px rgba(0,0,0,.22);position:relative;z-index:2}
+.dgrip{width:30px;height:44px;border:0;border-radius:8px;cursor:grab;touch-action:none;background:radial-gradient(circle,var(--mute) 1.7px,transparent 2.2px) center/9px 9px;opacity:.8}
+.dgrip:active{cursor:grabbing}
+.dn{font-weight:700;color:var(--mute);text-align:center}
+.dl textarea{resize:none;field-sizing:content;min-height:44px;overflow:hidden}
+.vlist{display:grid;gap:8px}
+.vrow{display:grid;grid-template-columns:minmax(80px,.8fr) 1fr 1.4fr auto;gap:8px;align-items:center}
+.castf>span{display:block;font-weight:700;margin-bottom:6px}
+.castov{position:fixed;inset:0;z-index:60;background:rgba(10,14,20,.6);display:grid;place-items:center;padding:16px}
+.castbox{background:var(--bg);color:var(--ink);border-radius:18px;padding:22px;max-width:620px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.castopts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.castopt{display:grid;gap:8px;padding:10px;border-radius:16px;border:3px solid var(--line);background:var(--card);cursor:pointer;font:600 20px Fredoka,sans-serif}
+.castopt:hover,.castopt:focus-visible{border-color:#ffd24a}
+.castopt svg{width:100%;height:auto;border-radius:12px;display:block}
+@media(max-width:820px){.dl{grid-template-columns:30px 1fr auto 44px}.dl .dn{display:none}.dl textarea{grid-column:1/-1;order:5}.vrow{grid-template-columns:1fr 1fr}.vrow b{grid-column:1/-1}}
+
 </style>
 <section id="build" class="wrap hide">
   <div class="bhead">
@@ -353,6 +378,7 @@ fieldset.fs legend{font-weight:700;padding:0 6px}
     <label class="f">Scenario title<input type="text" id="bTitle"></label>
     <label class="f">Short description (shows on the scenario card)<input type="text" id="bBlurb"></label>
     <label class="f">Episode title <small>(sitcom title card)</small><input type="text" id="bEp" placeholder="The Break Card Strikes Back"></label>
+    <div class="f castf"><span>Characters are</span><div class="chips" id="castSw" role="group" aria-label="Characters are people or animals"></div></div>
   </div>
   <div class="bgrid">
     <aside class="side">
@@ -414,6 +440,10 @@ const DEMO2={title:'Too loud: in-the-moment supports',episode:'Turn It Down, Tur
 {id:'loud',type:'explore',setting:'classroom',characters:'student:upset:Sam:skin=1;style=curly;chair=1;aac=1, you:calm:You, peer:calm:Ava:style=ponytail;hair=5;bow=1',props:'firstthen:110:250:.9:b, breakcard:690:420:1:f, headphones:330:425:1:f, timer:760:425:.9:f',speech:'Sam: (covers his ears and rocks)',caption:'Group music time is loud. Sam covers his ears and starts rocking in his wheelchair.',prompt:'Help Sam get regulated. Tap people and things in the room.',next:'debrief2',choices:[],hot:{"goal": 3, "items": {"p0": [{"label": "Model “break” on Sam’s AAC device, without asking him to press it", "pts": 10, "fb": "Aided language modeling shows Sam how to ask for what he needs right now, and it adds no demand while he is overwhelmed.", "mood": "p0=worried", "next": ""}, {"label": "Tell Sam, “Use your words and tell me what’s wrong.”", "pts": 0, "fb": "For Sam, the AAC device is his words. A spoken demand during overload usually adds pressure; model on the device instead.", "mood": "p0=angry", "next": ""}], "p1": [{"label": "Lower your voice and turn the group volume down: “Whisper voices, everyone.”", "pts": 10, "fb": "Changing the environment is often the fastest way to reduce sensory load for everyone, not just Sam.", "mood": "p0=worried", "next": ""}], "p2": [{"label": "Quietly ask Ava to give Sam a little space", "pts": 5, "fb": "Reducing crowding can help, as long as it is done without drawing attention to Sam.", "mood": "", "next": ""}, {"label": "Ask Ava to cheer Sam up", "pts": 0, "fb": "Well meant, but more social input and attention can add to the overload. Give him space first.", "mood": "p0=angry", "next": ""}], "r0": [{"label": "Show First / Then: “First 2 more minutes, then break.”", "pts": 5, "fb": "First/Then helps when Sam is still regulated enough to wait. While he is this overwhelmed, offer the break first and use First/Then on the way back.", "mood": "", "next": ""}], "r1": [{"label": "Hold up the break card and point to the calm corner", "pts": 10, "fb": "Offering the break card honors his request before it escalates. The break is a support, not a consequence.", "mood": "p0=calm", "next": ""}], "r2": [{"label": "Offer Sam his noise-reducing headphones", "pts": 10, "fb": "Headphones target what is actually bothering him: the noise. Offer them; don’t force them on.", "mood": "p0=calm", "next": ""}], "r3": [{"label": "Start a timer and tell Sam to wait until it rings", "pts": 0, "fb": "Waiting is hard when you are already overwhelmed. Use the timer for the length of the break, after he is calmer.", "mood": "", "next": ""}]}}},
 {id:'debrief2',type:'end',caption:'Many moves can be right in the moment: reduce the sensory load, offer the break and headphones, and model on the AAC without adding demands. Save First/Then and timers for when he is calm enough to use them.'}
 ]};
+const DEMO3={title:'Paws off: aggression at recess',episode:'Paws Off',sample:true,blurb:'Interactive, with animal characters: Benny the bear is hitting at recess. Tap people and things to help.',scenes:[
+{id:'pond',type:'explore',setting:'playground',characters:'student:angry:Benny:animal=bear;act=hit, peer:worried:Pip:animal=fox;size=child, you:calm:You:animal=dog',props:'ball:690:430:.8:f',speech:'Pip: Hey! Stop!\nBenny: It was MY turn on the swing!\nPip: I only had it for one minute!',caption:'Benny lost the swing turn and is hitting toward Pip.',prompt:'Keep everyone safe and help Benny. Tap people and things.',next:'debrief3',choices:[],hot:{"goal": 2, "items": {"p0": [{"label": "Stay calm, use few words: “Hands down. Squeeze the ball.” and hold the ball out", "pts": 10, "fb": "Short, calm directions and a ready replacement give Benny something to do instead. Fewer words means less attention for hitting and less for him to process.", "mood": "p0=stop", "next": "", "gt": "", "gag": ""}, {"label": "Explain why hitting is wrong and how it makes Pip feel", "pts": 0, "fb": "Talking it through matters, but not mid-behavior. A lecture now adds attention and demands while Benny can’t take it in. Save it for when he’s calm.", "mood": "", "next": "", "gt": "", "gag": ""}], "p1": [{"label": "Calmly guide Pip to a safe spot away from Benny", "pts": 10, "fb": "Safety first. Moving the peer out of reach removes the target and the audience without a big reaction.", "mood": "p1=calm", "next": "", "gt": "", "gag": ""}], "r0": [{"label": "Roll the ball toward Benny as something to squeeze", "pts": 5, "fb": "Offering a replacement helps, but pair it with a short direction so he knows what to do with it.", "mood": "", "next": "", "gt": "", "gag": ""}]}}},
+{id:'debrief3',type:'end',caption:'In the moment: keep everyone safe, use few calm words, and give a replacement right away. Teaching and talking it through come later, when Benny is calm.'}
+]};
 /* Sitcom extras for the samples: episode titles above, plus rewinds, a cameo and custom gags */
 Object.assign(DEMO.scenes[1],{rewind:'The class went from a math game straight to a 30-problem worksheet with no warning, and Jordan’s break card had slid under a stack of papers.'});
 Object.assign(DEMO.scenes[1].choices[1],{gt:'daydream',gag:'You at a podium, accepting the award for Most Threats Issued Before 10 a.m. Nobody claps.'});
@@ -424,7 +454,7 @@ Object.assign(DEMO.scenes[5].choices[1],{gt:'freeze',gag:'Yep, that’s you, mov
 Object.assign(DEMO2.scenes[0],{rewind:'The music group started with the speaker turned all the way up, and Sam’s headphones were across the room.'});
 Object.assign(DEMO2.scenes[0].hot.items.p2[1],{gt:'cutaway',gag:'Sir Reginald Fins has started a support group. Attendance: one fish.'});
 Object.assign(DEMO2.scenes[0].hot.items.r3[0],{gt:'freeze',gag:'Freeze. That timer is doing its best. It is not the timer’s moment.'});
-const SAMPLES=[DEMO,DEMO2];
+const SAMPLES=[DEMO,DEMO2,DEMO3];
 
 /* ---------- Google Sheet loading ---------- */
 function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!='\r')f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
@@ -432,7 +462,7 @@ function csvURL(s){s=s.trim();if(/output=csv|tqx=out:csv/.test(s))return s;if(/\
 function toCourses(rows){const h=(rows.shift()||[]).map(x=>x.trim().toLowerCase().replace(/\s+/g,'_'));const by={},info={},epi={};
  for(const r of rows){const o={};h.forEach((k,i)=>o[k]=(r[i]||'').trim());if(!o.scene_id)continue;const t=o.course||'My scenario';
   if(!by[t]){by[t]=[];info[t]=''}if(!info[t]&&o.notes)info[t]=o.notes;if(!epi[t]&&o.episode)epi[t]=o.episode;
-  by[t].push({id:o.scene_id,type:(o.type||'text').toLowerCase(),setting:(o.setting||'').toLowerCase(),characters:o.characters,props:o.props,hot:(()=>{try{return o.hotspots?JSON.parse(o.hotspots):null}catch(e){return null}})(),speech:o.speech,caption:o.caption,image:o.image_url,video:o.video_url,start:+o.start||0,end:+o.end||0,prompt:o.prompt,timer:+o.timer||0,next:o.next,timeout_next:o.timeout_next,rewind:o.rewind||'',cameoK:(String(o.cameo||'').split('|')[0]||'').trim().toLowerCase(),cameoL:String(o.cameo||'').split('|').slice(1).join('|').trim(),
+  by[t].push({id:o.scene_id,type:(o.type||'text').toLowerCase(),setting:(o.setting||'').toLowerCase(),characters:o.characters,props:o.props,hot:(()=>{try{return o.hotspots?JSON.parse(o.hotspots):null}catch(e){return null}})(),speech:String(o.speech||'').split(/\s+\|\s+/).join('\n'),caption:o.caption,image:o.image_url,video:o.video_url,start:+o.start||0,end:+o.end||0,prompt:o.prompt,timer:+o.timer||0,next:o.next,timeout_next:o.timeout_next,rewind:o.rewind||'',cameoK:(String(o.cameo||'').split('|')[0]||'').trim().toLowerCase(),cameoL:String(o.cameo||'').split('|').slice(1).join('|').trim(),
    choices:['a','b','c','d'].map(k=>({...C(o[k],o[k+'_next'],o[k+'_feedback'],+o[k+'_points']||0),...gagParse(o[k+'_gag'])})).filter(c=>c.text)})}
  return Object.keys(by).map(t=>({title:t,blurb:info[t],episode:epi[t]||'',scenes:by[t]}))}
 
@@ -471,10 +501,86 @@ function face(m,x,y,r){const e=r*.32,ey=y-r*.1,my=y+r*.38;let br='',mo='';
  else mo=`<path d="M${x-12} ${my+5}q12-12 24 0" stroke="#18202b" stroke-width="4" fill="none" stroke-linecap="round"/>`;
  const tear=m==='sad'?`<path d="M${x+e} ${ey+8}q-5 9 0 12q5-3 0-12z" fill="#5aa9e6"/>`:'';
  return `<circle cx="${x-e}" cy="${ey}" r="4.5" fill="#18202b"/><circle cx="${x+e}" cy="${ey}" r="4.5" fill="#18202b"/>${br}${mo}${tear}`}
+
+/* ---------- Animal characters + action animations (Dec 17 2026) ---------- */
+const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const ANIMALS={cat:{n:'Cat',f:'#f0a35e'},dog:{n:'Dog',f:'#c98d63'},bear:{n:'Bear',f:'#8d5a3b'},bunny:{n:'Bunny',f:'#e9e4dc'},fox:{n:'Fox',f:'#e07a45'},mouse:{n:'Mouse',f:'#9aa0a6'},panda:{n:'Panda',f:'#f7f5f0'},frog:{n:'Frog',f:'#6cbf5a'},lion:{n:'Lion',f:'#e9b04f'},pig:{n:'Pig',f:'#f4b6c2'},monkey:{n:'Monkey',f:'#9c6b47'},penguin:{n:'Penguin',f:'#2b3440'},elephant:{n:'Elephant',f:'#9aa6b2'},owl:{n:'Owl',f:'#a8743f'}};
+const ANK=Object.keys(ANIMALS);
+const FUR=['#f0a35e','#c98d63','#8d5a3b','#e9e4dc','#e07a45','#9aa0a6','#3a2a20','#f7f5f0','#6cbf5a','#e86fa4','#7fa1c1','#ffd24a','#e9b04f','#f4b6c2','#2b3440','#a8743f'];
+const ACTS=[['hit','Hitting','Aggression'],['kick','Kicking','Aggression'],['push','Pushing','Aggression'],['throw','Throwing things','Aggression'],['bite','Biting others','Aggression'],['grab','Grabbing / pulling','Aggression'],
+ ['headhit','Hitting own head','Self-injury (SIB)'],['headbang','Head banging','Self-injury (SIB)'],['handbite','Biting own hand','Self-injury (SIB)'],['scratch','Scratching / picking','Self-injury (SIB)'],
+ ['flop','Dropping to the floor','Other behaviors'],['run','Running off','Other behaviors'],['scream','Screaming','Other behaviors'],['cry','Crying','Other behaviors'],['rock','Rocking','Other behaviors'],['flap','Hand flapping','Other behaviors'],['ears','Covering ears','Other behaviors'],['hide','Hiding face','Other behaviors']];
+const actName=a=>(ACTS.find(x=>x[0]===a)||['',''])[1];
+const shade=(c,f)=>{const m=String(c).match(/^#([0-9a-f]{6})$/i);if(!m)return c;const n=parseInt(m[1],16);return '#'+[16,8,0].map(b=>Math.min(255,Math.round(((n>>b)&255)*f)).toString(16).padStart(2,'0')).join('')};
+function animalHead(a,cx,hy,r,fur){const dk=shade(fur,.72),lt='#fff8ef',pk='#f4a6b8',e=r*.32,ey=hy-r*.1;let bk='',fr='',tp='';
+ const whisk=`<g stroke="#18202b" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"><path d="M${cx-r*.25} ${hy+r*.22}l-${r*.55} -${r*.1}M${cx-r*.25} ${hy+r*.3}l-${r*.55} ${r*.1}M${cx+r*.25} ${hy+r*.22}l${r*.55} -${r*.1}M${cx+r*.25} ${hy+r*.3}l${r*.55} ${r*.1}"/></g>`;
+ const nose=(c,w=.13)=>`<ellipse cx="${cx}" cy="${hy+r*.16}" rx="${r*w}" ry="${r*w*.75}" fill="${c}"/>`;
+ const tri=(s,h,c,ins)=>`<path d="M${cx+s*r*.88} ${hy-r*.3}L${cx+s*r*.72} ${hy-r*h}L${cx+s*r*.18} ${hy-r*.82}z" fill="${c}"/>`+(ins?`<path d="M${cx+s*r*.74} ${hy-r*.45}L${cx+s*r*.66} ${hy-r*(h-.28)}L${cx+s*r*.36} ${hy-r*.72}z" fill="${ins}"/>`:'');
+ if(a==='cat'){bk=tri(-1,1.25,fur,pk)+tri(1,1.25,fur,pk);fr=nose(pk,.11)+whisk}
+ if(a==='fox'){bk=tri(-1,1.45,fur,'#18202b')+tri(1,1.45,fur,'#18202b');fr=`<path d="M${cx-r*.95} ${hy+r*.05}Q${cx} ${hy+r*1.15} ${cx+r*.95} ${hy+r*.05}Q${cx} ${hy+r*.45} ${cx-r*.95} ${hy+r*.05}z" fill="${lt}"/>`+nose('#18202b',.12)}
+ if(a==='dog'){fr=`<ellipse cx="${cx-r*.92}" cy="${hy+r*.08}" rx="${r*.28}" ry="${r*.62}" fill="${dk}" transform="rotate(14 ${cx-r*.92} ${hy+r*.08})"/><ellipse cx="${cx+r*.92}" cy="${hy+r*.08}" rx="${r*.28}" ry="${r*.62}" fill="${dk}" transform="rotate(-14 ${cx+r*.92} ${hy+r*.08})"/><ellipse cx="${cx}" cy="${hy+r*.34}" rx="${r*.46}" ry="${r*.33}" fill="${lt}" opacity=".85"/>`+nose('#18202b',.15)}
+ if(a==='bear'||a==='panda'){const ec=a==='panda'?'#18202b':fur;bk=[-1,1].map(s=>`<circle cx="${cx+s*r*.72}" cy="${hy-r*.72}" r="${r*.33}" fill="${ec}"/><circle cx="${cx+s*r*.72}" cy="${hy-r*.72}" r="${r*.17}" fill="${a==='panda'?'#3d4a5c':shade(fur,1.25)}"/>`).join('');
+  fr=(a==='panda'?[-1,1].map(s=>`<ellipse cx="${cx+s*e}" cy="${ey+r*.03}" rx="${r*.2}" ry="${r*.26}" fill="#18202b" transform="rotate(${s*-25} ${cx+s*e} ${ey})"/>`).join(''):'')+`<ellipse cx="${cx}" cy="${hy+r*.34}" rx="${r*.42}" ry="${r*.3}" fill="${a==='panda'?'#fff':lt}" opacity=".9"/>`+nose('#18202b',.14);
+  if(a==='panda')tp=[-1,1].map(s=>`<circle cx="${cx+s*e+1.5}" cy="${ey-1.5}" r="1.8" fill="#fff"/>`).join('')}
+ if(a==='bunny'){bk=[-1,1].map(s=>`<ellipse cx="${cx+s*r*.38}" cy="${hy-r*1.25}" rx="${r*.24}" ry="${r*.66}" fill="${fur}" transform="rotate(${s*8} ${cx+s*r*.38} ${hy-r*1.25})"/><ellipse cx="${cx+s*r*.38}" cy="${hy-r*1.2}" rx="${r*.11}" ry="${r*.46}" fill="${pk}" transform="rotate(${s*8} ${cx+s*r*.38} ${hy-r*1.25})"/>`).join('');fr=nose(pk,.1)+whisk}
+ if(a==='mouse'){bk=[-1,1].map(s=>`<circle cx="${cx+s*r*.82}" cy="${hy-r*.66}" r="${r*.48}" fill="${fur}"/><circle cx="${cx+s*r*.82}" cy="${hy-r*.66}" r="${r*.3}" fill="${pk}"/>`).join('');fr=nose(pk,.12)+whisk}
+ if(a==='frog'){bk=[-1,1].map(s=>`<circle cx="${cx+s*r*.45}" cy="${hy-r*.72}" r="${r*.36}" fill="${fur}"/>`).join('');fr=[-1,1].map(s=>`<circle cx="${cx+s*r*.62}" cy="${hy+r*.3}" r="${r*.12}" fill="#e86fa4" opacity=".45"/>`).join('');tp=[-1,1].map(s=>`<circle cx="${cx+s*r*.45}" cy="${hy-r*.78}" r="${r*.13}" fill="#fff" opacity=".7"/>`).join('')}
+ if(a==='lion'){const mn=shade(fur,.62);bk=Array.from({length:14},(_,i)=>{const t=i/14*Math.PI*2;return `<circle cx="${cx+Math.cos(t)*r*1.02}" cy="${hy+Math.sin(t)*r*1.02}" r="${r*.36}" fill="${mn}"/>`}).join('')+[-1,1].map(s=>`<circle cx="${cx+s*r*.66}" cy="${hy-r*.72}" r="${r*.22}" fill="${fur}"/>`).join('');fr=`<ellipse cx="${cx}" cy="${hy+r*.3}" rx="${r*.4}" ry="${r*.28}" fill="${lt}" opacity=".8"/>`+nose('#7a3f22',.13)}
+ if(a==='pig'){const sn=shade(fur,.9),dk2=shade(fur,.6);bk=tri(-1,1.15,shade(fur,.85))+tri(1,1.15,shade(fur,.85));fr=`<ellipse cx="${cx}" cy="${hy+r*.18}" rx="${r*.3}" ry="${r*.17}" fill="${sn}" stroke="${shade(fur,.72)}" stroke-width="2"/><ellipse cx="${cx-r*.1}" cy="${hy+r*.18}" rx="${r*.05}" ry="${r*.08}" fill="${dk2}"/><ellipse cx="${cx+r*.1}" cy="${hy+r*.18}" rx="${r*.05}" ry="${r*.08}" fill="${dk2}"/>`}
+ if(a==='monkey'){const sk='#f1d2b0';bk=[-1,1].map(s=>`<circle cx="${cx+s*r*.98}" cy="${hy}" r="${r*.32}" fill="${fur}"/><circle cx="${cx+s*r*.98}" cy="${hy}" r="${r*.18}" fill="${sk}"/>`).join('');fr=[-1,1].map(s=>`<circle cx="${cx+s*r*.3}" cy="${hy-r*.1}" r="${r*.32}" fill="${sk}"/>`).join('')+`<ellipse cx="${cx}" cy="${hy+r*.32}" rx="${r*.52}" ry="${r*.34}" fill="${sk}"/>`}
+ if(a==='penguin'){fr=[-1,1].map(s=>`<circle cx="${cx+s*r*.3}" cy="${hy-r*.02}" r="${r*.4}" fill="#fff"/>`).join('')+`<ellipse cx="${cx}" cy="${hy+r*.3}" rx="${r*.55}" ry="${r*.42}" fill="#fff"/>`;tp=`<path d="M${cx-r*.15} ${hy+r*.08}L${cx+r*.15} ${hy+r*.08}L${cx} ${hy+r*.28}z" fill="#f0a35e" stroke="#c4762c" stroke-width="1.5" stroke-linejoin="round"/>`}
+ if(a==='elephant'){bk=[-1,1].map(s=>`<ellipse cx="${cx+s*r*1.02}" cy="${hy+r*.05}" rx="${r*.55}" ry="${r*.75}" fill="${fur}" stroke="${shade(fur,.75)}" stroke-width="2"/><ellipse cx="${cx+s*r*1.06}" cy="${hy+r*.08}" rx="${r*.34}" ry="${r*.52}" fill="#e9b4c0" opacity=".6"/>`).join('');fr=`<path d="M${cx} ${hy+r*.02}C${cx-r*.04} ${hy+r*.5} ${cx+r*.1} ${hy+r*.82} ${cx+r*.42} ${hy+r*.8}" stroke="${shade(fur,.88)}" stroke-width="${r*.26}" fill="none" stroke-linecap="round"/>`}
+ if(a==='owl'){bk=tri(-1,1.32,fur)+tri(1,1.32,fur);fr=[-1,1].map(s=>`<circle cx="${cx+s*r*.32}" cy="${hy-r*.1}" r="${r*.3}" fill="${lt}" stroke="${shade(fur,.7)}" stroke-width="3"/>`).join('')+`<ellipse cx="${cx}" cy="${hy+r*.45}" rx="${r*.5}" ry="${r*.3}" fill="${shade(fur,1.25)}" opacity=".5"/>`;tp=`<path d="M${cx-r*.11} ${hy+r*.06}L${cx+r*.11} ${hy+r*.06}L${cx} ${hy+r*.26}z" fill="#f0a35e"/>`}
+ return [bk,fr,tp]}
+const mixW=(c,f)=>{const m=String(c).match(/^#([0-9a-f]{6})$/i);if(!m)return c;const n=parseInt(m[1],16);return '#'+[16,8,0].map(b=>Math.round(((n>>b)&255)*(1-f)+255*f).toString(16).padStart(2,'0')).join('')};
+function animalKit(a,fur){return{belly:a==='panda'||a==='penguin'?'#ffffff':a==='frog'?'#d9f0b0':mixW(fur,.6),arm:a==='panda'?'#18202b':a==='penguin'?shade(fur,.85):fur,paw:a==='panda'?'#18202b':a==='penguin'?shade(fur,.85):shade(fur,.92),feet:a==='penguin'||a==='owl'?'#f0a35e':a==='panda'?'#18202b':shade(fur,.8)}}
+function animalTail(a,x0,y0,k,fur){const S=(d,c,w)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+ if(a==='cat')return S(`M${x0} ${y0}C${x0+44*k} ${y0} ${x0+44*k} ${y0-58*k} ${x0+24*k} ${y0-72*k}`,fur,10*k);
+ if(a==='dog')return `<g>${aRot([-10,16,-10],x0,y0,.45)}${S(`M${x0} ${y0}Q${x0+30*k} ${y0-8*k} ${x0+30*k} ${y0-42*k}`,fur,11*k)}</g>`;
+ if(a==='fox')return `<g transform="rotate(38 ${x0} ${y0})"><ellipse cx="${x0}" cy="${y0-34*k}" rx="${17*k}" ry="${38*k}" fill="${fur}"/><ellipse cx="${x0}" cy="${y0-62*k}" rx="${11*k}" ry="${13*k}" fill="#fff8ef"/></g>`;
+ if(a==='bear'||a==='panda')return `<circle cx="${x0+6*k}" cy="${y0-4*k}" r="${11*k}" fill="${a==='panda'?'#f7f5f0':fur}"/>`;
+ if(a==='bunny')return `<circle cx="${x0+8*k}" cy="${y0-2*k}" r="${15*k}" fill="#fff"/>`;
+ if(a==='mouse')return S(`M${x0} ${y0}C${x0+52*k} ${y0+12*k} ${x0+62*k} ${y0-42*k} ${x0+40*k} ${y0-62*k}`,'#f4a6b8',4.5*k);
+ if(a==='lion')return S(`M${x0} ${y0}Q${x0+46*k} ${y0} ${x0+48*k} ${y0-44*k}`,fur,6*k)+`<circle cx="${x0+48*k}" cy="${y0-48*k}" r="${10*k}" fill="${shade(fur,.62)}"/>`;
+ if(a==='pig')return S(`M${x0} ${y0}c${14*k} ${-4*k} ${16*k} ${-18*k} ${5*k} ${-17*k}c${-9*k} ${1*k} ${-5*k} ${12*k} ${4*k} ${8*k}`,fur,4.5*k);
+ if(a==='monkey')return S(`M${x0} ${y0}C${x0+52*k} ${y0} ${x0+58*k} ${y0-72*k} ${x0+32*k} ${y0-72*k}C${x0+16*k} ${y0-72*k} ${x0+18*k} ${y0-52*k} ${x0+32*k} ${y0-55*k}`,fur,7*k);
+ if(a==='elephant')return S(`M${x0} ${y0}Q${x0+22*k} ${y0+6*k} ${x0+26*k} ${y0+30*k}`,fur,4*k)+`<circle cx="${x0+26*k}" cy="${y0+33*k}" r="${5*k}" fill="${shade(fur,.6)}"/>`;
+ if(a==='owl')return `<path d="M${x0-6*k} ${y0}l${26*k} ${10*k}l${-4*k} ${-16*k}z" fill="${shade(fur,.8)}"/>`;
+ return ''}
+/* SMIL helpers: each loops; with reduced motion only the still pose shows */
+const aRot=(vals,px,py,dur,kt='')=>RM?'':`<animateTransform attributeName="transform" type="rotate" values="${vals.map(v=>v+' '+px+' '+py).join(';')}" dur="${dur}s"${kt?` keyTimes="${kt}"`:''} repeatCount="indefinite"/>`;
+const aMove=(vals,dur,kt='')=>RM?'':`<animateTransform attributeName="transform" type="translate" values="${vals.join(';')}" dur="${dur}s"${kt?` keyTimes="${kt}"`:''} repeatCount="indefinite"/>`;
+const aOp=(vals,dur,kt='')=>RM?'':`<animate attributeName="opacity" values="${vals}" dur="${dur}s"${kt?` keyTimes="${kt}"`:''} repeatCount="indefinite"/>`;
+const pow=(x,y,k,txt,vals,dur,kt)=>`<g opacity="${RM?1:0}">${aOp(vals,dur,kt)}<path d="${Array.from({length:8},(_,i)=>{const t=i*Math.PI/4,R=i%2?9*k:17*k;return (i?'L':'M')+(x+Math.cos(t)*R)+' '+(y+Math.sin(t)*R)}).join('')}z" fill="#ffd24a" stroke="#18202b" stroke-width="2.5"/>${txt?`<text x="${x}" y="${y-20*k}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="${15*k}" fill="#fff" stroke="#18202b" stroke-width="4" paint-order="stroke">${txt}</text>`:''}</g>`;
+const lines=(x,y,k,d,vals,dur,kt)=>`<g opacity="${RM?1:0}" stroke="#18202b" stroke-width="3" stroke-linecap="round" fill="none">${aOp(vals,dur,kt)}<path d="M${x} ${y-12*k}l${d*9*k} -${6*k}M${x+d*3*k} ${y}h${d*11*k}M${x} ${y+12*k}l${d*9*k} ${6*k}"/></g>`;
+function actParts(a,o){const {cx,k,top0,base,hy,r,shirt,skin,sit}=o,d=cx<400?1:-1,L=50*k,sy=top0+20*k,F=cx+d*40*k,B=cx-d*40*k;
+ const arm=(sx,ang,anim='')=>`<g transform="rotate(${ang} ${sx} ${sy})">${anim}<path d="M${sx} ${sy}v${L}" stroke="#18202b" stroke-opacity=".28" stroke-width="${15*k+4}" stroke-linecap="round"/><path d="M${sx} ${sy}v${L}" stroke="${shirt}" stroke-width="${15*k}" stroke-linecap="round"/><circle cx="${sx}" cy="${sy+L}" r="${8.5*k}" fill="${skin}" stroke="#18202b" stroke-opacity=".3" stroke-width="2"/></g>`;
+ const rest=arm(B,d*12);let body='',bodyT='',over='',fx='';const hand=(sx,t)=>[sx-L*Math.sin(t*Math.PI/180),sy+L*Math.cos(t*Math.PI/180)];
+ if(a==='hit'){over=rest+arm(F,-d*75,aRot([-d*155,-d*75,-d*155],F,sy,.8,'0;.35;1'));const [hx,hy2]=hand(F,-d*75);fx=pow(hx+d*16*k,hy2,k,'',"0;1;0;0",.8,'0;.35;.6;1')}
+ if(a==='kick'){const hx=cx+d*18*k,hy3=sit?sy+4*k:base-46*k,LL=44*k;over=rest+`<g transform="rotate(${-d*70} ${hx} ${hy3})">${aRot([0,-d*72,0],hx,hy3,.9,'0;.35;1')}<path d="M${hx} ${hy3}v${LL}" stroke="#34495e" stroke-width="${18*k}" stroke-linecap="round"/><ellipse cx="${hx+d*6*k}" cy="${hy3+LL}" rx="${15*k}" ry="${8*k}" fill="#18202b"/></g>`;fx=pow(hx+d*(LL+18*k),hy3,k,'',"0;1;0;0",.9,'0;.35;.6;1')}
+ if(a==='push'){bodyT=`rotate(${d*6} ${cx} ${base})`;body=aRot([0,d*8,0],cx,base,1,'0;.4;1');over=arm(B,-d*85)+arm(F,-d*85);fx=lines(F+d*(L+14*k),sy,k,d,"0;1;0;0",1,'0;.4;.6;1')}
+ if(a==='grab'){bodyT=`rotate(${-d*5} ${cx} ${base})`;body=aRot([0,-d*7,0],cx,base,1.1);over=arm(B,-d*80)+arm(F,-d*88);fx=lines(cx-d*60*k,sy,k,-d,"0;1;0",1.1)}
+ if(a==='throw'){over=rest+arm(F,-d*100,aRot([d*150,-d*100,d*150],F,sy,1.2,'0;.4;1'));const [hx,hy2]=hand(F,-d*100),dx=d*230*k;
+  fx=`<g opacity="${RM?1:0}">${aOp('0;0;1;1;0',1.2,'0;.39;.4;.92;1')}<g transform="translate(${dx*.4} ${-40*k})">${aMove(['0 0','0 0',`${dx*.5} ${-55*k}`,`${dx} ${base-hy2-10*k}`],1.2,'0;.4;.65;1')}<rect x="${hx-9*k}" y="${hy2-9*k}" width="${18*k}" height="${18*k}" rx="3" fill="#3a8fd0" stroke="#18202b" stroke-width="2"/></g></g>`}
+ if(a==='bite'){bodyT=`translate(${d*12*k} 0)`;body=aMove(['0 0',`${d*16*k} ${4*k}`,'0 0'],.9,'0;.4;1');over=rest+arm(F,d*10);fx=`<text x="${cx+d*(r+40*k)}" y="${hy-r*.2}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="${17*k}" fill="#fff" stroke="#18202b" stroke-width="4" paint-order="stroke" opacity="${RM?1:0}">${aOp('0;1;0;0',.9,'0;.4;.7;1')}CHOMP</text>`}
+ if(a==='headhit'){over=rest+arm(F,d*150,aRot([d*10,d*150,d*10],F,sy,.75,'0;.45;1'));fx=pow(cx+d*r*1.05,hy-r*.45,k*.7,'',"0;0;1;0",.75,'0;.4;.5;1')}
+ if(a==='headbang'){bodyT=`rotate(${d*13} ${cx} ${base})`;body=aRot([0,d*14,0],cx,base,.7,'0;.45;1');over=rest+arm(F,d*12);fx=`<g transform="rotate(${d*14} ${cx} ${base})">${lines(cx+d*(r+10*k),hy,k*.9,d,"0;0;1;0",.7,'0;.4;.5;1')}</g>`}
+ if(a==='handbite')over=rest+arm(F,d*140,aRot([d*134,d*146,d*134],F,sy,.45));
+ if(a==='scratch'){over=rest+arm(F,d*55,aRot([d*40,d*68,d*40],F,sy,.35));const [hx,hy2]=hand(F,d*55);fx=`<g opacity=".8" stroke="#18202b" stroke-width="2.5" stroke-linecap="round"><path d="M${hx-d*16*k} ${hy2-14*k}q${-d*6*k} ${8*k} 0 ${16*k}M${hx-d*24*k} ${hy2-8*k}q${-d*5*k} ${6*k} 0 ${12*k}"/></g>`}
+ if(a==='flop'){bodyT=`rotate(${-d*82} ${cx} ${base})`;body=aRot([0,0,-d*82,-d*82,0],cx,base,3.2,'0;.25;.38;.92;1');over=rest+arm(F,-d*20)}
+ if(a==='run'){bodyT=`translate(${-d*40*k} 0)`;body=aMove(['0 0',`${-d*60*k} ${-10*k}`,`${-d*120*k} 0`,`${-d*180*k} ${-10*k}`,`${-d*240*k} 0`,'0 0'],2.6,'0;.18;.36;.54;.72;1');over=arm(B,d*40,aRot([d*40,-d*40,d*40],B,sy,.4))+arm(F,-d*40,aRot([-d*40,d*40,-d*40],F,sy,.4));
+  fx=`<g transform="translate(${-d*40*k} 0)">${aMove(['0 0',`${-d*60*k} ${-10*k}`,`${-d*120*k} 0`,`${-d*180*k} ${-10*k}`,`${-d*240*k} 0`,'0 0'],2.6,'0;.18;.36;.54;.72;1')}<g opacity=".6" fill="#9aa6b2"><circle cx="${cx+d*50*k}" cy="${base-8}" r="${9*k}"/><circle cx="${cx+d*68*k}" cy="${base-14}" r="${6*k}"/></g>${lines(cx+d*58*k,top0+30*k,k,d,"1;1",1)}</g>`}
+ if(a==='scream'){over=rest+arm(F,d*12)+`<ellipse cx="${cx}" cy="${hy+r*.42}" rx="${r*.2}" ry="${r*.24}" fill="#18202b"/>`;fx=[0,1,2].map(i=>`<path d="M${cx+d*(r+8*k+i*12*k)} ${hy-r*.2-i*6*k}q${d*10*k} ${r*.6+i*6*k} 0 ${r*1.2+i*12*k}" stroke="#18202b" stroke-width="3" fill="none" stroke-linecap="round" opacity="${RM?.8:0}">${RM?'':`<animate attributeName="opacity" values="0;1;0" dur=".9s" begin="${i*.2}s" repeatCount="indefinite"/>`}</path>`).join('')+`<text x="${cx+d*(r+56*k)}" y="${hy-r*.9}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="${16*k}" fill="#fff" stroke="#18202b" stroke-width="4" paint-order="stroke">AAAH</text>`}
+ if(a==='cry'){over=rest+arm(F,d*12);const e=r*.32,ey=hy-r*.1;fx=[-1,1].map((s,i)=>`<ellipse cx="${cx+s*e}" cy="${ey+8}" rx="3.5" ry="5" fill="#5aa9e6">${RM?'':`<animate attributeName="cy" values="${ey+8};${ey+r*.9}" dur="1.1s" begin="${i*.5}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.1s" begin="${i*.5}s" repeatCount="indefinite"/>`}</ellipse>`).join('')}
+ if(a==='rock'){body=aRot([-6,6,-6],cx,base,1.6);over=arm(B,d*10)+arm(F,-d*10)}
+ if(a==='flap'){over=arm(B,d*80,aRot([d*60,d*110,d*60],B,sy,.32))+arm(F,-d*80,aRot([-d*60,-d*110,-d*60],F,sy,.32))}
+ if(a==='ears'){over=arm(B,-d*158,aRot([-d*156,-d*162,-d*156],B,sy,.5))+arm(F,d*158,aRot([d*156,d*162,d*156],F,sy,.5))}
+ if(a==='hide'){over=arm(B,-d*140)+arm(F,d*140);body=aRot([-2,2,-2],cx,base,1.4)}
+ return {bodyT,body,over,fx}}
 function person(p,cx){const Lk=p.look||{},adult=Lk.size?Lk.size==='adult':/teacher|staff|adult|para|aide|parent|bcba|rbt|you|admin|sub|custodian/.test(p.role);const k=adult?1.28:1,h=hash(p.name||p.role);
  const sit=!!+Lk.chair,base=430,full=130*k,r=36*k,sy=base-full*.42,bh=sit?full*.62:full,bot=sit?sy+6*k:base,top0=bot-bh,hy=top0-r+6;
  const shirt=Lk.shirt||(/peer/.test(p.role)?'#3a8fd0':adult?'#3d4a5c':'#e2463a'),AC=(x,d)=>Lk[x+'C']||d;
- const skin=SKIN[Lk.skin]||SKIN[h%6],hc=HAIR[Lk.hair]||HAIR[h%5],st=Lk.style||'short',e=r*.32,ey=hy-r*.1;
+ const AN=ANIMALS[Lk.animal],skin=AN?(Lk.fur||AN.f):(SKIN[Lk.skin]||SKIN[h%6]),AK=AN?animalKit(Lk.animal,skin):null,clothed=!AN||Lk.top==='shirt',hc=HAIR[Lk.hair]||HAIR[h%5],st=Lk.style||'short',e=r*.32,ey=hy-r*.1;
  const cap=`<path d="M${cx-r} ${hy-4}a${r} ${r} 0 0 1 ${2*r} 0q-${r} -${r*.5} -${2*r} 0z" fill="${hc}"/>`;let back='',hair=cap,top='';
  if(st==='long')back=`<rect x="${cx-r-5}" y="${hy-r*.6}" width="${2*r+10}" height="${r*1.85}" rx="${r*.55}" fill="${hc}"/>`;
  if(st==='curly')hair=[-175,-150,-125,-100,-75,-50,-25,-5].map(a=>`<circle cx="${cx+Math.cos(a*Math.PI/180)*r*.9}" cy="${hy+Math.sin(a*Math.PI/180)*r*.9}" r="${r*.3}" fill="${hc}"/>`).join('');
@@ -482,18 +588,24 @@ function person(p,cx){const Lk=p.look||{},adult=Lk.size?Lk.size==='adult':/teach
  if(st==='ponytail')back=`<ellipse cx="${cx+r*.98}" cy="${hy+r*.15}" rx="${r*.3}" ry="${r*.72}" fill="${hc}" transform="rotate(-18 ${cx+r*.98} ${hy+r*.15})"/>`;
  if(st==='buzz')hair=cap.replace('/>',' opacity=".45"/>');
  if(st==='bald')hair='';
+ if(AN){back='';hair=''}const AH=AN?animalHead(Lk.animal,cx,hy,r,skin):['','',''];
  const gc=AC('glasses','#18202b'),hat=AC('hat',shirt),ph=AC('phones','#3a8fd0'),bw=AC('bow','#e86fa4');
  if(+Lk.glasses)top+=`<g data-part="glasses"><g fill="#fff" fill-opacity=".25" stroke="${gc}" stroke-width="3.5"><circle cx="${cx-e}" cy="${ey}" r="${r*.2}"/><circle cx="${cx+e}" cy="${ey}" r="${r*.2}"/></g><path d="M${cx-e+r*.2} ${ey}h${2*e-r*.4}" stroke="${gc}" stroke-width="3"/></g>`;
  if(+Lk.hat)top+=`<g data-part="hat"><path d="M${cx-r*.82} ${hy-r*.38}a${r*.82} ${r*.78} 0 0 1 ${r*1.64} 0z" fill="${hat}" stroke="#18202b" stroke-opacity=".25" stroke-width="2"/><path d="M${cx-r*1.2} ${hy-r*.38}h${r*2.4}" stroke="${hat}" stroke-width="${r*.2}" stroke-linecap="round"/></g>`;
  if(+Lk.phones)top+=`<g data-part="phones"><path d="M${cx-r*1.02} ${hy}a${r*1.02} ${r*1.12} 0 0 1 ${r*2.04} 0" stroke="#18202b" stroke-width="${r*.13}" fill="none"/><rect x="${cx-r*1.2}" y="${hy-r*.28}" width="${r*.36}" height="${r*.62}" rx="${r*.13}" fill="${ph}" stroke="#18202b" stroke-width="2"/><rect x="${cx+r*.84}" y="${hy-r*.28}" width="${r*.36}" height="${r*.62}" rx="${r*.13}" fill="${ph}" stroke="#18202b" stroke-width="2"/></g>`;
  if(+Lk.bow)top+=`<g data-part="bow"><g transform="translate(${cx+r*.55} ${hy-r*.82})" fill="${bw}"><path d="M0 0l-${r*.32} -${r*.2}v${r*.4}zM0 0l${r*.32} -${r*.2}v${r*.4}z"/><circle r="${r*.1}"/></g></g>`;
- const G='#2b3440',W=6*k,wr=full*.42,cc=AC('chair','#3a8fd0'),legs='#34495e';let chairB='',legsG='',chair='';
+ const G='#2b3440',W=6*k,wr=full*.42,cc=AC('chair','#3a8fd0'),legs=AN?AK.arm:'#34495e';let chairB='',legsG='',chair='';
  if(sit){chairB=`<path d="M${cx-54*k} ${sy+12*k}V${sy-full*.62}h-${12*k}" stroke="${G}" stroke-width="${W}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="${cx-60*k}" y="${sy-full*.56}" width="${14*k}" height="${full*.56}" rx="${5*k}" fill="${cc}"/>`;
-  legsG=`<rect x="${cx-24*k}" y="${sy-12*k}" width="${78*k}" height="${28*k}" rx="${14*k}" fill="${legs}"/><rect x="${cx+32*k}" y="${sy}" width="${22*k}" height="${base-12*k-sy}" rx="${10*k}" fill="${legs}"/><ellipse cx="${cx+50*k}" cy="${base-11*k}" rx="${17*k}" ry="${8*k}" fill="#18202b"/>`;
+  legsG=`<rect x="${cx-24*k}" y="${sy-12*k}" width="${78*k}" height="${28*k}" rx="${14*k}" fill="${legs}"/><rect x="${cx+32*k}" y="${sy}" width="${22*k}" height="${base-12*k-sy}" rx="${10*k}" fill="${legs}"/><ellipse cx="${cx+50*k}" cy="${base-11*k}" rx="${17*k}" ry="${8*k}" fill="${AN?AK.feet:'#18202b'}"/>`;
   chair=`<path d="M${cx-56*k} ${sy+16*k}H${cx+34*k}L${cx+46*k} ${base-2*k}h${22*k}" stroke="${G}" stroke-width="${W}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${cx-12*k}" cy="${base-wr}" r="${wr}" fill="none" stroke="${G}" stroke-width="${W}"/><circle cx="${cx-12*k}" cy="${base-wr}" r="${wr-8*k}" fill="none" stroke="#9aa6b2" stroke-width="${2.5*k}"/><path d="M${cx-12*k-wr+7*k} ${base-wr}h${2*wr-14*k}M${cx-12*k} ${base-2*wr+7*k}v${2*wr-14*k}" stroke="#9aa6b2" stroke-width="${2*k}"/><circle cx="${cx-12*k}" cy="${base-wr}" r="${5*k}" fill="${G}"/><circle cx="${cx+62*k}" cy="${base-7*k}" r="${7*k}" fill="${G}"/>`}
  const wk=+Lk.walker&&!sit?`<g stroke="${AC('walker','#9aa6b2')}" stroke-width="${6*k}" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M${cx-56*k} ${base}V${base-full*.62}H${cx+56*k}V${base}"/><path d="M${cx-56*k} ${base-full*.3}h${10*k}M${cx+56*k} ${base-full*.3}h-${10*k}"/></g>`:'';
  const aac=+Lk.aac?`<g transform="translate(${cx} ${sit?sy+2*k:base-bh*.28}) scale(${.62*k})">${PROPS.aac.d.split('#18202b').join(AC('aac','#18202b'))}</g>`:'';
- return `<g><ellipse cx="${cx}" cy="${base}" rx="${56*k}" ry="10" fill="#000" opacity=".15"/><g data-part="hair">${back}</g><g data-part="chair">${chairB}</g><g data-part="shirt"><rect x="${cx-46*k}" y="${top0}" width="${92*k}" height="${bh}" rx="${34*k}" fill="${shirt}"/><rect x="${cx-46*k}" y="${top0}" width="${20*k}" height="${bh}" rx="${10*k}" fill="#fff" opacity=".12"/>${legsG}</g><g data-part="chair">${chair}</g><g data-part="walker">${wk}</g><g data-part="aac">${aac}</g><g data-part="face"><circle cx="${cx}" cy="${hy}" r="${r}" fill="${skin}"/></g><g data-part="hair">${hair}</g><g data-part="face">${face(p.mood,cx,hy,r)}</g>${top}${p.name?`<text data-part="name" x="${cx}" y="${base-14}" text-anchor="middle" font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" font-size="20" fill="#fff" stroke="#18202b" stroke-width="5" paint-order="stroke">${esc(p.name)}</text>`:''}</g>`}
+ const AX=Lk.act&&ACTS.some(x=>x[0]===Lk.act)?actParts(Lk.act,{cx,k,top0,base,hy,r,shirt:AN&&!clothed?AK.arm:shirt,skin:AN?AK.paw:skin,sit}):null;
+ let BODY=`<g data-part="shirt"><rect x="${cx-46*k}" y="${top0}" width="${92*k}" height="${bh}" rx="${34*k}" fill="${shirt}"/><rect x="${cx-46*k}" y="${top0}" width="${20*k}" height="${bh}" rx="${10*k}" fill="#fff" opacity=".12"/>${legsG}</g>`;
+ if(AN){const sy0=top0+20*k,armC=clothed?shirt:AK.arm,arm=(sx,ang)=>`<g transform="rotate(${ang} ${sx} ${sy0})"><path d="M${sx} ${sy0}v${44*k}" stroke="#18202b" stroke-opacity=".25" stroke-width="${14*k+4}" stroke-linecap="round"/><path d="M${sx} ${sy0}v${44*k}" stroke="${armC}" stroke-width="${14*k}" stroke-linecap="round"/><circle cx="${sx}" cy="${sy0+44*k}" r="${8.5*k}" fill="${AK.paw}"/></g>`;
+  const feet=sit?'':[-1,1].map(q=>`<ellipse cx="${cx+q*22*k}" cy="${base-6*k}" rx="${17*k}" ry="${9*k}" fill="${AK.feet}" stroke="#18202b" stroke-opacity=".25" stroke-width="2"/>`).join('');
+  BODY=`<g data-part="animal">${animalTail(Lk.animal,cx+36*k,sit?sy:base-34*k,k,skin)}</g><g data-part="body"><rect x="${cx-46*k}" y="${top0}" width="${92*k}" height="${bh}" rx="${40*k}" fill="${skin}"/><ellipse cx="${cx}" cy="${top0+bh*(sit?.42:.56)}" rx="${30*k}" ry="${bh*(sit?.3:.34)}" fill="${AK.belly}"/>${legsG}${feet}</g>${clothed?`<g data-part="shirt"><rect x="${cx-46*k}" y="${top0}" width="${92*k}" height="${bh*(sit?.62:.58)}" rx="${34*k}" fill="${shirt}"/><rect x="${cx-46*k}" y="${top0}" width="${20*k}" height="${bh*(sit?.62:.58)}" rx="${10*k}" fill="#fff" opacity=".12"/></g>`:''}${AX?'':`<g data-part="body">${arm(cx-40*k,14)}${arm(cx+40*k,-14)}</g>`}`}
+ return `<g><ellipse cx="${cx}" cy="${base}" rx="${56*k}" ry="10" fill="#000" opacity=".15"/><g${AX&&AX.bodyT?` transform="${AX.bodyT}"`:''}>${AX?AX.body:''}<g data-part="hair">${back}</g><g data-part="chair">${chairB}</g>${BODY}<g data-part="chair">${chair}</g><g data-part="walker">${wk}</g><g data-part="aac">${aac}</g>${AN?`<g data-part="animal">${AH[0]}</g>`:''}<g data-part="face"><circle cx="${cx}" cy="${hy}" r="${r}" fill="${skin}"/>${AH[1]}</g><g data-part="hair">${hair}</g><g data-part="face">${face(p.mood,cx,hy,r)}${AH[2]}</g>${top}${AX?`<g data-part="act">${AX.over}</g></g><g data-part="act" pointer-events="none">${AX.fx}</g>`:'</g>'}${p.name?`<text data-part="name" x="${cx}" y="${base-14}" text-anchor="middle" font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" font-size="20" fill="#fff" stroke="#18202b" stroke-width="5" paint-order="stroke">${esc(p.name)}</text>`:''}</g>`}
 function people(s){return String(s.characters||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const parts=x.split(':').map(y=>y.trim());let look={};if(parts.length>3&&/=/.test(parts[parts.length-1]))look=parseLook(parts.pop());const [role='student',mood='calm',...n]=parts;return{role:role.toLowerCase(),mood:mood.toLowerCase(),name:n.join(':'),look}})}
 
 
@@ -538,13 +650,13 @@ const serProps=a=>a.map(p=>[p.id,Math.round(p.x),Math.round(p.y),p.s,p.l,...(p.c
 const propG=(p,i)=>{const P=PROPS[p.id];return `<g data-pi="${i}" transform="translate(${p.x} ${p.y}) scale(${p.s})"><rect x="${-P.w/2}" y="${-P.h}" width="${P.w}" height="${P.h}" fill="transparent"/>${p.c&&P.c?P.d.split(P.c).join(p.c):P.d}</g>`};
 const propThumb=id=>{const P=PROPS[id];return `<svg viewBox="${-P.w/2-6} ${-P.h-6} ${P.w+12} ${P.h+12}" aria-hidden="true">${P.d}</svg>`};
 
-function paintStage(st,s){const ps=people(s);
+function paintStage(st,s,li){const ps=people(s);
  if(s.type==='video'){const v=ytId(s.video);st.innerHTML=v?`<img src="https://img.youtube.com/vi/${v}/hqdefault.jpg" alt="Video preview">`:`<div class="vmsg"><b>Paste a YouTube link to preview the clip.</b></div>`;return}
  if(s.type==='end'){st.innerHTML=`<div class="textcard">Ending: the score, this debrief and the certificate show here.</div>`;return}
  if(s.type==='image'&&s.image){st.innerHTML=`<img src="${esc(s.image)}" alt="${esc(s.caption||'Scene')}">`;return}
- if(s.type==='text'||s.type==='image'||(!ps.length&&!SET[s.setting])){st.innerHTML=`<div class="textcard">${esc(s.speech||s.caption||'')}</div>`;return}
+ if(s.type==='text'||s.type==='image'||(!ps.length&&!SET[s.setting])){st.innerHTML=`<div class="textcard">${esc(s.type==='text'||s.type==='image'?(s.speech||s.caption||''):dlLines(s).map(l=>l.text).join('\n')||s.caption||'')}</div>`;return}
  const n=ps.length;st.innerHTML=`<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(s.caption||'Scene')}">${SET[s.setting]||SET.classroom}${(()=>{const pr=parseProps(s.props).map((p,i)=>[p,i]);return pr.filter(([p])=>p.l==='b').map(([p,i])=>propG(p,i)).join('')+ps.map((p,i)=>`<g data-person="${i}">${person(p,800*(i+1)/(n+1))}</g>`).join('')+pr.filter(([p])=>p.l==='f').map(([p,i])=>propG(p,i)).join('')})()}</svg>`;
- if(s.speech){const m=s.speech.match(/^([^:]{1,30}):\s*(.+)$/);const who=m?ps.findIndex(p=>p.name.toLowerCase()===m[1].trim().toLowerCase()):-1;const i=who<0?0:who;const b=document.createElement('div');b.className='bubble';b.textContent=m&&who>=0?m[2]:s.speech;b.style.left=Math.min(78,Math.max(22,100*(i+1)/(n+1)))+'%';st.appendChild(b)}}
+ addBubble(st,s,ps,li|0)}
 
 /* ---------- Video (YouTube) ---------- */
 let ytP=null,player=null;
@@ -561,7 +673,7 @@ function start(fromB,first){$('stage').classList.remove('explore','hint');const 
  if(FX.sit&&!first){$('stage').innerHTML='';$('area').innerHTML='';$('cameo').innerHTML='';$('prompt').textContent='';$('cap').classList.add('hide');titleCard(c,()=>{if(G&&G.c===c&&!G.s)go(fid)})}else go(fid)}
 function stopTimer(){clearInterval(tick);tick=null;$('clock').classList.add('hide')}
 const drawn=t=>t==='illustrated'||t==='explore',isDecision=s=>(s.choices&&s.choices.length)||s.type==='explore';
-function go(id){stopTimer();if(player&&player.destroy){try{player.destroy()}catch(e){}player=null}
+function go(id){stopTimer();dlStop();if(player&&player.destroy){try{player.destroy()}catch(e){}player=null}
  const s=G.map[id];if(!s||s.type==='end'){finish(s);return}
  G.s=s;G.timedOut=false;$('note').classList.add('hide');meter();
  const st=$('stage');
@@ -569,7 +681,7 @@ function go(id){stopTimer();if(player&&player.destroy){try{player.destroy()}catc
   st.innerHTML=`<div class="vid"><div id="ytp"></div></div>`;
   const fallback=()=>{st.innerHTML=`<div class="vmsg">${vid?`<b>Watch the clip, then come back to decide.</b><a href="https://www.youtube.com/watch?v=${vid}&t=${s.start||0}s" target="_blank" rel="noopener">Open clip on YouTube${s.end?` (watch to ${fmt(s.end)})`:''}</a>`:'<b>Add a YouTube link in the video_url column.</b>'}</div>`};
   if(!vid)fallback();else loadYT().then(()=>{if(G.s!==s)return;const pv={rel:0,playsinline:1,start:s.start||0};if(s.end)pv.end=s.end;player=new YT.Player('ytp',{videoId:vid,width:'100%',height:'100%',playerVars:pv,events:{onStateChange:e=>{if(e.data===0&&G.s===s&&!G.revealed)reveal()}}})}).catch(fallback);
- }else{paintStage(st,s);sitStage(st,s)}
+ }else{paintStage(st,s,0);sitStage(st,s);dlStart(s)}
  sitSceneCameo(s);
  $('cap').textContent=s.type==='text'&&!s.speech?'':(s.caption||'');$('cap').classList.toggle('hide',!$('cap').textContent);
  $('prompt').textContent=s.prompt||'';G.revealed=false;
@@ -582,7 +694,7 @@ const hotName=(s,key,live)=>{const n=+key.slice(1);if(key[0]==='p'){const q=(liv
 function explore(s){const H=s.hot||{goal:1,items:{}},acts=Object.values(H.items||{}).flat(),best=Math.max(0,...acts.map(a=>+a.pts||0)),helpful=acts.filter(a=>+a.pts>0).length;
  G.ex={s,live:people(s),used:new Set(),found:0,earned:0,best,goal:Math.max(1,Math.min(+H.goal||1,helpful||1)),hint:false};
  G.revealed=true;exPaint();exArea('')}
-function exPaint(){const s=G.ex.s,st=$('stage');paintStage(st,{...s,characters:serP(G.ex.live)});sitStage(st,s);st.classList.add('explore');st.classList.toggle('hint',G.ex.hint);
+function exPaint(){const s=G.ex.s,st=$('stage');paintStage(st,{...s,characters:serP(G.ex.live)},G.dlI||0);sitStage(st,s);st.classList.add('explore');st.classList.toggle('hint',G.ex.hint);
  Object.entries(s.hot&&s.hot.items||{}).forEach(([key,acts])=>{if(!acts||!acts.length)return;const el=st.querySelector(key[0]==='p'?`[data-person="${+key.slice(1)}"]`:`[data-pi="${+key.slice(1)}"]`);if(!el)return;
   el.classList.add('hot');el.dataset.key=key;el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',hotName(s,key,G.ex.live))})}
 function exArea(msg,next){const X=G.ex;
@@ -596,7 +708,7 @@ function exDo(key,j){const X=G.ex,a=X.s.hot.items[key][j];if(!a||X.used.has(key+
  const p=+a.pts||0,[cl,lb]=rateX(p,X.best),who=hotName(X.s,key,X.live);X.earned+=p;G.earned+=p;if(p>0)X.found++;
  const bestA=Object.values(X.s.hot.items).flat().reduce((m,x)=>(+x.pts||0)>(+m.pts||0)?x:m,{pts:-1});
  G.hist.push({q:`${X.s.prompt||'In the moment'} · ${who}`,a:a.label,fb:a.fb,p,max:X.best,best:bestA.label});meter();
- let ch='';const m=String(a.mood||'').match(/^p(\d+)=(\w+)$/);if(m&&X.live[+m[1]]){X.live[+m[1]].mood=m[2];exPaint();ch=`<p class="small"><b>${esc(X.live[+m[1]].name||cap1(X.live[+m[1]].role))}</b> now looks ${esc(m[2])}.</p>`}
+ let ch='';const m=String(a.mood||'').match(/^p(\d+)=(\w+)$/);if(m&&X.live[+m[1]]){const q=X.live[+m[1]],was=q.look&&q.look.act;if(m[2]==='stop'||/^(calm|happy)$/.test(m[2])){if(was){q.look={...q.look};delete q.look.act}}if(m[2]!=='stop')q.mood=m[2];exPaint();ch=`<p class="small"><b>${esc(q.name||cap1(q.role))}</b> ${m[2]==='stop'?'stops '+esc(actName(was).toLowerCase()||'')+'.':'now looks '+esc(m[2])+(was&&/^(calm|happy)$/.test(m[2])?' and stops '+esc(actName(was).toLowerCase()):'')+'.'}</p>`}
  const done=X.found>=X.goal,nxt=a.next||(done?X.s.next:'');
  const Y=sitFb(cl,a.fb,{gt:a.gt,gag:a.gag,rewind:X.s.rewind});
  const fb=`<div class="fb ${cl}" role="status"><span class="tag">${lb} · +${p}</span>${Y.top}<p class="pick">You: ${esc(a.label||'')}</p>${Y.fb}${ch}${Y.after}${done&&!a.next?`<p><b>Nice work. You found ${X.found} helpful move${X.found>1?'s':''}.</b></p>`:''}${nxt||done?`<button class="btn go" id="cont">${nxt&&G.map[nxt]&&G.map[nxt].type!=='end'?'Continue':'See results'}</button>`:''}</div>`;
@@ -619,7 +731,7 @@ function choose(i){const s=G.s,c=s.choices[i];if(!c)return;stopTimer();const p=G
  const nxt=c.next||s.next,Y=sitFb(cl,c.fb,{gt:c.gt,gag:c.gag,rewind:s.rewind});
  $('area').innerHTML=`<div class="fb ${cl}" role="status"><span class="tag">${lb}${G.timedOut?' · no points (time ran out)':` · +${p}`}</span>${Y.top}<p class="pick">You chose: ${esc(c.text)}</p>${Y.fb}${Y.after}<button class="btn go" id="cont">${nxt&&G.map[nxt]&&G.map[nxt].type!=='end'?'Continue':'See results'}</button></div>`;
  $('note').classList.add('hide');$('cont').onclick=()=>go(nxt);$('cont').focus();Y.run()}
-function finish(s){stopTimer();show('end');const pct=G.possible?Math.round(G.earned/G.possible*100):100;$('bar').style.width='100%';
+function finish(s){stopTimer();dlStop();show('end');const pct=G.possible?Math.round(G.earned/G.possible*100):100;$('bar').style.width='100%';
  $('pct').textContent=pct+'%';$('pts').textContent=`${G.earned} of ${G.possible} possible points on the path you took`;
  $('endTitle').textContent=pct>=80?'Scenario passed':'Scenario complete — try it again';
  $('debrief').textContent=(s&&s.caption)||'';
@@ -630,8 +742,8 @@ function finish(s){stopTimer();show('end');const pct=G.possible?Math.round(G.ear
 
 /* ---------- Sitcom mode: title cards, cutaways, cast cameos, running gags, credits ---------- */
 /* House rule for every joke here: the comedy is about the adults, the building and the chaos. Never about the student. */
-const FX=(()=>{const d={sit:1,snd:1,laugh:0};try{return {...d,...JSON.parse(store.get('bsim.fx')||'{}')}}catch(e){return d}})();
-const FXL=[['sit','Sitcom mode'],['snd','Sound effects'],['laugh','Laugh track and applause']];
+const FX=(()=>{const d={sit:1,snd:1,laugh:0,voice:1};try{return {...d,...JSON.parse(store.get('bsim.fx')||'{}')}}catch(e){return d}})();
+const FXL=[['sit','Sitcom mode'],['snd','Sound effects'],['laugh','Laugh track and applause'],['voice','Character voices']];
 function drawFx(){document.querySelectorAll('.fxbar').forEach(b=>b.innerHTML=FXL.map(([k,l])=>`<button type="button" class="chip" data-fx="${k}" aria-pressed="${!!FX[k]}">${l}: ${FX[k]?'on':'off'}</button>`).join(''))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fx]');if(!b)return;const k=b.dataset.fx;FX[k]=FX[k]?0:1;store.set('bsim.fx',JSON.stringify(FX));drawFx();if(FX[k]&&k==='snd')SND.chime();if(FX[k]&&k==='laugh')SND.applause(.5)});
 
@@ -795,7 +907,7 @@ const blankAct=()=>({label:'',pts:10,fb:'',mood:'',next:'',gt:'',gag:''});
 let hotFocus='';
 function hotBox(s){const H=hotOf(s),ps=people(s),pr=parseProps(s.props);
  const targets=[...ps.map((p,i)=>['p'+i,p.name||cap1(p.role),'🙂']),...pr.map((p,i)=>['r'+i,PROPS[p.id].n,propThumb(p.id)])];
- const moodOpts=a=>`<option value="">Nothing changes</option>`+ps.map((p,i)=>MOODS.map(m=>`<option value="p${i}=${m}" ${a.mood===`p${i}=${m}`?'selected':''}>${esc(p.name||cap1(p.role))} becomes ${m}</option>`).join('')).join('');
+ const moodOpts=a=>`<option value="">Nothing changes</option>`+ps.map((p,i)=>(p.look&&p.look.act?`<option value="p${i}=stop" ${a.mood===`p${i}=stop`?'selected':''}>${esc(p.name||cap1(p.role))} stops ${esc(actName(p.look.act).toLowerCase())}</option>`:'')+MOODS.map(m=>`<option value="p${i}=${m}" ${a.mood===`p${i}=${m}`?'selected':''}>${esc(p.name||cap1(p.role))} becomes ${m}</option>`).join('')).join('');
  const nextOpts=a=>`<option value="">Stay here and keep trying</option>`+cur().scenes.filter(x=>x!==s).map(x=>`<option value="${esc(x.id)}" ${a.next===x.id?'selected':''}>Go to ${esc(x.id)}${x.type==='end'?' (ending)':''}</option>`).join('');
  return `<fieldset class="fs" style="margin-top:12px"><legend>What can they tap?</legend><p class="small" style="margin:0 0 10px">Turn on the people and things learners can tap, then list what they could do with each. Mark as many moves “Helpful” as are truly good choices. Tip: tap someone or something in the picture above to jump to it.</p>
  ${targets.length?targets.map(([key,name,ic])=>{const acts=H.items[key]||[];const on=acts.length>0;
@@ -815,13 +927,13 @@ function propsBox(s){const pr=parseProps(s.props),groups=[...new Set(Object.valu
  <details class="padd" ${addOpen||!pr.length?'open':''}><summary class="btn sm">+ Add something</summary>${groups.map(g=>`<h4>${g}</h4><div class="pgrid">${Object.entries(PROPS).filter(([,P])=>P.g===g).map(([id,P])=>`<button type="button" class="pbtn" data-act="prAdd" data-k="${id}">${propThumb(id)}<span>${esc(P.n)}</span></button>`).join('')}</div>`).join('')}</details></fieldset>`}
 function lookPanel(p,i){const L=p.look||{},sw=(k,list)=>list.map((c,j)=>`<button type="button" class="sw" style="background:${c}" data-act="lk" data-i="${i}" data-k="${k}" data-v="${k==='shirt'?c:j}" aria-label="${k} color ${j+1}" aria-pressed="${k==='shirt'?L.shirt===c:L[k]===j}"></button>`).join('')+`<button type="button" class="chip" data-act="lk" data-i="${i}" data-k="${k}" data-v="" aria-pressed="${L[k]==null||L[k]===''}">Auto</button>`;
  const chips=(k,list)=>list.map(([v,l])=>`<button type="button" class="chip" data-act="lk" data-i="${i}" data-k="${k}" data-v="${v}" aria-pressed="${(L[k]||list[0][0])===v}">${l}</button>`).join('');
- return `<div class="look"><div class="lk"><span>Skin</span>${sw('skin',SKIN)}</div><div class="lk"><span>Hair</span>${sw('hair',HAIR)}</div><div class="lk"><span>Hair style</span>${chips('style',STYLES)}</div><div class="lk"><span>Shirt</span>${sw('shirt',SHIRT)}</div><div class="lk"><span>Size</span>${chips('size',[['','Auto'],['child','Kid'],['adult','Grown-up']])}</div><div class="lk"><span>Extras</span>${EXTRAS.map(([k,l])=>`<button type="button" class="chip" data-act="lk" data-i="${i}" data-k="${k}" data-v="tog" aria-pressed="${!!+L[k]}">${l}</button>`).join('')}</div>${EXTRAS.filter(([k])=>+L[k]).map(([k,l])=>`<div class="lk"><span>${l} color</span>${ACC.map(c=>`<button type="button" class="sw" style="background:${c}" data-act="lk" data-i="${i}" data-k="${k}C" data-v="${c}" aria-label="${l} color" aria-pressed="${L[k+'C']===c}"></button>`).join('')}<button type="button" class="chip" data-act="lk" data-i="${i}" data-k="${k}C" data-v="" aria-pressed="${!L[k+'C']}">Auto</button></div>`).join('')}${p.name?`<p class="small" style="margin:0">Changes apply to ${esc(p.name)} in every scene of this scenario.</p>`:'<p class="small" style="margin:0">Give them a name to keep this look in every scene.</p>'}</div>`}
+ return `<div class="look"><div class="lk"><span>Animal</span>${chips('animal',[['','Person'],...Object.entries(ANIMALS).map(([v,o])=>[v,o.n])])}</div>${L.animal?`<div class="lk"><span>Fur</span>${FUR.map(c=>`<button type="button" class="sw" style="background:${c}" data-act="lk" data-i="${i}" data-k="fur" data-v="${c}" aria-label="Fur color" aria-pressed="${L.fur===c}"></button>`).join('')}</div><div class="lk"><span>Clothes</span>${chips('top',[['','No clothes'],['shirt','Shirt']])}</div>`:''}<div class="lk"><span>Action</span>${chips('act',[['','Nothing'],...ACTS.map(([v,l])=>[v,l])])}</div><div class="lk"><span>Skin</span>${sw('skin',SKIN)}</div><div class="lk"><span>Hair</span>${sw('hair',HAIR)}</div><div class="lk"><span>Hair style</span>${chips('style',STYLES)}</div><div class="lk"><span>Shirt</span>${sw('shirt',SHIRT)}</div><div class="lk"><span>Size</span>${chips('size',[['','Auto'],['child','Kid'],['adult','Grown-up']])}</div><div class="lk"><span>Extras</span>${EXTRAS.map(([k,l])=>`<button type="button" class="chip" data-act="lk" data-i="${i}" data-k="${k}" data-v="tog" aria-pressed="${!!+L[k]}">${l}</button>`).join('')}</div>${EXTRAS.filter(([k])=>+L[k]).map(([k,l])=>`<div class="lk"><span>${l} color</span>${ACC.map(c=>`<button type="button" class="sw" style="background:${c}" data-act="lk" data-i="${i}" data-k="${k}C" data-v="${c}" aria-label="${l} color" aria-pressed="${L[k+'C']===c}"></button>`).join('')}<button type="button" class="chip" data-act="lk" data-i="${i}" data-k="${k}C" data-v="" aria-pressed="${!L[k+'C']}">Auto</button></div>`).join('')}${p.name?`<p class="small" style="margin:0">Changes apply to ${esc(p.name)} in every scene of this scenario.</p>`:'<p class="small" style="margin:0">Give them a name to keep this look in every scene.</p>'}</div>`}
 
-function openBuilder(){if(!drafts.length){drafts.push(newDraft());saveD()}D=Math.min(D,drafts.length-1);S=Math.min(S,cur().scenes.length-1);G=null;meter();show('build');drawB();window.scrollTo(0,0)}
+function openBuilder(){const fresh=!drafts.length;if(fresh){drafts.push(newDraft());saveD()}D=Math.min(D,drafts.length-1);S=Math.min(S,cur().scenes.length-1);G=null;meter();show('build');drawB();window.scrollTo(0,0);if(fresh)askCast(m=>{toCast(cur(),m);saveD();drawB()})}
 function drawB(){const d=cur();
  $('dPick').innerHTML=drafts.map((x,i)=>`<option value="${i}" ${i===D?'selected':''}>${esc(x.title||'Untitled')}</option>`).join('');
  $('fromPick').innerHTML='<option value="">Pick a scenario to copy…</option>'+courses.map((c,i)=>`<option value="${i}">${esc(c.title)}</option>`).join('');
- $('bTitle').value=d.title||'';$('bBlurb').value=d.blurb||'';$('bEp').value=d.episode||'';drawList();drawEd()}
+ $('bTitle').value=d.title||'';$('bBlurb').value=d.blurb||'';$('bEp').value=d.episode||'';const cm=castOf(d);$('castSw').innerHTML=[['people','People'],['animals','Animals']].map(([v,l])=>`<button type="button" class="chip" data-cast="${v}" aria-pressed="${cm===v}">${l}</button>`).join('');drawList();drawEd()}
 function drawList(){const d=cur();$('sList').innerHTML=d.scenes.map((s,i)=>`<li><button class="sItem${s.type==='end'?' end':''}" data-i="${i}" aria-current="${i===S}"><b>${i===0?'▶ ':''}${esc(s.id)}</b><small>${esc(tName(s.type))}${s.choices&&s.choices.length?` · ${s.choices.length} choices`:''}${+s.timer?` · ${+s.timer}s timer`:''}</small><span>${esc(s.prompt||s.caption||'')}</span></button></li>`).join('');drawChecks()}
 function drawChecks(){const d=cur(),ids=new Set(d.scenes.map(s=>s.id)),out=[];
  d.scenes.forEach(s=>{if(s.type==='end')return;
@@ -838,7 +950,7 @@ function drawChecks(){const d=cur(),ids=new Set(d.scenes.map(s=>s.id)),out=[];
  $('checks').innerHTML=out.length?`<b>Still to finish</b><ul>${out.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${out.length>8?`<small>…and ${out.length-8} more</small>`:''}`:'<b class="ok">✓ Every path is finished</b>'}
 function opts(v,none){return `<option value="">${esc(none)}</option>`+cur().scenes.map(s=>`<option value="${esc(s.id)}" ${s.id===v?'selected':''}>${esc(s.id)}${s.type==='end'?' (ending)':''}</option>`).join('')}
 const sel=(attr,list,v)=>`<select ${attr}>${list.map(([k,l])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
-function drawEd(){const s=sc(),t=s.type,ps=people(s),last=cur().scenes.length-1;
+function drawEd(){const s=sc(),t=s.type,ps=people(s),last=cur().scenes.length-1;if(B_FOR!==s){B_FOR=s;B_LI=0;pvStop()}
  let h=`<div class="edTop"><h2>${esc(tName(t))}: ${esc(s.id)}</h2><button class="btn sm" data-act="up" ${S===0?'disabled':''} aria-label="Move scene up">↑</button><button class="btn sm" data-act="down" ${S===last?'disabled':''} aria-label="Move scene down">↓</button><button class="btn sm" data-act="dup">Duplicate</button><button class="x" data-act="del" aria-label="Delete scene">🗑</button></div>
  ${drawn(t)?'<p class="pvhint"><b>Edit the picture directly.</b> Tap a person’s hair, face, shirt, glasses or name, tap any object, or tap the background. Drag objects to move them. Tap the speech bubble or caption to type.</p>':''}<div class="stage" id="pv"></div><div class="cap" id="pvCap"></div>
  <div class="fg"><label class="f">Scene name <small>(short, no spaces)</small><input type="text" data-f="id"></label><label class="f">What kind of scene?${sel('data-f="type"',TYPES,t)}</label>`;
@@ -846,9 +958,9 @@ function drawEd(){const s=sc(),t=s.type,ps=people(s),last=cur().scenes.length-1;
  if(t==='video')h+=`<label class="f wide">YouTube link<input type="text" data-f="video" placeholder="https://www.youtube.com/watch?v=…"></label><label class="f">Start at (seconds)<input type="number" min="0" data-f="start"></label><label class="f">Stop at (seconds, optional)<input type="number" min="0" data-f="end"></label>`;
  if(t==='image')h+=`<label class="f wide">Picture link (a web address that ends in .jpg or .png works best)<input type="text" data-f="image"></label>`;
  h+='</div>';
- if(drawn(t))h+=`<fieldset class="fs"><legend>People in the scene</legend>${ps.map((p,i)=>`<div class="prow">${sel(`data-p="${i}" data-pf="role" aria-label="Role"`,ROLES.map(r=>[r,cap1(r)]),p.role)}${sel(`data-p="${i}" data-pf="mood" aria-label="Feeling"`,MOODS.map(m=>[m,cap1(m)]),p.mood)}<input type="text" data-p="${i}" data-pf="name" aria-label="Name" placeholder="Name"><button class="x" data-act="plook" data-i="${i}" aria-label="Customize look" aria-expanded="${lookOpen.has(S+':'+i)}" title="Customize look">🎨</button><button class="x" data-act="pdel" data-i="${i}" aria-label="Remove person">✕</button></div>${lookOpen.has(S+':'+i)?lookPanel(p,i):''}`).join('')}${ps.length<4?`<button class="btn sm" data-act="padd">+ Add person</button><div class="castq">Add a recurring cast member:${Object.entries(CAST).map(([k,c])=>`<button type="button" class="chip" data-act="pcast" data-k="${k}">${esc(c.n)}</button>`).join('')}</div>`:''}</fieldset>`+propsBox(s);
+ if(drawn(t))h+=`<fieldset class="fs"><legend>People in the scene</legend>${ps.map((p,i)=>`<div class="prow">${sel(`data-p="${i}" data-pf="role" aria-label="Role"`,ROLES.map(r=>[r,cap1(r)]),p.role)}${sel(`data-p="${i}" data-pf="mood" aria-label="Feeling"`,MOODS.map(m=>[m,cap1(m)]),p.mood)}<input type="text" data-p="${i}" data-pf="name" aria-label="Name" placeholder="Name"><button class="x" data-act="plook" data-i="${i}" aria-label="Customize look" aria-expanded="${lookOpen.has(S+':'+i)}" title="Customize look">🎨</button><button class="x" data-act="pdel" data-i="${i}" aria-label="Remove person">✕</button></div>${lookOpen.has(S+':'+i)?lookPanel(p,i):''}`).join('')}${ps.length<4?`<button class="btn sm" data-act="padd">+ Add person</button><div class="castq">Add a recurring cast member:${Object.entries(CAST).map(([k,c])=>`<button type="button" class="chip" data-act="pcast" data-k="${k}">${esc(c.n)}</button>`).join('')}</div>`:''}</fieldset>`+propsBox(s)+dlBox(s);
  h+='<div class="fg">';
- if(drawn(t)||t==='text')h+=`<label class="f wide">${t==='text'?'Big text on the card':'Speech bubble'} <small>${t==='text'?'':'Start with a name to point the bubble at them, like “Jordan: I’m not doing it.”'}</small><input type="text" data-f="speech"></label>`;
+ if(t==='text')h+=`<label class="f wide">Big text on the card<input type="text" data-f="speech"></label>`;
  h+=`<label class="f wide">${t==='end'?'Debrief message (shown with the score)':'Caption: what is happening'}<textarea rows="2" data-f="caption"></textarea></label>`;
  if(t==='explore')h+=`<label class="f wide">Goal: what are they trying to do? <small>Shown above the scene.</small><input type="text" data-f="prompt" placeholder="Help Sam get calm. Tap people and things in the room."></label><label class="f">Helpful moves needed to finish<input type="number" min="1" max="9" data-hg="1"></label><label class="f">When they finish, go to<select data-f="next">${opts(s.next,'— pick the next scene —')}</select></label>`;
  if(t!=='end'&&t!=='explore')h+=`<label class="f wide">Question to ask<input type="text" data-f="prompt"></label><label class="f">Timer in seconds <small>(0 = no timer)</small><input type="number" min="0" data-f="timer"></label>${+s.timer?`<label class="f">If time runs out${sel('data-f="timeout_next"',[['','Let them still choose (0 points)'],...cur().scenes.filter(x=>x!==s).map(x=>[x.id,'Go to '+x.id])],s.timeout_next||'')}</label>`:''}`;
@@ -866,18 +978,21 @@ function drawEd(){const s=sc(),t=s.type,ps=people(s),last=cur().scenes.length-1;
  $('ed').querySelectorAll('[data-c]').forEach(el=>{if(el.tagName!=='SELECT'){const v=s.choices[+el.dataset.c][el.dataset.cf];el.value=el.dataset.cf==='pts'?(+v||0):(v??'')}});
  $('ed').querySelectorAll('input[data-p]').forEach(el=>el.value=ps[+el.dataset.p].name||'');
  if(t==='explore'){const H=hotOf(s);$('ed').querySelector('[data-hg]').value=H.goal||1;$('ed').querySelectorAll('[data-h]').forEach(el=>{if(el.tagName!=='SELECT')el.value=(H.items[el.dataset.h][+el.dataset.ha]||{})[el.dataset.hf]??''})}
- paintPv()}
-function paintPv(){const s=playable({scenes:[sc()]}).scenes[0];paintStage($('pv'),s);$('pvCap').textContent=s.caption||'(caption shows here)';if(drawn(s.type))editInPlace();markSel()}
+ paintPv();if(FOCUS_DL!=null){const f=$('ed').querySelector(`textarea[data-dl="${FOCUS_DL}"]`);FOCUS_DL=null;if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}}$('ed').querySelectorAll('textarea[data-dl]').forEach(grow)}
+function paintPv(){const s={...playable({scenes:[sc()]}).scenes[0],speech:sc().speech||''};paintStage($('pv'),s,B_LI);$('pvCap').textContent=s.caption||'(caption shows here)';if(drawn(s.type))editInPlace();markSel()}
 function changed(list){saveD();if(list)drawList();else drawChecks()}
 function rename(el){const s=sc(),old=s.id;let v=el.value.trim().replace(/[\s,]+/g,'-');if(!v||v===old){el.value=old;return}
  s.id='';v=freeId(v);s.id=v;cur().scenes.forEach(x=>{if(x.next===old)x.next=v;if(x.timeout_next===old)x.timeout_next=v;x.choices.forEach(c=>{if(c.next===old)c.next=v})});changed(1);drawEd()}
 
 $('ed').addEventListener('input',e=>{const el=e.target,s=sc();
+ if(el.dataset.dl!=null){const L=dlLines(s),i=+el.dataset.dl;if(!L[i])return;if(el.dataset.df==='text'){L[i].text=el.value.replace(/\s*\n\s*/g,' ');grow(el)}else L[i].who=el.value;s.speech=dlSer(L);B_LI=i;saveD();paintPv();markDl();return}
+ if(el.dataset.vo!=null){setLook(+el.dataset.vo,'vo',el.value);changed();const q=people(s)[+el.dataset.vo];speakLine(`Hi, I'm ${pName(q)}.`,q,null,true);return}
+ if(el.dataset.vn!=null){setLook(+el.dataset.vn,'vn',el.value?encodeURIComponent(el.value):'');changed();const q=people(s)[+el.dataset.vn];speakLine(`Hi, I'm ${pName(q)}.`,q,null,true);return}
  if(el.dataset.hg){hotOf(s).goal=Math.max(1,+el.value||1);changed();return}
  if(el.dataset.h){const a=hotOf(s).items[el.dataset.h][+el.dataset.ha];a[el.dataset.hf]=el.value;changed(el.tagName==='SELECT');return}
  if(el.dataset.f){const f=el.dataset.f;if(f==='id')return;
   s[f]=el.type==='number'?Math.max(0,+el.value||0):el.value;
-  if(f==='type'){if(s.type==='explore'){s.choices=[];hotOf(s)}if(s.type==='end')s.choices=[];else if(s.type!=='explore'&&!s.choices.length&&!s.next)s.choices=[C('','','',10),C('','','',0)];if(!s.characters&&s.type==='illustrated')s.characters='student:calm:Student, you:calm:You';changed(1);drawEd();return}
+  if(f==='type'){if(s.type==='explore'){s.choices=[];hotOf(s)}if(s.type==='end')s.choices=[];else if(s.type!=='explore'&&!s.choices.length&&!s.next)s.choices=[C('','','',10),C('','','',0)];if(!s.characters&&s.type==='illustrated'){s.characters='student:calm:Student, you:calm:You';if(castOf(cur())==='animals')toCast(cur(),'animals')}changed(1);drawEd();return}
   if(f==='timer'&&(!s.timer)!==!$('ed').querySelector('[data-f=timeout_next]')){if(!s.timer)s.timeout_next='';changed(1);const pos=el.selectionStart;drawEd();const t=$('ed').querySelector('[data-f=timer]');t.focus();return}
   changed(['prompt','caption','next'].includes(f));if(f!=='next'&&f!=='timeout_next')paintPv();return}
  if(el.dataset.c){const c=s.choices[+el.dataset.c];c[el.dataset.cf]=el.dataset.cf==='pts'?Math.max(0,+el.value||0):el.value;changed(el.dataset.cf!=='text');return}
@@ -900,8 +1015,8 @@ $('ed').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!
  if(a==='up'||a==='down'){const j=a==='up'?S-1:S+1;if(j<0||j>=d.scenes.length)return;[d.scenes[S],d.scenes[j]]=[d.scenes[j],d.scenes[S]];S=j}
  else if(a==='dup'){const c=JSON.parse(JSON.stringify(s));c.id=freeId(s.id+'-copy');d.scenes.splice(S+1,0,c);S++}
  else if(a==='del'){if(d.scenes.length<2){$('bMsg').textContent='A scenario needs at least one scene.';return}if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='🗑'}},3000);return}d.scenes.splice(S,1);S=Math.max(0,S-1)}
- else if(a==='padd'){const ps=people(s);ps.push({role:'student',mood:'calm',name:''});s.characters=serP(ps)}
- else if(a==='pcast'){const ps=people(s),c=CAST[b.dataset.k];if(c&&ps.length<4){ps.push({role:c.role,mood:'calm',name:c.n,look:{...c.look}});s.characters=serP(ps)}}
+ else if(a==='padd'){const ps=people(s);ps.push({role:'student',mood:'calm',name:'',look:castLook({},ps)});s.characters=serP(ps)}
+ else if(a==='pcast'){const ps=people(s),c=CAST[b.dataset.k];if(c&&ps.length<4){ps.push({role:c.role,mood:'calm',name:c.n,look:castLook({...c.look},ps)});s.characters=serP(ps)}}
  else if(a==='pdel'){const ps=people(s);ps.splice(i,1);s.characters=serP(ps);lookOpen.clear();remapHot(s,'p',i)}
  else if(a==='plook'){const key=S+':'+i;lookOpen.has(key)?lookOpen.delete(key):lookOpen.add(key);drawEd();return}
  else if(a==='prAdd'||a==='prColor'||a==='prSize'||a==='prLayer'||a==='prDel'){const pr=parseProps(s.props);
@@ -915,7 +1030,13 @@ $('ed').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!
  else if(a==='lk'){const ps=people(s),p=ps[i],L={...(p.look||{})},k=b.dataset.k,v=b.dataset.v;
   if(v==='tog')L[k]=+L[k]?0:1;else if(v==='')delete L[k];else L[k]=(k==='skin'||k==='hair')?+v:v;
   p.look=L;s.characters=serP(ps);const nm=(p.name||'').trim().toLowerCase();
-  if(nm)d.scenes.forEach(x=>{if(x===s)return;const xs=people(x);let hit=false;xs.forEach(q=>{if((q.name||'').trim().toLowerCase()===nm){q.look={...L};hit=true}});if(hit)x.characters=serP(xs)})}
+  if(nm&&k!=='act')d.scenes.forEach(x=>{if(x===s)return;const xs=people(x);let hit=false;xs.forEach(q=>{if((q.name||'').trim().toLowerCase()===nm){const ka=(q.look||{}).act;q.look={...L};if(ka)q.look.act=ka;else delete q.look.act;hit=true}});if(hit)x.characters=serP(xs)})}
+ else if(a==='dlAdd'){const L=dlLines(s);L.push({who:nextWho(s,L,L.length-1),text:''});s.speech=dlSer(L);B_LI=L.length-1;FOCUS_DL=B_LI}
+ else if(a==='dlDel'){const L=dlLines(s);L.splice(i,1);s.speech=dlSer(L);B_LI=Math.max(0,Math.min(B_LI,L.length-1))}
+ else if(a==='dlHear'){pvStop();const L=dlLines(s),ps=people(s);if(!L[i])return;B_LI=i;paintPv();markDl();speakLine(L[i].text,ps[dlIdx(ps,L[i].who)],null,true);return}
+ else if(a==='vTest'){const p=people(s)[i];if(p)speakLine(`Hi, I'm ${pName(p)}.`,p,null,true);return}
+ else if(a==='dlPlay'){pvRun(0);return}
+ else if(a==='dlStop'){pvStop();markDl();return}
  else if(a==='cadd')s.choices.push(C('','','',0));
  else if(a==='cdel')s.choices.splice(i,1);
  changed(1);drawEd();if(a==='prAdd')$('pv').scrollIntoView({behavior:'smooth',block:'center'})});
@@ -928,7 +1049,7 @@ $('bTitle').oninput=()=>{cur().title=$('bTitle').value;saveD();$('dPick').option
 $('bBlurb').oninput=()=>{cur().blurb=$('bBlurb').value;saveD()};
 $('bEp').oninput=()=>{cur().episode=$('bEp').value;saveD()};
 $('dPick').onchange=()=>{closePop();D=+$('dPick').value;S=0;drawB()};
-$('dNew').onclick=()=>{drafts.push(newDraft());D=drafts.length-1;S=0;saveD();drawB();$('bTitle').select()};
+$('dNew').onclick=()=>askCast(m=>{const d=newDraft();toCast(d,m);drafts.push(d);D=drafts.length-1;S=0;saveD();drawB();$('bTitle').select()});
 $('fromPick').onchange=()=>{const c=courses[+$('fromPick').value];if(!c)return;
  drafts.push({title:c.title+' (copy)',blurb:c.blurb||'',episode:c.episode||'',scenes:c.scenes.map(s=>({...blankScene(s.id,s.type),...JSON.parse(JSON.stringify(s)),characters:s.characters||'',choices:(s.choices||[]).map(CG)}))});
  D=drafts.length-1;S=0;saveD();drawB();$('bMsg').textContent=`Copied “${c.title}”. Edit away. The original isn’t changed.`};
@@ -942,7 +1063,7 @@ $('toBuild').onclick=openBuilder;
 const COLS=['course','scene_id','type','setting','characters','speech','caption','image_url','video_url','start','end','prompt','timer',...['a','b','c','d'].flatMap(k=>[k,k+'_next',k+'_feedback',k+'_points']),'next','timeout_next','notes','props','hotspots','episode','rewind','cameo','a_gag','b_gag','c_gag','d_gag'];
 const HEAD=COLS.map(k=>k.replace(/_/g,' ').replace(/\bid\b/,'ID').replace(/\burl\b/,'URL').replace(/^./,c=>c.toUpperCase()));
 function sheetRows(d){const cl=v=>String(v??'').replace(/[\t\r\n]+/g,' ').replace(/^(["=+\-@])/,' $1');
- return d.scenes.map((s,i)=>{const o={course:d.title,notes:i?'':d.blurb,scene_id:s.id,type:s.type,setting:drawn(s.type)?s.setting:'',characters:drawn(s.type)?s.characters:'',props:drawn(s.type)?(s.props||''):'',hotspots:s.type==='explore'&&s.hot?JSON.stringify(s.hot):'',speech:s.speech,caption:s.caption,image_url:s.type==='image'?s.image:'',video_url:s.type==='video'?s.video:'',start:s.type==='video'&&+s.start?s.start:'',end:s.type==='video'&&+s.end?s.end:'',prompt:s.prompt,timer:+s.timer||'',next:s.next,timeout_next:+s.timer?s.timeout_next:'',episode:i?'':(d.episode||''),rewind:s.type==='end'?'':(s.rewind||''),cameo:s.type!=='end'&&s.cameoK?s.cameoK+'|'+(s.cameoL||''):''};
+ return d.scenes.map((s,i)=>{const o={course:d.title,notes:i?'':d.blurb,scene_id:s.id,type:s.type,setting:drawn(s.type)?s.setting:'',characters:drawn(s.type)?s.characters:'',props:drawn(s.type)?(s.props||''):'',hotspots:s.type==='explore'&&s.hot?JSON.stringify(s.hot):'',speech:s.type==='text'?s.speech:dlLines(s).filter(l=>l.text.trim()).map(l=>dlSer([l])).join(' | '),caption:s.caption,image_url:s.type==='image'?s.image:'',video_url:s.type==='video'?s.video:'',start:s.type==='video'&&+s.start?s.start:'',end:s.type==='video'&&+s.end?s.end:'',prompt:s.prompt,timer:+s.timer||'',next:s.next,timeout_next:+s.timer?s.timeout_next:'',episode:i?'':(d.episode||''),rewind:s.type==='end'?'':(s.rewind||''),cameo:s.type!=='end'&&s.cameoK?s.cameoK+'|'+(s.cameoL||''):''};
   s.choices.filter(c=>String(c.text).trim()).forEach((c,j)=>{const k='abcd'[j];o[k]=c.text;o[k+'_next']=c.next;o[k+'_feedback']=c.fb;o[k+'_points']=+c.pts||0;o[k+'_gag']=gagSer(c)});return COLS.map(k=>cl(o[k])).join('\t')})}
 $('bCopy').onclick=async()=>{const rows=sheetRows(cur());const txt=($('bHdr').checked?[HEAD.join('\t'),...rows]:rows).join('\n');
  const how=$('bHdr').checked?'Click cell A1 of an empty tab named Scenes and paste.':'In your Scenes tab, click column A of the first empty row and paste.';
@@ -955,23 +1076,26 @@ $('bOpen').onchange=async()=>{const f=$('bOpen').files[0];if(!f)return;try{const
  D=drafts.length-1;S=0;saveD();drawB();$('bMsg').textContent='Backup opened.'}catch(e){$('bMsg').textContent='That file isn’t a Behavior Sim backup.'}$('bOpen').value=''};
 
 /* ---------- Builder: tap anything in the picture to edit it (floating menu you can drag, shrink or close) ---------- */
-const PARTS=[['face','Face & feeling'],['hair','Hair'],['shirt','Clothes & size'],['extras','Extras'],['name','Name & role']];
-const PART_TAB={face:'face',hair:'hair',shirt:'shirt',name:'name',glasses:'extras',hat:'extras',phones:'extras',bow:'extras',chair:'extras',aac:'extras',walker:'extras'};
+const PARTS=[['face','Face & feeling'],['animal','Animal'],['act','Action'],['voice','Voice'],['hair','Hair'],['shirt','Clothes & size'],['extras','Extras'],['name','Name & role']];
+const PART_TAB={face:'face',hair:'hair',shirt:'shirt',name:'name',glasses:'extras',hat:'extras',phones:'extras',bow:'extras',chair:'extras',aac:'extras',walker:'extras',animal:'animal',body:'animal',act:'act'};
 let POP=null;// {t:'person'|'prop'|'scene', i, tab, focus, x, y, min}
 function setLook(i,k,v){const d=cur(),s=sc(),ps=people(s),p=ps[i];if(!p)return;const L={...(p.look||{})};
  if(v==='tog')L[k]=+L[k]?0:1;else if(v===''||v==null)delete L[k];else L[k]=(k==='skin'||k==='hair')?+v:v;
  p.look=L;s.characters=serP(ps);const nm=(p.name||'').trim().toLowerCase();
- if(nm)d.scenes.forEach(x=>{if(x===s)return;const xs=people(x);let hit=false;xs.forEach(q=>{if((q.name||'').trim().toLowerCase()===nm){q.look={...L};hit=true}});if(hit)x.characters=serP(xs)})}
+ if(nm&&k!=='act')d.scenes.forEach(x=>{if(x===s)return;const xs=people(x);let hit=false;xs.forEach(q=>{if((q.name||'').trim().toLowerCase()===nm){const ka=(q.look||{}).act;q.look={...L};if(ka)q.look.act=ka;else delete q.look.act;hit=true}});if(hit)x.characters=serP(xs)})}
 function swapHot(s,a,b){const H=hotOf(s),out={};Object.entries(H.items).forEach(([k,v])=>{let n=k;if(k==='p'+a)n='p'+b;else if(k==='p'+b)n='p'+a;out[n]=v});
  Object.values(out).flat().forEach(x=>{const m=String(x.mood||'').match(/^p(\d+)=(\w+)$/);if(m){const n=+m[1];x.mood=`p${n===a?b:n===b?a:n}=${m[2]}`}});H.items=out}
 const pSw=(act,list,cur,val=(c,j)=>j)=>list.map((c,j)=>`<button type="button" class="sw" style="background:${c}" data-pa="${act}" data-v="${val(c,j)}" aria-label="Color ${j+1}" aria-pressed="${String(cur)===String(val(c,j))}"></button>`).join('');
 const pChip=(act,v,l,on)=>`<button type="button" class="chip" data-pa="${act}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(l)}</button>`;
 function popBody(){const s=sc(),P=POP;
  if(P.t==='person'){const ps=people(s),p=ps[P.i];if(!p)return null;const L=p.look||{},who=p.name||cap1(p.role),tab=P.tab||'shirt';
-  let b=`<div class="ptabs">${PARTS.map(([k,l])=>`<button type="button" class="chip" data-pa="tab" data-v="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div><div class="psec">`;
+  let b=`<div class="ptabs">${PARTS.filter(([k])=>!(L.animal&&k==='hair')).map(([k,l])=>`<button type="button" class="chip" data-pa="tab" data-v="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div><div class="psec">`;
   if(tab==='face')b+=`<h5>Feeling</h5><div class="pgr">${MOODS.map(m=>pChip('mood',m,cap1(m),p.mood===m)).join('')}</div><h5>Skin</h5><div class="pgr">${pSw('skin',SKIN,L.skin)}${pChip('skin','','Auto',L.skin==null||L.skin==='')}</div>`;
+  if(tab==='animal')b+=`<h5>Person or animal</h5><div class="pgr">${pChip('animal','','Person',!L.animal)}${Object.entries(ANIMALS).map(([v,o])=>pChip('animal',v,o.n,L.animal===v)).join('')}</div>${L.animal?`<h5>Fur color</h5><div class="pgr">${pSw('fur',FUR,L.fur,c=>c)}${pChip('fur','','Auto',!L.fur)}</div><h5>Clothes</h5><div class="pgr">${pChip('top','','No clothes',L.top!=='shirt')}${pChip('top','shirt','Shirt',L.top==='shirt')}</div><p class="small" style="margin:8px 0 0">Animals keep their extras, wheelchair and AAC device.</p>`:''}`;
+  if(tab==='voice')b+=`<h5>How ${esc(who)} sounds</h5><div class="pgr">${VOX.map(([v,l])=>pChip('vo',v,l,(L.vo||voDefault(p))===v)).join('')}</div><h5>Device voice</h5><select data-pvn="${P.i}" aria-label="Device voice">${vnOpts(p)}</select><div class="pgr" style="margin-top:10px"><button type="button" class="btn sm" data-pa="vtest">Test voice</button></div><p class="small" style="margin:8px 0 0">Used for ${esc(who)}’s lines in every scene.</p>`;
+  if(tab==='act')b+=`<p class="small" style="margin:0 0 6px">The behavior plays as a looping cartoon in this scene only. Pick what ${esc(who)} is doing:</p><div class="pgr">${pChip('act','','Nothing (still)',!L.act)}</div>${[...new Set(ACTS.map(x=>x[2]))].map(g=>`<h5>${g}</h5><div class="pgr">${ACTS.filter(x=>x[2]===g).map(([v,l])=>pChip('act',v,l,L.act===v)).join('')}</div>`).join('')}${s.type==='explore'?`<p class="small" style="margin:8px 0 0">In tap scenes, a move that makes ${esc(who)} calm or happy (or “stops”) ends the behavior.</p>`:''}`;
   if(tab==='hair')b+=`<h5>Hair color</h5><div class="pgr">${pSw('hair',HAIR,L.hair)}${pChip('hair','','Auto',L.hair==null||L.hair==='')}</div><h5>Hair style</h5><div class="pgr">${STYLES.map(([v,l])=>pChip('style',v,l,(L.style||'short')===v)).join('')}</div>`;
-  if(tab==='shirt')b+=`<h5>Shirt color</h5><div class="pgr">${pSw('shirt',SHIRT,L.shirt,c=>c)}${pChip('shirt','','Auto',!L.shirt)}</div><h5>Size</h5><div class="pgr">${[['','Auto'],['child','Kid'],['adult','Grown-up']].map(([v,l])=>pChip('size',v,l,(L.size||'')===v)).join('')}</div>`;
+  if(tab==='shirt')b+=`${L.animal?`<h5>Clothes</h5><div class="pgr">${pChip('top','','No clothes',L.top!=='shirt')}${pChip('top','shirt','Shirt',L.top==='shirt')}</div>`:''}<h5>Shirt color</h5><div class="pgr">${pSw('shirt',SHIRT,L.shirt,c=>c)}${pChip('shirt','','Auto',!L.shirt)}</div><h5>Size</h5><div class="pgr">${[['','Auto'],['child','Kid'],['adult','Grown-up']].map(([v,l])=>pChip('size',v,l,(L.size||'')===v)).join('')}</div>`;
   if(tab==='extras')b+=`<h5>Tap to add or remove</h5><div class="pgr">${EXTRAS.map(([k,l])=>pChip('extra',k,l,!!+L[k])).join('')}</div>${EXTRAS.filter(([k])=>+L[k]).map(([k,l])=>`<h5${P.focus===k?' class="hl"':''}>${l} color</h5><div class="pgr">${pSw(k+'C',ACC,L[k+'C'],c=>c)}${pChip(k+'C','','Auto',!L[k+'C'])}</div>`).join('')}`;
   if(tab==='name')b+=`<label class="f">Name<input type="text" id="popName" value="${esc(p.name||'')}" placeholder="Name"></label><h5>Who are they?</h5><div class="pgr">${ROLES.map(r=>pChip('role',r,r==='bcba'?'BCBA':cap1(r),p.role===r)).join('')}</div><div class="pgr" style="margin-top:10px"><button type="button" class="btn sm" data-pa="mv" data-v="-1" ${P.i===0?'disabled':''}>Move left</button><button type="button" class="btn sm" data-pa="mv" data-v="1" ${P.i===ps.length-1?'disabled':''}>Move right</button><button type="button" class="btn sm" data-pa="pdel">Remove ${esc(who)}</button></div>`;
   b+='</div>';if(s.type==='explore')b+=`<button type="button" class="btn sm wide" data-pa="moves">What learners can do with ${esc(who)}</button>`;
@@ -984,7 +1108,7 @@ function popBody(){const s=sc(),P=POP;
  const groups=[...new Set(Object.values(PROPS).map(D=>D.g))],ps=people(s);
  return ['The scene',`<div class="psec"><h5>Setting</h5><div class="pgr">${Object.keys(SET).map(k=>pChip('set',k,cap1(k),(s.setting||'classroom')===k)).join('')}</div>
   <h5>People</h5><div class="pgr">${ps.length<4?`${pChip('padd','','+ Person',false)}${Object.entries(CAST).map(([k,c])=>pChip('pcast',k,'+ '+c.n,false)).join('')}`:'<span class="small">4 people is the most that fits.</span>'}</div>
-  ${!s.speech&&ps.length?`<h5>Speech bubble</h5><div class="pgr">${pChip('bub','','+ Add a speech bubble',false)}</div>`:''}
+  ${ps.length?`<h5>Dialogue</h5><div class="pgr">${pChip('bub','','+ Add a line',false)}</div>`:''}
   <h5>Add a thing</h5>${groups.map(g=>`<div class="small" style="margin:6px 0 4px">${g}</div><div class="pgr pthings">${Object.entries(PROPS).filter(([,D])=>D.g===g).map(([id,D])=>`<button type="button" class="pbtn" data-pa="padd2" data-v="${id}" title="${esc(D.n)}">${propThumb(id)}<span>${esc(D.n)}</span></button>`).join('')}</div>`).join('')}</div>`]}
 function popRender(){let el=$('pop');if(!POP||!$('pv')){if(el)el.remove();markSel();return}const r=popBody();if(!r){closePop();return}
  if(!el){el=document.createElement('div');el.id='pop';el.className='pop';el.setAttribute('role','dialog');document.body.appendChild(el)}
@@ -1006,7 +1130,9 @@ function popAct(a,v){const s=sc(),P=POP;let redraw=true;
   if(a==='mood'){p.mood=v;s.characters=serP(ps)}
   else if(a==='role'){p.role=v;s.characters=serP(ps)}
   else if(a==='extra'){setLook(P.i,v,'tog');P.focus=v}
-  else if(['skin','hair','style','shirt','size'].includes(a)||/C$/.test(a))setLook(P.i,a,v);
+  else if(['skin','hair','style','shirt','size','animal','fur','act','top'].includes(a)||/C$/.test(a))setLook(P.i,a,v);
+  else if(a==='vo'){setLook(P.i,'vo',v);const q=people(s)[P.i];speakLine(`Hi, I'm ${pName(q)}.`,q,null,true)}
+  else if(a==='vtest'){speakLine(`Hi, I'm ${pName(p)}.`,p,null,true);return}
   else if(a==='mv'){const j=P.i+(+v);if(j<0||j>=ps.length)return;[ps[P.i],ps[j]]=[ps[j],ps[P.i]];s.characters=serP(ps);swapHot(s,P.i,j);P.i=j}
   else if(a==='pdel'){ps.splice(P.i,1);s.characters=serP(ps);lookOpen.clear();remapHot(s,'p',P.i);POP=null}}
  else if(P.t==='prop'){const pr=parseProps(s.props),q=pr[P.i];
@@ -1016,10 +1142,10 @@ function popAct(a,v){const s=sc(),P=POP;let redraw=true;
   s.props=serProps(pr)}
  else{const ps=people(s);
   if(a==='set')s.setting=v;
-  else if(a==='padd'){ps.push({role:'student',mood:'calm',name:''});s.characters=serP(ps);Object.assign(P,{t:'person',i:ps.length-1,tab:'name',focus:'name'})}
-  else if(a==='pcast'){const c=CAST[v];ps.push({role:c.role,mood:'calm',name:c.n,look:{...c.look}});s.characters=serP(ps);Object.assign(P,{t:'person',i:ps.length-1,tab:'face'})}
+  else if(a==='padd'){ps.push({role:'student',mood:'calm',name:'',look:castLook({},ps)});s.characters=serP(ps);Object.assign(P,{t:'person',i:ps.length-1,tab:'name',focus:'name'})}
+  else if(a==='pcast'){const c=CAST[v];ps.push({role:c.role,mood:'calm',name:c.n,look:castLook({...c.look},ps)});s.characters=serP(ps);Object.assign(P,{t:'person',i:ps.length-1,tab:'face'})}
   else if(a==='padd2'){const pr=parseProps(s.props),D=PROPS[v];pr.push({id:v,x:120+(pr.length*130)%560,y:D.y,s:1,l:D.l});s.props=serProps(pr);Object.assign(P,{t:'prop',i:pr.length-1})}
-  else if(a==='bub'){const n=ps.find(p=>p.role!=='you'&&p.name);s.speech=(n?n.name+': ':'')+'Type what they say';P.editBub=true;closePop()}}
+  else if(a==='bub'){const L=dlLines(s);L.push({who:nextWho(s,L,L.length-1),text:''});s.speech=dlSer(L);B_LI=L.length-1;P.editBub=true;closePop()}}
  changed(1);if(redraw)drawEd();popRender();
  if(a==='bub'){const b=$('pv').querySelector('.bubble');if(b){b.focus();const r=document.createRange();r.selectNodeContents(b);const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}}}
 document.addEventListener('click',e=>{const b=e.target.closest('#pop [data-pa]');if(b){e.preventDefault();popAct(b.dataset.pa,b.dataset.v??'')}});
@@ -1032,20 +1158,101 @@ document.addEventListener('pointerup',()=>{pdrag=null});
 addEventListener('resize',()=>{if(POP)popRender()});
 /* tap the speech bubble or caption in the preview to type right on it */
 function editInPlace(){const pv=$('pv'),s=sc();if(!pv)return;const b=pv.querySelector('.bubble');
- if(b){b.contentEditable='true';b.spellcheck=true;b.title='Tap to type';const pre=(String(s.speech||'').match(/^([^:]{1,30}):\s*/)||[''])[0];
-  const ps=people(s),named=pre&&ps.some(p=>p.name.toLowerCase()===pre.replace(/:\s*$/,'').trim().toLowerCase());
-  b.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();b.blur()}};
-  b.onblur=()=>{const v=b.textContent.trim();const nv=v?((named?pre:'')+v):'';if(nv!==s.speech){s.speech=nv;changed(0);drawEd();popRender()}}}
+ if(b){const li=+b.dataset.li||0;b.contentEditable='true';b.spellcheck=true;b.title='Tap to type. Enter starts the next line.';
+  const commit=()=>{const L=dlLines(s);if(!L[li])return false;const v=b.textContent.replace(/\s+/g,' ').trim();if(v===L[li].text)return false;L[li].text=v;s.speech=dlSer(L);return true};
+  b.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();commit();const L=dlLines(s);L.splice(li+1,0,{who:nextWho(s,L,li),text:''});s.speech=dlSer(L);B_LI=li+1;b.onblur=null;changed(0);drawEd();const nb=$('pv').querySelector('.bubble');if(nb)nb.focus()}else if(e.key==='Escape')b.blur()};
+  b.onblur=()=>{if(commit()){changed(0);drawEd();popRender()}}}
  const c=$('pvCap');c.contentEditable='true';c.title='Tap to type';c.onfocus=()=>{if(!s.caption)c.textContent=''};
  c.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();c.blur()}};
  c.onblur=()=>{const v=c.textContent.trim();if(v!==(s.caption||'')){s.caption=v;changed(1);drawEd();popRender()}else if(!v)c.textContent='(caption shows here)'}}
+
+
+/* ---------- Dialogue lines, character voices, people-or-animals cast (Dec 17 2026) ---------- */
+/* speech holds one line per row: "Name: words". A line with no name is the narrator. In the Sheet, lines are split with " | ". */
+const dlLines=s=>{const t=String(s.speech||'');if(!t.trim())return [];return t.split('\n').map(x=>{const m=x.match(/^\s*([^:]{1,30}):\s*([\s\S]*)$/);if(m){const w=m[1].trim();return {who:/^narrator$/i.test(w)?'':w,text:m[2].trim()}}return {who:'',text:x.trim()}})};
+const dlSer=L=>L.map(l=>{const t=String(l.text||'').replace(/\s*\n\s*/g,' ').trim();return l.who?l.who+': '+t:(/^[^:]{1,30}:/.test(t)?'Narrator: '+t:t)}).join('\n');
+const pName=p=>p?(p.name||cap1(p.role)):'Narrator';
+const dlIdx=(ps,who)=>{if(!who)return -1;const w=who.trim().toLowerCase();let i=ps.findIndex(p=>(p.name||'').trim().toLowerCase()===w);if(i<0)i=ps.findIndex(p=>!p.name&&cap1(p.role).toLowerCase()===w);return i};
+function nextWho(s,L,li){const ps=people(s),names=ps.map(pName),cw=((L[li]||{}).who||'').toLowerCase(),pw=(L[li-1]||{}).who;
+ if(pw&&pw.toLowerCase()!==cw)return pw;return names.find(n=>n.toLowerCase()!==cw&&!/^you$/i.test(n))||names.find(n=>n.toLowerCase()!==cw)||(L[li]||{}).who||''}
+function addBubble(st,s,ps,li){const L=dlLines(s);if(!L.length)return;li=Math.max(0,Math.min(L.length-1,li|0));const l=L[li],i=dlIdx(ps,l.who),n=ps.length;
+ const b=document.createElement('div');b.className='bubble'+(i<0?' narr':'');b.dataset.li=li;b.textContent=l.text;if(i>=0)b.style.left=Math.min(78,Math.max(22,100*(i+1)/(n+1)))+'%';
+ if(i<0&&l.who)b.setAttribute('aria-label',l.who+': '+l.text);st.appendChild(b);
+ if(L.length>1)st.insertAdjacentHTML('beforeend',`<div class="bcount" aria-hidden="true">Line ${li+1} of ${L.length}</div>`);
+ if(st.id==='stage'&&G&&(L.length>1||FX.voice))st.insertAdjacentHTML('beforeend',`<button type="button" class="dlbtn">Replay lines</button>`)}
+
+/* voices: a sound for each character (saved with their look, so it matches on every device) */
+const VOX=[['kid','Kid',1.45,1.05],['grown','Grown-up',1,1],['deep','Deep',.55,.9],['squeaky','Squeaky',1.95,1.2],['calm','Calm and slow',.9,.78],['fast','Fast talker',1.1,1.35],['none','No voice',1,1]];
+const isAdult=p=>{const L=p.look||{};return L.size?L.size==='adult':/teacher|staff|adult|para|aide|parent|bcba|rbt|you|admin|sub|custodian/.test(p.role)};
+const voDefault=p=>{const a=(p.look||{}).animal||'';if(/mouse|bunny/.test(a))return 'squeaky';if(/bear|elephant|lion/.test(a))return 'deep';return isAdult(p)?'grown':'kid'};
+let VOICES=[];const TTS='speechSynthesis' in window;
+const loadV=()=>{try{VOICES=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){VOICES=[]}};
+if(TTS){loadV();try{speechSynthesis.addEventListener('voiceschanged',()=>{loadV();if(!$('build').classList.contains('hide')&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#ed,#pop'))){drawEd();if(POP)popRender()}})}catch(e){}}
+const dec=v=>{try{return decodeURIComponent(v||'')}catch(e){return v||''}};
+const vnOpts=p=>{const cur=dec((p.look||{}).vn);return `<option value="">Auto</option>`+VOICES.map(v=>`<option value="${esc(v.name)}" ${v.name===cur?'selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!VOICES.some(v=>v.name===cur)?`<option value="${esc(cur)}" selected>${esc(cur)} (not on this device)</option>`:'')};
+function speakLine(text,p,done,force){const wait=()=>{if(done)setTimeout(done,1400+55*String(text||'').length)};
+ if(!text||!TTS||(!FX.voice&&!force)){wait();return}const L=(p&&p.look)||{},vo=L.vo||(p?voDefault(p):'calm');if(vo==='none'){wait();return}
+ const P=VOX.find(v=>v[0]===vo)||VOX[1];let fin=false;const end=()=>{if(fin)return;fin=true;if(done)done()};
+ try{const u=new SpeechSynthesisUtterance(text);u.pitch=P[2];u.rate=P[3];const want=dec(L.vn),v=VOICES.find(x=>x.name===want);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';
+  u.onend=end;u.onerror=end;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(end,3000+text.length*110)}catch(e){wait()}}
+
+/* playing the lines in a scene */
+let DL=null;
+function dlStop(){if(DL){clearTimeout(DL.t);DL.k++}DL=null;if(TTS)try{speechSynthesis.cancel()}catch(e){}}
+function dlStart(s){dlStop();if(!G||!drawn(s.type))return;const L=dlLines(s).filter(l=>l.text);G.dlI=0;if(!L.length)return;DL={s,i:0,n:L.length,k:0,t:0};dlShow()}
+function dlShow(){const D=DL;if(!D||!G||!G.s||G.s.id!==D.s.id)return;G.dlI=D.i;const st=$('stage');st.querySelectorAll('.bubble,.bcount,.dlbtn').forEach(x=>x.remove());
+ const ps=G.ex?G.ex.live:people(D.s),sp={...D.s,speech:dlSer(dlLines(D.s).filter(l=>l.text))};addBubble(st,sp,ps,D.i);
+ const l=dlLines(sp)[D.i],k=++D.k;speakLine(l.text,ps[dlIdx(ps,l.who)],()=>{if(DL!==D||D.k!==k)return;D.t=setTimeout(()=>{if(DL!==D||D.k!==k)return;if(D.i<D.n-1){D.i++;dlShow()}},450)})}
+$('stage').addEventListener('click',e=>{if(!G||!G.s)return;if(e.target.closest('.dlbtn')){e.stopPropagation();dlStart(G.s);return}
+ if(e.target.closest('.bubble')&&DL&&DL.i<DL.n-1){clearTimeout(DL.t);DL.i++;dlShow()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fx="voice"]');if(b&&!FX.voice&&TTS)try{speechSynthesis.cancel()}catch(x){}});
+
+/* builder: the Dialogue box */
+let B_LI=0,B_FOR=null,FOCUS_DL=null,PV=null;
+const grow=el=>{el.style.height='auto';el.style.height=Math.max(44,el.scrollHeight+4)+'px'};
+function markDl(){$('ed').querySelectorAll('.dl').forEach(x=>x.classList.toggle('on',+x.dataset.li===B_LI));const pb=$('ed').querySelector('[data-act="dlPlay"],[data-act="dlStop"]');if(pb){pb.dataset.act=PV?'dlStop':'dlPlay';pb.textContent=PV?'Stop':'Play all lines'}}
+function pvStop(){if(PV){PV.k++;clearTimeout(PV.t)}PV=null;if(TTS)try{speechSynthesis.cancel()}catch(e){}}
+function pvRun(i){pvStop();const s=sc(),L=dlLines(s);if(!L.length)return;const R={k:0,t:0};PV=R;const step=j=>{if(PV!==R||sc()!==s)return;if(j>=L.length){PV=null;markDl();return}B_LI=j;paintPv();markDl();const ps=people(s),k=++R.k;
+ speakLine(L[j].text,ps[dlIdx(ps,L[j].who)],()=>{if(PV!==R||R.k!==k)return;R.t=setTimeout(()=>step(j+1),400)},true)};step(i)}
+function dlBox(s){if(!drawn(s.type))return '';const ps=people(s),L=dlLines(s);if(B_LI>=L.length)B_LI=Math.max(0,L.length-1);
+ const whoOpts=w=>{const known=dlIdx(ps,w)>=0;return `<option value="" ${!w?'selected':''}>Narrator</option>`+ps.map(p=>pName(p)).map(n=>`<option value="${esc(n)}" ${w&&known&&w.toLowerCase()===n.toLowerCase()?'selected':''}>${esc(n)}</option>`).join('')+(w&&!known?`<option value="${esc(w)}" selected>${esc(w)} (not in this scene)</option>`:'')};
+ return `<fieldset class="fs" style="margin-top:12px"><legend>Dialogue</legend><p class="small" style="margin:0 0 8px">Lines play in order, one bubble at a time. Drag the dotted handle to reorder. Press Enter in a line to start the next one. Pick “Narrator” for words that aren’t anyone’s.</p>
+ ${L.length?`<ol class="dlist" id="dlist">${L.map((l,i)=>`<li class="dl${i===B_LI?' on':''}" data-li="${i}"><button type="button" class="dgrip" data-dgrip="${i}" aria-label="Move line ${i+1}. Drag, or use the up and down arrow keys." title="Drag to reorder"></button><span class="dn" aria-hidden="true">${i+1}</span><select data-dl="${i}" data-df="who" aria-label="Who says line ${i+1}">${whoOpts(l.who)}</select><textarea rows="1" data-dl="${i}" data-df="text" aria-label="Line ${i+1}" placeholder="Type what they say">${esc(l.text)}</textarea><button type="button" class="btn sm" data-act="dlHear" data-i="${i}">Hear</button><button type="button" class="x" data-act="dlDel" data-i="${i}" aria-label="Remove line ${i+1}">✕</button></li>`).join('')}</ol>`:''}
+ <div class="row"><button type="button" class="btn sm" data-act="dlAdd">+ Add line</button>${L.length>1?`<button type="button" class="btn sm" data-act="${PV?'dlStop':'dlPlay'}">${PV?'Stop':'Play all lines'}</button>`:''}</div>
+ ${ps.length?`<h4 style="margin:16px 0 6px">Voices</h4><div class="vlist">${ps.map((p,i)=>`<div class="vrow"><b>${esc(pName(p))}</b>${sel(`data-vo="${i}" aria-label="How ${esc(pName(p))} sounds"`,VOX.map(v=>[v[0],v[1]]),(p.look||{}).vo||voDefault(p))}<select data-vn="${i}" aria-label="Device voice for ${esc(pName(p))}">${vnOpts(p)}</select><button type="button" class="btn sm" data-act="vTest" data-i="${i}">Test</button></div>`).join('')}</div><p class="small" style="margin:8px 0 0">A voice stays with that character in every scene.${TTS?' “Device voice” lists the voices on this device. If another device doesn’t have it, it uses its own closest voice.':' This browser can’t speak, so lines will show without sound.'}</p>`:''}</fieldset>`}
+$('ed').addEventListener('focusin',e=>{const el=e.target.closest('[data-dl]');if(!el)return;const i=+el.dataset.dl;if(i!==B_LI){B_LI=i;paintPv();markDl()}});
+$('ed').addEventListener('keydown',e=>{const el=e.target;
+ if(el.matches&&el.matches('textarea[data-dl]')){const s=sc(),i=+el.dataset.dl;
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const L=dlLines(s);L[i].text=el.value.replace(/\s*\n\s*/g,' ').trim();L.splice(i+1,0,{who:nextWho(s,L,i),text:''});s.speech=dlSer(L);B_LI=i+1;FOCUS_DL=i+1;changed(0);drawEd()}
+  else if(e.key==='Backspace'&&!el.value&&dlLines(s).length>1){e.preventDefault();const L=dlLines(s);L.splice(i,1);s.speech=dlSer(L);B_LI=Math.max(0,i-1);FOCUS_DL=B_LI;changed(0);drawEd()}
+  else if(e.key==='Escape')el.blur();return}
+ const g=el.closest&&el.closest('[data-dgrip]');if(g&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();const s=sc(),L=dlLines(s),i=+g.dataset.dgrip,j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];s.speech=dlSer(L);B_LI=j;changed(0);drawEd();const ng=$('ed').querySelector(`[data-dgrip="${j}"]`);if(ng)ng.focus()}});
+let dgr=null;
+$('ed').addEventListener('pointerdown',e=>{const g=e.target.closest('[data-dgrip]');if(!g)return;const li=g.closest('.dl');dgr={li,list:li.parentElement,moved:false};li.classList.add('drag');try{g.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+$('ed').addEventListener('pointermove',e=>{if(!dgr)return;const {li,list}=dgr;let before=null;for(const x of list.children){if(x===li)continue;const r=x.getBoundingClientRect();if(e.clientY<r.top+r.height/2){before=x;break}}if(before!==li.nextElementSibling){list.insertBefore(li,before);dgr.moved=true}});
+const dgEnd=()=>{if(!dgr)return;const {li,list,moved}=dgr;dgr=null;li.classList.remove('drag');if(!moved)return;const s=sc(),L=dlLines(s),order=[...list.children].map(x=>+x.dataset.li);s.speech=dlSer(order.map(i=>L[i]));B_LI=order.indexOf(+li.dataset.li);changed(0);drawEd()};
+$('ed').addEventListener('pointerup',dgEnd);$('ed').addEventListener('pointercancel',dgEnd);
+document.addEventListener('change',e=>{const el=e.target.closest('#pop select[data-pvn]');if(!el)return;const i=+el.dataset.pvn;setLook(i,'vn',el.value?encodeURIComponent(el.value):'');changed(1);drawEd();popRender();const q=people(sc())[i];speakLine(`Hi, I'm ${pName(q)}.`,q,null,true)});
+
+/* people or animals: picked first, switchable any time */
+const castOf=d=>d.cast||(d.scenes.some(s=>people(s).some(p=>p.look&&p.look.animal))?'animals':'people');
+const pickAn=(ps,key)=>{const used=new Set(ps.map(p=>(p.look||{}).animal));const h=hash(String(key).toLowerCase());for(let j=0;j<ANK.length;j++){const a=ANK[(h+j)%ANK.length];if(!used.has(a))return a}return ANK[h%ANK.length]};
+const castLook=(L,ps)=>castOf(cur())==='animals'&&!L.animal?{...L,animal:pickAn(ps,'n'+ps.length+(L.skin??''))}:L;
+function toCast(d,mode){d.cast=mode;const seen={};d.scenes.forEach(s=>{if(!s.characters)return;const ps=people(s);ps.forEach(p=>{const L={...(p.look||{})},key=(p.name||p.role).trim().toLowerCase();
+  if(mode==='animals'){if(!L.animal)L.animal=L.pa||seen[key]||pickAn(ps.filter(q=>q!==p),key);seen[key]=L.animal;delete L.pa}else if(L.animal){L.pa=L.animal;delete L.animal}p.look=L});s.characters=serP(ps)})}
+function askCast(cb,cancel){const o=document.createElement('div');o.className='castov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Who is in this story?');
+ const pic=(a,b)=>`<svg viewBox="140 150 320 300" aria-hidden="true"><rect x="140" y="150" width="320" height="300" fill="#dcedf8"/><rect x="140" y="400" width="320" height="50" fill="#c9d6c0"/>${person({role:'student',mood:'happy',name:'',look:a},225)}${person({role:'teacher',mood:'calm',name:'',look:b},360)}</svg>`;
+ o.innerHTML=`<div class="castbox"><h2>Who’s in this story?</h2><p class="small">Pick one, then build your scenes from there. You can switch later at the top of the builder.</p><div class="castopts"><button type="button" class="castopt" data-c="people">${pic({skin:1,style:'curly'},{skin:0,style:'bun',hair:5,size:'adult'})}<b>People</b></button><button type="button" class="castopt" data-c="animals">${pic({animal:'bear'},{animal:'fox',size:'adult'})}<b>Animals</b></button></div><button type="button" class="btn sm" data-c="">Not now</button></div>`;
+ document.body.appendChild(o);const close=v=>{o.remove();document.removeEventListener('keydown',ek);if(v)cb(v);else if(cancel)cancel()},ek=e=>{if(e.key==='Escape'){e.stopPropagation();close('')}};
+ document.addEventListener('keydown',ek);o.onclick=e=>{const b=e.target.closest('[data-c]');if(b)close(b.dataset.c);else if(e.target===o)close('')};o.querySelector('.castopt').focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('#castSw [data-cast]');if(!b)return;const d=cur(),m=b.dataset.cast;if(castOf(d)===m&&d.cast)return;closePop();toCast(d,m);saveD();drawB();$('bMsg').textContent=m==='animals'?'Everyone is an animal now. Tap someone to pick a different animal.':'Everyone is a person now. Switch back any time and their animals come back.'});
 
 /* ---------- Events ---------- */
 $('courses').onclick=e=>{const b=e.target.closest('.course');if(!b)return;pick=+b.dataset.i;drawCourses()};
 $('begin').onclick=()=>start();
 $('area').onclick=e=>{const x=e.target.closest('.actb');if(x){exDo(x.dataset.key,+x.dataset.j);return}const b=e.target.closest('.choice');if(b)choose(+b.dataset.i)};
 document.addEventListener('keydown',e=>{if($('play').classList.contains('hide')||!G||!G.revealed||OVS.size)return;const i='abcd1234'.indexOf(e.key.toLowerCase());if(i>=0&&$('area').querySelector('.choice:not(.actb)'))choose(i%4)});
-$('quit').onclick=()=>{stopTimer();sitKill();$('cameo').innerHTML='';if(G)G.ex=null;$('stage').classList.remove('explore','hint');const b=G&&G.fromB;G=null;meter();show(b?'build':'start')};
+$('quit').onclick=()=>{stopTimer();dlStop();sitKill();$('cameo').innerHTML='';if(G)G.ex=null;$('stage').classList.remove('explore','hint');const b=G&&G.fromB;G=null;meter();show(b?'build':'start')};
 $('again').onclick=()=>{const b=G.fromB;pick=courses.indexOf(G.c);start(b)};
 $('home').onclick=()=>{sitKill();const b=G&&G.fromB;G=null;meter();show(b?'build':'start')};
 $('print').onclick=()=>{try{window.print();$('printMsg').textContent='If nothing opened, printing works from your GitHub site.'}catch(e){$('printMsg').textContent='Printing works from your GitHub site.'}};

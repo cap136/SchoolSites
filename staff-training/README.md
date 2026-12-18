@@ -11,6 +11,10 @@ Live site: https://cap136.pages.dev/staff-training/
   1. Behavior Basics: observable behavior, the ABCs (Lessons 1 to 2)
   2. Why Behavior Happens: the four functions, reinforcement (Lessons 3 to 4)
   3. Staying Calm in Hard Moments: de-escalation, following the plan (Lessons 5 to 6)
+  4. Collaborative & Proactive Solutions: problems not behavior, writing unsolved problems, Plan B (Lessons 7 to 9, added Dec 17, 2026)
+  5. FBAs and Behavior Plans: define and measure, find the function, from FBA to plan (Lessons 10 to 12, added Dec 17, 2026)
+  6. CHAMPS Classroom Management: level of support and the plan, teaching CHAMPS expectations, encouraging and correcting (Lessons 13 to 15, added Dec 17, 2026)
+  7. Tough Kid Tools: requests that work, motivation tools, levels/home notes/self-monitoring (Lessons 16 to 18, added Dec 17, 2026)
   Add a lesson by copying a `{n:..}` block. Lesson numbers keep counting up across units. To add a unit, make `data/unit04.js` and add `<script src="data/unit04.js"></script>` after unit03 in `index.html`.
 - Unit looks: change a unit's look, colors or picture in `UT` in `index.html`.
 - **Pictures on every page** (`pics.js`, `pics.css`, Dec 17, 2026): Picture on the bottom bar opens one Add a picture box on every page, including the survey and quiz screens: My pictures (everything added before, kept in the `_pics` row of the Pages tab), Device or link (also paste or drag a picture onto the page; Drive and Dropbox share links work), Elements (Iconify), Pictograms (ARASAAC), Photos (Openverse) and From my slides (`slides/pics.json`). Pictures that need a credit add it at the bottom of the page. Any part of a page can hold a picture (pick it, then the picture button). Every bank, topic, slideshow, book, video or other thing in a bank can have a cover picture.
@@ -24,6 +28,29 @@ Live site: https://cap136.pages.dev/staff-training/
 - Lesson Planner buttons are off for now. `planner/staff-training.json` is ready if you hook it up later: `node tools/build-planner-feed.js . planner/staff-training.json`
 
 Ways to respond and warm-up ideas adapted from the OTR Mini Poster and OTR Slide Template Menu (St. Croix River Education District, CC BY-NC-SA 4.0).
+
+## CPS and Plan B (Dec 17, 2026)
+- Unit 4 (`data/unit04.js`) and the slideshow **Collaborative & Proactive Solutions** (`slides/cps-plan-b.json`, 17 slides, editable like the others).
+- The Lives in the Balance paperwork is in `files/cps/` and in the Handouts bank under the topic **CPS and Plan B**: CPS Overview, ASUP 2024, ALSUP 2020, ASUP Meeting Checklist, Plan B Meeting Checklist, Plan B Cheat Sheet, Plan B Builds Skills, Problem Solving Plan, and the sample CPS-flavored IEP.
+- **Fill-in forms** at `cps/` (https://cap136.pages.dev/staff-training/cps/): ASUP (skills checklist, school or home prompts, wording check on each unsolved problem), Problem Solving Plan (offers the problems from that child's ASUP), Plan B Meeting Checklist and ASUP Meeting Checklist (1 to 5 with comments and an average). Filled-in forms stay on the device only (they hold student information), with Print, Make a copy, and Download / Load a copy.
+- Bank links can now point at the site's own `files/` and `cps/` pages.
+
+## FBAs and behavior plans (Dec 17, 2026)
+- Unit 5 (`data/unit05.js`) and the slideshow **FBAs and Behavior Plans** (`slides/fba-bip.json`, 14 slides).
+- Shareable paperwork in `files/fba/` and the Handouts bank under **FBAs and assessments**: FBA Summary Report (O'Neill model), FBA Prevent-Teach-Reinforce template (Word), FACTS teacher interview, FAST, Frustration Pattern Finder, 57 Questions (TEACCH), MSWOR.
+- The behavior plan, cheat sheet and self check-out sheet she sent named real students and staff, so they are NOT in the repo. Blank versions were rebuilt as fill-in forms instead.
+- **Fill-in forms** at `fba/`: FACTS interview, FAST (scores itself), FBA summary, FBA (Prevent-Teach-Reinforce) with a hypothesis builder, Behavior Observation (10-second timer, target and peer codes, teacher interaction counts, totals and percentages), MSWOR (totals and top 3), Frustration Pattern Finder, Behavior Plan, Cheat Sheet, Self Check-out (questions can be changed; shows which blocks were earned). Same saving as the CPS forms: this device only, with Print, Make a copy, Download / Load a copy.
+
+## CHAMPS and private (licensed) handouts (Dec 17, 2026)
+- Unit 6 (`data/unit06.js`) and the slideshow **CHAMPS Classroom Management** (`slides/champs.json`, 12 slides), written in our own words.
+- Two more fill-in forms on the forms page (`fba/`, now called Behavior and Classroom Forms): Classroom Management Plan (all 11 items) and CHAMPS Expectations for one activity.
+- **Licensed files are never put in this public repo.** The Ancora reproducibles (CHAMPS 1.1, 1.1W, 1.2, 1.3, 1.3P and the Rhode and Jenson Behavior Observation Form) live in the private Drive folder "Staff Training – Private Handouts (licensed, do not post)". Their bank items have `"priv":1`: they only show on devices where the Editor PIN was typed, and the links open in Drive, so only people that folder is shared with can open them. To let a staff member use them, share the Drive folder (or a file) with them as Viewer.
+- `banks.js`: `ok()` hides `priv` items unless `mine()`.
+
+## Tough Kid tools (Dec 17, 2026)
+- Unit 7 (`data/unit07.js`) and the slideshow **Tough Kid Tools** (`slides/tough-kid.json`, 12 slides), based on ideas from The Tough Kid Book (Rhode and Jenson), in our own words.
+- 37 licensed Tough Kid forms (print and fillable) are in the private Drive folder "Tough Kid (Rhode and Jenson) forms" inside "Staff Training – Private Handouts". Each has a `priv` bank item under the topic **Tough Kid tools**, plus one item for the whole folder.
+- Our own versions on the forms page (`fba/`): Compliance Probe (percentage), ABC Assessment, Classroom Rules (with a checklist), Behavior Contract, Weekly Self-Monitoring (points), Social Skills Lesson, Classroom Setup Check, and print tools: Punch Cards, Tootling Cards, 100 Club board (counts full rows/columns) and tickets, Cover Copy Compare worksheet and mastered list, Daily Point Card and Home Note (level colors). Print on those prints just the cards or worksheet.
 
 ## Save points
 - **Save point 1 – Start (Dec 12, 2026):** branch `save-point-1` on GitHub (frozen copy of the code; do not edit it). Page edits frozen in the sheet tab "Save point – Save point 1 - Start (Dec 12, 2026 2.32 PM)". Everything after this is listed in the sheet's Change Log tab (newest at the top) and in the Code Log.

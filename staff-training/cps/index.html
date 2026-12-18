@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CPS Fill-in Forms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../editor.css?v=14">
+<link rel="stylesheet" href="../pics.css?v=2">
+<script id="enter-newline">/* Enter makes a new line in editable text; tap off or Esc still finishes and saves (Dec 14 2026) */
+(function(){if(window.__enterNL)return;window.__enterNL=1;
+window.addEventListener("keydown",function(e){if(e.key!=="Enter"||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;var t=e.target;if(!t||!t.isContentEditable)return;if(t.closest&&t.closest("[data-lid],[data-enter-keep]"))return;e.stopImmediatePropagation();e.preventDefault();var h=t.closest("[contenteditable]")||t;if(!/pre/.test(getComputedStyle(h).whiteSpace))h.style.whiteSpace="pre-wrap";try{document.execCommand("insertLineBreak")}catch(x){}},true)})();</script>
+<style>
+/* CPS fill-in forms (Dec 17, 2026). Collaborative & Proactive Solutions paperwork from Lives in the Balance (livesinthebalance.org), made fillable.
+   Filled-in forms are kept only on this device (browser storage "stt-cps-forms"), never in the sheet, because they hold student information. */
+:root{color-scheme:light dark;--bg:light-dark(#f2fbfa,#0f1c1e);--card:light-dark(#fff,#1b2b2e);--ink:light-dark(#13201f,#eefaf8);--mute:light-dark(#4d6260,#a9c2bf);--line:light-dark(#cfdedc,#35504c);--teal:#0d8f8a;--grn:#3bb34a;--yel:#ffd60a;--soft:light-dark(#fff7c2,#33301a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--teal)}
+h1,h2,h3{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;margin:0}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px max(3vw,14px);background:var(--teal);color:#fff;border-bottom:4px solid #13201f}
+.top .brand{font-family:"Lilita One";font-size:22px;color:#fff;text-decoration:none}
+.top .r{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:12px max(3vw,14px) 0;max-width:1100px;margin:0 auto}
+.tabs a{padding:8px 14px;border-radius:999px;border:2px solid #13201f;background:var(--card);color:var(--ink);text-decoration:none;font-weight:800;font-size:15px}
+.tabs a.on{background:var(--yel);color:#13201f}
+.wrap{max-width:1100px;margin:0 auto;padding:14px max(3vw,14px) 90px}
+.card{background:var(--card);border:2px solid #13201f;border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:4px 4px 0 #13201f}
+.btn{display:inline-flex;align-items:center;gap:6px;border:2px solid #13201f;background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font-weight:800;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.pri{background:var(--yel);color:#13201f}.btn.sm{padding:4px 10px;font-size:13px}.btn.ghost{background:transparent;color:#fff;border-color:#fff}
+.btn.del{color:#b42318}
+.muted{color:var(--mute)}.sm{font-size:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.row>label{flex:1 1 220px}
+label.f{display:block;font-weight:800;font-size:14px}
+input[type=text],input[type=date],textarea,select{width:100%;border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);margin-top:4px}
+textarea{resize:vertical;min-height:64px;field-sizing:content}
+input:focus,textarea:focus,select:focus{outline:3px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+.list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.li{border:2px solid #13201f;border-radius:14px;padding:12px;background:var(--card);cursor:pointer;text-align:left}
+.li b{display:block;font-size:18px}
+.status{font-size:13px;color:var(--mute);min-height:1.4em}
+.skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;margin-top:10px}
+.sk{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:9px 11px;cursor:pointer}
+.sk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--grn)}
+.sk.on{border-color:var(--grn);background:light-dark(#eefaf0,#18301c)}
+.prompts{display:grid;gap:12px;margin-top:10px}
+.prompt{border-left:6px solid var(--grn);padding:4px 0 4px 12px}
+.prompt p{margin:0 0 6px;font-weight:700}
+.up{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
+.up textarea{margin:0;min-height:44px}
+.hint{font-size:13px;margin:2px 0 0;color:#b45309}.hint.ok{color:#1f7a3a}
+.seg{display:inline-flex;border:2px solid #13201f;border-radius:999px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:6px 14px;font-weight:800;cursor:pointer}.seg button.on{background:var(--yel);color:#13201f}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.col{border:2px solid #13201f;border-radius:14px;padding:12px}
+.col h3{font-size:20px;color:var(--teal)}
+.step{margin-top:10px}.step small{color:var(--mute);font-weight:700}
+.chk{width:100%;border-collapse:collapse;margin-top:10px}
+.chk th,.chk td{border:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}
+.chk th.sec{background:light-dark(#e6f6f3,#16302d);font-family:"Lilita One";font-weight:400;font-size:18px}
+.rate{display:flex;gap:4px}
+.rate label{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:800;cursor:pointer}
+.rate input{width:22px;height:22px;accent-color:var(--teal)}
+.chk td.c textarea{min-height:44px;margin:0}
+.avg{font-weight:900}
+.credit{font-size:13px;color:var(--mute);margin-top:18px}
+@media (max-width:700px){.chk thead{display:none}.chk tr{display:block;border-bottom:2px solid var(--line);padding:6px 0}.chk td{display:block;border:0}}
+@media print{.top,.tabs,.noprint,.pe-bar,.pe-fab{display:none!important}body{background:#fff;color:#000;font-size:12px}.wrap{max-width:none;padding:0}.card{box-shadow:none;border:1px solid #999;break-inside:avoid}
+ textarea,input[type=text],input[type=date],select{border:0;border-bottom:1px solid #999;border-radius:0;padding:2px 0;resize:none;overflow:visible}.sk{border:1px solid #bbb;padding:4px 6px}.plan{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header class="top">
+ <a class="brand" href="./">CPS Fill-in Forms</a>
+ <div class="r"><a class="btn ghost sm" href="../#u4">CPS training</a><a class="btn ghost sm" href="../">Staff Training</a></div>
+</header>
+<nav class="tabs noprint" id="tabs"></nav>
+<main id="app" class="wrap"></main>
+<script>
+(function(){
+/* ---------- the forms (words from the Lives in the Balance paperwork) ---------- */
+const SKILLS=["Maintain focus","Regulate activity level","Handle transitions, shift from one mindset to another","Consider the likely outcomes or consequences of actions (impulse control)","Persist on challenging or tedious tasks","Sense of time (time that has passed, time needed)","Consider a range of solutions to problems","Flexibly handle ambiguity, uncertainty","Shift from original idea, plan, or solution","Express concerns, needs, or thoughts in words or other means of communication","Understand what is being communicated by others","Appreciate how their actions affect others","Regulate emotional response to problems and frustrations","Empathize with others, appreciate another person's perspective or point of view","Interoception (ability to understand and feel what's going on inside their body)","Tolerate and manage the sensory environment"];
+const PROMPTS={school:["Are there specific tasks/expectations the student is having difficulty completing or getting started on?","Are there classmates this student is having difficulty getting along with in specific conditions?","Are there tasks and activities this student is having difficulty moving from or to?","Are there classes/activities the student is having difficulty attending/being on time to?","As you think about the start of the day to the end, are there any other expectations the student has difficulty reliably meeting or that you find yourself frequently reminding the student about?"],
+home:["Are there chores/tasks/activities the child is having difficulty completing or getting started on?","Are there siblings/other children the child is having difficulty getting along with in specific conditions?","Are there aspects of hygiene the child is having difficulty completing?","Are there activities the child is having difficulty ending or tasks the child is having difficulty moving on to?","As you think about the start of the day to the end, are there any other expectations the child has difficulty reliably meeting or that you find yourself frequently reminding the child about?"]};
+const PLANB=[["Empathy Step",["The Empathy step begins with an introduction, which begins with the words “I've noticed that…” and ends with the words “What's up?” In between, an unsolved problem is inserted.","The unsolved problem begins with the word “difficulty” and refers to the specific expectation the child is having difficulty meeting in kid-friendly language. The unsolved problem is split (rather than clumped) and contains no adult theories, no challenging behaviors, and is as specific as possible.","Sufficient and appropriate use of probing or drilling strategies","Ends when the child has no additional concerns. This is established by summarizing and asking for additional concerns. (Multiple summaries are likely.)","Prioritize concerns."]],
+["Define Adult Concerns Step",["The Defining Adult Concern step begins with the words “My concern is…” or “The thing is…”","Explains how the unsolved problem is affecting the child and/or how the unsolved problem is affecting others.","Avoids referring to the child's behavior.","Is not merely a restatement of the expectation","Prioritize concerns."]],
+["Invitation Step",["The Invitation step begins with the words “I wonder if there is a way?”","Recap the concerns of both parties: “I wonder if there's a way for us to do something about (one party's concern) and also do something about (other party's concern)”","Gives the child the first crack at the solution.","Develops solutions as a team effort.","Gauges solutions by the degree to which they are realistic (both parties can do what they are agreeing to) and mutually satisfactory (the solution truly addresses the concerns of both parties).","End with an agreement to return to Plan B if the first solution doesn't stand the test of time."]]];
+const ASUPCHK=[["Identification of skills",["Help group identify skills that are making it hard for the child to respond adaptively to frustrations","Provide comprehensible descriptions of skills when clarification is required"]],
+["Identification of unsolved problems",["Use the prompts appropriate to your setting to identify unsolved problems","Identify as many unsolved problems as possible for each prompt (exhaust each prompt before moving on to the next prompt)","Don't write the same unsolved problem more than once, even if another prompt causes participants to think of the same unsolved problem"]],
+["Writing unsolved problems",["Begin most problems with the word “Difficulty…”","Include no reference to the child's concerning behaviors (reference to expected behaviors is fine)","Include no adult theories","Split problems rather than clumping them","Provide specific details related to who, what, where, and when of the problems and be explicit about the expectations the child is having difficulty meeting","Wording should be kid friendly"]]];
+const TYPES={asup:{t:"ASUP",full:"Assessment of Skills and Unsolved Problems (ASUP 2024)",pdf:"asup-2024.pdf"},plan:{t:"Problem Solving Plan",full:"Problem Solving Plan",pdf:"problem-solving-plan.pdf"},planb:{t:"Plan B Checklist",full:"Plan B Meeting Checklist",pdf:"plan-b-meeting-checklist.pdf"},asupcheck:{t:"ASUP Checklist",full:"ASUP Meeting Checklist",pdf:"asup-2024-meeting-checklist.pdf"}};
+
+/* ---------- saving: this device only ---------- */
+const KEY="stt-cps-forms";
+let ALL={};try{ALL=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){ALL={}}
+let toSave=0;
+function save(){clearTimeout(toSave);toSave=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(ALL));say("Saved on this device")}catch(e){say("Couldn't save on this device. Print or download a copy.")}},300)}
+function say(t){const s=document.getElementById("status");if(s)s.textContent=t}
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>new Date().toISOString().slice(0,10);
+const app=document.getElementById("app");
+let SCREEN="home";window.PE_KEY=()=>"cps-"+SCREEN;
+
+/* ---------- routing: #asup, #plan, #planb, #asupcheck, #f-<id> ---------- */
+function route(){const h=(location.hash||"").slice(1);
+ document.getElementById("tabs").innerHTML=`<a href="#"${!h?' class="on"':""}>All forms</a>`+Object.keys(TYPES).map(k=>`<a href="#${k}"${h===k||(ALL[h.slice(2)]||{}).type===k?' class="on"':""}>${TYPES[k].t}</a>`).join("");
+ if(h.startsWith("f-")&&ALL[h.slice(2)]){SCREEN=ALL[h.slice(2)].type;form(ALL[h.slice(2)])}else if(TYPES[h]){SCREEN=h+"-list";list(h)}else{SCREEN="home";home()}
+ window.scrollTo(0,0)}
+window.addEventListener("hashchange",route);
+
+function home(){
+ app.innerHTML=`<div class="card"><h1>CPS fill-in forms</h1><p>The Collaborative & Proactive Solutions paperwork, ready to fill in on a phone or computer. What you type is kept on this device only (it is never sent to the Staff Training sheet), so print it or download a copy to keep it somewhere else.</p>
+ <div class="row noprint"><button class="btn" data-act="export">Download a copy of all forms</button><label class="btn">Load a copy<input type="file" accept=".json" data-act="import" hidden></label></div></div>
+ ${Object.keys(TYPES).map(k=>{const n=Object.values(ALL).filter(f=>f.type===k);return `<div class="card"><div class="row" style="align-items:center"><h2 style="flex:1">${TYPES[k].full}</h2><button class="btn pri" data-new="${k}">Start a new one</button><a class="btn" href="../files/cps/${TYPES[k].pdf}" target="_blank" rel="noopener">Blank PDF</a></div>${n.length?`<div class="list" style="margin-top:10px">${n.sort((a,b)=>(b.at||0)-(a.at||0)).map(item).join("")}</div>`:`<p class="muted sm">None yet.</p>`}</div>`}).join("")}
+ ${credit()}`}
+function list(k){const n=Object.values(ALL).filter(f=>f.type===k).sort((a,b)=>(b.at||0)-(a.at||0));
+ app.innerHTML=`<div class="card"><div class="row" style="align-items:center"><h1 style="flex:1">${TYPES[k].full}</h1><button class="btn pri" data-new="${k}">Start a new one</button><a class="btn" href="../files/cps/${TYPES[k].pdf}" target="_blank" rel="noopener">Blank PDF</a></div>
+ ${n.length?`<div class="list" style="margin-top:12px">${n.map(item).join("")}</div>`:`<p class="muted">Nothing filled in yet on this device.</p>`}</div>${credit()}`}
+function item(f){return `<a class="li" href="#f-${f.id}" style="text-decoration:none;color:inherit"><b>${esc(f.d.name||"No name yet")}</b><span class="muted sm">${TYPES[f.type].t}${f.d.date?" · "+esc(f.d.date):""}</span></a>`}
+function credit(){return `<p class="credit">Forms from Collaborative & Proactive Solutions, Dr. Ross Greene, <a href="https://livesinthebalance.org" target="_blank" rel="noopener">Lives in the Balance</a>. The full paperwork, guides and training are free there.</p>`}
+
+/* ---------- one form ---------- */
+function form(f){const d=f.d,T=TYPES[f.type];
+ const head=`<div class="card"><div class="row noprint" style="align-items:center;margin-bottom:8px"><a class="btn sm" href="#${f.type}">Back</a><span class="status" id="status" style="flex:1"></span><button class="btn sm" data-act="print">Print</button><button class="btn sm" data-act="copy">Make a copy</button><button class="btn sm del" data-act="del">Delete</button></div>
+ <h1>${T.full}</h1><div class="row" style="margin-top:8px">
+ <label class="f">${f.type==="asup"||f.type==="plan"?"Child's name":"Student or practice partner"}<input type="text" data-k="name" value="${esc(d.name)}"></label>
+ <label class="f" style="flex:0 1 180px">Date<input type="date" data-k="date" value="${esc(d.date)}"></label>
+ ${f.type==="asup"?`<label class="f">Names of caregivers completing this<input type="text" data-k="who" value="${esc(d.who)}"></label>`:""}
+ ${f.type==="planb"?`<label class="f">Adult leading Plan B<input type="text" data-k="who" value="${esc(d.who)}"></label><label class="f">Observed by<input type="text" data-k="obs" value="${esc(d.obs)}"></label>`:""}
+ ${f.type==="asupcheck"?`<label class="f">Meeting led by<input type="text" data-k="who" value="${esc(d.who)}"></label><label class="f">Observed by<input type="text" data-k="obs" value="${esc(d.obs)}"></label>`:""}
+ </div></div>`;
+ let body="";
+ if(f.type==="asup")body=asup(d);else if(f.type==="plan")body=plan(d);else body=chk(d,f.type==="planb"?PLANB:ASUPCHK);
+ app.innerHTML=head+body+credit();
+ if(f.type==="asup")hints();
+ if(f.type!=="asup"&&f.type!=="plan")avg(f);
+ app.oninput=e=>{const t=e.target,k=t.dataset.k;if(!k)return;
+  if(t.type==="checkbox"){d[k]=t.checked;const s=t.closest(".sk");if(s)s.classList.toggle("on",t.checked)}else d[k]=t.value;
+  f.at=Date.now();save();if(k.startsWith("p-"))hint(t);if(k.startsWith("r-"))avg(f)};
+ app.onchange=app.oninput}
+
+function asup(d){d.set=d.set||"school";
+ return `<div class="card"><h2>Step 1: Skills</h2><p class="sm muted">Check a skill if it's difficult for the child to access at times and appears to be making it hard to handle problems and frustrations or meet certain expectations. These skills help explain why; they are not the targets of intervention.</p>
+ <div class="skills">${SKILLS.map((s,i)=>`<label class="sk${d["s-"+i]?" on":""}"><input type="checkbox" data-k="s-${i}"${d["s-"+i]?" checked":""}><span>${esc(s)}</span></label>`).join("")}</div>
+ <label class="f" style="margin-top:12px">Notes on skills<textarea data-k="skillnotes">${esc(d.skillnotes)}</textarea></label></div>
+ <div class="card"><div class="row" style="align-items:center"><h2 style="flex:1">Step 2: Unsolved problems</h2><div class="seg noprint" role="group" aria-label="Setting"><button data-set="school" class="${d.set==="school"?"on":""}">School</button><button data-set="home" class="${d.set==="home"?"on":""}">Home</button></div></div>
+ <p class="sm muted">Go through each prompt until it has nothing left. Start most problems with “Difficulty…”, leave out the behavior and adult theories, split don't clump, and say who, what, where and when.</p>
+ <div class="prompts">${PROMPTS[d.set].map((p,i)=>{const n=Math.max(1,(d["n-"+i]||1));let r="";for(let j=0;j<n;j++){const k=`p-${i}-${j}`;r+=`<div class="up"><textarea data-k="${k}" rows="1" placeholder="Difficulty…">${esc(d[k])}</textarea></div><p class="hint" data-h="${k}"></p>`}
+  return `<div class="prompt"><p>${esc(p)}</p>${r}<button class="btn sm noprint" data-more="${i}">Add another</button></div>`}).join("")}</div></div>`}
+const BEH=/\b(hit|hits|hitting|kick|kicks|yell|yells|yelling|scream|screams|throw|throws|refus|defian|won'?t|swear|curs|bit|bites|run|runs away|elope|melt|tantrum|attention|manipulat|lazy|because)/i;
+function hint(t){const p=app.querySelector(`[data-h="${t.dataset.k}"]`);if(!p)return;const v=t.value.trim();
+ if(!v){p.textContent="";return}
+ const m=[];if(!/^difficulty/i.test(v))m.push("start with “Difficulty…”");const b=v.match(BEH);if(b)m.push(`“${b[0]}” sounds like a behavior or a theory`);if(/\b(and|or)\b.*\b(and|or)\b|,.*,/i.test(v))m.push("this may be clumped; try splitting it");if(v.split(/\s+/).length<4)m.push("add who, what, where or when");
+ p.className="hint"+(m.length?"":" ok");p.textContent=m.length?"Check: "+m.join("; ")+".":"Looks ready to use."}
+function hints(){app.querySelectorAll('textarea[data-k^="p-"]').forEach(hint)}
+
+function plan(d){
+ const sug=[...new Set(Object.values(ALL).filter(x=>x.type==="asup"&&x.d.name&&d.name&&x.d.name.trim().toLowerCase()===d.name.trim().toLowerCase()).flatMap(x=>Object.keys(x.d).filter(k=>k.startsWith("p-")).map(k=>x.d[k]).filter(Boolean)))];
+ return `<datalist id="ups">${sug.map(s=>`<option value="${esc(s)}">`).join("")}</datalist>
+ ${sug.length?`<p class="muted sm noprint">Tip: the unsolved problem boxes offer the problems from ${esc(d.name)}'s ASUP.</p>`:""}
+ <div class="plan">${[0,1,2].map(i=>{const v=k=>esc(d[k+i]);return `<div class="col card" style="margin:0"><h3>Unsolved problem #${i+1}</h3>
+ <input type="text" list="ups" data-k="up${i}" value="${v("up")}" placeholder="Difficulty…">
+ <label class="f step">Adult taking the lead on Plan B<input type="text" data-k="lead${i}" value="${v("lead")}"></label>
+ <div class="step"><label class="f">Kid concerns identified <small>(Empathy step)</small><textarea data-k="kid${i}">${v("kid")}</textarea></label><input type="date" data-k="kidd${i}" value="${v("kidd")}" aria-label="Date"></div>
+ <div class="step"><label class="f">Adult concerns identified <small>(Define the Problem step)</small><textarea data-k="adult${i}">${v("adult")}</textarea></label><input type="date" data-k="adultd${i}" value="${v("adultd")}" aria-label="Date"></div>
+ <div class="step"><label class="f">Solution agreed upon <small>(Invitation step)</small><textarea data-k="sol${i}">${v("sol")}</textarea></label><input type="date" data-k="sold${i}" value="${v("sold")}" aria-label="Date"></div>
+ <div class="step"><label class="f">Problem solved?<select data-k="done${i}"><option value=""></option>${["Yes","No"].map(o=>`<option${d["done"+i]===o?" selected":""}>${o}</option>`).join("")}</select></label><input type="date" data-k="doned${i}" value="${v("doned")}" aria-label="Date"><label class="f" style="margin-top:6px">Comment<textarea data-k="com${i}">${v("com")}</textarea></label></div></div>`}).join("")}</div>`}
+
+function chk(d,SECS){let n=0;
+ return `<div class="card"><p class="sm muted">Rate each item from 1 (not at all consistent) to 5 (very consistent). Add comments or note what worked well.</p>
+ <table class="chk"><thead><tr><th>Step</th><th style="width:190px">1 to 5</th><th style="width:34%">Comments / what worked well</th></tr></thead><tbody>
+ ${SECS.map(([h,its])=>`<tr><th class="sec" colspan="3">${esc(h)}</th></tr>`+its.map(t=>{n++;const k="r-"+n;return `<tr><td><b>${n})</b> ${esc(t)}</td><td><div class="rate" role="radiogroup" aria-label="Rating for item ${n}">${[1,2,3,4,5].map(v=>`<label><input type="radio" name="${k}" data-k="${k}" value="${v}"${String(d[k])===String(v)?" checked":""}>${v}</label>`).join("")}</div></td><td class="c"><textarea data-k="c-${n}" rows="1">${esc(d["c-"+n])}</textarea></td></tr>`}).join("")).join("")}
+ </tbody></table><p style="margin-top:10px">Average: <span class="avg" id="avg">–</span></p>
+ <label class="f">Overall notes and next steps<textarea data-k="notes">${esc(d.notes)}</textarea></label></div>`}
+function avg(f){const v=Object.keys(f.d).filter(k=>k.startsWith("r-")&&f.d[k]).map(k=>+f.d[k]);const a=document.getElementById("avg");if(a)a.textContent=v.length?(v.reduce((x,y)=>x+y,0)/v.length).toFixed(1)+" across "+v.length+" items":"–"}
+
+/* ---------- buttons ---------- */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-new],[data-act],[data-more],[data-set]");if(!b||document.documentElement.classList.contains("pe-on"))return;
+ const h=(location.hash||"").slice(1),cur=h.startsWith("f-")?ALL[h.slice(2)]:null;
+ if(b.dataset.new){const f={id:uid(),type:b.dataset.new,at:Date.now(),d:{date:today()}};ALL[f.id]=f;save();location.hash="f-"+f.id;return}
+ if(b.dataset.more&&cur){const i=b.dataset.more;cur.d["n-"+i]=Math.max(1,cur.d["n-"+i]||1)+1;save();form(cur);const t=app.querySelectorAll(`textarea[data-k^="p-${i}-"]`);if(t.length)t[t.length-1].focus();return}
+ if(b.dataset.set&&cur){/* keep each setting's problems apart */
+  const from=cur.d.set||"school",to=b.dataset.set;if(from===to)return;cur.d["keep-"+from]={};Object.keys(cur.d).filter(k=>/^(p|n)-/.test(k)).forEach(k=>{cur.d["keep-"+from][k]=cur.d[k];delete cur.d[k]});Object.assign(cur.d,cur.d["keep-"+to]||{});cur.d.set=to;save();form(cur);return}
+ const a=b.dataset.act;
+ if(a==="print")window.print();
+ if(a==="copy"&&cur){const f=JSON.parse(JSON.stringify(cur));f.id=uid();f.at=Date.now();f.d.name=(f.d.name||"")+" (copy)";ALL[f.id]=f;save();location.hash="f-"+f.id}
+ if(a==="del"&&cur){if(!confirm("Delete this form from this device? This can't be undone."))return;delete ALL[cur.id];save();location.hash=cur.type}
+ if(a==="export"){const u=URL.createObjectURL(new Blob([JSON.stringify(ALL,null,1)],{type:"application/json"}));const l=document.createElement("a");l.href=u;l.download="cps-forms-"+today()+".json";l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.act!=="import"||!t.files[0])return;t.files[0].text().then(x=>{const o=JSON.parse(x);let n=0;Object.values(o).forEach(f=>{if(f&&f.id&&TYPES[f.type]&&f.d){ALL[f.id]=f;n++}});save();route();alert(n+" forms loaded.")}).catch(()=>alert("That file couldn't be read."))});
+route();
+})();
+</script>
+<script src="../pics.js?v=1"></script>
+<script src="../editor.js?v=21"></script>
+</body>
+</html>

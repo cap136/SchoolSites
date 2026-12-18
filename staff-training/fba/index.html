@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Behavior and Classroom Forms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../editor.css?v=14">
+<link rel="stylesheet" href="../pics.css?v=2">
+<script id="enter-newline">/* Enter makes a new line in editable text; tap off or Esc still finishes and saves (Dec 14 2026) */
+(function(){if(window.__enterNL)return;window.__enterNL=1;
+window.addEventListener("keydown",function(e){if(e.key!=="Enter"||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;var t=e.target;if(!t||!t.isContentEditable)return;if(t.closest&&t.closest("[data-lid],[data-enter-keep]"))return;e.stopImmediatePropagation();e.preventDefault();var h=t.closest("[contenteditable]")||t;if(!/pre/.test(getComputedStyle(h).whiteSpace))h.style.whiteSpace="pre-wrap";try{document.execCommand("insertLineBreak")}catch(x){}},true)})();</script>
+<style>
+/* FBA and behavior plan fill-in forms (Dec 17, 2026). Same look and saving as the CPS forms (../cps/).
+   Filled-in forms are kept only on this device (browser storage "stt-fba-forms"), never in the sheet, because they hold student information. */
+:root{color-scheme:light dark;--bg:light-dark(#f2fbfa,#0f1c1e);--card:light-dark(#fff,#1b2b2e);--ink:light-dark(#13201f,#eefaf8);--mute:light-dark(#4d6260,#a9c2bf);--line:light-dark(#cfdedc,#35504c);--teal:#0d8f8a;--grn:#3bb34a;--yel:#ffd60a;--soft:light-dark(#e6f6f3,#16302d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--teal)}
+h1,h2,h3{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;margin:0}
+h2{margin-bottom:6px}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px max(3vw,14px);background:var(--teal);color:#fff;border-bottom:4px solid #13201f}
+.top .brand{font-family:"Lilita One";font-size:22px;color:#fff;text-decoration:none}
+.top .r{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:12px max(3vw,14px) 0;max-width:1100px;margin:0 auto}
+.tabs a{padding:6px 12px;border-radius:999px;border:2px solid #13201f;background:var(--card);color:var(--ink);text-decoration:none;font-weight:800;font-size:14px}
+.tabs a.on{background:var(--yel);color:#13201f}
+.wrap{max-width:1100px;margin:0 auto;padding:14px max(3vw,14px) 90px}
+.card{background:var(--card);border:2px solid #13201f;border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:4px 4px 0 #13201f}
+.btn{display:inline-flex;align-items:center;gap:6px;border:2px solid #13201f;background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font-weight:800;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.pri{background:var(--yel);color:#13201f}.btn.sm{padding:4px 10px;font-size:13px}.btn.ghost{background:transparent;color:#fff;border-color:#fff}.btn.del{color:#b42318}
+.btn.big{font-size:20px;padding:14px 18px;border-radius:16px;justify-content:center}
+.muted{color:var(--mute)}.sm{font-size:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.row>label{flex:1 1 200px}
+label.f{display:block;font-weight:800;font-size:14px;margin-top:8px}
+input[type=text],input[type=date],input[type=number],textarea,select{width:100%;border:2px solid var(--line);border-radius:10px;padding:7px 9px;background:var(--card);margin-top:4px}
+textarea{resize:vertical;min-height:60px;field-sizing:content}
+input:focus,textarea:focus,select:focus{outline:3px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+.list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.li{border:2px solid #13201f;border-radius:14px;padding:12px;background:var(--card);text-decoration:none;color:inherit}
+.li b{display:block;font-size:17px}
+.status{font-size:13px;color:var(--mute)}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin-top:6px}
+.op{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:6px 9px;cursor:pointer}
+.op input[type=checkbox],.op input[type=radio]{width:20px;height:20px;flex:none;accent-color:var(--grn)}
+.op input[type=number]{width:56px;flex:none;margin:0;padding:3px 6px}
+.op.on{border-color:var(--grn);background:light-dark(#eefaf0,#18301c)}
+table.g{width:100%;border-collapse:collapse;margin-top:6px}
+table.g th,table.g td{border:1px solid var(--line);padding:5px;vertical-align:top;text-align:left}
+table.g th{background:var(--soft);font-size:14px}
+table.g td textarea,table.g td input{margin:0;min-height:38px}
+.yn{display:flex;gap:6px;flex-wrap:wrap}
+.yn label{border:2px solid var(--line);border-radius:999px;padding:3px 12px;font-weight:800;cursor:pointer;font-size:14px}
+.yn label:has(input:checked){background:var(--yel);border-color:#13201f;color:#13201f}
+.yn input{position:absolute;opacity:0;pointer-events:none}
+.q{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0;flex-wrap:wrap}
+.q>span{flex:1 1 320px}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px}
+.score>div{border:2px solid #13201f;border-radius:12px;padding:10px}.score b{font-size:26px;display:block}
+.score .top1{background:var(--yel);color:#13201f}
+.hyp{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:8px;font-weight:700}
+/* observation */
+.live{display:grid;gap:10px}
+.clock{font-family:"Lilita One";font-size:40px;text-align:center}
+.codes{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.codes button{border:2px solid #13201f;border-radius:12px;padding:12px 4px;font-weight:900;font-size:20px;background:var(--card);cursor:pointer}
+.codes button.on{background:var(--yel);color:#13201f}
+.ivs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:4px;margin-top:10px}
+.iv{border:1px solid var(--line);border-radius:8px;padding:4px;font-size:12px;text-align:center}
+.iv.cur{outline:3px solid var(--teal)}
+.iv select{padding:1px;margin:1px 0;font-size:13px;border-width:1px}
+/* check-out */
+.per{border:2px solid #13201f;border-radius:14px;padding:12px;margin-top:12px}
+.earn{font-weight:900;padding:4px 12px;border-radius:999px;display:inline-block}
+.earn.y{background:#d4f5c6;color:#13201f}.earn.n{background:#ffd9d4;color:#13201f}
+.pcs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.pcs.tk{grid-template-columns:repeat(3,1fr)}
+.pc{border:2px dashed #13201f;border-radius:12px;padding:10px;min-height:150px;background:#fff;color:#13201f}
+.pcg{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:6px 0}.pcg svg{width:100%;height:auto}
+.ln{border-bottom:1px solid #999;min-height:24px;margin-top:6px}
+.cb{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.cb button{border:2px solid #13201f;border-radius:8px;padding:6px 0;font-weight:900;background:var(--card);cursor:pointer}.cb button.on{background:var(--yel);color:#13201f}
+.ccc td{height:40px}.ccc .fold{width:30px;border-left:2px dashed #999;border-right:2px dashed #999;font-size:11px;color:#999}
+.ptc{border:6px solid;border-radius:14px;padding:12px;background:#fff;color:#13201f}
+@media print{.card:has(>.sheet)>*:not(.sheet){display:none!important}.card:has(>.sheet){border:0}}  /* print just the cards or worksheet */
+.credit{font-size:13px;color:var(--mute);margin-top:18px}
+@media print{.top,.tabs,.noprint,.pe-bar,.pe-fab{display:none!important}body{background:#fff;color:#000;font-size:12px}.wrap{max-width:none;padding:0}.card{box-shadow:none;border:1px solid #999;break-inside:avoid}
+ textarea,input[type=text],input[type=date],input[type=number],select{border:0;border-bottom:1px solid #999;border-radius:0;padding:2px 0;resize:none}.op{border:1px solid #bbb;padding:2px 6px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <a class="brand" href="./">Behavior and Classroom Forms</a>
+ <div class="r"><a class="btn ghost sm" href="../cps/">CPS forms</a><a class="btn ghost sm" href="../#u5">FBA training</a><a class="btn ghost sm" href="../#u6">CHAMPS training</a><a class="btn ghost sm" href="../#u7">Tough Kid training</a><a class="btn ghost sm" href="../">Staff Training</a></div>
+</header>
+<nav class="tabs noprint" id="tabs"></nav>
+<main id="app" class="wrap"></main>
+<script>
+(function(){
+/* ---------- the forms, written as lists of parts ----------
+   {h,n} section   {k,l,t:"text|date|area|num"}   {k,l,t:"checks|radio|rank",o:[]}   {k,l,t:"yn"}   {k,l,t:"table",c:[cols],r:rows}
+   {t:"hyp"} hypothesis builder   special parts: fast, obs, mswor, checkout */
+const T=(k,l,t)=>({k,l,t:t||"text"}),A=(k,l)=>({k,l,t:"area"}),H=(h,n)=>({h,n}),TB=(k,l,c,r)=>({k,l,t:"table",c,r:r||3});
+const FORMS={
+facts:{t:"FACTS Interview",full:"Functional Behavior Interview (Teacher)",pdf:"facts-teacher-interview.pdf",who:"Student",parts:[
+ T("grade","Grade"),T("staff","Staff interviewed"),
+ H("Student strengths","At least 3 strengths or contributions the student brings to school (academic, social/recreational, other)."),A("strengths",""),
+ H("Routine"),TB("routine","",["Time/period","Activity and staff involved","Likelihood of problem behavior (1 low to 6 high)","Specific problem behavior","Current intervention"],5),
+ H("Behavior","Rank order the top priority problem behaviors (1 = highest)."),{k:"beh",t:"rank",o:["Tardy","Unresponsive","Self-injury","Fight/physical aggression","Inappropriate language","Work not done","Disruptive","Insubordination","Verbal harassment","Theft","Vandalism","Other"]},
+ A("describe","Describe the problem behavior in observable terms (so someone walking in could identify it without being told)"),
+ T("freq","Frequency (times per day, hour or week)"),T("dur","Duration (seconds or minutes, start to finish)"),T("lat","Latency (how long until the student starts after a request)"),{k:"threat",l:"Is the behavior an immediate threat to self or others?",t:"yn"},
+ H("Antecedents","Rank order the strongest indicators of what happens right before the behavior."),{k:"ant",t:"rank",o:["Task too hard","Task too easy","Bored with task","Task too long","Physical demand","Correction/reprimand","Large group instruction","Small group instruction","Independent seatwork","Unstructured time","Transitions","With peers","Isolated/no attention","Other"]},
+ A("ant_task","If a task or demand: describe it in detail"),A("ant_corr","If correction/reprimand: purpose, voice tone, volume"),A("ant_set","If a setting or activity: describe it in detail"),T("ant_peer","If with peers: which peers?"),A("ant_iso","If isolated/no attention: describe"),A("ant_other","Other antecedents"),
+ H("Consequences","Rank order the strongest payoff that seems to keep the behavior going."),{k:"con",t:"rank",o:["Get adult attention","Get peer attention","Get preferred activity","Get object/things/money","Get sensation","Get other","Avoid adult","Avoid peer","Avoid undesired task","Avoid/escape other","Avoid sensation"]},
+ A("con_att","If attention: whose attention, and how is it given (positive or negative)?"),A("con_get","If items, activities or sensations: what exactly is gotten?"),A("con_who","If avoiding a person: who, and why?"),A("con_task","If avoiding a task, activity or sensation: describe it specifically (not just the subject)"),{k:"indep",l:"Can the student do the task independently?",t:"yn"},
+ H("Setting events","Rank order events outside the routine that make the behavior more likely or worse."),{k:"se",t:"rank",o:["Hunger","Illness","Homework not done","Conflict at home","Failure in previous class","Conflict at school","Lack of sleep","Missed medication","Change in routine","Not sure","Other"]},
+ A("days","Are there good days and bad days? Is there a pattern?"),A("attend","Is attendance or tardiness a concern?"),A("recommend","If we could do anything else, what would you recommend?"),A("concerns","Any other concerns?")]},
+fast:{t:"FAST",full:"FAST: Functional Analysis Screening Tool",pdf:"fast.pdf",who:"Client",parts:[
+ T("informant","Informant"),T("interviewer","Interviewer"),
+ H("Informant and client","Give the FAST to several people who see the person often, then check the results with direct observation. It is a screening tool only."),
+ {k:"rel",l:"Relationship to the person",t:"radio",o:["Parent","Instructor","Therapist/residential staff","Other"]},T("known","How long have you known the person?"),{k:"daily",l:"Do you interact with the person daily?",t:"yn"},
+ {k:"sit",l:"Situations where you usually interact",t:"checks",o:["Meals","Academic training","Leisure","Work or vocational training","Self-care","Other"]},
+ H("Problem behavior"),{k:"pb",l:"Problem behavior (check, then describe)",t:"checks",o:["Aggression","Self-injury","Stereotypy","Property destruction","Other"]},A("pbdesc","Describe"),
+ {k:"freq",l:"Frequency",t:"radio",o:["Hourly","Daily","Weekly","Less often"]},{k:"sev",l:"Severity",t:"radio",o:["Mild: disruptive but little risk","Moderate: property damage or minor injury","Severe: significant threat to health or safety"]},
+ TB("likely","Most and least likely",["","Days/times","Settings/activities","Persons present"],0),
+ A("before","What usually happens right before the problem behavior?"),A("after","What usually happens right after?"),A("treat","Current treatments"),
+ {t:"fast"}]},
+obs:{t:"Observation",full:"Behavior Observation (10-second intervals)",who:"Target student",parts:[
+ T("grade","Grade"),T("school","School"),T("teacher","Teacher"),T("observer","Observer"),T("classtype","Type of class"),T("activity","Class activity"),
+ {k:"cond",l:"Condition",t:"radio",o:["Teacher-directed whole class","Teacher-directed small group","Independent work session"]},{t:"obs"},A("notes","Comments and notes")]},
+mswor:{t:"MSWOR",full:"MSWOR Preference Assessment",pdf:"mswor.pdf",who:"Student",parts:[{t:"mswor"}]},
+checkout:{t:"Self Check-out",full:"Student Self Check-out Sheet",who:"Student",parts:[T("staff","Staff initials"),{t:"checkout"}]},
+plan:{t:"Behavior Plan",full:"Behavior Intervention Plan",who:"Student",parts:[
+ T("authors","Plan author(s) and role(s)"),T("collab","Collaborators"),
+ H("Student summary and record review"),A("review",""),
+ H("Assessments completed"),TB("assess","",["Assessment","Date"],0),A("results","Summary of results (by assessment)"),
+ H("Target problem behaviors"),TB("targets","",["Behavior","Operational definition (observable and measurable)"],4),
+ {k:"method",l:"Data collection method",t:"checks",o:["Frequency","Duration","Interval","ABC","Other"]},
+ H("Baseline data","Collected before the plan starts."),TB("base","",["Date(s)","Target behavior","Frequency (total)","Duration"],3),
+ H("Recent ABC data"),TB("abc","",["Date","Antecedent(s)","Behavior(s)","Consequence(s)"],3),
+ H("Perceived function(s)"),TB("func","",["Behavior","Perceived function","Source (FAST score, FBA, interview)"],4),{t:"hyp"},
+ H("Antecedent interventions"),A("env","Environmental (room, seating, groups)"),A("ind","Individualized (visuals, choices, breaks, chunking, expectations, relationship)"),
+ H("Consequences (per target behavior)"),TB("cons","",["Behavior","What staff do"],4),
+ H("Replacement behaviors and reinforcement"),A("repl","Replacement behaviors"),A("fct","Functional communication training (FCT)"),A("praise","Positive reinforcement"),A("token","Token economy"),
+ H("Other plans"),A("crisis","Crisis response plan (if needed)"),A("medical","Medical intervention plan (if needed)"),A("parent","Parent training goals (optional)"),A("step","Duration, step down and transition plan"),
+ H("Review"),T("review_date","Team will review the plan on","date"),T("tier","Behavior tier"),TB("sign","Signatures",["Name","Relationship","Date"],4)]},
+cheat:{t:"Cheat Sheet",full:"Student Behavior Cheat Sheet",who:"Student",parts:[
+ H("Target behaviors","What we take data on, how we define it, and how we measure it."),TB("targets","",["Behavior","Definition","Measured by (frequency, duration...)"],4),
+ H("Reactive strategies","What to do when the behavior happens."),TB("react","",["Strategy","What it looks like"],3),
+ H("Times of day to know about","Lunch, specials, transitions or other important times."),TB("times","",["Time or activity","What helps"],3),
+ H("Antecedent strategies","Ways to prevent the behavior and what works for this student."),A("prevent",""),
+ H("Routines and independence","What the student does on their own, and where they need help."),A("routines",""),
+ H("Reinforcers"),A("reinf","What the student is working for")]},
+fbaptr:{t:"FBA (PTR)",full:"Functional Behavioral Assessment (Prevent, Teach, Reinforce)",docx:"fba-prevent-teach-reinforce-template.docx",who:"Student",parts:[
+ T("evaluator","Evaluator"),H("","An FBA is a process to identify the function of a student's behavior, using observations, interviews and a review of records."),
+ A("pb","Problem behavior(s), operationally defined"),A("occ","Events, times and situations that predict when the behavior occurs"),A("nonocc","…and when it does not occur"),
+ TB("ptr","",["Behavior","Prevent data (antecedent)","Teach data","Reinforce data (consequence)","Possible function"],3),{t:"hyp"},
+ A("summary","Summary of behavior patterns from tracking"),A("incidents","Incident reports and office referrals (time of day, location, others involved)"),
+ H("Behavior intervention strategies","Based on the FBA data above."),TB("strat","",["","Prevent","Teach","Reinforce"],0)]},
+cmp:{t:"Classroom Plan",full:"Classroom Management Plan (CHAMPS)",who:"Teacher",parts:[
+ T("year","School year"),T("room","Room number"),T("grade","Grade level or class"),
+ {k:"level",l:"Level of support I plan to set up",t:"radio",o:["High","Medium","Low"]},
+ H("1. Guidelines for Success","3 to 5 traits, habits or attitudes that lead to success, not specific behaviors."),TB("gfs","",["Guideline"],5),A("gfs_post","Where and how they will be posted"),
+ H("2. Posted rules","3 to 6 rules, stated positively, describing specific behaviors you can see."),TB("rules","",["Rule"],6),A("rules_post","Where and how they will be posted"),
+ H("3. Attention signal","Something students both see and hear. Teach them to stop, look and listen within a few seconds."),A("signal",""),
+ H("4. Beginning and ending routines"),A("r_enter","Entering class"),A("r_open","Opening activities (and what happens with tardies)"),A("r_unprep","Students without materials"),A("r_absent","Students returning after an absence"),A("r_end","End of class or period"),A("r_dismiss","Dismissal"),
+ H("5. CHAMPS expectations for activities and transitions","Fill in one row for each activity or transition. The CHAMPS Expectations form has room for more detail."),TB("champs","",["Activity or transition","Conversation","Help","Activity","Movement","Participation"],6),
+ H("6. Family contact"),A("family",""),
+ H("7. Managing student assignments"),A("a_assign","Assigning classwork and homework"),A("a_collect","Collecting completed work"),A("a_return","Returning completed work"),A("a_records","Keeping records and letting students know their grades"),A("a_late","Late and missing work"),
+ H("8. Student technology use"),A("tech",""),
+ H("9. Long-range goals"),A("goals",""),
+ H("10. Interacting positively and encouraging students"),A("positive","How you'll greet, notice and praise students, and your goal for positive to corrective interactions"),
+ H("11. Correcting misbehavior"),A("early","Early-stage corrections (proximity, a look, a quiet reminder)"),A("conseq","Consequences for rule violations")]},
+champs:{t:"CHAMPS Expectations",full:"CHAMPS Expectations for One Activity",who:"Activity or transition",parts:[
+ T("teacher","Teacher"),
+ A("c","Conversation: can students talk? About what, with whom, how loud, how long?"),
+ A("h","Help: how do students get questions answered and get your attention? What do they do while they wait?"),
+ A("a","Activity: what is the task or objective? What is the end product?"),
+ A("m","Movement: can students get out of their seats? For what? Do they need permission?"),
+ A("p","Participation: what does working on it look and sound like? What does not working look like?"),
+ A("s","Success: how will you teach, post and give feedback on these expectations?")]},
+probe:{t:"Compliance Probe",full:"Compliance Probe (10-second wait)",who:"Student",parts:[T("teacher","Adult giving the requests"),H("","Give a request once, in a calm voice. Don't repeat it, add a deal, or react. Wait the full 10 seconds, then mark whether the student started."),{t:"probe"}]},
+abc:{t:"ABC Assessment",full:"ABC Functional Behavior Assessment",who:"Student",parts:[T("grade","Grade"),T("school","School"),T("by","Completed by (and role)"),T("interviewee","Person interviewed (if any) and role"),
+ A("beh","Describe the problem behavior"),H("Antecedents","What happens right before?"),T("when","When does it happen (times)?"),T("where","Where does it happen?"),T("who","Who is there?"),
+ {k:"trig",l:"What usually sets it off?",t:"checks",o:["A request or direction","A hard or long task","A correction","A transition","Unstructured time","Being ignored or left alone","A peer","Something taken away or denied","Other"]},
+ H("Consequences","What happens right after?"),{k:"gain",l:"The student gets",t:"checks",o:["Adult attention","Peer attention","A preferred activity or item","Sensory input","Control over others or the situation","Other"]},{k:"avoid",l:"The student avoids",t:"checks",o:["A task or activity","An adult","A peer","A setting","Sensory input","Other"]},
+ A("hyp_text","Best guess at the function"),A("next","Next steps")]},
+rules:{t:"Classroom Rules",full:"Classroom Rules",who:"Class",parts:[T("teacher","Teacher"),TB("list","My rules",["Rule (what to do)"],5),{k:"good",l:"Check each one",t:"checks",o:["Few (about 3 to 5)","Stated positively","Describe behavior you can see","Simple words or pictures for the age","Posted where everyone can see","Taught and practiced","Followed by praise when kept","Followed by a planned consequence when broken","Include a compliance rule (do what adults ask)"]}]},
+contract:{t:"Behavior Contract",full:"Behavior Contract",who:"Student",parts:[T("teacher","Teacher"),TB("goals","What I agree to do",["Behavior","When","How well"],3),T("from","Contract starts","date"),T("to","Contract ends","date"),
+ A("earn","If I meet my goal, I will earn"),T("giver","Given by"),A("bonus","Bonus (for going above the goal)"),A("penalty","If I don't meet my goal"),TB("sign","Signatures",["Name","Role","Date"],3)]},
+selfmon:{t:"Self-Monitoring",full:"Weekly Self-Monitoring",who:"Student",parts:[T("week","Week of"),{t:"selfmon"}]},
+social:{t:"Social Skills Lesson",full:"Social Skills Lesson Plan",who:"Student",parts:[T("teacher","Teacher"),A("review","1. Review practice from last time"),T("skill","2. Skill"),A("def","Definition (have the student say it back)"),TB("steps","3. Steps of the skill",["Step"],5),
+ A("model","4. Model it (show a right way and a wrong way)"),A("role","5. Role-play it (student practices, you give feedback)"),A("where","6. Where and when to use it"),A("hw","7. Practice to do before next time"),A("reinf","8. How it will be noticed and rewarded")]},
+stimuli:{t:"Classroom Setup",full:"Classroom Setup Check",who:"For student",parts:[T("teacher","Teacher"),T("grade","Grade"),{k:"type",l:"Class type",t:"radio",o:["General education","Special education"]},T("size","Class size"),T("adults","Other adults in the room"),
+ H("Room"),A("desks","How are desks arranged? Where does the student sit?"),A("tdesk","Where is the teacher's desk? Can the teacher see every student?"),A("quiet","Quiet or break spaces, study carrels, places to move"),A("posted","What's posted: rules, schedule, expectations, visuals"),
+ H("Routines"),A("sched","Daily schedule and how changes are shared"),A("trans","Transitions and how they're taught"),A("help","How students get help"),
+ H("Feedback"),A("praise","How and how often students get positive feedback"),A("correct","How corrections are given"),A("rewards","Classwide rewards or systems"),A("notes","What might be adding to this student's difficulty?")]},
+punch:{t:"Punch Cards",full:"Punch Cards (print)",who:"Student",parts:[T("skill","Behavior or skill"),T("count","How many punches (10 to 30)","num"),T("reward","Full card earns"),{k:"look",l:"Card look",t:"radio",o:["Stars","Circles","Hearts"]},{t:"punch"}]},
+tootle:{t:"Tootling Cards",full:"Tootling Cards (print)",who:"Class",parts:[H("","Tootling is the opposite of tattling: students write down a kind or helpful thing a classmate did. Print a page and keep them handy."),T("title","Card title"),{t:"tootle"}]},
+club:{t:"100 Club",full:"100 Club Board and Tickets",who:"Class",parts:[H("","Give a ticket when you catch a student following the rules. Draw tickets and mark that number on the board. Decide ahead what happens when a row, column or the whole board fills."),T("prize","Prize for a full row or column"),{t:"club"}]},
+ccc:{t:"Cover, Copy, Compare",full:"Cover, Copy, Compare Worksheet",who:"Student",parts:[{k:"kind",l:"Item type",t:"radio",o:["Math facts","Sight words","Spelling words","Other"]},A("items","Items, one per line (up to 20)"),{t:"ccc"},TB("mastered","Mastered items",["Item","Date mastered"],10)]},
+pointcard:{t:"Point Card",full:"Daily Point Card and Home Note",who:"Student",parts:[{k:"level",l:"Level color",t:"radio",o:["Red","Yellow","Blue","Green","Purple"]},T("goal1","Goal 1"),T("goal2","Goal 2"),T("periods","Number of periods or blocks","num"),T("codes","Missed-point codes (for example OS = out of seat)"),{t:"pointcard"}]},
+summary:{t:"FBA Summary",full:"Functional Behavioral Assessment Summary Report",pdf:"fba-summary-report-model.pdf",who:"Student",parts:[
+ T("age","Age"),T("interviewer","Interviewer"),T("resp","Respondents (and roles)"),
+ H("I. Describe the behaviors of concern"),TB("beh","",["Behavior","Topography","Frequency","Duration","Magnitude"],4),A("seq","Do the behaviors happen together in a predictable sequence, or on their own?"),
+ H("II. Events before the behaviors"),TB("likely","Most and least likely",["Behavior","Most or least likely","Time","Setting","People","Activities"],4),
+ A("stage","Situations that set the stage for each behavior"),A("guarantee","What one thing would guarantee each behavior happens?"),
+ H("III. Consequences that maintain the behaviors"),TB("cons","",["Behavior","Situation","What the student gets","What the student avoids"],4),A("skills","Appropriate behaviors the student already has that could get the same outcomes"),
+ H("IV. Summary statements"),TB("abc","",["Immediate antecedent","Problem behavior","Maintaining consequence"],4),TB("func","Most probable function",["Behavior","Function (positive or negative reinforcement)"],4),
+ A("repl","Positive replacement behaviors already in the student's repertoire"),T("priority","Highest priority behavior"),T("replace","Addressed by the replacement behavior"),TB("team","Presented by",["Name","Role","Date"],2)]},
+frust:{t:"Frustration Patterns",full:"Frustration Pattern Finder",pdf:"frustration-pattern-finder.pdf",who:"Child",parts:[
+ H("","Look over two to three weeks of notes to find patterns."),
+ {k:"time",l:"Timing: when does the child get frustrated?",t:"checks",o:["In the morning before school","At school","After school before dinner","After dinner before bedtime","Around mealtimes","Bedtime","Other"]},
+ {k:"set",l:"Setting: where?",t:"checks",o:["Home","School","Other indoor places (stores, etc.)","Outdoors (playgrounds, etc.)","Transitioning from one place to another","Other"]},
+ {k:"act",l:"Activities: what is the child doing just before?",t:"checks",o:["Getting ready for school","Leaving home or coming home","Starting homework","Playing with friends","Ending a game or enjoyable activity","Getting ready to eat or go to bed","Other"]},
+ {k:"ppl",l:"Other people: who is there?",t:"checks",o:["Parent","Grandparent(s)","Sibling(s)","Other kid(s)","Other caregiver(s)","Pet(s)","Other"]},
+ A("react","How do other people's reactions affect the behavior?"),
+ {k:"oth",l:"Other factors that may add to the frustration",t:"checks",o:["Academic struggles","Trouble sleeping","Family changes","Sick relative","Caregiver's stress levels","TV very loud or always on","Other"]},A("notes","Notes")]}};
+const ORDER=["facts","fast","summary","fbaptr","obs","mswor","frust","plan","cheat","checkout","cmp","champs","probe","abc","rules","contract","selfmon","social","stimuli","punch","tootle","club","ccc","pointcard"];
+const CREDIT={facts:"Functional Behavior Interview (Teacher), FACTS format.",fast:"FAST © 2005 The Florida Center on Self-Injury (Iwata and DeLeon). Scores show the likely source of reinforcement to check with observation.",obs:"Behavior Observation Form © 2020 Ginger Rhode and William R. Jenson, ancorapublishing.com.",summary:"Adapted from O'Neill, Horner, Albin, Sprague, Storey and Newton (1997), Functional Assessment and Program Development for Problem Behavior.",frust:"Frustration Pattern Finder © 2019 Understood for All, Inc.",mswor:"Multiple Stimulus Without Replacement preference assessment.",probe:"Based on the compliance probe idea in The Tough Kid Book (Rhode and Jenson). The original forms are in your private Drive.",tootle:"Tootling and the 100 Club come from The Tough Kid Book (Rhode and Jenson). Card designs here are our own.",club:"From The Tough Kid Book (Rhode and Jenson). Board and tickets here are our own design.",pointcard:"Level systems and home notes from The Tough Kid Book (Rhode and Jenson). This card is our own design; the originals are in your private Drive.",cmp:"Item headings follow the CHAMPS approach (Randy Sprick, Ancora Publishing). The original forms are in your private Drive.",champs:"CHAMPS: Conversation, Help, Activity, Movement, Participation, Success (Randy Sprick, Ancora Publishing)."};
+
+/* ---------- saving: this device only ---------- */
+const KEY="stt-fba-forms";let ALL={};try{ALL=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){ALL={}}
+let tm=0;function save(){clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(ALL));say("Saved on this device")}catch(e){say("Couldn't save on this device. Print or download a copy.")}},300)}
+function say(t){const s=document.getElementById("status");if(s)s.textContent=t}
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),today=()=>new Date().toISOString().slice(0,10);
+const app=document.getElementById("app");let SCREEN="home",CUR=null;window.PE_KEY=()=>"fba-"+SCREEN;
+
+function route(){const h=(location.hash||"").slice(1),f=h.startsWith("f-")?ALL[h.slice(2)]:null;stopLive();
+ document.getElementById("tabs").innerHTML=`<a href="#"${!h?' class="on"':""}>All forms</a>`+ORDER.map(k=>`<a href="#${k}"${h===k||(f&&f.type===k)?' class="on"':""}>${FORMS[k].t}</a>`).join("");
+ if(f){SCREEN=f.type;CUR=f;form(f)}else if(FORMS[h]){SCREEN=h+"-list";CUR=null;list([h])}else{SCREEN="home";CUR=null;home()}window.scrollTo(0,0)}
+window.addEventListener("hashchange",route);
+function blank(k){const F=FORMS[k];return F.pdf?`<a class="btn" href="../files/fba/${F.pdf}" target="_blank" rel="noopener">Blank PDF</a>`:F.docx?`<a class="btn" href="../files/fba/${F.docx}">Blank Word file</a>`:""}
+function item(f){return `<a class="li" href="#f-${f.id}"><b>${esc(f.d.name||"No name yet")}</b><span class="muted sm">${FORMS[f.type].t}${f.d.date?" · "+esc(f.d.date):""}</span></a>`}
+function home(){app.innerHTML=`<div class="card"><h1>Behavior and classroom forms</h1><p>Fill these in on a phone or computer. What you type is kept on this device only (it is never sent to the Staff Training sheet), so print it or download a copy to keep it somewhere else.</p>
+ <div class="row noprint"><button class="btn" data-act="export">Download a copy of all forms</button><label class="btn">Load a copy<input type="file" accept=".json" data-act="import" hidden></label></div></div>`;list(ORDER,1)}
+function list(keys,add){if(!add)app.innerHTML="";app.insertAdjacentHTML("beforeend",keys.map(k=>{const n=Object.values(ALL).filter(f=>f.type===k).sort((a,b)=>(b.at||0)-(a.at||0));
+ return `<div class="card"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">${FORMS[k].full}</h2><button class="btn pri" data-new="${k}">Start a new one</button>${blank(k)}</div>${n.length?`<div class="list" style="margin-top:10px">${n.map(item).join("")}</div>`:`<p class="muted sm">None yet.</p>`}</div>`}).join(""))}
+
+/* ---------- drawing a form ---------- */
+function v(d,k){return esc(d[k])}
+function part(p,d){
+ if(p.h!==undefined)return `${p.h?`<h2 style="margin-top:14px">${esc(p.h)}</h2>`:""}${p.n?`<p class="sm muted">${esc(p.n)}</p>`:""}`;
+ const L=p.l?`<span>${esc(p.l)}</span>`:"";
+ switch(p.t){
+ case "text":case "date":case "num":return `<label class="f">${L}<input type="${p.t==="num"?"number":p.t}" data-k="${p.k}" value="${v(d,p.k)}"></label>`;
+ case "area":return `<label class="f">${L}<textarea data-k="${p.k}">${v(d,p.k)}</textarea></label>`;
+ case "yn":return `<div class="q"><span><b>${esc(p.l)}</b></span>${yn(p.k,d,["Yes","No"])}</div>`;
+ case "checks":case "radio":return `<div class="f" style="margin-top:8px"><b class="sm">${esc(p.l||"")}</b><div class="opts">${p.o.map((o,i)=>{const k=p.t==="checks"?p.k+"-"+i:p.k,on=p.t==="checks"?d[k]:d[k]===o;
+  return `<label class="op${on?" on":""}"><input type="${p.t==="checks"?"checkbox":"radio"}" name="${p.k}" data-k="${k}" value="${esc(o)}"${on?" checked":""}><span>${esc(o)}</span></label>`}).join("")}</div>${p.o.includes("Other")?`<input type="text" data-k="${p.k}-other" value="${v(d,p.k+"-other")}" placeholder="Other" style="max-width:420px">`:""}</div>`;
+ case "rank":return `<div class="opts">${p.o.map((o,i)=>`<label class="op${d[p.k+"-"+i]?" on":""}"><input type="number" min="1" max="${p.o.length}" data-k="${p.k}-${i}" value="${v(d,p.k+"-"+i)}" aria-label="Rank for ${esc(o)}"><span>${esc(o)}</span></label>`).join("")}</div>${p.o.includes("Other")?`<input type="text" data-k="${p.k}-other" value="${v(d,p.k+"-other")}" placeholder="Describe other" style="max-width:420px">`:""}`;
+ case "table":return table(p,d);
+ case "probe":return probe(d);case "selfmon":return selfmon(d);case "punch":return punch(d);case "tootle":return tootle(d);case "club":return club(d);case "ccc":return ccc(d);case "pointcard":return pointcard(d);case "hyp":return hyp(d);case "fast":return fast(d);case "obs":return obs(d);case "mswor":return mswor(d);case "checkout":return checkout(d)}return ""}
+function yn(k,d,o){return `<div class="yn" role="radiogroup">${o.map(x=>`<label><input type="radio" name="${k}" data-k="${k}" value="${x}"${d[k]===x?" checked":""}>${x}</label>`).join("")}</div>`}
+const PRESET={likely:["Most likely","Least likely"],strat:["When to implement","Steps involved"],assess:["ASUP or ALSUP","VB-MAPP Barriers","Open-ended functional assessment interview","Preference assessment","FAST","FBA","Other"]};
+function table(p,d){const pre=PRESET[p.k],n=pre&&p.r===0?pre.length:Math.max(p.r,d["n-"+p.k]||0);let r="";
+ for(let i=0;i<n;i++)r+=`<tr>${p.c.map((c,j)=>{const k=`${p.k}-${i}-${j}`;if(j===0&&pre&&p.r===0&&!c)return `<th>${esc(pre[i])}</th>`;if(j===0&&pre&&p.k==="assess")return `<td>${esc(pre[i])}</td>`;
+  return `<td><textarea data-k="${k}" rows="1" aria-label="${esc(c||"")}">${v(d,k)}</textarea></td>`}).join("")}</tr>`;
+ return `${p.l?`<b class="sm" style="display:block;margin-top:8px">${esc(p.l)}</b>`:""}<div style="overflow-x:auto"><table class="g"><thead><tr>${p.c.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${r}</tbody></table></div>${pre&&p.r===0?"":`<button class="btn sm noprint" data-row="${p.k}" data-n="${n}" style="margin-top:6px">Add a row</button>`}`}
+function hyp(d){const n=Math.max(1,d["n-hyp"]||1);let r="";for(let i=0;i<n;i++){const k=x=>`h${i}-${x}`;
+ r+=`<div class="row"><label class="f">During (routine or place)<input type="text" data-k="${k("r")}" value="${v(d,k("r"))}"></label><label class="f">when (antecedent)<input type="text" data-k="${k("a")}" value="${v(d,k("a"))}"></label><label class="f">the student will (behavior)<input type="text" data-k="${k("b")}" value="${v(d,k("b"))}"></label><label class="f">in order to (function)<input type="text" data-k="${k("f")}" value="${v(d,k("f"))}"></label></div><p class="hyp" data-hyp="${i}">${hypText(d,i)}</p>`}
+ return `<h2 style="margin-top:14px">Hypothesis statements</h2>${r}<button class="btn sm noprint" data-more="hyp">Add a hypothesis</button>`}
+function hypText(d,i){const g=x=>(d[`h${i}-${x}`]||"").trim()||"___";return `Hypothesis ${i+1}: During ${esc(g("r"))}, when ${esc(g("a"))}, the student will ${esc(g("b"))} in order to ${esc(g("f"))}.`}
+
+/* FAST */
+const FASTQ=["Does the problem behavior occur when the person is not receiving attention or when caregivers are paying attention to someone else?","Does the problem behavior occur when the person's requests for preferred items or activities are denied or when these are taken away?","When the problem behavior occurs, do caregivers usually try to calm the person down or involve the person in preferred activities?","Is the person usually well behaved when (s)he is getting lots of attention or when preferred activities are freely available?","Does the person usually fuss or resist when (s)he is asked to perform a task or to participate in activities?","Does the problem behavior occur when the person is asked to perform a task or to participate in activities?","If the problem behavior occurs while tasks are being presented, is the person usually given a “break” from tasks?","Is the person usually well behaved when (s)he is not required to do anything?","Does the problem behavior occur even when no one is nearby or watching?","Does the person engage in the problem behavior even when leisure activities are available?","Does the problem behavior appear to be a form of “self-stimulation”?","Is the problem behavior less likely to occur when sensory stimulating activities are presented?","Is the problem behavior cyclical, occurring for several days and then stopping?","Does the person have recurring painful conditions such as ear infections or allergies?","Is the problem behavior more likely to occur when the person is ill?","If the person is experiencing physical problems, and these are treated, does the problem behavior usually go away?"];
+const FASTS=["Social (attention/preferred items)","Social (escape from tasks/activities)","Automatic (sensory stimulation)","Automatic (pain attenuation)"];
+function fast(d){return `<h2 style="margin-top:14px">Questions</h2><p class="sm muted">Answer Yes or No. If you aren't sure, pick N/A.</p>${FASTQ.map((q,i)=>`<div class="q"><span><b>${i+1}.</b> ${esc(q)}${i===13?`<input type="text" data-k="fq14list" value="${v(d,"fq14list")}" placeholder="If so, list">`:""}</span>${yn("fq"+i,d,["Yes","No","N/A"])}</div>`).join("")}<h2 style="margin-top:14px">Scoring summary</h2><div class="score" id="fastscore"></div>`}
+function fastScore(d){const s=FASTS.map((t,g)=>[t,[0,1,2,3].filter(j=>d["fq"+(g*4+j)]==="Yes").length]),mx=Math.max(...s.map(x=>x[1]));
+ const el=document.getElementById("fastscore");if(el)el.innerHTML=s.map(([t,n],g)=>`<div class="${n&&n===mx?"top1":""}"><b>${n} of 4</b>${esc(t)}<div class="sm">Items ${g*4+1} to ${g*4+4}</div></div>`).join("")}
+
+/* Observation: 90 ten-second intervals, target and same-gender peer */
+const CODES=[["/","On task"],["T","Talking out"],["O","Out of seat"],["I","Inactive"],["N","Noncompliance"],["P","Playing with object"]];
+let LIVE=null;
+function obs(d){d.cur=d.cur||0;
+ return `<h2 style="margin-top:14px">Record</h2><p class="sm muted">Ten-second intervals. Mark the target student, then a same-gender peer (move to the next peer each interval). If the student is on task the whole interval, mark /. Mark only one off-task code per interval.</p>
+ <div class="live noprint"><div class="row" style="align-items:center;justify-content:center"><button class="btn pri" data-live="go">${LIVE?"Pause":"Start the 10-second timer"}</button><button class="btn" data-live="back">Back one</button><button class="btn" data-live="next">Next interval</button></div>
+ <div class="clock" id="clock">Interval ${d.cur+1} of 90</div>
+ <b>Target student</b><div class="codes" data-who="t">${CODES.map(([c,t])=>`<button data-code="${c}" title="${t}" aria-label="${t}">${c}</button>`).join("")}</div>
+ <b>Same-gender peer</b><div class="codes" data-who="p">${CODES.map(([c,t])=>`<button data-code="${c}" title="${t}" aria-label="${t}">${c}</button>`).join("")}</div>
+ <div class="row" style="justify-content:center"><button class="btn" data-ti="pos">+ Positive teacher interaction <b id="posN">${d.pos||0}</b></button><button class="btn" data-ti="neg">– Corrective teacher interaction <b id="negN">${d.neg||0}</b></button></div>
+ <p class="sm muted" style="text-align:center">With the timer on, an interval with nothing marked counts as on task (/) when it moves on.</p></div>
+ <details style="margin-top:10px"><summary><b>All 90 intervals</b> (tap any to change it)</summary><div class="ivs">${Array.from({length:90},(_,i)=>`<div class="iv${i===d.cur?" cur":""}" data-iv="${i}">${i+1}<br>${sel("t"+i,d)}${sel("p"+i,d)}</div>`).join("")}</div></details>
+ <h2 style="margin-top:14px">Totals</h2><div id="obstot"></div>
+ <p class="sm muted">Codes: / on task, T talking out or noise, O out of seat, I inactive, N noncompliance (not following a direction within 15 seconds), P playing with an object.</p>`}
+function sel(k,d){return `<select data-k="${k}" aria-label="${k[0]==="t"?"Target":"Peer"}"><option value=""></option>${CODES.map(([c])=>`<option${d[k]===c?" selected":""}>${c}</option>`).join("")}</select>`}
+function obsTot(d){const cnt=w=>{const n={},tot=Array.from({length:90},(_,i)=>d[w+i]).filter(Boolean);CODES.forEach(([c])=>n[c]=tot.filter(x=>x===c).length);return [n,tot.length]};
+ const [s,sn]=cnt("t"),[c,cn]=cnt("p"),pct=(a,b)=>b?Math.round(a/b*100)+"%":"–",mins=Math.max(sn,cn)/6,p=d.pos||0,ng=d.neg||0;
+ const el=document.getElementById("obstot");if(!el)return;
+ el.innerHTML=`<table class="g"><thead><tr><th>Behavior</th><th>Student</th><th>Class (peers)</th></tr></thead><tbody>${CODES.map(([k,t])=>`<tr><td>${t} (${k})</td><td>${s[k]} of ${sn} = ${pct(s[k],sn)}</td><td>${c[k]} of ${cn} = ${pct(c[k],cn)}</td></tr>`).join("")}</tbody></table>
+ <p>Minutes observed: <b>${mins>=60?Math.floor(mins/60)+" hr "+Math.round(mins%60)+" min":(Math.round(mins*10)/10)+" min"}</b> · Positive interactions: <b>${p}</b> · Corrective: <b>${ng}</b> · Ratio positive to corrective: <b>${ng?(Math.round(p/ng*10)/10)+" : 1":p+" : 0"}</b></p>`}
+function markObs(d){document.querySelectorAll(".codes").forEach(g=>{const k=g.dataset.who+d.cur;g.querySelectorAll("button").forEach(b=>b.classList.toggle("on",d[k]===b.dataset.code))});
+ const c=document.getElementById("clock");if(c)c.textContent=`Interval ${d.cur+1} of 90${LIVE?" · "+LIVE.left+" s":""}`;document.querySelectorAll(".iv").forEach(e=>e.classList.toggle("cur",+e.dataset.iv===d.cur))}
+function stepObs(d,by,auto){if(auto){["t","p"].forEach(w=>{if(!d[w+d.cur])d[w+d.cur]="/"})}d.cur=Math.min(89,Math.max(0,d.cur+by));CUR.at=Date.now();save();
+ document.querySelectorAll(".iv").forEach(e=>{const i=+e.dataset.iv;e.querySelectorAll("select").forEach(s=>s.value=d[s.dataset.k]||"")});markObs(d);obsTot(d)}
+function stopLive(){if(LIVE){clearInterval(LIVE.t);LIVE=null}}
+
+/* MSWOR */
+function mswor(d){const n=Math.max(5,d["n-items"]||5);let r="";
+ for(let i=0;i<n;i++)r+=`<tr><td><input type="text" data-k="it${i}" value="${v(d,"it"+i)}" placeholder="Item ${i+1}"></td>${[0,1,2].map(s=>`<td><input type="number" min="1" max="${n}" data-k="s${s}-${i}" value="${v(d,`s${s}-${i}`)}" aria-label="Session ${s+1} pick order"></td>`).join("")}<td class="tot" data-tot="${i}"></td></tr>`;
+ return `<details><summary><b>How to run it</b></summary><ol class="sm"><li>Choose 5 to 7 items that are as different as possible (not a baseball and a basketball).</li><li>Line them up and say “Pick one.”</li><li>Write 1 for the first item picked.</li><li>Give 5 to 10 seconds with it, say “My turn,” and remove it. It doesn't go back in this session.</li><li>Say “Pick one” again and write 2. Keep going until every item is picked.</li><li>Put all items back in a different order and repeat for session 2, then session 3.</li><li>The lowest total is the most preferred item.</li></ol></details>
+ <div style="overflow-x:auto"><table class="g"><thead><tr><th>Item</th><th>Session 1</th><th>Session 2</th><th>Session 3</th><th>Total</th></tr></thead><tbody>${r}</tbody></table></div>
+ ${n<7?`<button class="btn sm noprint" data-row="items" data-n="${n}" style="margin-top:6px">Add an item</button>`:""}<div class="score" id="msw"></div>`}
+function msworTot(d){const n=Math.max(5,d["n-items"]||5),L=[];for(let i=0;i<n;i++){const s=[0,1,2].map(x=>+d[`s${x}-${i}`]||0),t=s.reduce((a,b)=>a+b,0);const c=document.querySelector(`[data-tot="${i}"]`);if(c)c.textContent=t||"";if(d["it"+i]&&t)L.push([d["it"+i],t])}
+ L.sort((a,b)=>a[1]-b[1]);const el=document.getElementById("msw");if(el)el.innerHTML=["Most preferred","Second most preferred","Third most preferred"].map((t,i)=>`<div class="${i===0&&L[0]?"top1":""}"><span class="sm">${t}</span><b>${L[i]?esc(L[i][0]):"–"}</b></div>`).join("")}
+
+/* Self check-out: periods, student answer and staff agree, earns the reward */
+const CQ=[["Did I refuse to work when told to?",0],["Did I try to throw items, tip my table or tear paper?",0],["Did I try to hit, punch, kick, bite or push through staff?",0],["Did I call people names?",0],["Did I have a quiet voice?",1],["Did I wait my turn to speak?",1],["Was I quiet while working on my independent work?",1]];
+function checkout(d){if(!d.qs)d.qs=CQ.map(x=>x.slice());const np=Math.max(1,d["n-per"]||1);
+ let r=`<div class="row"><label class="f">Reward the student can earn<input type="text" data-k="reward" value="${v(d,"reward")}" placeholder="for example, iPad time"></label><label class="f">How often<input type="text" data-k="every" value="${esc(d.every||"Every 30 minutes")}"></label></div>
+ <details class="noprint" style="margin-top:8px"><summary><b>Change the questions</b></summary><p class="sm muted">Tap a question to change its words. Pick whether Yes or No is the answer we want.</p>${d.qs.map((q,i)=>`<div class="q"><span><input type="text" data-q="${i}" value="${esc(q[0])}"></span><div class="yn"><label><input type="radio" name="good${i}" data-good="${i}" value="1"${q[1]?" checked":""}>Want Yes</label><label><input type="radio" name="good${i}" data-good="${i}" value="0"${q[1]?"":" checked"}>Want No</label><button class="btn sm del" data-delq="${i}">Remove</button></div></div>`).join("")}<button class="btn sm" data-addq="1">Add a question</button></details>
+ <p class="sm muted">Mark each answer with the student, then mark whether staff agree. If the student has no problem behavior and fills out the sheet, they earn the reward in the next block.</p>`;
+ for(let p=0;p<np;p++){r+=`<div class="per"><div class="row" style="align-items:center"><label class="f" style="flex:0 1 260px">Time<input type="text" data-k="pt${p}" value="${v(d,"pt"+p)}" placeholder="8:45 to 9:15"></label><span class="earn" data-earn="${p}"></span></div>
+  ${d.qs.map((q,i)=>`<div class="q"><span>${i+1}. ${esc(q[0])}</span><div class="yn"><b class="sm">Student</b>${yn(`a${p}-${i}`,d,["Yes","No"]).replace(/^<div class="yn" role="radiogroup">|<\/div>$/g,"")}<b class="sm" style="margin-left:8px">Staff agree?</b>${yn(`g${p}-${i}`,d,["Yes","No"]).replace(/^<div class="yn" role="radiogroup">|<\/div>$/g,"")}</div></div>`).join("")}
+  <div class="q"><span><b>Did the student refuse to fill out the sheet?</b></span>${yn("ref"+p,d,["Yes","No"])}</div></div>`}
+ return r+`<button class="btn noprint" data-row="per" data-n="${np}" style="margin-top:10px">Add a time block</button><p style="margin-top:10px"><b>Blocks earned: <span id="earned"></span></b></p>`}
+function earnCheck(d){if(!d.qs)return;const np=Math.max(1,d["n-per"]||1);let won=0,done=0;
+ for(let p=0;p<np;p++){const all=d.qs.every((q,i)=>d[`a${p}-${i}`]),ok=all&&d["ref"+p]==="No"&&d.qs.every((q,i)=>{const a=d[`a${p}-${i}`],g=d[`g${p}-${i}`];const real=g==="No"?(a==="Yes"?"No":"Yes"):a;return real===(q[1]?"Yes":"No")});
+  const e=document.querySelector(`[data-earn="${p}"]`);if(e){e.className="earn"+(all&&d["ref"+p]?ok?" y":" n":"");e.textContent=all&&d["ref"+p]?(ok?"Earned":"Not earned this time"):""}if(all&&d["ref"+p]){done++;if(ok)won++}}
+ const t=document.getElementById("earned");if(t)t.textContent=`${won} of ${done}`}
+
+
+/* ---------- Tough Kid tools (Dec 17 2026), written in our own words ---------- */
+const PROBE=["Please sit down.","Please line up at the door.","Please put your materials away.","Please bring your paper to me.","Please use a quiet voice.","Please look at me.","Please come here.","Please start your work.","Please hand me the pencil.","Please push in your chair."];
+function probe(d){if(!d.reqs)d.reqs=PROBE.slice();return `<div>${d.reqs.map((r,i)=>`<div class="q"><span><input type="text" data-req="${i}" value="${esc(r)}"></span>${yn("pr"+i,d,["Yes","No"])}</div>`).join("")}</div><button class="btn sm noprint" data-addreq="1">Add a request</button><p class="hyp" id="probescore"></p>`}
+function probeScore(d){const a=(d.reqs||[]).map((_,i)=>d["pr"+i]).filter(Boolean),y=a.filter(x=>x==="Yes").length,el=document.getElementById("probescore");if(el)el.textContent=a.length?`Started within 10 seconds: ${y} of ${a.length} (${Math.round(y/a.length*100)}%).`:"Mark each request to see the percentage."}
+const DAYS=["Mon","Tue","Wed","Thu","Fri"];
+function selfmon(d){const n=Math.max(3,d["n-sm"]||3);let r="";for(let i=0;i<n;i++)r+=`<tr><td><textarea data-k="smb${i}" rows="1">${v(d,"smb"+i)}</textarea></td>${DAYS.map((x,j)=>`<td>${sel2(`sm${i}-${j}s`,d)}${sel2(`sm${i}-${j}t`,d)}</td>`).join("")}</tr>`;
+ return `<p class="sm muted">For each behavior and day, the student marks how they did, then the teacher marks whether they agree. Points: student met it and teacher agrees = 2. Student says no and teacher agrees = 1. Teacher doesn't agree = 0.</p><div style="overflow-x:auto"><table class="g"><thead><tr><th>Behavior</th>${DAYS.map(x=>`<th>${x}<div class="sm">Student / Teacher</div></th>`).join("")}</tr></thead><tbody>${r}</tbody></table></div><button class="btn sm noprint" data-row="sm" data-n="${n}">Add a behavior</button><p class="hyp" id="smscore"></p>`}
+function sel2(k,d){return `<select data-k="${k}" aria-label="${k.endsWith("s")?"Student":"Teacher"}" style="width:auto;display:inline-block;margin:1px"><option value=""></option>${["Met","Not met"].map(o=>`<option${d[k]===o?" selected":""}>${o}</option>`).join("")}</select>`}
+function smScore(d){const n=Math.max(3,d["n-sm"]||3);let p=0,m=0;for(let i=0;i<n;i++)for(let j=0;j<5;j++){const a=d[`sm${i}-${j}s`],b=d[`sm${i}-${j}t`];if(a&&b){m+=2;p+=a===b?(a==="Met"?2:1):0}}const el=document.getElementById("smscore");if(el)el.textContent=m?`Points this week: ${p} of ${m}`:""}
+const SH={Stars:'<path d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5L5.5 21l2-7.5L2 9h7z"/>',Circles:'<circle cx="12" cy="12" r="9"/>',Hearts:'<path d="M12 21C5 15 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 7-10 13z"/>'};
+function punch(d){const n=Math.min(30,Math.max(5,+d.count||10)),sh=SH[d.look]||SH.Stars,card=`<div class="pc"><b>${esc(d.name||"Name")}</b><div class="sm">${esc(d.skill||"Behavior or skill")}</div><div class="pcg">${Array.from({length:n},()=>`<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#13201f" stroke-width="1.6">${sh}</g></svg>`).join("")}</div><div class="sm">Full card: ${esc(d.reward||"")}</div></div>`;
+ return `<h2 style="margin-top:14px">Preview (prints 6 to a page)</h2><div class="sheet pcs">${card.repeat(6)}</div>`}
+function tootle(d){const c=`<div class="pc"><b>${esc(d.title||"Tootle!")}</b><div class="ln">To:</div><div class="ln">I noticed you:</div><div class="ln"></div><div class="ln">From:</div><div class="ln">Date:</div></div>`;return `<h2 style="margin-top:14px">Preview (prints 6 to a page)</h2><div class="sheet pcs">${c.repeat(6)}</div>`}
+function club(d){return `<p class="sm muted">Tap a number to mark it drawn.</p><div class="cb">${Array.from({length:100},(_,i)=>`<button class="${d["c"+(i+1)]?"on":""}" data-club="${i+1}">${i+1}</button>`).join("")}</div><p class="hyp" id="clubscore"></p>
+ <h2 style="margin-top:14px">Tickets (prints 12 to a page)</h2><div class="sheet pcs tk">${`<div class="pc"><b>100 Club Ticket</b><div class="ln">Name:</div><div class="ln">Caught:</div><div class="ln">Date:</div></div>`.repeat(12)}</div>`}
+function clubScore(d){const on=i=>!!d["c"+i];let rows=0,cols=0;for(let r=0;r<10;r++)if([...Array(10)].every((_,c)=>on(r*10+c+1)))rows++;for(let c=0;c<10;c++)if([...Array(10)].every((_,r)=>on(r*10+c+1)))cols++;const n=[...Array(100)].filter((_,i)=>on(i+1)).length,el=document.getElementById("clubscore");if(el)el.textContent=`${n} drawn · full rows: ${rows} · full columns: ${cols}`}
+function ccc(d){const it=(d.items||"").split("\n").map(x=>x.trim()).filter(Boolean).slice(0,20);return `<h2 style="margin-top:14px">Worksheet</h2><p class="sm muted">Study the item, fold to cover it, write it from memory, then unfold and compare. If it doesn't match, cross it out, study it again and redo it.</p><div class="sheet"><table class="g ccc"><thead><tr><th>Model</th><th class="fold">fold</th><th>Response</th><th>Response</th></tr></thead><tbody>${(it.length?it:["","","","",""]).map(x=>`<tr><td><b>${esc(x)}</b></td><td class="fold"></td><td></td><td></td></tr>`).join("")}</tbody></table></div>`}
+function pointcard(d){const n=Math.min(12,Math.max(1,+d.periods||6)),col={Red:"#ff5a5f",Yellow:"#ffd23f",Blue:"#4b8bff",Green:"#26de81",Purple:"#9b6bff"}[d.level]||"#cfdedc";
+ return `<h2 style="margin-top:14px">Card (print)</h2><div class="sheet"><div class="ptc" style="border-color:${col}"><div class="row" style="align-items:center"><b style="flex:1;font-size:20px">${esc(d.level||"")} Level Card</b><span>${esc(d.name||"Name")} · ${esc(d.date||"")}</span></div>
+ <table class="g"><thead><tr><th>Period</th><th>On task</th><th>${esc(d.goal1||"Goal 1")}</th><th>${esc(d.goal2||"Goal 2")}</th><th>Missed-point codes</th></tr></thead><tbody>${Array.from({length:n},(_,i)=>`<tr><td>${i+1}</td><td></td><td></td><td></td><td></td></tr>`).join("")}</tbody></table>
+ <p class="sm">Codes: ${esc(d.codes||"")}</p><div class="row"><span style="flex:1"><b>Home note:</b> Today was  A  B  C  D  E</span><span>Teacher initials ____ Parent initials ____</span></div><div class="ln">Comments:</div></div></div>`}
+function form(f){const d=f.d,F=FORMS[f.type];
+ app.innerHTML=`<div class="card"><div class="row noprint" style="align-items:center;margin-bottom:8px"><a class="btn sm" href="#${f.type}">Back</a><span class="status" id="status" style="flex:1"></span><button class="btn sm" data-act="print">Print</button><button class="btn sm" data-act="copy">Make a copy</button><button class="btn sm del" data-act="del">Delete</button></div>
+ <h1>${F.full}</h1><div class="row" style="margin-top:6px"><label class="f">${F.who} name<input type="text" data-k="name" value="${v(d,"name")}"></label><label class="f" style="flex:0 1 180px">Date<input type="date" data-k="date" value="${v(d,"date")}"></label></div>
+ ${F.parts.map(p=>part(p,d)).join("")}</div><p class="credit">${CREDIT[f.type]?esc(CREDIT[f.type])+" ":""}A screening or planning form. Decisions about a student's plan are made by the team.</p>`;
+ refresh(f)}
+function refresh(f){const d=f.d;if(f.type==="fast")fastScore(d);if(f.type==="obs"){markObs(d);obsTot(d)}if(f.type==="mswor")msworTot(d);if(f.type==="checkout")earnCheck(d);if(f.type==="probe")probeScore(d);if(f.type==="selfmon")smScore(d);if(f.type==="club")clubScore(d);if(["punch","tootle","ccc","pointcard"].includes(f.type)){const sh=document.querySelector(".sheet");if(sh){const k=f.type;const P={punch,tootle,ccc,pointcard}[k];const tmp=document.createElement("div");tmp.innerHTML=P(d);const ns=tmp.querySelector(".sheet");if(ns)sh.replaceWith(ns)}}}
+app.addEventListener("input",e=>{if(!CUR)return;const t=e.target,d=CUR.d;
+ if(t.dataset.req!==undefined){d.reqs[+t.dataset.req]=t.value;CUR.at=Date.now();save();return}
+ if(t.dataset.q!==undefined){d.qs[+t.dataset.q][0]=t.value;CUR.at=Date.now();save();return}
+ if(t.dataset.good!==undefined){d.qs[+t.dataset.good][1]=t.value==="1"?1:0;CUR.at=Date.now();save();earnCheck(d);return}
+ const k=t.dataset.k;if(!k)return;
+ if(t.type==="checkbox"){d[k]=t.checked;t.closest(".op")&&t.closest(".op").classList.toggle("on",t.checked)}else d[k]=t.value;
+ if(t.type==="radio"&&t.closest(".opts"))t.closest(".opts").querySelectorAll(".op").forEach(o=>o.classList.toggle("on",o.querySelector("input").checked));
+ if(t.closest(".opts")&&t.type==="number")t.closest(".op").classList.toggle("on",!!t.value);
+ CUR.at=Date.now();save();const m=k.match(/^h(\d+)-/);if(m){const p=document.querySelector(`[data-hyp="${m[1]}"]`);if(p)p.innerHTML=hypText(d,+m[1])}refresh(CUR)});
+
+/* ---------- buttons ---------- */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-addreq],[data-club],[data-new],[data-act],[data-row],[data-more],[data-live],[data-code],[data-ti],[data-addq],[data-delq]");if(!b||document.documentElement.classList.contains("pe-on"))return;
+ if(b.dataset.new){const f={id:uid(),type:b.dataset.new,at:Date.now(),d:{date:today()}};ALL[f.id]=f;save();location.hash="f-"+f.id;return}
+ const d=CUR&&CUR.d;
+ if(b.dataset.row&&d){d["n-"+b.dataset.row]=+b.dataset.n+1;save();form(CUR);return}
+ if(b.dataset.more&&d){d["n-"+b.dataset.more]=Math.max(1,d["n-"+b.dataset.more]||1)+1;save();form(CUR);return}
+ if(b.dataset.addreq&&d){d.reqs.push("Please ...");save();form(CUR);return}
+ if(b.dataset.club&&d){const k="c"+b.dataset.club;d[k]=!d[k];b.classList.toggle("on",d[k]);CUR.at=Date.now();save();clubScore(d);return}
+ if(b.dataset.addq&&d){d.qs.push(["New question",0]);save();form(CUR);return}
+ if(b.dataset.delq&&d){d.qs.splice(+b.dataset.delq,1);save();form(CUR);return}
+ if(b.dataset.code&&d){const k=b.closest(".codes").dataset.who+d.cur;d[k]=d[k]===b.dataset.code?"":b.dataset.code;CUR.at=Date.now();save();const s=document.querySelector(`select[data-k="${k}"]`);if(s)s.value=d[k];markObs(d);obsTot(d);return}
+ if(b.dataset.ti&&d){d[b.dataset.ti]=(d[b.dataset.ti]||0)+1;document.getElementById(b.dataset.ti+"N").textContent=d[b.dataset.ti];save();obsTot(d);return}
+ if(b.dataset.live&&d){const a=b.dataset.live;if(a==="back")stepObs(d,-1);if(a==="next")stepObs(d,1);
+  if(a==="go"){if(LIVE){stopLive();b.textContent="Start the 10-second timer"}else{LIVE={left:10,t:setInterval(()=>{LIVE.left--;if(LIVE.left<=0){LIVE.left=10;if(d.cur>=89){stepObs(d,0,1);stopLive();const g=document.querySelector('[data-live="go"]');if(g)g.textContent="Start the 10-second timer";return}stepObs(d,1,1)}markObs(d)},1000)};b.textContent="Pause"}markObs(d)}return}
+ const a=b.dataset.act;
+ if(a==="print")window.print();
+ if(a==="copy"&&CUR){const f=JSON.parse(JSON.stringify(CUR));f.id=uid();f.at=Date.now();f.d.name=(f.d.name||"")+" (copy)";ALL[f.id]=f;save();location.hash="f-"+f.id}
+ if(a==="del"&&CUR){if(!confirm("Delete this form from this device? This can't be undone."))return;const t=CUR.type;delete ALL[CUR.id];save();location.hash=t}
+ if(a==="export"){const u=URL.createObjectURL(new Blob([JSON.stringify(ALL,null,1)],{type:"application/json"}));const l=document.createElement("a");l.href=u;l.download="fba-forms-"+today()+".json";l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.act!=="import"||!t.files[0])return;t.files[0].text().then(x=>{const o=JSON.parse(x);let n=0;Object.values(o).forEach(f=>{if(f&&f.id&&FORMS[f.type]&&f.d){ALL[f.id]=f;n++}});save();route();alert(n+" forms loaded.")}).catch(()=>alert("That file couldn't be read."))});
+route();
+})();
+</script>
+<script src="../pics.js?v=1"></script>
+<script src="../editor.js?v=21"></script>
+</body>
+</html>

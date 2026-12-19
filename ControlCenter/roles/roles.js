@@ -1,4 +1,4 @@
-/* Roles and Positions chart v1.0 (Dec 18 2026). Shared by Control Center (private master chart)
+/* Roles and Positions chart v1.2 (Dec 18 2026): open/close departments, Fit to screen, Hide above (start the chart at any box). Shared by Control Center (private master chart)
    and ycarehub (public chart). Data lives in the "Roles and Positions" Google Sheet through its
    Apps Script web app; every change sends only the rows it touched.
    Use: ROLES.mount(element,{api,chart,title,sites,pinKey}) */
@@ -10,12 +10,19 @@ const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const IC={grip:I('<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>'),
  x:I('<path d="M6 6l12 12M18 6L6 18"/>'),plus:I('<path d="M12 5v14M5 12h14"/>'),more:I('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'),
  user:I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),undo:I('<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>'),lock:I('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>'),
+ down:I('<path d="M6 9l6 6 6-6"/>'),up:I('<path d="M18 15l-6-6-6 6"/>'),
  zin:I('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4M8 11h6M11 8v6"/>'),zout:I('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4M8 11h6"/>')};
 
 function mount(root,cfg){
  const LS="roles-"+cfg.chart,pinKey=cfg.pinKey||"roles-pin";
  const st={roles:[],people:[],admin:false,edit:false,view:"anyone",contact:"admin",filter:"",zoom:+(lsGet(LS+"-zoom")||1),undo:[],msg:"",locked:false,loading:true};
- let PIN=lsGet(pinKey)||"",panel=null,drag=null,typing=null;
+ let PIN=lsGet(pinKey)||"",panel=null,drag=null,typing=null,firstShow=true;
+ /* which departments are closed (kept on this device) */
+ let closed=null;try{const v=lsGet(LS+"-closed");if(v)closed=new Set(JSON.parse(v))}catch(e){}
+ const saveClosed=()=>lsSet(LS+"-closed",JSON.stringify([...closed]));
+ /* hide the levels above a box: the chart starts at that box */
+ let focus=lsGet(LS+"-focus")||"";
+ function setFocus(id){focus=id||"";lsSet(LS+"-focus",focus||null);draw();center()}
  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
  function lsSet(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
  root.classList.add("rl");
@@ -26,7 +33,10 @@ function mount(root,cfg){
    if(!j.ok){st.locked=!!j.locked;st.msg=j.error||"Couldn't load the chart.";if(PIN&&!j.locked){}draw();return}
    st.locked=false;st.msg="";st.roles=j.roles||[];st.people=j.people||[];st.admin=!!j.admin;st.view=j.view;st.contact=j.contact;
    if(!st.admin&&PIN){PIN="";lsSet(pinKey,null)}
-   st.edit=st.admin&&lsGet(LS+"-edit")!=="0";draw()}
+   st.edit=st.admin&&lsGet(LS+"-edit")!=="0";
+   if(!closed){closed=new Set();const depth=id=>{let d=0,r=R(id);while(r&&R(r.parent)){d++;r=R(r.parent)}return d};
+    st.roles.forEach(r=>{if(depth(r.id)>=3&&kids(r.id).length)closed.add(r.id)});saveClosed()}
+   draw()}
   catch(e){st.loading=false;st.msg="Couldn't reach the roles sheet. Check the internet connection and try again.";draw()}}
  /* ---------- saving: only the rows that changed ---------- */
  let saving=0;
@@ -58,25 +68,37 @@ function mount(root,cfg){
  function draw(){const ed=st.edit;
   const top=`<div class="rl-top"><h2 class="rl-h">${esc(cfg.title||"Roles and positions")}</h2><span class="rl-say" role="status"></span>
    <div class="rl-tools">${st.admin?`<button type="button" class="rl-b${ed?" on":""}" data-a="edit">${ed?"Done editing":"Edit"}</button>${ed?`<button type="button" class="rl-b" data-a="addtop">${IC.plus}Add position</button><button type="button" class="rl-b" data-a="addperson">${IC.user}Add person</button><button type="button" class="rl-b" data-a="undo" title="Undo the last change">${IC.undo}Undo</button>`:""}`:`<button type="button" class="rl-b" data-a="pin">${IC.lock}Admin</button>`}
-   <button type="button" class="rl-b rl-ib" data-a="zout" title="Smaller" aria-label="Smaller">${IC.zout}</button><button type="button" class="rl-b rl-ib" data-a="zin" title="Bigger" aria-label="Bigger">${IC.zin}</button>
+   <button type="button" class="rl-b rl-ib" data-a="zout" title="Smaller" aria-label="Smaller">${IC.zout}</button><button type="button" class="rl-b rl-ib" data-a="zin" title="Bigger" aria-label="Bigger">${IC.zin}</button><button type="button" class="rl-b" data-a="fit" title="Shrink or grow the chart to fit the screen">Fit to screen</button><button type="button" class="rl-b" data-a="openall">Open all</button><button type="button" class="rl-b" data-a="closeall">Close all</button>
    ${(cfg.sites||[]).length?`<select class="rl-sel" data-a="filter" aria-label="Show roles for"><option value="">All sites</option>${cfg.sites.map(s=>`<option${s===st.filter?" selected":""}>${esc(s)}</option>`).join("")}</select>`:""}
    ${st.admin&&cfg.chart!=="master"?`<button type="button" class="rl-b" data-a="share">Who can see this</button>`:""}${st.admin?`<button type="button" class="rl-b" data-a="lock" title="Lock this device">Lock</button>`:""}</div></div>`;
   if(st.loading){root.innerHTML=top+`<p class="rl-note">Loading the chart...</p>`;return}
   if(st.msg&&!st.roles.length&&!st.people.length){root.innerHTML=top+`<div class="rl-empty"><p>${esc(st.msg)}</p>${st.locked||!st.admin?`<button type="button" class="rl-b main" data-a="pin">Type the admin PIN</button>`:""}</div>`;wire();return}
   const loose=inRole("");
   const tray=ed||loose.length?`<div class="rl-tray" data-drop="tray"><b>Not in a position yet</b><div class="rl-chips">${loose.map(chip).join("")||`<span class="rl-note">Drag a name here to take it out of a position.</span>`}</div></div>`:"";
-  const tops=kids("").filter(shows);
-  const tree=tops.length?`<ul class="rl-tree">${tops.map(node).join("")}</ul>`:`<div class="rl-empty"><p>${ed?"No positions yet. Tap Add position to make the first box.":"No positions yet."}</p></div>`;
-  root.innerHTML=top+(ed?`<p class="rl-note rl-help">Drag a box by its dots: drop it in the middle of another box to put it under that one, or on a box's left or right edge to put it beside. Drag a name into any box. Tap words to change them. Tap a name for its details.</p>`:"")+tray+`<div class="rl-scroll${ed?" rl-ed":""}"><div class="rl-zoom" style="zoom:${st.zoom}"><div class="rl-droptop" data-drop="top">${ed?"Drop a box here to make it a top position":""}</div>${tree}</div></div>`;
-  wire()}
+  const F=focus&&R(focus)?R(focus):null;
+  const tops=F?[F]:kids("").filter(shows);
+  const ups=[];if(F){let a=R(F.parent);while(a){ups.unshift(a);a=R(a.parent)}}
+  const crumbs=F?`<div class="rl-above"><b>Hidden above:</b>${ups.map(a=>`<button type="button" class="rl-crumb" data-a="focus" data-id="${esc(a.id)}" title="Start the chart here">${esc(a.title)||"Position"}</button><span aria-hidden="true">&rsaquo;</span>`).join("")}<span class="rl-here">${esc(F.title)}</span><button type="button" class="rl-b" data-a="unfocus">${IC.up}Show all levels</button></div>`:"";
+  const tree=tops.length?`<ul class="rl-tree">${tops.map(r=>node(r)).join("")}</ul>`:`<div class="rl-empty"><p>${ed?"No positions yet. Tap Add position to make the first box.":"No positions yet."}</p></div>`;
+  root.innerHTML=top+(ed?`<p class="rl-note rl-help">Drag a box by its dots: drop it in the middle of another box to put it under that one, or on a box's left or right edge to put it beside. Drag a name into any box. Tap words to change them. Tap a name for its details.</p>`:"")+tray+crumbs+`<div class="rl-scroll${ed?" rl-ed":""}"><div class="rl-zoom" style="zoom:${st.zoom}"><div class="rl-droptop" data-drop="top">${ed?"Drop a box here to make it a top position":""}</div>${tree}</div></div>`;
+  wire();if(firstShow&&tops.length){firstShow=false;requestAnimationFrame(()=>{autoFit();center()})}}
+ /* ---------- fitting and centering ---------- */
+ function setZoom(z,keep){st.zoom=Math.max(.3,Math.min(1.5,Math.round(z*100)/100));if(keep!==false)lsSet(LS+"-zoom",st.zoom);const el=root.querySelector(".rl-zoom");if(el)el.style.zoom=st.zoom}
+ function fitZoom(){const sc=root.querySelector(".rl-scroll");if(!sc)return st.zoom;return st.zoom*(sc.clientWidth-8)/Math.max(1,sc.scrollWidth)}
+ function autoFit(){const z=fitZoom();if(z<st.zoom)setZoom(Math.max(.5,z),false)}
+ function center(id){const sc=root.querySelector(".rl-scroll");if(!sc)return;const b=id?root.querySelector(`.rl-box[data-r="${CSS.escape(id)}"]`):root.querySelector(".rl-tree>li>.rl-box");
+  if(!b){sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2;return}const br=b.getBoundingClientRect(),sr=sc.getBoundingClientRect();sc.scrollLeft+=br.left-sr.left-sr.width/2+br.width/2}
  function chip(p){const ed=st.edit;return `<div class="rl-chip" data-p="${esc(p.id)}" tabindex="0"><span class="rl-name"${ed?` data-edit="p:${esc(p.id)}"`:""}>${esc(p.name)||"Name"}</span>${p.location?`<small>${esc(p.location)}</small>`:""}${ed?`<button type="button" class="rl-pi" data-pi="${esc(p.id)}" title="Details" aria-label="Details for ${esc(p.name)}">${IC.more}</button>`:""}</div>`}
- function node(r){const ed=st.edit,c=r.color||COLORS[0],ks=kids(r.id).filter(shows),ps=inRole(r.id);
+ function node(r){const ed=st.edit,c=r.color||COLORS[0],ks=kids(r.id).filter(shows),ps=inRole(r.id),shut=ks.length&&closed&&closed.has(r.id),cnt=under(r.id).filter(i=>shows(R(i))).length;
   return `<li><div class="rl-box" data-r="${esc(r.id)}" style="--c:${esc(c)}">${ed?`<span class="rl-grip" data-grip="${esc(r.id)}" title="Drag to move" aria-label="Drag to move">${IC.grip}</span><button type="button" class="rl-x" data-a="del" data-id="${esc(r.id)}" title="Delete this position" aria-label="Delete this position">${IC.x}</button>`:""}
    <div class="rl-title"${ed?` data-edit="r:${esc(r.id)}"`:""}>${esc(r.title)||"Position"}</div>${sitesOf(r).length&&(cfg.sites||[]).length?`<div class="rl-tags">${sitesOf(r).map(s=>`<span>${esc(s)}</span>`).join("")}</div>`:""}
    <div class="rl-chips">${ps.map(chip).join("")}</div>
-   ${ed?`<div class="rl-acts"><button type="button" class="rl-mini" data-a="addin" data-id="${esc(r.id)}">${IC.user}Name</button><button type="button" class="rl-mini" data-a="addunder" data-id="${esc(r.id)}">${IC.plus}Under</button><button type="button" class="rl-mini" data-a="rinfo" data-id="${esc(r.id)}" aria-label="More about this position">${IC.more}</button></div>`:r.notes?`<button type="button" class="rl-mini" data-a="rinfo" data-id="${esc(r.id)}">About</button>`:""}</div>
-   ${ks.length?`<ul>${ks.map(node).join("")}</ul>`:""}</li>`}
+   ${ks.length?`<button type="button" class="rl-fold${shut?" shut":""}" data-a="fold" data-id="${esc(r.id)}" aria-expanded="${shut?"false":"true"}">${shut?`${IC.down}Show ${cnt} under`:`${IC.up}Hide the ${cnt} under`}</button>`:""}
+   ${ed?`<div class="rl-acts"><button type="button" class="rl-mini" data-a="addin" data-id="${esc(r.id)}">${IC.user}Name</button><button type="button" class="rl-mini" data-a="addunder" data-id="${esc(r.id)}">${IC.plus}Under</button><button type="button" class="rl-mini" data-a="rinfo" data-id="${esc(r.id)}" aria-label="More about this position">${IC.more}</button></div>`:""}
+   ${!ed&&(r.notes||hideAbove(r))?`<div class="rl-acts">${r.notes?`<button type="button" class="rl-mini" data-a="rinfo" data-id="${esc(r.id)}">About</button>`:""}${hideAbove(r)}</div>`:ed&&hideAbove(r)?`<div class="rl-acts">${hideAbove(r)}</div>`:""}</div>
+   ${ks.length&&!shut?`<ul>${ks.map(r=>node(r)).join("")}</ul>`:""}</li>`}
  /* ---------- actions ---------- */
+ const hideAbove=r=>R(r.parent)&&r.id!==focus?`<button type="button" class="rl-mini" data-a="focus" data-id="${esc(r.id)}" title="Hide the levels above this box">${IC.up}Hide above</button>`:"";
  const nextOrder=(list)=>list.reduce((m,x)=>Math.max(m,x.order||0),0)+1;
  function addRole(parent){const r={id:uid(),title:"New position",parent:parent||"",order:nextOrder(kids(parent||"")),sites:st.filter||"",color:parent&&R(parent)?R(parent).color:COLORS[0],notes:""};commit({roles:[r]},"add position");setTimeout(()=>startEdit(root.querySelector(`[data-edit="r:${CSS.escape(r.id)}"]`)),30)}
  function addPerson(role){const p={id:uid(),name:"New name",role:role||"",order:nextOrder(inRole(role||"")),location:"",email:"",phone:"",notes:""};commit({people:[p]},"add name");setTimeout(()=>startEdit(root.querySelector(`[data-edit="p:${CSS.escape(p.id)}"]`)),30)}
@@ -90,7 +112,12 @@ function mount(root,cfg){
   if(a==="edit"){st.edit=!st.edit;lsSet(LS+"-edit",st.edit?"1":"0");closePanel();draw();return}
   if(a==="addtop")return addRole("");if(a==="addunder")return addRole(id);if(a==="addin")return addPerson(id);if(a==="addperson")return addPerson("");
   if(a==="undo")return undo();
-  if(a==="zin"||a==="zout"){st.zoom=Math.max(.5,Math.min(1.5,Math.round((st.zoom+(a==="zin"?.1:-.1))*10)/10));lsSet(LS+"-zoom",st.zoom);const z=root.querySelector(".rl-zoom");if(z)z.style.zoom=st.zoom;return}
+  if(a==="zin"||a==="zout"){setZoom(st.zoom+(a==="zin"?.1:-.1));return}
+  if(a==="fit"){setZoom(fitZoom());center();return}
+  if(a==="focus")return setFocus(id);if(a==="unfocus")return setFocus("");
+  if(a==="fold"){closed.has(id)?closed.delete(id):closed.add(id);saveClosed();draw();center(id);return}
+  if(a==="openall"){closed=new Set();saveClosed();draw();center();return}
+  if(a==="closeall"){closed=new Set(st.roles.filter(r=>kids(r.id).length&&R(r.parent)).map(r=>r.id));saveClosed();draw();center();return}
   if(a==="pin")return pinPanel();if(a==="lock"){PIN="";lsSet(pinKey,null);st.admin=false;st.edit=false;closePanel();load();return}
   if(a==="del")return delPanel(id);if(a==="rinfo")return rolePanel(id);if(a==="share")return sharePanel()}
  /* ---------- typing right on the chart: Enter makes a new line, tap off or Esc finishes ---------- */

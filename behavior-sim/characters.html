@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Character bank - Behavior Sim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Character bank: build 3D characters once, use them in any story; plus pictures and links that become scene items */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#13161b);--ink:light-dark(#18202b,#eef1f5);--mute:light-dark(#5b6573,#a3adba);--red:light-dark(#d93d31,#ff6b5e);--sky:light-dark(#dcedf8,#1d3142);--card:light-dark(#f3f5f8,#1c2128);--line:light-dark(#dde2e8,#2c333c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+.top{background:#d93d31;color:#fff}.top .wrap{display:flex;align-items:center;gap:16px;min-height:56px}
+.top a{color:#fff;font-family:Fredoka,sans-serif;font-weight:600;text-decoration:none}.top .back{margin-left:auto;border:2px solid #fff8;border-radius:10px;padding:6px 12px;font-size:15px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(3vw,14px)}
+.btn{min-height:42px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-weight:700}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}.btn.sm{min-height:34px;padding:4px 10px;font-size:14px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.small{font-size:14px;color:var(--mute)}
+section{margin:28px 0}
+.builder{display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:22px;align-items:start}
+@media (max-width:760px){.builder{grid-template-columns:1fr}}
+.view{position:sticky;top:10px;background:var(--sky);border-radius:18px;padding:10px}
+@media (max-width:760px){.view{position:static}}
+#cv{display:block;width:100%;aspect-ratio:3/4;touch-action:none;cursor:grab;border-radius:12px}
+.vbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:4px 11px;border-radius:999px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.lab{font-weight:700;font-size:14px;margin:12px 0 5px}
+.sw{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sw button{width:32px;height:32px;border-radius:50%;border:2px solid #0003;cursor:pointer;padding:0}
+.sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.sw input[type=color]{width:38px;height:34px;border:none;background:none;padding:0;cursor:pointer}
+.panel{background:var(--card);border-radius:18px;padding:16px 18px}
+#nm{font-size:28px;padding:2px 6px;border-radius:8px;outline-offset:2px;cursor:text;white-space:pre-wrap}
+#nm:hover{background:var(--bg)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px;border-bottom:2px solid var(--line);padding-bottom:10px}
+.tab{min-height:38px;padding:4px 13px;border-radius:10px;border:2px solid transparent;background:none;cursor:pointer;font-weight:700}
+.tab[aria-selected=true]{background:var(--red);color:#fff}
+.item{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.item .nm{font-weight:700;flex:1 1 190px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:12px}
+.cc{position:relative;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 6px 8px;text-align:center;cursor:pointer}
+.cc.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.cc img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--sky);border-radius:10px}
+.cc .cn{display:block;font-weight:700;margin-top:6px;padding:2px 4px;border-radius:6px;white-space:pre-wrap}
+.cc .x{position:absolute;top:4px;right:4px;min-width:28px;height:28px;border-radius:14px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;font-size:13px;padding:0 8px}
+.cc.drag{opacity:.4}
+.drop{border:3px dashed var(--line);border-radius:16px;padding:18px;text-align:center;background:var(--card)}
+.drop.over{border-color:var(--red);background:var(--sky)}
+.drop .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.drop input[type=url]{flex:1 1 260px;max-width:460px;min-height:42px;border:2px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--bg)}
+.tc svg{display:block;width:100%;aspect-ratio:4/3;background:var(--sky);border-radius:10px}
+.tc select{width:100%;margin-top:6px;min-height:34px;border-radius:8px;border:2px solid var(--line);background:var(--bg);font-size:14px}
+.tc label{font-size:13px;display:flex;gap:6px;align-items:center;justify-content:center;margin-top:4px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;display:none;gap:10px;align-items:center;z-index:9}
+#toast button{background:none;border:2px solid currentColor;color:inherit;border-radius:8px;padding:2px 10px;font-weight:700;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="top"><div class="wrap"><a href="index.html">Behavior Sim</a><span>Character bank</span><a class="back" href="index.html">Back to Behavior Sim</a></div></header>
+<main class="wrap">
+<section class="builder" aria-label="Character builder">
+ <div class="view">
+  <canvas id="cv" aria-label="3D preview of the character. Drag to turn."></canvas>
+  <div class="vbar"><button class="btn sm" id="zoom" type="button" aria-pressed="false">Close-up</button><button class="btn sm" id="front" type="button">Face front</button><span class="small">Drag to turn</span></div>
+  <div class="lab">Feeling</div><div class="chips" id="moods"></div>
+  <div class="lab">Pose</div><div class="chips" id="poses"></div>
+ </div>
+ <div class="panel">
+  <h1 id="nm" contenteditable="true" spellcheck="false" aria-label="Character name, tap to rename"></h1>
+  <p class="small" style="margin:4px 6px 0">Tap the name to rename. Every change saves on this device by itself.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="tb" role="tabpanel"></div>
+ </div>
+</section>
+
+<section aria-labelledby="mineH">
+ <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><h2 id="mineH" style="flex:1">My characters</h2><button class="btn go" id="newc" type="button">New character</button><button class="btn" id="copyc" type="button">Copy this one</button></div>
+ <p class="small">Tap one to edit it. Drag to reorder. In a story, pick them in the Characters step under "3D character".</p>
+ <div class="grid" id="mine"></div>
+</section>
+<section aria-labelledby="startH">
+ <h2 id="startH">Starter characters</h2>
+ <p class="small">Tap one to add a copy to My characters, then change anything.</p>
+ <div class="grid" id="starters"></div>
+</section>
+
+<section aria-labelledby="thH">
+ <h2 id="thH">Pictures and links for scenes</h2>
+ <p class="small">Drop, paste or choose a picture, or paste a link. Each one becomes an item in the scene builder (Items, under "My pictures and links"). Links open when the item is tapped in a scene.</p>
+ <div class="drop" id="drop">
+  <b>Drop a picture or link here, or paste one anywhere on this page</b>
+  <div class="row"><button class="btn" id="pick" type="button">Choose a picture</button><input type="file" id="file" accept="image/*" hidden multiple>
+   <input type="url" id="url" placeholder="Paste a link or picture address" aria-label="Link or picture address"><button class="btn go" id="addUrl" type="button">Add</button></div>
+  <div class="row"><label class="small"><input type="checkbox" id="cut" checked> Cut out the background of new pictures</label></div>
+ </div>
+ <div class="grid" id="things"></div>
+</section>
+</main>
+<div id="toast" role="status"><span id="tmsg"></span><button id="tundo" type="button" hidden>Undo</button></div>
+
+<script src="things.js"></script>
+<script type="module">
+import {THREE,buildCharacter,render,defaultLook,lights,fitCamera,dispose,SKINS,HAIRC,CLOTH,MOODS,POSES,HAIRS,ANIMALS,ANIMAL_FUR,HOLD,STYLES} from './char3d.js';
+const $=id=>document.getElementById(id),esc=BSThings.esc,KEY='bsim.chars';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}};
+let bank=load(),cur=null,tab='who';
+function store(){try{localStorage.setItem(KEY,JSON.stringify(bank))}catch(e){toast('This device is out of room. Remove a few pictures or characters.')}}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function toast(m,undo){$('tmsg').textContent=m;$('toast').style.display='flex';$('tundo').hidden=!undo;$('tundo').onclick=()=>{undo();$('toast').style.display='none'};clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.display='none',undo?7000:3500)}
+
+/* ---------- starters ---------- */
+const D=defaultLook();
+const STARTERS=[
+ {...D,name:'Hana',hair:'pigtails',hairColor:'#e86fa4',top:'sailor',topColor:'#2f5f93',bottom:'skirt',bottomColor:'#2f5f93',eyeColor:'#8e5cc4',ahoge:true,socks:true,mood:'excited'},
+ {...D,name:'Ren',style:'chibi',hair:'spiky',hairColor:'#18202b',top:'jacket',topColor:'#e2463a',eyeColor:'#e2463a',bandaid:true,holding:'ball'},
+ {...D,name:'Ava',hair:'ponytail',hairColor:'#3a2a20',skin:'#f1c7a3',topColor:'#e2463a',bottom:'skirt',bottomColor:'#2f5f93',mood:'happy'},
+ {...D,name:'Sam',hair:'curly',hairColor:'#18202b',skin:'#5e3b28',top:'hoodie',topColor:'#2f9e6b',headphones:true,headphonesColor:'#3a8fd0'},
+ {...D,name:'Leo',hair:'short',hairColor:'#6b3f1f',skin:'#e8b48f',wheelchair:true,aac:true,glasses:'round',topColor:'#ffd24a'},
+ {...D,name:'Mia',hair:'braids',hairColor:'#18202b',skin:'#8d5a3b',topColor:'#8e5cc4',chewy:true,fidget:true,bottom:'shorts'},
+ {...D,name:'Zoe',hair:'hijab',hairColor:'#e86fa4',skin:'#c98d63',top:'dress',topColor:'#3a8fd0',freckles:true,backpack:true},
+ {...D,name:'Kai',size:'teen',hair:'locs',hairColor:'#18202b',skin:'#a8714a',top:'sweater',topColor:'#3d4a5c',hearingAids:true},
+ {...D,name:'Ms. Park',role:'teacher',size:'adult',hair:'bun',hairColor:'#18202b',skin:'#f1c7a3',top:'sweater',topColor:'#e86fa4',glasses:'round',bottomColor:'#3d4a5c'},
+ {...D,name:'Mr. Davis',role:'para',size:'adult',hair:'buzz',hairColor:'#18202b',skin:'#5e3b28',facial:'beard',top:'uniform',topColor:'#3a8fd0',bottomColor:'#3d4a5c',build:'round'},
+ {...D,name:'Mrs. Lopez',role:'parent',size:'adult',hair:'long',hairColor:'#6b3f1f',skin:'#c98d63',top:'tee',topColor:'#6cbf5a',bottomColor:'#2f5f93'},
+ {...D,name:'Principal Grant',role:'admin',size:'adult',hair:'short',hairColor:'#9aa0a6',skin:'#e8b48f',facial:'mustache',top:'uniform',topColor:'#ffffff',bottomColor:'#18202b'},
+ {...D,name:'Benny Bear',animal:'bear',top:'tee',topColor:'#6cbf5a',bottom:'none'},
+ {...D,name:'Pip Fox',animal:'fox',top:'none',bottom:'none'},
+ {...D,name:'Coco Bunny',animal:'bunny',top:'dress',topColor:'#ffd24a',bottom:'none'},
+ {...D,name:'Milo Cat',animal:'cat',top:'hoodie',topColor:'#3a8fd0',bottom:'none',headphones:true}];
+
+/* ---------- builder fields ---------- */
+const ROLES=[['student','Kid'],['peer','Friend'],['you','You'],['teacher','Teacher'],['para','Para'],['parent','Parent'],['bcba','BCBA or therapist'],['admin','Principal'],['sub','Sub'],['custodian','Custodian']];
+const O=(k,l,opts,show)=>({t:'o',k,l,opts,show}),C=(k,l,cols,show)=>({t:'c',k,l,cols,show}),T=(k,l,ck,cols)=>({t:'t',k,l,ck,cols});
+const isAn=L=>!!L.animal;
+const TABS={
+ who:['Who',[O('style','Drawing style',STYLES),O('role','Who they are',ROLES),O('size','Size',[['kid','Kid'],['teen','Teen'],['adult','Grown-up']]),O('build','Body',[['slim','Slim'],['medium','Medium'],['round','Round']]),O('animal','Person or animal',ANIMALS),C('fur','Fur color',['#8d5a3b','#c98d63','#f0a35e','#e07a45','#e9e4dc','#f7f5f0','#9aa0a6','#3a2a20','#6cbf5a','#f4b6c2','#7fa1c1','#ffd24a'],isAn)]],
+ face:['Face',[C('skin','Skin',SKINS,L=>!isAn(L)),O('eyes','Eye shape',[['round','Round'],['oval','Oval'],['wide','Wide'],['sleepy','Sleepy']]),C('eyeColor','Eye color',['#18202b','#6a4a3a','#3a6ea5','#2f9e6b','#8e5cc4','#e86fa4','#d98a1f','#e2463a','#6b6f73']),O('brows','Eyebrows',[['thin','Thin'],['medium','Medium'],['thick','Thick'],['none','None']]),O('facial','Facial hair',[['none','None'],['mustache','Mustache'],['beard','Beard'],['stubble','Stubble']],L=>!isAn(L)),T('freckles','Freckles'),T('blush','Rosy cheeks'),T('bandaid','Bandage on cheek'),T('earrings','Earrings')]],
+ hair:['Hair',[O('hair','Style',HAIRS,L=>!isAn(L)),C('hairColor','Color (also eyebrows, beard, hijab)',HAIRC,L=>!isAn(L)),T('ahoge','Curl sticking up on top')]],
+ clothes:['Clothes',[O('top','Top',[['tee','T-shirt'],['tank','Tank top'],['hoodie','Hoodie'],['sweater','Sweater'],['jacket','Jacket'],['uniform','Collared shirt'],['sailor','School sailor top'],['dress','Dress'],['none','None']]),C('topColor','Top color',CLOTH),O('bottom','Bottom',[['pants','Pants'],['shorts','Shorts'],['skirt','Skirt'],['overalls','Overalls'],['none','None']]),C('bottomColor','Bottom color',CLOTH),T('socks','Tall socks','socksColor',CLOTH),T('ribbon','Bow at the collar','ribbonColor',CLOTH),T('scarf','Scarf','scarfColor',CLOTH),T('cape','Cape','capeColor',CLOTH),C('shoes','Shoes',['#18202b','#ffffff','#e2463a','#3a8fd0','#6b4a3a','#ffd24a','#e86fa4'])]],
+ support:['Support items',[T('headphones','Noise-canceling headphones','headphonesColor',CLOTH),T('hearingAids','Hearing aids'),O('glasses','Glasses',[['none','None'],['round','Glasses'],['sun','Sunglasses']]),C('glassesColor','Glasses color',['#18202b','#e2463a','#3a8fd0','#8e5cc4','#e86fa4','#ffd24a'],L=>L.glasses==='round'),T('chewy','Chewy necklace','chewyColor',CLOTH),T('fidget','Fidget spinner'),T('vest','Weighted vest','vestColor',CLOTH),T('aac','AAC device'),T('cards','Picture cards on a lanyard'),T('wheelchair','Wheelchair'),T('walker','Walker'),T('cane','White cane'),T('braces','Leg braces (AFOs)'),T('lanyard','Name badge on a lanyard')]],
+ extras:['Hats and more',[O('hat','On their head',[['none','Nothing'],['beanie','Beanie'],['cap','Cap'],['bucket','Bucket hat'],['headband','Headband'],['catears','Cat ears'],['bunnyears','Bunny ears'],['bow','Bow'],['clips','Hair clips'],['flower','Flower crown'],['crown','Crown']]),C('hatColor','Hat or headband color',CLOTH,L=>!['none','crown','flower'].includes(L.hat)),T('backpack','Backpack','backpackColor',CLOTH)]],
+ hold:['Holding',[O('holding','In their hand',HOLD)]]};
+
+function swatches(k,cols,val){return `<div class="sw">${cols.map(c=>`<button type="button" data-k="${k}" data-v="${c}" aria-pressed="${c===val}" aria-label="${c}" style="background:${c}"></button>`).join('')}<input type="color" data-k="${k}" value="${/^#[0-9a-f]{6}$/i.test(val)?val:'#888888'}" aria-label="Pick any color"></div>`}
+function drawTabs(){$('tabs').innerHTML=Object.entries(TABS).map(([k,[l]])=>`<button class="tab" role="tab" type="button" data-tab="${k}" aria-selected="${k===tab}">${l}</button>`).join('');
+ const L=cur.look;$('tb').innerHTML=TABS[tab][1].filter(f=>!f.show||f.show(L)).map(f=>{
+  if(f.t==='o')return `<div class="lab">${f.l}</div><div class="chips">${f.opts.map(([v,l])=>`<button type="button" class="chip" data-k="${f.k}" data-v="${v}" aria-pressed="${String(L[f.k]??'')===v}">${l}</button>`).join('')}</div>`;
+  if(f.t==='c')return `<div class="lab">${f.l}</div>${swatches(f.k,f.cols,L[f.k]||(f.k==='fur'?ANIMAL_FUR[L.animal]:''))}`;
+  return `<div class="item"><span class="nm">${f.l}</span><button type="button" class="chip" data-tog="${f.k}" aria-pressed="${!!L[f.k]}">${L[f.k]?'On':'Off'}</button>${f.ck&&L[f.k]?swatches(f.ck,f.cols,L[f.ck]):''}</div>`}).join('')}
+function drawChips(){$('moods').innerHTML=MOODS.map(([v,l])=>`<button type="button" class="chip" data-k="mood" data-v="${v}" aria-pressed="${cur.look.mood===v}">${l}</button>`).join('');
+ $('poses').innerHTML=POSES.map(([v,l])=>`<button type="button" class="chip" data-k="pose" data-v="${v}" aria-pressed="${cur.look.pose===v}">${l}</button>`).join('')}
+function setVal(k,v){const L=cur.look;L[k]=v;
+ if(k==='role')L.size=/student|peer|you/.test(v)?(L.size==='adult'?'kid':L.size):'adult';
+ if(k==='animal'){L.fur='';if(v&&L.bottom==='pants')L.bottom='none';if(!v&&L.bottom==='none')L.bottom='pants';if(!v&&L.top==='none')L.top='tee'}
+ changed()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;drawTabs();return}
+ const b=e.target.closest('button[data-k][data-v]');if(b&&cur){setVal(b.dataset.k,b.dataset.v);return}
+ const g=e.target.closest('[data-tog]');if(g&&cur){cur.look[g.dataset.tog]=!cur.look[g.dataset.tog];changed()}});
+document.addEventListener('input',e=>{const c=e.target.closest('input[type=color][data-k]');if(c&&cur){cur.look[c.dataset.k]=c.value;changed(true)}});
+
+/* ---------- 3D preview ---------- */
+const R=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));
+const scene=new THREE.Scene();lights(scene);const cam=new THREE.PerspectiveCamera(28,3/4,.05,50);let model=null,yaw=0,zoom=false;
+function size(){const w=$('cv').clientWidth,h=Math.round(w*4/3);R.setSize(w,h,false)}
+function frame(){if(!model)return;if(zoom){const y=model.userData.head,r=model.userData.R;cam.aspect=3/4;const d=(r*3.4/2)/Math.tan(cam.fov*Math.PI/360);cam.position.set(0,y,d);cam.lookAt(0,y-r*.1,0);cam.updateProjectionMatrix()}else fitCamera(cam,model,3/4,1.15)}
+function draw(){if(!model)return;model.rotation.y=yaw;R.render(scene,cam)}
+function rebuild(){if(model){scene.remove(model);dispose(model)}model=buildCharacter(cur.look);scene.add(model);size();frame();draw()}
+addEventListener('resize',()=>{size();draw()});
+let dragX=null;$('cv').addEventListener('pointerdown',e=>{dragX=e.clientX;$('cv').setPointerCapture(e.pointerId)});
+$('cv').addEventListener('pointermove',e=>{if(dragX==null)return;yaw+=(e.clientX-dragX)*.012;dragX=e.clientX;draw()});
+['pointerup','pointercancel'].forEach(t=>$('cv').addEventListener(t,()=>dragX=null));
+$('zoom').onclick=()=>{zoom=!zoom;$('zoom').setAttribute('aria-pressed',zoom);frame();draw()};
+$('front').onclick=()=>{yaw=0;draw()};
+
+/* ---------- save as you go ---------- */
+let saveT=0;
+function changed(soft){rebuild();if(!soft){drawTabs();drawChips()}clearTimeout(saveT);saveT=setTimeout(saveCur,350)}
+function saveCur(){if(!cur)return;cur.at=Date.now();cur.h=model?model.userData.height:1.3;cur.thumb=render({...cur.look,pose:'rest'},{w:150,h:200});const i=bank.findIndex(c=>c.id===cur.id);if(i<0)bank.unshift(cur);else bank[i]=cur;store();drawMine()}
+function open(c){cur=c;yaw=0;$('nm').textContent=c.look.name;drawTabs();drawChips();rebuild();drawMine()}
+$('nm').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();$('nm').blur()}});
+$('nm').addEventListener('blur',()=>{if(!cur)return;const v=$('nm').textContent.replace(/\s+/g,' ').trim()||'Character';$('nm').textContent=v;if(v!==cur.look.name){cur.look.name=v;saveCur()}});
+
+/* ---------- my characters ---------- */
+function drawMine(){const m=$('mine');if(!bank.length){m.innerHTML='<p class="small">None yet. Tap New character or a starter.</p>';return}
+ m.innerHTML=bank.map(c=>`<div class="cc${cur&&c.id===cur.id?' on':''}" data-id="${c.id}" draggable="true"><img alt="" src="${c.thumb||''}"><span class="cn" contenteditable="true" spellcheck="false" aria-label="Name">${esc(c.look.name)}</span><button class="x" type="button" data-del="${c.id}" aria-label="Remove ${esc(c.look.name)}">x</button></div>`).join('')}
+$('mine').addEventListener('click',e=>{const x=e.target.closest('[data-del]');if(x){const id=x.dataset.del;if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Remove?';setTimeout(()=>{if(x.isConnected){delete x.dataset.sure;x.textContent='x'}},3500);return}
+  const i=bank.findIndex(c=>c.id===id),gone=bank[i];bank.splice(i,1);store();if(cur&&cur.id===id){if(bank[0])open(bank[0]);else newChar()}else drawMine();toast('Removed '+gone.look.name+'.',()=>{bank.splice(i,0,gone);store();drawMine()});return}
+ if(e.target.closest('.cn'))return;const c=e.target.closest('.cc');if(c){open(bank.find(b=>b.id===c.dataset.id));scrollTo({top:0,behavior:'smooth'})}});
+$('mine').addEventListener('focusout',e=>{const n=e.target.closest('.cn');if(!n)return;const c=bank.find(b=>b.id===n.closest('.cc').dataset.id);const v=n.textContent.replace(/\s+/g,' ').trim()||'Character';n.textContent=v;if(c&&v!==c.look.name){c.look.name=v;store();if(cur&&cur.id===c.id)$('nm').textContent=v}});
+$('mine').addEventListener('keydown',e=>{if(e.target.closest('.cn')&&e.key==='Escape')e.target.blur()});
+let dragId=null;
+$('mine').addEventListener('dragstart',e=>{const c=e.target.closest('.cc');if(!c)return;dragId=c.dataset.id;c.classList.add('drag');e.dataTransfer.effectAllowed='move'});
+$('mine').addEventListener('dragover',e=>{if(!dragId)return;e.preventDefault();const over=e.target.closest('.cc');if(!over||over.dataset.id===dragId)return;const a=bank.findIndex(c=>c.id===dragId),b=bank.findIndex(c=>c.id===over.dataset.id);const [m]=bank.splice(a,1);bank.splice(b,0,m);drawMine();$('mine').querySelector(`[data-id="${dragId}"]`).classList.add('drag')});
+$('mine').addEventListener('dragend',()=>{dragId=null;store();drawMine()});
+function newChar(look){const c={id:uid(),look:{...defaultLook(),...(look||{})},at:Date.now()};bank.unshift(c);open(c);saveCur();return c}
+$('newc').onclick=()=>{newChar();setTimeout(()=>{$('nm').focus();document.getSelection().selectAllChildren($('nm'))},50)};
+$('copyc').onclick=()=>{if(!cur)return;newChar({...structuredClone(cur.look),name:cur.look.name+' copy'});toast('Copied.')};
+$('starters').innerHTML=STARTERS.map((l,i)=>`<div class="cc" data-st="${i}" role="button" tabindex="0"><img alt="" data-sti="${i}"><span class="cn">${esc(l.name)}</span></div>`).join('');
+$('starters').addEventListener('click',e=>{const c=e.target.closest('[data-st]');if(!c)return;newChar(structuredClone(STARTERS[+c.dataset.st]));toast('Added a copy to My characters.');scrollTo({top:0,behavior:'smooth'})});
+$('starters').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[data-st]'))e.target.click()});
+
+/* ---------- pictures and links ---------- */
+let things=BSThings.list();
+function saveThings(){if(!BSThings.save(things))toast('This device is out of room. Remove a picture or two.')}
+function drawThings(){const g=$('things');if(!things.length){g.innerHTML='<p class="small">Nothing yet.</p>';return}
+ g.innerHTML=things.map(t=>{const a=BSThings.art(t),pad=14,vb=`${-a.w/2-pad} ${-a.h-pad-10} ${a.w+pad*2} ${a.h+pad*2+10}`;
+  return `<div class="cc tc" data-tid="${t.id}"><svg viewBox="${vb}" aria-hidden="true">${a.d.replace(/<a [^>]*>|<\/a>/g,'')}</svg><span class="cn" contenteditable="true" spellcheck="false" aria-label="Name">${esc(t.name)}</span>
+  <select data-frame aria-label="Show it as">${BSThings.FRAMES.filter(f=>t.src||f[0]!=='plain').map(([v,l])=>`<option value="${v}"${v===(t.frame)?' selected':''}>${l}</option>`).join('')}</select>
+  ${t.orig?`<label><input type="checkbox" data-cutt${t.cut?' checked':''}> Background cut out</label>`:''}${t.url?`<a class="small" href="${esc(t.url)}" target="_blank" rel="noopener">Open link</a>`:''}
+  <button class="x" type="button" data-tdel aria-label="Remove ${esc(t.name)}">x</button></div>`}).join('')}
+$('things').addEventListener('change',e=>{const c=e.target.closest('[data-tid]');if(!c)return;const t=things.find(x=>x.id===c.dataset.tid);
+ if(e.target.matches('[data-frame]'))t.frame=e.target.value;
+ if(e.target.matches('[data-cutt]')){if(e.target.checked){if(t.cutSrc){t.src=t.cutSrc;t.ar=t.cutAr;t.cut=true}}else{t.src=t.orig;t.ar=t.origAr;t.cut=false}}
+ saveThings();drawThings()});
+$('things').addEventListener('click',e=>{const x=e.target.closest('[data-tdel]');if(!x)return;if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Remove?';setTimeout(()=>{if(x.isConnected){delete x.dataset.sure;x.textContent='x'}},3500);return}
+ const i=things.findIndex(t=>t.id===x.closest('[data-tid]').dataset.tid),gone=things[i];things.splice(i,1);saveThings();drawThings();toast('Removed.',()=>{things.splice(i,0,gone);saveThings();drawThings()})});
+$('things').addEventListener('focusout',e=>{const n=e.target.closest('.cn');if(!n)return;const t=things.find(x=>x.id===n.closest('[data-tid]').dataset.tid);const v=n.textContent.replace(/\s+/g,' ').trim()||'Item';n.textContent=v;if(t&&v!==t.name){t.name=v;saveThings();drawThings()}});
+
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=src});
+function toCanvas(img,max=560){const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*s));c.height=Math.max(1,Math.round(img.naturalHeight*s));c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c}
+/* background cut-out: grow from the edges through pixels close to the edge colour, then trim */
+function cutout(c){const x=c.getContext('2d'),W=c.width,H=c.height,im=x.getImageData(0,0,W,H),d=im.data,seen=new Uint8Array(W*H),q=new Int32Array(W*H),ref=new Int32Array(W*H);let qh=0,qt=0,tol=46*46*3,gone=0;
+ const push=(p,r)=>{if(seen[p])return;const i=p*4,j=r*4,dr=d[i]-d[j],dg=d[i+1]-d[j+1],db=d[i+2]-d[j+2];if(d[i+3]>20&&dr*dr+dg*dg+db*db>tol)return;seen[p]=1;ref[p]=r;q[qt++]=p};
+ for(let X=0;X<W;X++){push(X,X);push((H-1)*W+X,(H-1)*W+X)}for(let Y=0;Y<H;Y++){push(Y*W,Y*W);push(Y*W+W-1,Y*W+W-1)}
+ while(qh<qt){const p=q[qh++],r=ref[p],X=p%W,Y=(p-X)/W;d[p*4+3]=0;gone++;if(X>0)push(p-1,r);if(X<W-1)push(p+1,r);if(Y>0)push(p-W,r);if(Y<H-1)push(p+W,r)}
+ if(gone<W*H*.04||gone>W*H*.93)return null;
+ for(let p=0;p<W*H;p++){if(d[p*4+3]===0)continue;const X=p%W,Y=(p-X)/W;if((X>0&&seen[p-1])||(X<W-1&&seen[p+1])||(Y>0&&seen[p-W])||(Y<H-1&&seen[p+W]))d[p*4+3]=150}
+ let x0=W,y0=H,x1=0,y1=0;for(let Y=0;Y<H;Y++)for(let X=0;X<W;X++)if(d[(Y*W+X)*4+3]>0){if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}
+ x.putImageData(im,0,0);const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o}
+async function addPicture(src,name){let img;try{img=await loadImg(src)}catch(e){toast('That picture would not load.');return}
+ const t={id:uid(),kind:'pic',name:name||'My picture',frame:'plain'};let c;
+ try{c=toCanvas(img);t.orig=c.toDataURL('image/jpeg',.85);t.origAr=c.width/c.height}catch(e){t.src=src;t.ar=img.naturalWidth/img.naturalHeight;things.unshift(t);saveThings();drawThings();toast('Added. The background could not be cut out of a picture from another site.');return}
+ try{const k=cutout(toCanvas(img));if(k){t.cutSrc=k.toDataURL('image/png');t.cutAr=k.width/k.height}}catch(e){}
+ if($('cut').checked&&t.cutSrc){t.src=t.cutSrc;t.ar=t.cutAr;t.cut=true}else{t.src=t.orig;t.ar=t.origAr}
+ things.unshift(t);saveThings();drawThings();toast(t.cut?'Added with the background cut out.':$('cut').checked?'Added. The background was too busy to cut out.':'Added.')}
+function addLink(u){u=u.trim();if(!/^https?:\/\//i.test(u))u='https://'+u;let ok=true;try{new URL(u)}catch(e){ok=false}if(!ok){toast('That does not look like a link.');return}
+ if(/\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(u))return addPicture(u,BSThings.host(u));
+ const yt=BSThings.ytId(u);things.unshift({id:uid(),kind:'link',url:u,name:yt?'Video':BSThings.host(u),frame:yt?'tv':'poster',ar:16/9});saveThings();drawThings();toast('Added. Tap its name to rename it.')}
+const fileIn=f=>{[...f].filter(x=>/^image\//.test(x.type)).forEach(x=>{const r=new FileReader();r.onload=()=>addPicture(r.result,x.name.replace(/\.[^.]+$/,''));r.readAsDataURL(x)})};
+$('pick').onclick=()=>$('file').click();$('file').onchange=e=>{fileIn(e.target.files);e.target.value=''};
+$('addUrl').onclick=()=>{if($('url').value.trim()){addLink($('url').value);$('url').value=''}};
+$('url').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('addUrl').click()}});
+const dz=$('drop');['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{if(dragId)return;e.preventDefault();dz.classList.add('over')}));['dragleave','drop'].forEach(t=>dz.addEventListener(t,()=>dz.classList.remove('over')));
+dz.addEventListener('drop',e=>{if(dragId)return;e.preventDefault();if(e.dataTransfer.files.length)return fileIn(e.dataTransfer.files);const u=e.dataTransfer.getData('text/uri-list')||e.dataTransfer.getData('text/plain');if(u)addLink(u.split('\n')[0])});
+document.addEventListener('paste',e=>{if(e.target.closest('[contenteditable],input'))return;const f=[...(e.clipboardData.files||[])];if(f.length){e.preventDefault();fileIn(f);return}const t=e.clipboardData.getData('text');if(/^\s*(https?:\/\/|www\.)\S+\s*$/i.test(t)){e.preventDefault();addLink(t)}});
+
+/* ---------- start ---------- */
+drawThings();
+requestAnimationFrame(()=>{document.querySelectorAll('[data-sti]').forEach(im=>{im.src=render({...STARTERS[+im.dataset.sti],pose:'rest'},{w:150,h:200})});
+ if(bank.length){open(bank[0]);bank.forEach(c=>{if(!c.thumb)c.thumb=render(c.look,{w:150,h:200})})}else newChar(structuredClone(STARTERS[0]))});
+</script>
+</body></html>

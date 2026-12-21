@@ -73,6 +73,7 @@ details.own summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;
     <label class="f">Your name (for the certificate)<input type="text" id="who" autocomplete="name" placeholder="First and last name"></label>
     <button class="btn go" id="begin">Start scenario</button>
     <button class="btn" id="toBuild">✎ Build or edit a scenario</button>
+    <button class="btn" id="toStory">Type a story, watch a cartoon</button>
   </div>
   <details class="own" id="own">
     <summary>Use your own scenes from a Google Sheet</summary>
@@ -364,6 +365,166 @@ fieldset.fs legend{font-weight:700;padding:0 6px}
 @media(max-width:820px){.dl{grid-template-columns:30px 1fr auto 44px}.dl .dn{display:none}.dl textarea{grid-column:1/-1;order:5}.vrow{grid-template-columns:1fr 1fr}.vrow b{grid-column:1/-1}}
 
 </style>
+<style>
+#story{padding-block:20px 40px}
+.stgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.ststage{width:100%;max-width:900px;margin:0 auto}
+.sted{width:100%}
+#stLinesWrap{max-height:none!important;overflow:visible!important}
+#stCast{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:8px}#stCast .stc{margin:0}
+#stBox.mini{position:fixed;right:16px;bottom:16px;width:min(340px,46vw);z-index:70;box-shadow:0 12px 30px rgba(0,0,0,.35);border-radius:14px;background:var(--bg);animation:gIn .25s}
+#stBox.mini #stCap{font-size:13px;padding:6px 10px}#stBox.mini .bubble{font-size:12px;padding:5px 8px;border-width:2px}
+.stminibar[hidden]{display:none}.stminibar{display:flex}.stminibar button{flex:1;border:0;background:#18202b;color:#fff;font-weight:700;min-height:40px;cursor:pointer;font:inherit;font-weight:700}.stminibar button:first-child{background:#e2463a;border-radius:0 0 0 14px;flex:0 0 90px}.stminibar button:last-child{border-radius:0 0 14px 0}
+@media(max-width:600px){#stBox.mini{width:56vw;right:8px;bottom:8px}}
+.sttop{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:6px 0 14px}
+.sttop label.f{flex:1 1 220px}
+#stText{width:100%;min-height:340px;font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;box-sizing:border-box}
+#stTitle,#stWhich,#stMode,#stSpeed,.stcr select{font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;box-sizing:border-box}
+.sthow{background:var(--card);border-radius:14px;padding:12px 16px;margin:10px 0;font-size:15px}
+.sthow summary{font-weight:700;cursor:pointer;min-height:32px}
+.sthow code{background:var(--bg);padding:1px 6px;border-radius:6px;font-size:14px}
+.sthow ul{margin:8px 0;padding-left:20px}.sthow li{margin:4px 0}
+.ststage .stage{box-shadow:0 2px 0 var(--line)}
+.stcard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(24,32,43,.72);z-index:4;animation:gIn .4s}
+.stcard span{background:#ffd24a;color:#18202b;font:600 clamp(22px,4vw,40px)/1.15 Fredoka,sans-serif;padding:14px 26px;border-radius:16px;border:4px solid #18202b;transform:rotate(-2deg);text-align:center;max-width:80%;animation:cardIn .5s}
+.stendc span{background:#fff}
+#stCap{background:#18202b;color:#fff;padding:10px 16px;border-radius:0 0 14px 14px;font-style:italic;font-weight:600;margin-top:-6px}
+.stctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.stctl .btn{min-width:56px}
+#stPos{flex:1 1 160px;accent-color:var(--red);min-height:32px}
+#stCount{font-weight:700;font-variant-numeric:tabular-nums;color:var(--mute);min-width:64px}
+.stopts{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-weight:700;font-size:15px}
+.stopts label{display:flex;gap:6px;align-items:center}
+.stopts input{width:20px;height:20px;accent-color:var(--red)}
+.stc{display:grid;grid-template-columns:84px 1fr auto;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:8px 10px;margin-bottom:8px}
+.stc>svg{width:84px;height:64px;border-radius:10px;background:var(--sky)}
+.stcr{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:4px}
+.stcr label{display:grid;gap:2px;font-size:13px;font-weight:700}
+.stcr label.stck{display:flex;align-items:center;gap:6px;align-self:end;min-height:44px}
+.stcr input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
+.sthear{min-height:40px;padding:6px 12px}
+g.sttalk{animation:sttalk .45s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes sttalk{50%{transform:translateY(-6px) scaleY(1.02)}}
+#stMsg{min-height:1.4em}
+.sttabs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 8px}.sttabs b{flex:1 1 auto}
+#stLinesWrap{max-height:62vh;overflow:auto;padding:2px;border-radius:12px}
+.stl .sl{grid-template-columns:30px 22px minmax(0,1fr) auto 44px;grid-template-areas:"g n w p x" "g n t t t";row-gap:6px}.stl .sl .dgrip{grid-area:g;align-self:start}.stl .sl .dn{grid-area:n;align-self:start;padding-top:10px}.stl .sl .slw{grid-area:w;display:flex;gap:6px;flex-wrap:wrap}.stl .sl .slw select[data-sf=who]{flex:1 1 140px;width:auto}.stl .sl .slw select[data-sf=feel]{flex:0 1 130px;width:auto;min-height:40px}.stl .sl textarea{grid-area:t}.stl .sl [data-sgo]{grid-area:p}.stl .sl .x{grid-area:x}
+.slw{display:grid;gap:4px}.slw select,.slnew{font:inherit;font-weight:700;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:40px;width:100%;box-sizing:border-box}
+.slw select[data-sf=feel]{font-weight:600;font-size:14px;min-height:34px}
+.sl textarea{font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.sl.k-do textarea{font-style:italic;background:var(--sky)}.sl.k-scene{background:#ffd24a33}.sl.k-scene textarea{font-weight:700}.sl.k-narr textarea{font-style:italic}
+.sl .x{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700}
+.stadd{margin:8px 0 4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#stStage{cursor:pointer}
+.strec{background:var(--card);border-radius:14px;padding:14px 16px;margin-top:12px}.strec h3{margin:0 0 10px;font-size:18px}.strecg{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:8px 0}.strecg b{flex:0 0 90px}.strecg label{display:flex;gap:6px;align-items:center;font-weight:600}.strecg input{width:20px;height:20px;accent-color:var(--red)}
+#stRecVid{width:100%;max-height:60vh;border-radius:12px;background:#000;margin-bottom:10px}
+.recon{background:#e2463a!important;color:#fff!important;border-color:#e2463a!important}.recon::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:#fff;margin-right:8px;animation:recblink 1s infinite}@keyframes recblink{50%{opacity:.2}}
+.artbook>*:not([data-part=face]):not([data-part=peep]):not([data-part=act]) :is(rect,circle,ellipse,path:not([fill=none])):not([stroke]){stroke:#18202b;stroke-width:3;stroke-linejoin:round}
+.artbook>[data-part=face]>circle:first-child{stroke:#18202b;stroke-width:3}
+.artpick{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px}.artpick select{font:inherit;padding:4px 8px;border-radius:99px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:36px}
+.sttitle{align-items:end;margin-bottom:8px}
+.ststeps{display:flex;gap:8px;margin:14px 0 12px;flex-wrap:wrap}
+.ststep{flex:1 1 150px;display:flex;align-items:center;gap:10px;justify-content:center;min-height:54px;border:3px solid #18202b;border-radius:16px;background:var(--card);font:600 18px/1 Fredoka,sans-serif;cursor:pointer;color:var(--ink)}
+.ststep span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#18202b;color:#fff;font-size:16px}
+.ststep.on{background:#ffd24a;color:#18202b;box-shadow:0 4px 0 #18202b;transform:translateY(-2px)}
+.stphead{align-items:end;justify-content:space-between}.stphead h2{margin:0;font-size:22px}
+.stcname{font:700 18px/1.2 inherit;border:2px solid transparent;border-radius:8px;padding:4px 6px;background:transparent;color:var(--ink);width:100%;max-width:280px}.stcname:hover,.stcname:focus{border-color:var(--line);background:var(--bg)}
+.stc{grid-template-columns:100px 1fr auto!important}.stc>svg{width:100px!important;height:130px!important;align-self:start}
+.stcb{display:grid;gap:6px;align-self:start}
+.scn{grid-template-columns:30px 22px minmax(0,1fr) auto!important;align-items:start}
+.scb{display:grid;gap:8px}.scb select{font:inherit;font-weight:700;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:40px}
+.scwho{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.scwho .chip[aria-pressed=true]{background:#18202b;color:#fff;border-color:#18202b}
+.scbtn{display:grid;gap:6px;justify-items:stretch}.scbtn .x{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;justify-self:end}.scbtn .x.sure{background:#e2463a;color:#fff;border-color:#e2463a}
+.stpause{background:#e2463a!important;color:#fff!important;border-color:#e2463a!important}
+@media(max-width:600px){.stc{grid-template-columns:64px 1fr!important}.stc>svg{width:64px!important;height:84px!important}.stcb{grid-column:1/-1;grid-auto-flow:column}.scn{grid-template-columns:30px minmax(0,1fr)!important}.scn .dn{display:none}.scbtn{grid-column:2;grid-auto-flow:column}}
+.sttray{position:sticky;top:0;z-index:5;box-shadow:0 6px 10px -8px rgba(0,0,0,.3)}
+@media(max-width:700px){.sttray{position:static;box-shadow:none}.sttray>p{display:none}.sttgl{flex-wrap:nowrap;overflow-x:auto;max-height:none;padding-bottom:6px}.sttgl .sltag{flex:none}}
+.sttabs2{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.sttabs2 .chip{min-height:36px}.sttabs2 .chip[aria-pressed=true]{background:#18202b;border-color:#18202b;color:#fff}
+.sttgl{display:flex;flex-wrap:wrap;gap:6px;max-height:132px;overflow:auto;padding:2px}
+.sttg{display:grid;grid-template-columns:110px 1fr;gap:6px;align-items:start;margin:6px 0}.sttg b{font-size:13px;color:var(--mute);padding-top:6px}.sttg>div{display:flex;flex-wrap:wrap;gap:6px}
+.sltag{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:3px 10px;border-radius:99px;border:2px solid #18202b;font:700 14px/1.1 inherit;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:#fff;color:#18202b}
+.sltag.g-b{background:#ffd9d4}.sltag.g-c{background:#d6f2e3}.sltag.g-f{background:#fff1bf}.sltag.g-m{background:#e3e0f7}.sltag.g-p{background:#d6ebf8}
+.sltag button{border:0;background:none;color:inherit;font-weight:700;cursor:pointer;min-width:24px;min-height:24px;padding:0;border-radius:50%}
+#stLines .sltag{min-height:30px;font-size:13px;padding:2px 4px 2px 10px}
+.sltghost{position:fixed;z-index:80;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.3);transform:rotate(-3deg)}
+#stOl li.tagon{outline:3px dashed #e2463a;outline-offset:2px;background:#ffd9d433}
+#stOl li.insb{box-shadow:0 -5px 0 -1px #e2463a}#stOl li.insa{box-shadow:0 5px 0 -1px #e2463a}
+#stLinesWrap.tagend{outline:3px dashed #e2463a}
+#stOl li.flash{animation:slflash .7s}@keyframes slflash{30%{background:#ffd24a88}}
+@media(max-width:600px){.sttg{grid-template-columns:1fr}.sttg b{padding:0}}
+.slpop{position:fixed;z-index:90;background:var(--bg);color:var(--ink);border:3px solid #18202b;border-radius:14px;padding:10px 12px;box-shadow:0 10px 28px rgba(0,0,0,.3)}.slpop b{display:block;margin-bottom:6px}.slpop>div{display:flex;flex-wrap:wrap;gap:6px}
+.slwho{grid-area:t;justify-self:start;margin-bottom:4px;border:2px solid #18202b;background:#e3e0f7;border-radius:99px;min-height:32px;padding:2px 12px;font-weight:700;cursor:pointer;color:#18202b}
+.stl .sl.k-do{grid-template-areas:"g n w p x" "g n h h h" "g n t t t"}.stl .sl.k-do .slwho{grid-area:h}
+@media(max-width:600px){.stl .sl.k-do{grid-template-areas:"g w x" "g h h" "g t t" "g p p"}}
+@media(max-width:600px){.stl .sl{grid-template-columns:30px minmax(0,1fr) 44px;grid-template-areas:"g w x" "g t t" "g p p"}.stl .sl .dn{display:none}.stl .sl [data-sgo]{justify-self:start}}
+@media(max-width:600px){.stc{grid-template-columns:60px 1fr}.stc>svg{width:60px;height:48px}.sthear{grid-column:1/-1}}
+</style>
+<section id="story" class="wrap hide" aria-labelledby="stH">
+  <div class="sttop"><h1 id="stH" style="flex:1 1 100%;margin:0">Type a story, watch a cartoon</h1>
+    <label class="f">Your stories<select id="stWhich" aria-label="Your stories"></select></label>
+    <button class="btn" id="stNew">New story</button><button class="btn" id="stDel">Delete story</button><button class="btn" id="stHome">Back to scenarios</button></div>
+  <div class="stgrid">
+    <div class="ststage">
+      <div id="stHold"><div id="stBox"><div class="stage" id="stStage" aria-live="polite"></div>
+      <div id="stCap" hidden></div><div class="stminibar" id="stMiniBar" hidden><button type="button" id="stMiniPlay">Play</button><button type="button" id="stUp">Back to the cartoon</button></div></div></div>
+      <p class="small" id="stEmpty">Start typing on the left. The cartoon builds itself as you write.</p>
+      <div class="stctl"><button class="btn go" id="stPlay">Play</button><button class="btn" id="stBack" aria-label="Back one line">Back</button><button class="btn" id="stNext" aria-label="Next line">Next</button>
+        <input type="range" id="stPos" min="0" max="0" value="0" aria-label="Where in the story"><span id="stCount"></span></div>
+      <div class="stopts"><label><input type="checkbox" id="stVoice"> Character voices</label><label><input type="checkbox" id="stDirs"> Show what's happening</label>
+        <label>Speed <select id="stSpeed"><option value="0.7">Slow</option><option value="1">Normal</option><option value="1.4">Fast</option></select></label></div>
+      <div class="row" style="margin-top:14px"><button class="btn go" id="stWatch" hidden>Watch from the start</button><button class="btn" id="stRec" aria-expanded="false" aria-controls="stRecBox">Record video</button><button class="btn" id="stToScen">Turn into a scenario</button><button class="btn" id="stShare">Copy link to this story</button></div>
+      <div class="strec" id="stRecBox" hidden>
+        <h3>Record your cartoon as a video</h3>
+        <div class="strecg"><b>Record</b><label><input type="radio" name="stRecWhat" value="cartoon" checked> Just the cartoon</label><label><input type="radio" name="stRecWhat" value="page"> The whole page</label></div>
+        <div class="strecg"><b>Start from</b><label><input type="radio" name="stRecFrom" value="start" checked> The beginning</label><label><input type="radio" name="stRecFrom" value="here"> Where it is now</label></div>
+        <div class="strecg"><b>Sound</b><label><input type="checkbox" id="stRecTab" checked> Sound from the page</label><label><input type="checkbox" id="stRecMic"> My microphone (talk or narrate while it plays)</label></div>
+        <div class="strecg"><b>Look</b><label class="artpick">Character look <select data-art></select></label></div>
+        <p class="small">Your browser will ask what to share. Pick <b>this tab</b>, and turn on <b>Also share tab audio</b> for sound. It stops by itself at The end, or tap Stop recording. Pausing pauses the recording too.</p>
+        <div class="row"><button class="btn go" id="stRecGo">Start recording</button><button class="btn" id="stRecX">Cancel</button></div>
+        <p class="small" id="stRecMsg" role="status"></p>
+      </div>
+      <div class="strec" id="stRecDone" hidden><h3>Your video</h3><video id="stRecVid" controls playsinline></video><div class="row"><a class="btn go" id="stRecDl" download>Download video</a><button class="btn" id="stRecAgain">Record again</button><button class="btn" id="stRecClose">Close</button></div><p class="small" id="stRecInfo"></p></div>
+      <p class="small" id="stMsg" role="status"></p>
+    </div>
+    <div class="sted">
+      <div class="row sttitle"><label class="f" style="flex:1 1 260px">Title<input type="text" id="stTitle" placeholder="The Great Swing Standoff"></label><button class="btn" id="stExample">Try an example</button></div>
+      <div class="ststeps" role="tablist" aria-label="Make your story">
+        <button type="button" role="tab" class="ststep" data-step="chars"><span>1</span>Characters</button>
+        <button type="button" role="tab" class="ststep" data-step="scenes"><span>2</span>Scenes</button>
+        <button type="button" role="tab" class="ststep" data-step="script"><span>3</span>Script</button></div>
+      <div class="stpanel" id="stPchars" role="tabpanel">
+        <div class="row stphead"><h2>Who's in your story?</h2><label class="artpick">Character look <select data-art></select></label><label class="f" style="flex:0 1 220px">Characters are<select id="stMode"><option value="written">As set below</option><option value="animals">All animals</option><option value="people">All people</option></select></label></div>
+        <p class="small">Pick how each one looks and sounds. Tap Hear to try a voice. Changing a name changes it everywhere in the script.</p>
+        <div id="stCast"></div>
+        <div class="row stadd"><button type="button" class="btn" id="stAddChar">+ Add a character</button><a class="btn" href="characters.html">Character bank and 3D builder</a><button type="button" class="btn go" data-next="scenes">Next: Scenes</button></div>
+      </div>
+      <div class="stpanel" id="stPscenes" role="tabpanel">
+        <div class="row stphead"><h2>Where does it happen?</h2></div>
+        <p class="small">Each scene is a place. Pick who's there when it starts, drag the dotted handle to change the order, and open a scene to write its lines.</p>
+        <ol class="dlist" id="stScenes"></ol>
+        <div class="row stadd"><button type="button" class="btn" id="stAddScene">+ Add a scene</button><button type="button" class="btn go" data-next="script">Next: Script</button></div>
+      </div>
+      <div class="stpanel" id="stPscript" role="tabpanel">
+      <details class="sthow"><summary>How to write it</summary><ul>
+        <li>Someone talks: <code>Benny: It's my turn!</code> Add a feeling if you like: <code>Benny (angry): No!</code></li>
+        <li>Something happens: put it in brackets, like <code>[Benny pushes]</code>, <code>[Benny cries]</code>, <code>[Benny calms down]</code> or <code>[Ms. Park smiles]</code>.</li>
+        <li>A new place: <code>Scene: playground</code> (also classroom, hallway, cafeteria or home).</li>
+        <li>Who's who, if you want: <code>Cast: Benny (bear, kid), Ms. Park (teacher, calm voice)</code>. Animals, wheelchair, AAC and voices work here too.</li>
+        <li>Any other line is the narrator, like <code>Two minutes later...</code></li></ul>
+        <p class="small" style="margin:4px 0 0">Behaviors it knows: hitting, kicking, pushing, throwing, biting, grabbing, head hitting or banging, hand biting, scratching, dropping to the floor, running off, screaming, crying, rocking, hand flapping, covering ears and hiding face.</p></details>
+      <div class="sttabs" id="stTabs" role="group" aria-label="How to write"><b>Your story or script</b><button type="button" class="chip" data-view="lines">Line by line</button><button type="button" class="chip" data-view="text">Type freely</button></div>
+      <details class="sthow sttray" id="stTray" open><summary>Tags: drag one onto a line</summary><p class="small" style="margin:4px 0 8px">Drop a tag on someone's line, or between lines for a new “What happens” line. Or tap it to add it to the line you're on. Then pick who does it.</p><div id="stTags"></div></details>
+      <div id="stLinesWrap"><div id="stLines"></div></div>
+      <div class="row stadd" id="stAdd"><button type="button" class="btn sm" data-sadd="say">+ Someone talks</button><button type="button" class="btn sm" data-sadd="do">+ What happens</button><button type="button" class="btn sm" data-sadd="scene">+ New place</button><button type="button" class="btn sm" data-sadd="narr">+ Narrator</button></div>
+      <datalist id="stPlaces"><option value="classroom"><option value="hallway"><option value="playground"><option value="cafeteria"><option value="home"></datalist>
+      <div id="stTextWrap"><label class="sr" for="stText">Your story or script</label>
+      <textarea id="stText" spellcheck="true" placeholder="Scene: playground&#10;Pip: I got here first!&#10;Benny (angry): It's MY turn!&#10;[Benny pushes]"></textarea></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="build" class="wrap hide">
   <div class="bhead">
     <h1>Scenario builder</h1>
@@ -403,6 +564,16 @@ fieldset.fs legend{font-weight:700;padding:0 6px}
 </section>
 </main>
 
+<script src="peeps.js"></script>
+<script src="things.js"></script>
+<script type="module">
+/* 3D characters from the character bank (characters.html); drawn as pictures on the stage */
+import {render} from './char3d.js';
+const cache=new Map();
+const bank=()=>{try{return JSON.parse(localStorage.getItem('bsim.chars')||'[]')}catch(e){return []}};
+window.C3={bank,get:id=>bank().find(c=>c.id===id),img(id,mood,pose){const c=bank().find(x=>x.id===id);if(!c)return null;const key=id+'|'+mood+'|'+pose+'|'+(c.at||0);if(!cache.has(key)){const L={...c.look,mood,pose};cache.set(key,{url:render(L,{w:240,h:360}),H:c.h||1.3})}return cache.get(key)}};
+document.dispatchEvent(new CustomEvent('bsim-art'));
+</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -491,16 +662,23 @@ const EXTRAS=[['glasses','Glasses'],['hat','Hat'],['phones','Headphones'],['bow'
 function parseLook(t){const o={};String(t||'').split(';').forEach(kv=>{const [k,v='']=kv.split('=').map(x=>x.trim());if(k)o[k]=/^(skin|hair)$/.test(k)?+v:v});return o}
 const serLook=o=>Object.entries(o||{}).filter(([k,v])=>v!==''&&v!=null&&!(EXTRAS.some(e=>e[0]===k)&&!+v)).map(([k,v])=>k+'='+v).join(';');
 const hash=s=>[...String(s)].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);
-function face(m,x,y,r){const e=r*.32,ey=y-r*.1,my=y+r*.38;let br='',mo='';
- if(m==='angry')br=`<path d="M${x-e-8} ${ey-14}l14 6M${x+e+8} ${ey-14}l-14 6" stroke="#18202b" stroke-width="4" stroke-linecap="round"/>`;
- if(m==='sad'||m==='worried')br=`<path d="M${x-e-8} ${ey-10}l14 -5M${x+e+8} ${ey-10}l-14 -5" stroke="#18202b" stroke-width="3.5" stroke-linecap="round"/>`;
- if(m==='happy')mo=`<path d="M${x-12} ${my-4}q12 14 24 0" stroke="#18202b" stroke-width="4" fill="none" stroke-linecap="round"/>`;
- else if(m==='calm')mo=`<path d="M${x-9} ${my}q9 5 18 0" stroke="#18202b" stroke-width="4" fill="none" stroke-linecap="round"/>`;
- else if(m==='surprised')mo=`<circle cx="${x}" cy="${my}" r="7" fill="#18202b"/>`;
- else if(m==='worried')mo=`<path d="M${x-12} ${my}q4-5 8 0t8 0t8 0" stroke="#18202b" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
- else mo=`<path d="M${x-12} ${my+5}q12-12 24 0" stroke="#18202b" stroke-width="4" fill="none" stroke-linecap="round"/>`;
- const tear=m==='sad'?`<path d="M${x+e} ${ey+8}q-5 9 0 12q5-3 0-12z" fill="#5aa9e6"/>`:'';
- return `<circle cx="${x-e}" cy="${ey}" r="4.5" fill="#18202b"/><circle cx="${x+e}" cy="${ey}" r="4.5" fill="#18202b"/>${br}${mo}${tear}`}
+function face(m,x,y,r){const q=r/36,e=r*.32,ey=y-r*.1,my=y+r*.38,sw=4*Math.max(1,q*.9),D='#18202b';let br='',mo='';
+ const P=(d,w=sw)=>`<path d="${d}" stroke="${D}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+ if(m==='angry')br=P(`M${x-e-8*q} ${ey-14*q}l${14*q} ${6*q}M${x+e+8*q} ${ey-14*q}l${-14*q} ${6*q}`);
+ if(m==='sad'||m==='worried')br=P(`M${x-e-8*q} ${ey-10*q}l${14*q} ${-5*q}M${x+e+8*q} ${ey-10*q}l${-14*q} ${-5*q}`,sw*.9);
+ if(m==='happy')mo=ART==='classic'||ART==='doodle'?P(`M${x-12} ${my-4}q12 14 24 0`):`<path d="M${x-12*q} ${my-5*q}q${12*q} ${16*q} ${24*q} 0z" fill="${D}"/><path d="M${x-7*q} ${my+4*q}q${7*q} ${4*q} ${14*q} 0" fill="#f28b8b"/>`;
+ else if(m==='calm')mo=P(`M${x-9*q} ${my}q${9*q} ${5*q} ${18*q} 0`);
+ else if(m==='surprised')mo=`<ellipse cx="${x}" cy="${my}" rx="${6*q}" ry="${8*q}" fill="${D}"/>`;
+ else if(m==='worried')mo=P(`M${x-12*q} ${my}q${4*q} ${-5*q} ${8*q} 0t${8*q} 0t${8*q} 0`,sw*.9);
+ else mo=P(`M${x-12*q} ${my+5*q}q${12*q} ${-12*q} ${24*q} 0`);
+ const tear=m==='sad'?`<path d="M${x+e} ${ey+8*q}q${-5*q} ${9*q} 0 ${12*q}q${5*q} ${-3*q} 0 ${-12*q}z" fill="#5aa9e6"/>`:'';
+ let eyes;
+ if(ART==='sticker'){const er=r*.17,pr=r*.1,dy=m==='sad'?2*q:0;eyes=[-1,1].map(s=>`<ellipse cx="${x+s*e}" cy="${ey}" rx="${er}" ry="${er*1.12}" fill="#fff" stroke="${D}" stroke-width="${2*q}"/><circle cx="${x+s*e}" cy="${ey+er*.15+dy}" r="${pr}" fill="${D}"/><circle cx="${x+s*e+pr*.4}" cy="${ey-pr*.2+dy}" r="${pr*.38}" fill="#fff"/>`).join('')}
+ else if(ART==='soft'){const er=r*.1;eyes=[-1,1].map(s=>`<ellipse cx="${x+s*e}" cy="${ey}" rx="${er}" ry="${er*1.25}" fill="${D}"/><circle cx="${x+s*e+er*.35}" cy="${ey-er*.45}" r="${er*.4}" fill="#fff"/>`).join('')+[-1,1].map(s=>`<ellipse cx="${x+s*r*.56}" cy="${y+r*.2}" rx="${r*.15}" ry="${r*.1}" fill="#ff8a8a" opacity=".45"/>`).join('')}
+ else if(ART==='doodle'){const er=r*.075,e2=r*.26;eyes=[-1,1].map(s=>`<ellipse cx="${x+s*e2}" cy="${ey}" rx="${er*.8}" ry="${er*1.2}" fill="${D}"/>`).join('')}
+ else if(ART==='book'){const er=r*.085;eyes=[-1,1].map(s=>`<circle cx="${x+s*e}" cy="${ey}" r="${er}" fill="${D}"/>`).join('')+[-1,1].map(s=>`<circle cx="${x+s*r*.56}" cy="${y+r*.2}" r="${r*.1}" fill="#ff8a8a" opacity=".35"/>`).join('')}
+ else eyes=`<circle cx="${x-e}" cy="${ey}" r="4.5" fill="${D}"/><circle cx="${x+e}" cy="${ey}" r="4.5" fill="${D}"/>`;
+ return `${eyes}${br}${mo}${tear}`}
 
 /* ---------- Animal characters + action animations (Dec 17 2026) ---------- */
 const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -553,8 +731,8 @@ const aMove=(vals,dur,kt='')=>RM?'':`<animateTransform attributeName="transform"
 const aOp=(vals,dur,kt='')=>RM?'':`<animate attributeName="opacity" values="${vals}" dur="${dur}s"${kt?` keyTimes="${kt}"`:''} repeatCount="indefinite"/>`;
 const pow=(x,y,k,txt,vals,dur,kt)=>`<g opacity="${RM?1:0}">${aOp(vals,dur,kt)}<path d="${Array.from({length:8},(_,i)=>{const t=i*Math.PI/4,R=i%2?9*k:17*k;return (i?'L':'M')+(x+Math.cos(t)*R)+' '+(y+Math.sin(t)*R)}).join('')}z" fill="#ffd24a" stroke="#18202b" stroke-width="2.5"/>${txt?`<text x="${x}" y="${y-20*k}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="${15*k}" fill="#fff" stroke="#18202b" stroke-width="4" paint-order="stroke">${txt}</text>`:''}</g>`;
 const lines=(x,y,k,d,vals,dur,kt)=>`<g opacity="${RM?1:0}" stroke="#18202b" stroke-width="3" stroke-linecap="round" fill="none">${aOp(vals,dur,kt)}<path d="M${x} ${y-12*k}l${d*9*k} -${6*k}M${x+d*3*k} ${y}h${d*11*k}M${x} ${y+12*k}l${d*9*k} ${6*k}"/></g>`;
-function actParts(a,o){const {cx,k,top0,base,hy,r,shirt,skin,sit}=o,d=cx<400?1:-1,L=50*k,sy=top0+20*k,F=cx+d*40*k,B=cx-d*40*k;
- const arm=(sx,ang,anim='')=>`<g transform="rotate(${ang} ${sx} ${sy})">${anim}<path d="M${sx} ${sy}v${L}" stroke="#18202b" stroke-opacity=".28" stroke-width="${15*k+4}" stroke-linecap="round"/><path d="M${sx} ${sy}v${L}" stroke="${shirt}" stroke-width="${15*k}" stroke-linecap="round"/><circle cx="${sx}" cy="${sy+L}" r="${8.5*k}" fill="${skin}" stroke="#18202b" stroke-opacity=".3" stroke-width="2"/></g>`;
+function actParts(a,o){const {cx,k,top0,base,hy,r,shirt,skin,sit,st}=o,d=cx<400?1:-1,L=50*k,sy=top0+20*k,F=cx+d*40*k,B=cx-d*40*k;
+ const arm=(sx,ang,anim='')=>st==='stick'?`<g transform="rotate(${ang} ${sx} ${sy})">${anim}<path d="M${sx} ${sy}v${L}" stroke="#18202b" stroke-width="${5*k}" stroke-linecap="round"/><circle cx="${sx}" cy="${sy+L}" r="${6.5*k}" fill="${skin}" stroke="#18202b" stroke-width="3"/></g>`:`<g transform="rotate(${ang} ${sx} ${sy})">${anim}<path d="M${sx} ${sy}v${L}" stroke="#18202b" stroke-opacity="${st==='ink'?1:.28}" stroke-width="${15*k+(st==='ink'?6:4)}" stroke-linecap="round"/><path d="M${sx} ${sy}v${L}" stroke="${shirt}" stroke-width="${15*k}" stroke-linecap="round"/><circle cx="${sx}" cy="${sy+L}" r="${8.5*k}" fill="${skin}" stroke="#18202b" stroke-opacity="${st==='ink'?1:.3}" stroke-width="${st==='ink'?2.5:2}"/></g>`;
  const rest=arm(B,d*12);let body='',bodyT='',over='',fx='';const hand=(sx,t)=>[sx-L*Math.sin(t*Math.PI/180),sy+L*Math.cos(t*Math.PI/180)];
  if(a==='hit'){over=rest+arm(F,-d*75,aRot([-d*155,-d*75,-d*155],F,sy,.8,'0;.35;1'));const [hx,hy2]=hand(F,-d*75);fx=pow(hx+d*16*k,hy2,k,'',"0;1;0;0",.8,'0;.35;.6;1')}
  if(a==='kick'){const hx=cx+d*18*k,hy3=sit?sy+4*k:base-46*k,LL=44*k;over=rest+`<g transform="rotate(${-d*70} ${hx} ${hy3})">${aRot([0,-d*72,0],hx,hy3,.9,'0;.35;1')}<path d="M${hx} ${hy3}v${LL}" stroke="#34495e" stroke-width="${18*k}" stroke-linecap="round"/><ellipse cx="${hx+d*6*k}" cy="${hy3+LL}" rx="${15*k}" ry="${8*k}" fill="#18202b"/></g>`;fx=pow(hx+d*(LL+18*k),hy3,k,'',"0;1;0;0",.9,'0;.35;.6;1')}
@@ -577,8 +755,23 @@ function actParts(a,o){const {cx,k,top0,base,hy,r,shirt,skin,sit}=o,d=cx<400?1:-
  if(a==='ears'){over=arm(B,-d*158,aRot([-d*156,-d*162,-d*156],B,sy,.5))+arm(F,d*158,aRot([d*156,d*162,d*156],F,sy,.5))}
  if(a==='hide'){over=arm(B,-d*140)+arm(F,d*140);body=aRot([-2,2,-2],cx,base,1.4)}
  return {bodyT,body,over,fx}}
-function person(p,cx){const Lk=p.look||{},adult=Lk.size?Lk.size==='adult':/teacher|staff|adult|para|aide|parent|bcba|rbt|you|admin|sub|custodian/.test(p.role);const k=adult?1.28:1,h=hash(p.name||p.role);
- const sit=!!+Lk.chair,base=430,full=130*k,r=36*k,sy=base-full*.42,bh=sit?full*.62:full,bot=sit?sy+6*k:base,top0=bot-bh,hy=top0-r+6;
+/* Hand-drawn people: Open Peeps by Pablo Stanley (CC0), drawn with DiceBear (MIT); see peeps.js */
+const PEEP_FACE={calm:'calm',happy:'smileBig',sad:'solemn',upset:'concerned',angry:'veryAngry',worried:'concernedFear',surprised:'awe'};
+const PEEP_HAIR={short:['short2','short3','short1','short5','pomp','shaved2'],long:['long','mediumStraight','longBangs','medium2'],curly:['afro','longCurly','twists','dreads2'],bun:['bun','buns','bun2'],ponytail:['mediumBangs2','bun2'],buzz:['shaved1','shaved3'],bald:['noHair1']};
+const PEEP_ANY=['short2','medium1','bun','afro','mediumBangs','long','twists','shaved1','bangs','buns','pomp','longCurly','cornrows','short3','bantuKnots','medium3','twists2','short5'];
+const peepCache=new Map();
+function peepBust(p,Lk,skin,shirt,adult,h){const hx=c=>/^#[0-9a-f]{6}$/i.test(c)?c.slice(1):'e78276';
+ const pool=Lk.hat&&+Lk.hat?['hatBeanie']:Lk.style?PEEP_HAIR[Lk.style]||PEEP_ANY:PEEP_ANY,head=pool[h%pool.length];
+ const o={seed:String(p.name||p.role),head:[head],face:[PEEP_FACE[p.mood]||'calm'],skinColor:[hx(skin)],clothingColor:[hx(shirt)],headContrastColor:['18202b'],accessories:['glasses'],accessoriesProbability:+Lk.glasses?100:0,facialHairProbability:0,maskProbability:0};
+ const key=JSON.stringify(o);if(peepCache.has(key))return peepCache.get(key);
+ let v=window.PEEPS({...o,randomizeIds:true});v=v.replace(/^<svg[^>]*>/,'').replace(/<\/svg>\s*$/,'').replace(/<metadata[\s\S]*?<\/metadata>/,'');
+ peepCache.set(key,v);return v}
+const ACT_POSE={hit:'hit',kick:'rest',push:'reach',throw:'wave',bite:'rest',grab:'reach',headhit:'think',headbang:'rest',handbite:'think',scratch:'think',flop:'flap',run:'rest',scream:'rest',cry:'rest',rock:'crossed',flap:'flap',ears:'ears',hide:'hide'};
+function person3d(p,cx,Lk){const ac=Lk.act&&ACTS.some(x=>x[0]===Lk.act)?Lk.act:'',I=window.C3.img(Lk.c3,ac==='scream'?'angry':ac==='cry'?'sad':(p.mood||'calm'),ac?ACT_POSE[ac]:(Lk.pose||'rest'));if(!I)return null;
+ const base=430,P=185,ih=I.H*1.12*P,iw=ih*240/360,top=base-1.06*I.H*P,k=I.H>1.45?1.28:1,AX=ac?actParts(ac,{cx,k,top0:base-.6*I.H*P,base,hy:base-.86*I.H*P,r:.2*P,shirt:'#3a8fd0',skin:'#e8b48f',sit:false}):null;
+ return `<g><ellipse cx="${cx}" cy="${base}" rx="${50*k}" ry="10" fill="#000" opacity=".15"/><g${AX&&AX.bodyT?` transform="${AX.bodyT}"`:''}>${AX?AX.body:''}<image data-part="body" href="${I.url}" x="${cx-iw/2}" y="${top}" width="${iw}" height="${ih}"/></g>${AX?`<g data-part="act" pointer-events="none">${AX.fx}</g>`:''}${p.name?`<text data-part="name" x="${cx}" y="${base-14}" text-anchor="middle" font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" font-size="20" fill="#fff" stroke="#18202b" stroke-width="5" paint-order="stroke">${esc(p.name)}</text>`:''}</g>`}
+function person(p,cx){if(p.look&&p.look.c3&&window.C3){const o=person3d(p,cx,p.look);if(o)return o}const Lk=p.look||{},adult=Lk.size?Lk.size==='adult':/teacher|staff|adult|para|aide|parent|bcba|rbt|you|admin|sub|custodian/.test(p.role);const k=adult?1.28:1,h=hash(p.name||p.role);
+ const PE=ART==='peeps'&&!ANIMALS[Lk.animal]&&!!window.PEEPS,NEW=ART!=='classic',sit=!!+Lk.chair,base=430,full=(NEW?118:130)*k,ps=.185*k,r=PE?180*ps:(ART==='classic'?36:ART==='doodle'?32:41)*k,sy=base-full*.42,bh=sit?full*.62:full,bot=sit?sy+6*k:base,PY=u=>sit?sy+6*k-(1000-u)*ps:base-(1260-u)*ps,top0=PE?PY(720)-20*k:bot-bh,hy=PE?PY(380):top0-r+6;
  const shirt=Lk.shirt||(/peer/.test(p.role)?'#3a8fd0':adult?'#3d4a5c':'#e2463a'),AC=(x,d)=>Lk[x+'C']||d;
  const AN=ANIMALS[Lk.animal],skin=AN?(Lk.fur||AN.f):(SKIN[Lk.skin]||SKIN[h%6]),AK=AN?animalKit(Lk.animal,skin):null,clothed=!AN||Lk.top==='shirt',hc=HAIR[Lk.hair]||HAIR[h%5],st=Lk.style||'short',e=r*.32,ey=hy-r*.1;
  const cap=`<path d="M${cx-r} ${hy-4}a${r} ${r} 0 0 1 ${2*r} 0q-${r} -${r*.5} -${2*r} 0z" fill="${hc}"/>`;let back='',hair=cap,top='';
@@ -600,12 +793,24 @@ function person(p,cx){const Lk=p.look||{},adult=Lk.size?Lk.size==='adult':/teach
   chair=`<path d="M${cx-56*k} ${sy+16*k}H${cx+34*k}L${cx+46*k} ${base-2*k}h${22*k}" stroke="${G}" stroke-width="${W}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${cx-12*k}" cy="${base-wr}" r="${wr}" fill="none" stroke="${G}" stroke-width="${W}"/><circle cx="${cx-12*k}" cy="${base-wr}" r="${wr-8*k}" fill="none" stroke="#9aa6b2" stroke-width="${2.5*k}"/><path d="M${cx-12*k-wr+7*k} ${base-wr}h${2*wr-14*k}M${cx-12*k} ${base-2*wr+7*k}v${2*wr-14*k}" stroke="#9aa6b2" stroke-width="${2*k}"/><circle cx="${cx-12*k}" cy="${base-wr}" r="${5*k}" fill="${G}"/><circle cx="${cx+62*k}" cy="${base-7*k}" r="${7*k}" fill="${G}"/>`}
  const wk=+Lk.walker&&!sit?`<g stroke="${AC('walker','#9aa6b2')}" stroke-width="${6*k}" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M${cx-56*k} ${base}V${base-full*.62}H${cx+56*k}V${base}"/><path d="M${cx-56*k} ${base-full*.3}h${10*k}M${cx+56*k} ${base-full*.3}h-${10*k}"/></g>`:'';
  const aac=+Lk.aac?`<g transform="translate(${cx} ${sit?sy+2*k:base-bh*.28}) scale(${.62*k})">${PROPS.aac.d.split('#18202b').join(AC('aac','#18202b'))}</g>`:'';
- const AX=Lk.act&&ACTS.some(x=>x[0]===Lk.act)?actParts(Lk.act,{cx,k,top0,base,hy,r,shirt:AN&&!clothed?AK.arm:shirt,skin:AN?AK.paw:skin,sit}):null;
+ const AX=Lk.act&&ACTS.some(x=>x[0]===Lk.act)?actParts(Lk.act,{cx,k,top0,base,hy,r,shirt:AN&&!clothed?AK.arm:shirt,skin:AN?AK.paw:skin,sit,st:PE||ART==='peeps'?'ink':ART==='doodle'&&!AN?'stick':''}):null;
  let BODY=`<g data-part="shirt"><rect x="${cx-46*k}" y="${top0}" width="${92*k}" height="${bh}" rx="${34*k}" fill="${shirt}"/><rect x="${cx-46*k}" y="${top0}" width="${20*k}" height="${bh}" rx="${10*k}" fill="#fff" opacity=".12"/>${legsG}</g>`;
+ if(PE){const fl=cx>400?-1:1,pants=Lk.pants||(adult?'#2f3a4a':'#3b5b8c'),T=`translate(${cx} ${PY(0)}) scale(${fl*ps} ${ps}) translate(-352 0)`,K='#18202b';
+  const arm=x=>{const m=x>352?-1:1,X=v=>352-m*(352-v);return `<path d="M${X(95)} 760Q${X(68)} 880 ${X(86)} 985" stroke="${K}" stroke-width="84" stroke-linecap="round" fill="none"/><path d="M${X(95)} 760Q${X(68)} 880 ${X(86)} 985" stroke="${shirt}" stroke-width="56" stroke-linecap="round" fill="none"/><circle cx="${X(86)}" cy="1000" r="38" fill="${skin}" stroke="${K}" stroke-width="14"/>`};
+  const lg=sit?'':[205,379].map(x=>`<rect x="${x}" y="985" width="120" height="245" rx="50" fill="${pants}" stroke="${K}" stroke-width="16"/><ellipse cx="${x+(x<300?50:70)}" cy="1234" rx="88" ry="34" fill="${K}"/>`).join('');
+  BODY=`<g data-part="shirt"><g transform="${T}">${lg}</g>${legsG}<g transform="${T}"><path d="M62 690C78 820 104 930 118 1012Q352 1046 588 1012C602 930 628 820 646 690Z" fill="${shirt}" stroke="${K}" stroke-width="16" stroke-linejoin="round"/></g></g>${AX?'':`<g data-part="body"><g transform="${T}">${arm(95)}${arm(609)}</g></g>`}`}
+ else if(ART==='doodle'&&!AN){const K='#18202b',tw=58*k,th=sit?bh:bh*.6,pants=Lk.pants||(adult?'#2f3a4a':'#3b5b8c'),sy0=top0+16*k,legY=top0+th-6*k;
+  const arm=(sx,ang)=>`<g transform="rotate(${ang} ${sx} ${sy0})"><path d="M${sx} ${sy0}v${44*k}" stroke="${K}" stroke-width="${5*k}" stroke-linecap="round"/><circle cx="${sx}" cy="${sy0+46*k}" r="${6.5*k}" fill="${skin}" stroke="${K}" stroke-width="3"/></g>`;
+  const lg=sit?'':[-1,1].map(q=>`<path d="M${cx+q*13*k} ${legY}V${base-8*k}" stroke="${K}" stroke-width="${5.5*k}" stroke-linecap="round"/><ellipse cx="${cx+q*19*k}" cy="${base-7*k}" rx="${13*k}" ry="${7*k}" fill="${K}"/>`).join('');
+  BODY=`<g data-part="shirt">${lg}${legsG}<rect x="${cx-tw/2}" y="${top0}" width="${tw}" height="${th}" rx="${tw/2}" fill="${shirt}" stroke="${K}" stroke-width="3.5"/><path d="M${cx-tw/2+3} ${top0+th*.62}h${tw-6}" stroke="${pants}" stroke-width="${th*.3}" stroke-opacity="0"/></g>${AX?'':`<g data-part="body">${arm(cx-tw/2+2*k,20)}${arm(cx+tw/2-2*k,-20)}</g>`}`}
+ else if(NEW&&!AN){const tw=80*k,th=sit?bh:bh*.62,pants=Lk.pants||(adult?'#2f3a4a':'#3b5b8c'),shoe=ART==='soft'?'#6b4a3a':'#18202b',sy0=top0+18*k,ol=ART==='book'?' stroke="#18202b" stroke-width="3"':'';
+  const arm=(sx,ang)=>`<g transform="rotate(${ang} ${sx} ${sy0})"><path d="M${sx} ${sy0}v${40*k}" stroke="${ART==='book'?'#18202b':shade(shirt,.8)}" stroke-width="${15*k+(ART==='book'?5:2)}" stroke-linecap="round"/><path d="M${sx} ${sy0}v${40*k}" stroke="${shirt}" stroke-width="${15*k}" stroke-linecap="round"/><circle cx="${sx}" cy="${sy0+42*k}" r="${8.5*k}" fill="${skin}"${ol}/></g>`;
+  const lg=sit?'':[-1,1].map(q=>`<rect x="${cx+q*19*k-13*k}" y="${top0+th-16*k}" width="${26*k}" height="${base-6*k-(top0+th-16*k)}" rx="${12*k}" fill="${pants}"${ol}/><ellipse cx="${cx+q*22*k}" cy="${base-6*k}" rx="${17*k}" ry="${8.5*k}" fill="${shoe}"${ol}/>`).join('');
+  BODY=`<g data-part="shirt">${lg}${legsG}<rect x="${cx-tw/2}" y="${top0}" width="${tw}" height="${th}" rx="${30*k}" fill="${shirt}"${ol}/>${ART==='book'?'':`<rect x="${cx-tw/2+8*k}" y="${top0+8*k}" width="${16*k}" height="${th-22*k}" rx="${8*k}" fill="#fff" opacity=".16"/>`}</g>${AX?'':`<g data-part="body">${arm(cx-36*k,16)}${arm(cx+36*k,-16)}</g>`}`}
  if(AN){const sy0=top0+20*k,armC=clothed?shirt:AK.arm,arm=(sx,ang)=>`<g transform="rotate(${ang} ${sx} ${sy0})"><path d="M${sx} ${sy0}v${44*k}" stroke="#18202b" stroke-opacity=".25" stroke-width="${14*k+4}" stroke-linecap="round"/><path d="M${sx} ${sy0}v${44*k}" stroke="${armC}" stroke-width="${14*k}" stroke-linecap="round"/><circle cx="${sx}" cy="${sy0+44*k}" r="${8.5*k}" fill="${AK.paw}"/></g>`;
   const feet=sit?'':[-1,1].map(q=>`<ellipse cx="${cx+q*22*k}" cy="${base-6*k}" rx="${17*k}" ry="${9*k}" fill="${AK.feet}" stroke="#18202b" stroke-opacity=".25" stroke-width="2"/>`).join('');
   BODY=`<g data-part="animal">${animalTail(Lk.animal,cx+36*k,sit?sy:base-34*k,k,skin)}</g><g data-part="body"><rect x="${cx-46*k}" y="${top0}" width="${92*k}" height="${bh}" rx="${40*k}" fill="${skin}"/><ellipse cx="${cx}" cy="${top0+bh*(sit?.42:.56)}" rx="${30*k}" ry="${bh*(sit?.3:.34)}" fill="${AK.belly}"/>${legsG}${feet}</g>${clothed?`<g data-part="shirt"><rect x="${cx-46*k}" y="${top0}" width="${92*k}" height="${bh*(sit?.62:.58)}" rx="${34*k}" fill="${shirt}"/><rect x="${cx-46*k}" y="${top0}" width="${20*k}" height="${bh*(sit?.62:.58)}" rx="${10*k}" fill="#fff" opacity=".12"/></g>`:''}${AX?'':`<g data-part="body">${arm(cx-40*k,14)}${arm(cx+40*k,-14)}</g>`}`}
- return `<g><ellipse cx="${cx}" cy="${base}" rx="${56*k}" ry="10" fill="#000" opacity=".15"/><g${AX&&AX.bodyT?` transform="${AX.bodyT}"`:''}>${AX?AX.body:''}<g data-part="hair">${back}</g><g data-part="chair">${chairB}</g>${BODY}<g data-part="chair">${chair}</g><g data-part="walker">${wk}</g><g data-part="aac">${aac}</g>${AN?`<g data-part="animal">${AH[0]}</g>`:''}<g data-part="face"><circle cx="${cx}" cy="${hy}" r="${r}" fill="${skin}"/>${AH[1]}</g><g data-part="hair">${hair}</g><g data-part="face">${face(p.mood,cx,hy,r)}${AH[2]}</g>${top}${AX?`<g data-part="act">${AX.over}</g></g><g data-part="act" pointer-events="none">${AX.fx}</g>`:'</g>'}${p.name?`<text data-part="name" x="${cx}" y="${base-14}" text-anchor="middle" font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" font-size="20" fill="#fff" stroke="#18202b" stroke-width="5" paint-order="stroke">${esc(p.name)}</text>`:''}</g>`}
+ return `<g><ellipse cx="${cx}" cy="${base}" rx="${56*k}" ry="10" fill="#000" opacity=".15"/><g${AX&&AX.bodyT?` transform="${AX.bodyT}"`:''}${ART==='doodle'?' class="artbook" filter="url(#bsWob)"':PE||ART==='peeps'&&AN?' class="artbook"':''}>${AX?AX.body:''}<g data-part="hair">${back}</g><g data-part="chair">${chairB}</g>${BODY}<g data-part="chair">${chair}</g><g data-part="walker">${wk}</g><g data-part="aac">${aac}</g>${AN?`<g data-part="animal">${AH[0]}</g>`:''}${PE?`<g data-part="face"><g data-part="peep" transform="translate(${cx} ${PY(0)}) scale(${(cx>400?-1:1)*ps} ${ps}) translate(-352 0)">${peepBust(p,Lk,skin,shirt,adult,h)}</g></g>${top.replace(/<g data-part="glasses"><g[^>]*>.*?<\/g>.*?<\/g>/,"").replace(/<g data-part="hat">.*?<\/g>/,"")}`:`<g data-part="face"><circle cx="${cx}" cy="${hy}" r="${r}" fill="${skin}"/>${AH[1]}</g><g data-part="hair">${hair}</g><g data-part="face">${face(p.mood,cx,hy,r)}${AH[2]}</g>${top}`}${AX?`<g data-part="act">${AX.over}</g></g><g data-part="act" pointer-events="none">${AX.fx}</g>`:'</g>'}${p.name?`<text data-part="name" x="${cx}" y="${base-14}" text-anchor="middle" font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" font-size="20" fill="#fff" stroke="#18202b" stroke-width="5" paint-order="stroke">${esc(p.name)}</text>`:''}</g>`}
 function people(s){return String(s.characters||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const parts=x.split(':').map(y=>y.trim());let look={};if(parts.length>3&&/=/.test(parts[parts.length-1]))look=parseLook(parts.pop());const [role='student',mood='calm',...n]=parts;return{role:role.toLowerCase(),mood:mood.toLowerCase(),name:n.join(':'),look}})}
 
 
@@ -645,6 +850,7 @@ blocks:{n:'Blocks',g:'Work & play',y:430,l:'f',w:100,h:70,d:`<rect x="-48" y="-3
 ball:{c:'#e2463a',n:'Ball',g:'Work & play',y:430,l:'f',w:60,h:60,d:`<circle cy="-30" r="30" fill="#e2463a"/><path d="M-28 -40q28 14 56 0M-22 -12q22 -10 44 0" stroke="#fff" stroke-width="4" fill="none"/>`},
 snack:{n:'Snack + water',g:'Work & play',y:410,l:'f',w:92,h:76,d:`<path d="M-46 -24h52q0 24 -26 24q-26 0 -26 -24z" fill="#f0a35e"/>${[-34,-20,-6].map(x=>`<circle cx="${x}" cy="-26" r="6" fill="#e0b65a"/>`).join('')}<rect x="18" y="-68" width="24" height="68" rx="8" fill="#7fc4ea" fill-opacity=".85" stroke="#3a8fd0" stroke-width="2"/><rect x="22" y="-76" width="16" height="10" rx="3" fill="#3a8fd0"/>`}
 };
+window.BSThings&&BSThings.addToProps(PROPS);
 function parseProps(t){return String(t||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const [id,X,Y,S,Lr,Cl]=x.split(':');const P=PROPS[id];return P?{id,x:isFinite(+X)&&X!==''?+X:400,y:isFinite(+Y)&&Y!==''?+Y:P.y,s:+S||1,l:Lr==='f'||Lr==='b'?Lr:P.l,c:/^#[0-9a-f]{3,8}$/i.test(Cl||'')?Cl:''}:null}).filter(Boolean)}
 const serProps=a=>a.map(p=>[p.id,Math.round(p.x),Math.round(p.y),p.s,p.l,...(p.c?[p.c]:[])].join(':')).join(', ');
 const propG=(p,i)=>{const P=PROPS[p.id];return `<g data-pi="${i}" transform="translate(${p.x} ${p.y}) scale(${p.s})"><rect x="${-P.w/2}" y="${-P.h}" width="${P.w}" height="${P.h}" fill="transparent"/>${p.c&&P.c?P.d.split(P.c).join(p.c):P.d}</g>`};
@@ -665,7 +871,7 @@ function loadYT(){if(window.YT&&YT.Player)return Promise.resolve();if(ytP)return
 
 /* ---------- Engine ---------- */
 let G=null,tick=null;
-const show=v=>['start','play','end','build'].forEach(x=>$(x).classList.toggle('hide',x!==v));
+const show=v=>['start','play','end','build','story'].forEach(x=>$(x).classList.toggle('hide',x!==v));
 function meter(){if(!G){$('ct').textContent='';$('mStep').textContent='';$('mScore').textContent='';$('bar').style.width='0';return}
  const total=G.c.scenes.filter(isDecision).length||1,done=G.hist.length;
  $('ct').textContent=G.c.title;$('mStep').textContent=`Decision ${Math.min(done+1,total)} of ~${total}`;$('mScore').textContent=`${G.earned} pts`;$('bar').style.width=Math.min(100,done/total*100)+'%'}
@@ -743,8 +949,14 @@ function finish(s){stopTimer();dlStop();show('end');const pct=G.possible?Math.ro
 /* ---------- Sitcom mode: title cards, cutaways, cast cameos, running gags, credits ---------- */
 /* House rule for every joke here: the comedy is about the adults, the building and the chaos. Never about the student. */
 const FX=(()=>{const d={sit:1,snd:1,laugh:0,voice:1};try{return {...d,...JSON.parse(store.get('bsim.fx')||'{}')}}catch(e){return d}})();
+/* character art styles: soft (default), book (storybook outlines), sticker, classic (the first look) */
+const ARTS=[['peeps','Hand-drawn'],['doodle','Doodle'],['classic','Classic']];
+let ART=(()=>{const a=store.get('bsim.art');return ARTS.some(x=>x[0]===a)?a:'peeps'})();
+document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="bsWob" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="bsStk" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d"/><feFlood flood-color="#fff" result="f"/><feComposite in="f" in2="d" operator="in" result="w"/><feGaussianBlur in="d" stdDeviation="3" result="b"/><feOffset in="b" dx="3" dy="5" result="o"/><feFlood flood-color="#000" flood-opacity=".22"/><feComposite in2="o" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>');
+function setArt(a){ART=a;store.set('bsim.art',a);drawFx();document.dispatchEvent(new CustomEvent('bsim-art'))}
 const FXL=[['sit','Sitcom mode'],['snd','Sound effects'],['laugh','Laugh track and applause'],['voice','Character voices']];
-function drawFx(){document.querySelectorAll('.fxbar').forEach(b=>b.innerHTML=FXL.map(([k,l])=>`<button type="button" class="chip" data-fx="${k}" aria-pressed="${!!FX[k]}">${l}: ${FX[k]?'on':'off'}</button>`).join(''))}
+function drawFx(){document.querySelectorAll('.fxbar').forEach(b=>b.innerHTML=FXL.map(([k,l])=>`<button type="button" class="chip" data-fx="${k}" aria-pressed="${!!FX[k]}">${l}: ${FX[k]?'on':'off'}</button>`).join('')+`<label class="artpick">Character look <select data-art>${ARTS.map(([v,l])=>`<option value="${v}"${v===ART?' selected':''}>${l}</option>`).join('')}</select></label>`);document.querySelectorAll('select[data-art]').forEach(x=>{if(!x.options.length)x.innerHTML=ARTS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');x.value=ART})}
+document.addEventListener('change',e=>{const s=e.target.closest('select[data-art]');if(s)setArt(s.value)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fx]');if(!b)return;const k=b.dataset.fx;FX[k]=FX[k]?0:1;store.set('bsim.fx',JSON.stringify(FX));drawFx();if(FX[k]&&k==='snd')SND.chime();if(FX[k]&&k==='laugh')SND.applause(.5)});
 
 /* Sounds are made in the browser (no audio files) */
@@ -1263,6 +1475,388 @@ $('who').value=store.get('bsim.who');
 const qs=new URLSearchParams(location.search),saved=qs.get('sheet')||store.get('bsim.sheet');
 rebuild();show('start');meter();drawFx();
 if(saved){$('sheetIn').value=saved;loadSheet(saved,true)}
+
+/* ---------- Story mode: type a story or a script, watch it play as a short cartoon ----------
+   Lines like "Benny: It's my turn!" are spoken in a bubble. [Benny pushes] or *Benny cries* are stage directions
+   that change what a character does or feels. "Scene: playground" changes the place. Anything else is the narrator. */
+const STW={
+ set:[['playground',/playground|recess|swing|slide|outside|outdoors|park|field|yard|blacktop/],['cafeteria',/cafeteria|lunch|caf[eé]|snack|dining|breakfast/],['hallway',/hall|locker|corridor|bus line|line up/],['home',/home|house|kitchen|bedroom|living ?room|bath|couch/],['classroom',/class|room|desk|lesson|circle|school|library|gym|office|centers?/]],
+ role:[['you',/^you$/],['para',/\bpara|\baide\b/],['parent',/\bmom\b|\bdad\b|parent|grandma|grandpa|mother|father|auntie|uncle/],['bcba',/bcba|therapist|\brbt\b/],['admin',/principal|admin|director/],['sub',/\bsub\b|substitute/],['custodian',/custodian|janitor/],['teacher',/teacher|coach|^ms\.?\s|^mrs\.?\s|^mr\.?\s|^miss\s|^dr\.?\s|^mx\.?\s/],['peer',/friend|peer|classmate|buddy/],['student',/\bkid\b|child|student|\bboy\b|\bgirl\b|toddler|baby/]],
+ act:[['headbang',/bang\w*.{0,14}head|head.{0,6}bang/],['headhit',/(hit|smack|slap)\w*.{0,12}(own|his|her|their) head/],['handbite',/bit\w*.{0,12}(own|his|her|their) (hand|arm)/],['scratch',/scratch|pick\w* at/],['ears',/cover\w* (his |her |their )?ears/],['hide',/hid\w* (his |her |their )?face|cover\w* (his |her |their )?face/],['kick',/kick/],['push',/push|shove/],['throw',/throw|toss|chuck|threw/],['bite',/\bbit(e|es|ing)?\b/],['grab',/grab|snatch|\bpull/],['hit',/\bhit|punch|smack|swat|slap/],['flop',/drop\w* to the floor|flop|lie\w* (down )?on the floor|lay\w* on the floor|fall\w* (to|on) the floor|melts? down/],['run',/\bran (off|away|out)|run\w* (off|away|out)|bolt|elope|takes? off\b|dash\w* (off|away|out)/],['scream',/scream|yell|shout|shriek/],['cry',/\bcr(y|ies|ying|ied)\b|sob|tears|wail/],['rock',/\brock(s|ing|ed)?\b/],['flap',/flap/]],
+ mood:[['angry',/angry|\bmad\b|furious|stomp|glare|growl|clench/],['upset',/upset|frustrat|whin|huff|pout|grumpy|annoyed/],['sad',/\bsad|frown|sniff|lonely|disappoint|droop/],['worried',/worr|nervous|scared|afraid|anxious|unsure|shy/],['surprised',/surpris|gasp|shock|startl|\bwow\b/],['happy',/smil|grin|laugh|happy|giggl|cheer|excit|proud|thumbs up|high.?five|dance/],['calm',/\bcalm|breath|relax|settl|quiet|peaceful|okay now|\bok now/]],
+ stop:/\bstop|calm|settl|breath|sit\w* (back )?down|relax|hands (are )?down|feels? better|is okay|smil|takes? a break|feet (are )?still/,
+ exit:/\bleave|\bleft\b|exit|walk\w* (out|away)|go(es)? (out|home|away)|head\w* out/,
+ an:{cat:/\bcat\b|kitt(y|en)/,dog:/\bdog\b|pupp(y|ies)/,bear:/\bbear\b/,bunny:/bunn(y|ies)|rabbit/,fox:/\bfox\b/,mouse:/\bmouse\b/,panda:/panda/,frog:/\bfrog\b/,lion:/\blion\b/,pig:/\bpig(gy)?\b/,monkey:/monkey/,penguin:/penguin/,elephant:/elephant/,owl:/\bowl\b/},
+ vo:[['kid',/kid voice|little voice|young voice/],['deep',/\bdeep\b|low voice|booming/],['squeaky',/squeak|high voice/],['calm',/calm voice|slow voice|soft voice|gentle/],['fast',/fast|quick talker/],['grown',/grown.?up voice|adult voice/],['none',/no voice|silent|quiet voice/]],
+ ex:[['chair','wheelchair'],['aac','aac|talker|device'],['glasses','glasses'],['phones','headphones'],['hat','\\bhat\\b|cap\\b'],['bow','\\bbow\\b'],['walker','walker']]};
+const STSET={classroom:'In the classroom',hallway:'In the hallway',playground:'On the playground',cafeteria:'In the cafeteria',home:'At home'};
+const STO={beats:[],cast:{},order:[],title:'',i:0,on:false,k:0,t:0,px:{},speed:+store.get('bsim.stSpeed')||1,dirs:store.get('bsim.stDirs')!=='0',over:{},list:[],cur:0,mode:'written'};
+try{STO.list=JSON.parse(store.get('bsim.stories')||'[]');if(!Array.isArray(STO.list))STO.list=[]}catch(e){STO.list=[]}
+const STX=`Title: The Great Swing Standoff
+Cast: Benny (bear, kid), Pip (fox, kid), Ms. Park (teacher, calm voice)
+
+Scene: playground
+[Benny and Pip both race to the swing]
+Pip: I got here first!
+Benny (angry): No! It's MY turn!
+[Benny pushes]
+Ms. Park: Hands down, Benny. Let's take a big breath together.
+[Benny cries]
+Ms. Park: You really wanted that swing. Let's use the timer. Two minutes each.
+[Benny calms down]
+Benny: Okay... I go next?
+Pip (happy): You can go next. Then me again!
+Two minutes later...
+Benny (happy): Wheee!
+[Ms. Park smiles]
+Ms. Park: Nice waiting, both of you. That was hard, and you did it.`;
+const stKey=n=>String(n||'').trim().toLowerCase().replace(/\s+/g,' ');
+const stSet=t=>{t=String(t).toLowerCase();for(const [k,r] of STW.set)if(r.test(t))return k;return ''};
+function stTags(t,c){t=' '+String(t||'').toLowerCase()+' ';const L=c.look;
+ for(const [a,r] of Object.entries(STW.an))if(r.test(t)){L.animal=a;c.anSet=1}
+ if(/\bperson\b|\bhuman\b/.test(t)){delete L.animal;c.anSet=1}
+ for(const [k,r] of STW.role)if(r.test(t)){c.role=k;break}
+ if(/adult|grown.?up|teacher|parent|staff/.test(t))L.size='adult';else if(/\bkid\b|child|little|small|toddler/.test(t))L.size='child';
+ for(const [k,r] of STW.vo)if(r.test(t)){L.vo=k;break}
+ for(const [k,r] of STW.ex)if(new RegExp(r).test(t))L[k]='1';
+ for(const [k,r] of STW.mood)if(r.test(t)){c.mood=k;break}}
+/* read the whole script into beats: each beat is one bubble, one stage direction or one scene card */
+function stParse(src){const cast={},order=[];let title='',setting='',present=[],state={},last=null,scenes=0;const beats=[];let LN=0,gone=[];
+ const get=(raw,tags)=>{let name=String(raw).replace(/\s+/g,' ').trim();const key=stKey(name);if(!key||key==='narrator')return null;
+  if(!cast[key]){const c={id:key,name:/^[A-Z0-9 .'-]+$/.test(name)&&name.length>2?name.toLowerCase().replace(/\b\w/g,m=>m.toUpperCase()):name,role:'',mood:'calm',look:{}};
+   for(const [k,r] of STW.role)if(r.test(key)){c.role=k;break}cast[key]=c;order.push(key)}
+  if(tags)stTags(tags,cast[key]);return cast[key]};
+ const st=id=>state[id]||(state[id]={mood:(cast[id]&&cast[id].mood)||'calm',act:''});
+ const enter=id=>{if(!present.includes(id))present.push(id);st(id)};
+ const snap=(extra)=>{beats.push({src:LN,setting:setting||'classroom',cast:present.map(id=>({id,mood:st(id).mood,act:st(id).act})),...extra});if(gone.length){present=present.filter(id=>!gone.includes(id));gone.forEach(id=>{if(state[id])state[id].act=''});gone=[]}};
+ const newScene=(where,label)=>{setting=stSet(where)||setting||'classroom';present=[];state={};scenes++;
+  const m=String(where).match(/\bwith\b(.+)$/i);if(m)m[1].split(/,|\band\b|&/).map(x=>x.trim()).filter(Boolean).forEach(n=>{const c=get(n);if(c)enter(c.id)});
+  beats.push({src:LN,card:1,setting,text:label||STSET[setting]||'',cast:[]})};
+ const named=t=>{const lo=' '+t.toLowerCase()+' ';if(/\b(everyone|everybody|all of them|the whole class|they all)\b/.test(lo))return present.slice();const hit=order.filter(id=>{const n=cast[id].name.toLowerCase(),f=n.split(' ')[0];return lo.includes(n)||(f.length>2&&!/^(ms|mr|mrs|dr|miss)\.?$/.test(f)&&new RegExp('\\b'+f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(lo))});
+  if(!hit.length&&/\b(he|she|they|him|her|them|his|their)\b/.test(lo)&&last)hit.push(last);return hit};
+ const direct=(t)=>{const lo=t.toLowerCase(),who=named(t);let changed=false;
+  who.forEach(id=>{const S=st(id),wasIn=present.includes(id);enter(id);if(!wasIn)changed=true;
+   let a='';for(const [k,r] of STW.act)if(r.test(lo)){a=k;break}
+   const sto=STW.stop.test(lo);if(a&&!(a==='run'&&/race|run\w* (to|over|in)|come|toward/.test(lo))){S.act=a;if(/hit|kick|push|throw|bite|grab|scream/.test(a))S.mood=S.mood==='calm'||S.mood==='happy'?'angry':S.mood;if(a==='cry')S.mood='sad';changed=true}
+   else if(sto){S.act='';changed=true}
+   for(const [k,r] of STW.mood)if(r.test(lo)){S.mood=k;changed=true;break}
+   if(sto&&!/smil|happy/.test(lo)&&S.mood!=='happy')S.mood='calm';
+   if(STW.exit.test(lo)&&!/walk\w* in|comes? in/.test(lo))gone.push(id)});
+  return {who,changed}};
+ String(src||'').replace(/\r/g,'').split('\n').forEach((raw,ln)=>{LN=ln;const line=raw.trim();if(!line)return;let m;
+  if((m=line.match(/^title\s*[:\-]\s*(.+)$/i))){title=m[1].trim();return}
+  if((m=line.match(/^(cast|characters|starring)\s*[:\-]\s*(.+)$/i))){m[2].split(/,(?![^(]*\))/).forEach(x=>{const p=x.match(/^\s*([^()]+?)\s*(?:\(([^)]*)\))?\s*$/);if(p)get(p[1],p[2]||'')});return}
+  if((m=line.match(/^(scene|setting|place|location)\s*[:\-]\s*(.+)$/i))){newScene(m[2],'');return}
+  if((m=line.match(/^\[\s*(scene|setting)\s*[:\-]?\s*([^\]]+)\]$/i))){newScene(m[2],'');return}
+  if((m=line.match(/^(int|ext)\.?\s+(.+)$/i))){newScene(m[2],'');return}
+  if((m=line.match(/^[\[(*_](.+)[\])*_]$/))){if(!scenes&&!beats.length)newScene(m[1],'');const r=direct(m[1]);beats.length&&r.who[0]&&(last=r.who[0]);snap({dir:m[1].trim(),who:r.who});return}
+  if((m=line.match(/^([^:\[\]()]{1,32}?)\s*(?:\(([^)]*)\))?\s*:\s*(.*)$/))&&!/^https?$/i.test(m[1])){
+   const nm=m[1].trim();let text=m[3].trim();const lead=text.match(/^\(([^)]*)\)\s*/);let how=m[2]||'';if(lead){how+=' '+lead[1];text=text.slice(lead[0].length)}
+   if(!scenes)newScene(setting||'classroom','');
+   if(/^narrator$/i.test(nm)){snap({line:{who:'',text}});return}
+   const c=get(nm);if(!c){snap({line:{who:'',text}});return}if(how){const L0=c.look;STW.ex.forEach(([k,r])=>{if(new RegExp(r).test(how.toLowerCase()))L0[k]='1'});for(const [a2,r] of Object.entries(STW.an))if(r.test(' '+how.toLowerCase()+' ')&&!c.anSet){L0.animal=a2;c.anSet=1}for(const [k,r] of STW.vo)if(r.test(how.toLowerCase())){L0.vo=k;break}}enter(c.id);const S=st(c.id);
+   if(how){const hl=how.toLowerCase();let found=false;for(const [k,r] of STW.mood)if(r.test(hl)){S.mood=k;found=true;break}let a='';for(const [k,r] of STW.act)if(r.test(hl)){a=k;break}
+    if(a&&!(a==='run'&&/race|run\w* (to|over|in)/.test(hl))){S.act=a;if(!found){if(a==='cry')S.mood='sad';else if(/hit|kick|push|throw|bite|grab|scream/.test(a)&&(S.mood==='calm'||S.mood==='happy'))S.mood='angry'}}
+    if(STW.stop.test(hl)){S.act='';if(!found)S.mood=/smil|happy/.test(hl)?'happy':'calm'}if(STW.exit.test(hl)&&!/walk\w* in|comes? in/.test(hl))gone.push(c.id)}
+   else if(!/\?$/.test(text)){const lo=text.toLowerCase();if(/!{2,}/.test(text)||(/!/.test(text)&&/\b(no|mine|stop|hate|go away|my turn|leave me)\b/.test(lo))||/\b[A-Z]{3,}\b/.test(text.replace(/\bOK\b|\bAAC\b/g,'')))S.mood=S.act?S.mood:(S.mood==='happy'?'surprised':'upset');
+    else if(/\b(yay|thanks|thank you|love|great|awesome|hooray|nice|wheee+|woo+)\b/.test(lo))S.mood='happy';
+    else if(/\b(sorry|sad|miss|lonely)\b/.test(lo))S.mood='sad'}
+   last=c.id;snap({line:{who:c.name,text}});return}
+  if(!scenes)newScene(setting||'classroom','');snap({line:{who:'',text:line}})});
+ beats.forEach(b=>{if(b.card&&!b.text)b.text=STSET[b.setting]||''});
+ return {title,cast,order,beats}}
+/* the look a character is drawn with: the script's tags, then the cast list's changes */
+function stLook(id){const c=STO.cast[id],o=STO.over[id]||{},L={...c.look};
+ if(o.animal!==undefined){if(o.animal)L.animal=o.animal;else delete L.animal}
+ else if(STO.mode==='animals'&&!L.animal)L.animal=pickAn(STO.order.filter(x=>x!==id).map(x=>({look:{animal:(STO.over[x]||{}).animal||STO.cast[x].look.animal}})),id);
+ else if(STO.mode==='people')delete L.animal;
+ ['size','vo','chair','aac','c3'].forEach(k=>{if(o[k]!==undefined){if(o[k])L[k]=o[k];else delete L[k]}});return L}
+const stRole=id=>{const c=STO.cast[id],o=STO.over[id]||{};return o.role||c.role||(/^you$/i.test(c.name)?'you':'student')};
+function stScene(b){return {id:'st',type:'illustrated',setting:b.setting,props:'',caption:'',
+ characters:b.cast.map(x=>{const c=STO.cast[x.id],L={...stLook(x.id)};if(x.act)L.act=x.act;else delete L.act;const lk=serLook(L);return [stRole(x.id),x.mood,c.name.replace(/[,:]/g,' ')].join(':')+(lk?':'+lk:'')}).join(', '),
+ speech:b.line?(b.line.who?b.line.who.replace(/[:]/g,' ')+': ':'Narrator: ')+String(b.line.text).replace(/\n/g,' '):''}}
+/* draw one beat, sliding people from where they were */
+function stPaint(i,still){const b=STO.beats[i],el=$('stStage');if(!b)return;el.querySelectorAll('.stcard').forEach(x=>x.remove());
+ if(b.card){paintStage(el,{id:'st',type:'illustrated',setting:b.setting,characters:'',props:'',speech:''},0);el.querySelectorAll('.bubble,.bcount,.dlbtn').forEach(x=>x.remove());el.insertAdjacentHTML('beforeend',`<div class="stcard"><span>${esc(b.text)}</span></div>`);
+  STO.px={};$('stCap').textContent='';$('stCap').hidden=true;stCount();stMark();return}
+ const s=stScene(b);paintStage(el,s,0);el.querySelectorAll('.bcount,.dlbtn').forEach(x=>x.remove());
+ if(!b.cast.length&&!b.line)el.querySelectorAll('.textcard').forEach(x=>x.remove());
+ const n=b.cast.length,talk=b.line&&b.line.who?stKey(b.line.who):'',moving=!still&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ el.querySelectorAll('g[data-person]').forEach(g=>{const x=b.cast[+g.dataset.person];if(!x)return;const inner=document.createElementNS('http://www.w3.org/2000/svg','g');inner.setAttribute('class','stin'+(x.id===talk?' sttalk':''));while(g.firstChild)inner.appendChild(g.firstChild);g.appendChild(inner);
+  const nx=800*(+g.dataset.person+1)/(n+1),px=STO.px[x.id];
+  if(moving){const dx=px==null?(nx<400?-nx-160:960-nx):px-nx;if(Math.abs(dx)>1){g.style.transform=`translateX(${dx}px)`;g.getBoundingClientRect();requestAnimationFrame(()=>{g.style.transition='transform .7s cubic-bezier(.3,.7,.3,1)';g.style.transform=''})}}
+  STO.px[x.id]=nx});
+ const cap=$('stCap');cap.textContent=b.dir&&STO.dirs?b.dir:'';cap.hidden=!cap.textContent;stCount();stMark()}
+function stCount(){const n=STO.beats.length;$('stPos').max=Math.max(0,n-1);$('stPos').value=STO.i;$('stCount').textContent=n?`${STO.i+1} of ${n}`:'';$('stPlay').textContent=STO.on?'Pause':(STO.i>=n-1&&n?'Play again':'Play');const mp=$('stMiniPlay');if(mp)mp.textContent=STO.on?'Pause':'Play';document.querySelectorAll('[data-sgo]').forEach(b=>{b.textContent=STO.on?'Pause':'From here';b.classList.toggle('stpause',STO.on)})}
+function stStop(){STO.on=false;STO.k++;clearTimeout(STO.t);if(typeof REC!=='undefined'&&REC.mr&&REC.mr.state==='recording')try{REC.mr.pause()}catch(e){}if(TTS)try{speechSynthesis.cancel()}catch(e){}stCount()}
+function stRun(){const k=++STO.k;if(!STO.on)return;if(typeof REC!=='undefined'&&REC.mr&&REC.mr.state==='paused')try{REC.mr.resume()}catch(e){}const b=STO.beats[STO.i];if(!b){stStop();return}stPaint(STO.i);const sp=STO.speed;
+ const next=()=>{if(k!==STO.k||!STO.on)return;if(STO.i>=STO.beats.length-1){STO.on=false;stEnd();stCount();return}STO.t=setTimeout(()=>{if(k!==STO.k)return;STO.i++;stRun()},380/sp)};
+ if(b.card){STO.t=setTimeout(next,1600/sp);return}
+ if(b.line&&b.line.text){const id=stKey(b.line.who),p=id&&STO.cast[id]?{role:stRole(id),name:STO.cast[id].name,look:stLook(id)}:{role:'narrator',name:'',look:{vo:'calm'}};
+  if(FX.voice&&TTS)speakLine(b.line.text,p,next,true);else STO.t=setTimeout(next,(1100+48*b.line.text.length)/sp);return}
+ STO.t=setTimeout(next,(b.dir&&STO.dirs?1500+20*b.dir.length:1300)/sp)}
+function stEnd(){const el=$('stStage');el.insertAdjacentHTML('beforeend',`<div class="stcard stendc"><span>The end</span></div>`);$('stCap').hidden=true;if(typeof REC!=='undefined'&&REC.mr&&REC.mr.state!=='inactive'){try{REC.mr.resume()}catch(e){}setTimeout(()=>{if(REC.mr&&REC.mr.state!=='inactive')recStop()},1800)}}
+function stGo(i,play){stStop();STO.i=Math.max(0,Math.min(STO.beats.length-1,i));if(play){STO.on=true;stRun()}else stPaint(STO.i,true);stCount()}
+
+/* ---------- the script, line by line: pick who says it, drag to reorder, tap a line to jump the cartoon there ---------- */
+const SL={cur:-1,meta:[],rows:[],typing:false,focus:-1,view:store.get('bsim.stView')||'lines',drag:null};
+const STFEEL=[['','Feeling'],['happy','Happy'],['sad','Sad'],['angry','Angry'],['upset','Upset'],['worried','Worried'],['surprised','Surprised'],['calm','Calm']];
+function slRead(txt){const meta=[],rows=[];String(txt||'').replace(/\r/g,'').split('\n').forEach((raw,ln)=>{const line=raw.trim();if(!line)return;let m;
+ if(/^(title|cast|characters|starring)\s*[:\-]/i.test(line)){meta.push(line);return}
+ if((m=line.match(/^(?:scene|setting|place|location)\s*[:\-]\s*(.+)$/i))||(m=line.match(/^\[\s*(?:scene|setting)\s*[:\-]?\s*([^\]]+)\]$/i))||(m=line.match(/^(?:int|ext)\.?\s+(.+)$/i))){rows.push({k:'scene',text:m[1].trim(),ln});return}
+ if((m=line.match(/^[\[(*_](.+)[\])*_]$/))){rows.push({k:'do',text:m[1].trim(),ln});return}
+ if((m=line.match(/^([^:\[\]()]{1,32}?)\s*(?:\(([^)]*)\))?\s*:\s*(.*)$/))&&!/^https?$/i.test(m[1])){const who=m[1].trim();if(/^narrator$/i.test(who)){rows.push({k:'narr',text:m[3].trim(),ln});return}const all=String(m[2]||'').split(',').map(x=>x.trim()).filter(Boolean),fi=all.findIndex(x=>STFEEL.some(f=>f[0]&&f[0]===x.toLowerCase()));const feel=fi>=0?all[fi].toLowerCase():'';rows.push({k:'say',who,feel,tags:all.filter((x,j)=>j!==fi),text:m[3].trim(),ln});return}
+ rows.push({k:'narr',text:line,ln})});return {meta,rows}}
+function slWrite(){const out=[...SL.meta];if(out.length)out.push('');SL.rows.forEach((r,i)=>{if(r.k==='scene'&&i>0&&out.length&&out[out.length-1]!=='')out.push('');
+ const t=String(r.text||'').replace(/\s*\n\s*/g,' ').trim();out.push(r.k==='scene'?'Scene: '+(t||'classroom'):r.k==='do'?'['+(t||' ')+']':r.k==='narr'?(!t?'Narrator:':/^[^:\[\]()]{1,32}:/.test(t)||/^(title|cast|scene|setting)\b/i.test(t)||/^[\[(*_]/.test(t)?'Narrator: '+t:t):(r.who||'Someone')+((p=>p?' ('+p+')':'')([r.feel,...(r.tags||[])].filter(Boolean).join(', ')))+': '+t)});
+ return out.join('\n')}
+/* a change made in the line list: write it into the script and refresh the cartoon */
+function slSave(redraw){clearTimeout(stT);$('stText').value=slWrite();SL.rows=slRead($('stText').value).rows;stBuild(true);stSave();if(redraw)stLines()}
+const slNames=()=>{const seen=new Set(),out=[];STO.order.forEach(id=>{const n=STO.cast[id].name;if(!seen.has(n.toLowerCase())){seen.add(n.toLowerCase());out.push(n)}});SL.rows.forEach(r=>{if(r.k==='say'&&r.who&&!seen.has(r.who.toLowerCase())){seen.add(r.who.toLowerCase());out.push(r.who)}});return out};
+const slBeat=ln=>STO.beats.findIndex(b=>b.src===ln);
+function stLines(){const box=$('stLines');if(!box)return;$('stTabs').querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===SL.view));
+ $('stLinesWrap').hidden=SL.view!=='lines';$('stTray').hidden=SL.view!=='lines';$('stTextWrap').hidden=SL.view==='lines';if(SL.view!=='lines')return;
+ const ae=document.activeElement;if(SL.focus<0&&ae&&box.contains(ae)&&ae.matches('textarea[data-si]'))SL.focus=+ae.dataset.si;
+ SL.meta=slRead($('stText').value).meta;SL.rows=slRead($('stText').value).rows;const names=slNames(),cur=STO.beats[STO.i];
+ SL.busy=true;try{if(!SL.rows.length){box.innerHTML=`<p class="small">No lines yet. Add the first one below, or tap Try an example.</p>`;return}
+ box.innerHTML=`<ol class="dlist stl" id="stOl">${SL.rows.map((r,i)=>{const who=r.k==='say'?r.who:'__'+r.k,on=cur&&cur.src===r.ln;
+  const opts=names.map(n=>`<option value="${esc(n)}"${r.k==='say'&&n.toLowerCase()===String(r.who).toLowerCase()?' selected':''}>${esc(n)}</option>`).join('')+`<option value="__narr"${r.k==='narr'?' selected':''}>Narrator</option><option value="__do"${r.k==='do'?' selected':''}>What happens</option><option value="__scene"${r.k==='scene'?' selected':''}>New place</option><option value="__new">Someone new...</option>`;
+  const ph=r.k==='do'?'Benny pushes':r.k==='scene'?'playground':r.k==='narr'?'Later that day...':'What they say';
+  return `<li class="dl sl k-${r.k}${on?' on':''}" data-i="${i}"><button type="button" class="dgrip" data-sgrip="${i}" aria-label="Move line ${i+1}. Drag, or use the up and down arrow keys." title="Drag to reorder"></button><span class="dn" aria-hidden="true">${i+1}</span>
+   <div class="slw"><select data-si="${i}" data-sf="who" aria-label="Who or what line ${i+1} is">${opts}</select>${r.k==='say'?`<select data-si="${i}" data-sf="feel" aria-label="Feeling for line ${i+1}">${STFEEL.map(([v,l])=>`<option value="${v}"${(r.feel||'')===v?' selected':''}>${l}</option>`).join('')}</select>${(r.tags||[]).map((t,j)=>`<span class="sltag g-${slGroup(t)}" data-ti="${i}" data-tj="${j}" title="Drag to another line">${esc(t)}<button type="button" data-tx="${i}:${j}" aria-label="Remove ${esc(t)} from line ${i+1}">&#10005;</button></span>`).join('')}`:''}</div>
+   ${r.k==='do'?`<button type="button" class="slwho" data-dwho="${i}" aria-label="Who does this? Now: ${esc(slSubj(r.text)||'no one picked')}">Who: ${esc(slSubj(r.text)||'pick')}</button>`:''}<textarea rows="1" data-si="${i}" data-sf="text" aria-label="Line ${i+1}" placeholder="${ph}"${r.k==='scene'?' list="stPlaces"':''}>${esc(r.text)}</textarea>
+   <button type="button" class="btn sm" data-sgo="${i}" aria-label="Play from line ${i+1}">From here</button><button type="button" class="x" data-sdel="${i}" aria-label="Remove line ${i+1}">&#10005;</button></li>`}).join('')}</ol>`}finally{SL.busy=false}
+ if(SL.focus>=0){const t=box.querySelector(`textarea[data-si="${SL.focus}"]`);SL.focus=-1;if(t){SL.busy=true;t.focus();SL.busy=false;SL.typing=true;const n=t.value.length;if(SL.sel)t.setSelectionRange(0,n);else t.setSelectionRange(n,n)}}}
+function stMark(){const box=$('stLines'),b=STO.beats[STO.i];if(!box||!b)return;let hit=null;box.querySelectorAll('li.sl').forEach(li=>{const r=SL.rows[+li.dataset.i],on=!!r&&r.ln===b.src;li.classList.toggle('on',on);if(on)hit=li});
+ if(hit&&STO.on&&!$('story').classList.contains('hide')){const a=hit.getBoundingClientRect(),top=($('stTray').offsetHeight||0)+10;if(a.top<top||a.bottom>innerHeight-20)scrollBy({top:a.top-innerHeight/3,behavior:'smooth'})}}
+const slNext=i=>{const r=SL.rows[i];if(!r||r.k!=='say')return {k:'say',who:slNames()[0]||'',feel:'',text:''};for(let j=i-1;j>=0;j--){const q=SL.rows[j];if(q.k==='say'&&q.who.toLowerCase()!==r.who.toLowerCase())return {k:'say',who:q.who,feel:'',text:''}}const o=slNames().find(n=>n.toLowerCase()!==r.who.toLowerCase());return {k:'say',who:o||r.who,feel:'',text:''}};
+$('stLines')&&(()=>{const box=$('stLines');
+ box.addEventListener('focusin',e=>{const el=e.target.closest('[data-si]');if(!el)return;SL.cur=+el.dataset.si;if(el.dataset.sf==='text')SL.typing=true;const r=SL.rows[+el.dataset.si];if(!r||STO.on)return;const k=slBeat(r.ln);if(k>=0&&k!==STO.i)stGo(k,false)});
+ box.addEventListener('focusout',e=>{if(SL.busy||!e.target.matches('textarea[data-si]'))return;SL.sel=0;SL.typing=false;setTimeout(()=>{if(SL.busy||SL.drag||box.contains(document.activeElement))return;stLines()},0)});
+ box.addEventListener('input',e=>{const el=e.target.closest('textarea[data-si]');if(!el)return;SL.sel=0;SL.rows[+el.dataset.si].text=el.value.replace(/\s*\n\s*/g,' ');clearTimeout(stT);stT=setTimeout(()=>{$('stText').value=slWrite();const keep=SL.rows;stBuild(true);SL.rows=slRead($('stText').value).rows;stSave();const r=SL.rows[+el.dataset.si];if(r&&!STO.on){const k=slBeat(r.ln);if(k>=0)stGo(k,false)}},350)});
+ box.addEventListener('change',e=>{const el=e.target.closest('select[data-si]');if(!el)return;const i=+el.dataset.si,r=SL.rows[i],v=el.value;
+  if(el.dataset.sf==='feel'){r.feel=v;slSave(true);return}
+  if(v==='__new'){const inp=document.createElement('input');inp.type='text';inp.placeholder='Name';inp.setAttribute('aria-label','New name for line '+(i+1));inp.className='slnew';el.replaceWith(inp);inp.focus();
+   const done=ok=>{const n=inp.value.trim();if(ok&&n){r.k='say';r.who=n.replace(/[:\[\]()]/g,'');r.feel=r.feel||''}slSave(true)};inp.addEventListener('keydown',k=>{if(k.key==='Enter'){k.preventDefault();inp.onblur=null;done(true)}else if(k.key==='Escape'){inp.onblur=null;done(false)}});inp.onblur=()=>done(true);return}
+  if(v.startsWith('__')){r.k=v.slice(2);if(r.k!=='say')r.feel=''}else{r.k='say';r.who=v}slSave(true)});
+ box.addEventListener('keydown',e=>{const el=e.target;
+  if(el.matches('textarea[data-si]')){const i=+el.dataset.si;
+   if(e.key==='Enter'&&!e.isComposing){e.preventDefault();SL.rows[i].text=el.value.replace(/\s*\n\s*/g,' ').trim();SL.rows.splice(i+1,0,slNext(i));if(!SL.rows[i+1].who&&SL.rows[i+1].k==='say')SL.rows[i+1].k='narr';SL.rows[i+1].text=' ';SL.focus=i+1;SL.typing=false;slSave(true);const t=box.querySelector(`textarea[data-si="${i+1}"]`);if(t)t.value=''}
+   else if(e.key==='Backspace'&&!el.value&&SL.rows.length>1){e.preventDefault();SL.rows.splice(i,1);SL.focus=Math.max(0,i-1);SL.typing=false;slSave(true)}
+   else if(e.key==='Escape')el.blur();return}
+  const g=el.closest('[data-sgrip]');if(g&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();const i=+g.dataset.sgrip,j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=SL.rows.length)return;[SL.rows[i],SL.rows[j]]=[SL.rows[j],SL.rows[i]];slSave(true);const ng=box.querySelector(`[data-sgrip="${j}"]`);if(ng)ng.focus()}});
+ box.addEventListener('click',e=>{const d=e.target.closest('[data-sdel]'),g=e.target.closest('[data-sgo]'),tx=e.target.closest('[data-tx]'),li=e.target.closest('li.sl');if(li)SL.cur=+li.dataset.i;
+  if(tx){const [i,j]=tx.dataset.tx.split(':').map(Number);SL.rows[i].tags.splice(j,1);SL.cur=i;slSave(true);slJump(i);return}
+  const dw=e.target.closest('[data-dwho]');if(dw){slWhoPop({i:+dw.dataset.dwho});return}
+  if(d){SL.rows.splice(+d.dataset.sdel,1);slSave(true);return}
+  if(g){if(STO.on){stStop();return}const r=SL.rows[+g.dataset.sgo],k=r?slBeat(r.ln):-1;if(k>=0){$('stStage').scrollIntoView({behavior:'smooth',block:'nearest'});stGo(k,true)}}});
+ box.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-sgrip]');if(!g)return;const li=g.closest('.sl');SL.drag={li,list:li.parentElement,moved:false};li.classList.add('drag');try{g.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+ box.addEventListener('pointermove',e=>{const D=SL.drag;if(!D)return;let before=null;for(const x of D.list.children){if(x===D.li)continue;const q=x.getBoundingClientRect();if(e.clientY<q.top+q.height/2){before=x;break}}if(before!==D.li.nextElementSibling){D.list.insertBefore(D.li,before);D.moved=true}
+  if(e.clientY<60)scrollBy(0,-12);else if(e.clientY>innerHeight-60)scrollBy(0,12)});
+ const end=()=>{const D=SL.drag;if(!D)return;SL.drag=null;D.li.classList.remove('drag');if(!D.moved)return;const order=[...D.list.children].map(x=>+x.dataset.i);SL.rows=order.map(i=>SL.rows[i]);slSave(true)};
+ box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end)})();
+document.addEventListener('click',e=>{const a=e.target.closest('[data-sadd]');if(a){const k=a.dataset.sadd,at=SL.cur>=0&&SL.cur<SL.rows.length?SL.cur:SL.rows.length-1;SL.sel=k==='scene'?1:0;const r=k==='say'?slNext(at):{k,text:' '};if(k==='say'&&!r.who)r.k='narr';r.text=' ';SL.rows.splice(at+1,0,r);SL.focus=at+1;SL.cur=at+1;slSave(true);const t=$('stLines').querySelector(`textarea[data-si="${SL.focus}"]`);if(t)t.value='';return}
+ const v=e.target.closest('#stTabs [data-view]');if(v){SL.view=v.dataset.view;store.set('bsim.stView',SL.view);if(SL.view==='lines')stLines();else{stLines();$('stText').focus()}}});
+
+/* tags: drag one onto a line, or tap it to add it to the line you're on */
+const STTAG=[['Behaviors','b',['hits','kicks','pushes','throws things','bites','grabs','screams','cries','runs off','drops to the floor','hits own head','bangs head','bites own hand','scratches','rocks','flaps hands','covers ears','hides face']],
+ ['Calming','c',['calms down','takes a breath','sits down','smiles','stops','gets a hug']],['Feelings','f',['happy','sad','angry','upset','worried','surprised','calm']],
+ ['Comes and goes','m',['walks in','leaves']],['Places','p',['classroom','hallway','playground','cafeteria','home']]];
+const slGroup=t=>{t=String(t).toLowerCase();const g=STTAG.find(x=>x[2].includes(t));if(g)return g[1];for(const [,r] of STW.act)if(r.test(t))return 'b';if(STW.stop.test(t))return 'c';if(STW.exit.test(t))return 'm';return 'x'};
+let TG=store.get('bsim.tagGroup')||'b';
+function slTray(){const b=$('stTags');if(!b)return;if(!STTAG.some(x=>x[1]===TG))TG='b';b.innerHTML=`<div class="sttabs2" role="tablist">${STTAG.map(([n,g])=>`<button type="button" role="tab" class="chip g-${g}" data-tg="${g}" aria-selected="${g===TG}" aria-pressed="${g===TG}">${n}</button>`).join('')}</div><div class="sttgl" role="tabpanel">${STTAG.filter(x=>x[1]===TG).map(([n,g,L])=>L.map(t=>`<button type="button" class="sltag g-${g}" data-tag="${esc(t)}" data-g="${g}">${esc(t)}</button>`).join('')).join('')}</div>`}
+document.addEventListener('click',e=>{const t=e.target.closest('#stTags [data-tg]');if(!t)return;TG=t.dataset.tg;store.set('bsim.tagGroup',TG);slTray()});
+const slJump=i=>{const r=SL.rows[i];if(!r||STO.on)return;const k=slBeat(r.ln);if(k>=0)stGo(k,false);const li=$('stLines').querySelector(`li[data-i="${i}"]`);if(li){li.classList.add('flash');setTimeout(()=>li.classList.remove('flash'),700)}};
+const slWho=i=>{for(let j=Math.min(i,SL.rows.length-1);j>=0;j--)if(SL.rows[j]&&SL.rows[j].k==='say')return SL.rows[j].who;return slNames()[0]||'Everyone'};
+/* put a tag where it was dropped: on someone's line, or as a new line between lines */
+function slApply(tag,g,t){const R=SL.rows;let i=t.i,at=i;
+ if(g==='p'){at=t.mode==='after'?i+1:i;R.splice(Math.min(at,R.length),0,{k:'scene',text:tag});SL.cur=at;slSave(true);slJump(at);return}
+ if(t.mode==='on'&&R[i]&&R[i].k==='say'){const r=R[i];r.tags=r.tags||[];
+  if(g==='f')r.feel=tag;else{if(g==='b'||g==='c')r.tags=r.tags.filter(x=>!/^[bc]$/.test(slGroup(x)));if(!r.tags.includes(tag))r.tags.push(tag)}SL.cur=i;slSave(true);slJump(i);if(g!=='f')slWhoPop({i,tag});return}
+ at=t.mode==='before'?i:i+1;at=Math.min(at,R.length);const who=slWho(at-1>=0?at-1:0);
+ R.splice(at,0,{k:'do',text:g==='f'?`${who} looks ${tag}`:`${who} ${tag}`});SL.cur=at;slSave(true);slJump(at);slWhoPop({i:at})}
+function slTarget(e){const el=document.elementFromPoint(e.clientX,e.clientY);if(!el)return null;const li=el.closest('#stOl li.sl'),R=SL.rows;
+ if(li){const i=+li.dataset.i,q=li.getBoundingClientRect(),f=(e.clientY-q.top)/q.height;if(D_TAG.g!=='p'&&R[i]&&R[i].k==='say'&&f>.22&&f<.78)return {i,mode:'on',li};return {i,mode:f<.5?'before':'after',li}}
+ if(el.closest('#stLinesWrap,#stAdd'))return {i:R.length-1,mode:'after',li:null,end:1};return null}
+let D_TAG=null;
+document.addEventListener('pointerdown',e=>{const c=e.target.closest('#stTags [data-tag], #stLines .sltag');if(!c||e.button||e.target.closest('[data-tx]'))return;
+ const fromLine=c.matches('#stLines .sltag'),tag=fromLine?SL.rows[+c.dataset.ti].tags[+c.dataset.tj]:c.dataset.tag,g=fromLine?slGroup(tag):c.dataset.g,x0=e.clientX,y0=e.clientY;let on=false,ghost=null,tgt=null;
+ D_TAG={tag,g};const mark=()=>{document.querySelectorAll('#stOl .tagon,#stOl .insb,#stOl .insa,#stLinesWrap.tagend').forEach(n=>n.classList.remove('tagon','insb','insa','tagend'));if(!tgt)return;if(tgt.end){$('stLinesWrap').classList.add('tagend');return}tgt.li.classList.add(tgt.mode==='on'?'tagon':tgt.mode==='before'?'insb':'insa')};
+ const mv=v=>{if(!on){if(Math.hypot(v.clientX-x0,v.clientY-y0)<6)return;on=true;ghost=document.createElement('div');ghost.className='sltag sltghost g-'+g;ghost.textContent=tag;document.body.appendChild(ghost)}
+  v.preventDefault();ghost.style.left=v.clientX+8+'px';ghost.style.top=v.clientY+8+'px';tgt=slTarget(v);mark();
+  if(v.clientY<60)scrollBy(0,-14);else if(v.clientY>innerHeight-60)scrollBy(0,14)};
+ const up=v=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',cx);if(ghost)ghost.remove();const T=tgt;tgt=null;mark();
+  if(!on){if(fromLine){slWhoPop({i:+c.dataset.ti,tag});return}/* a tap: add it to the line you're on */const i=SL.cur>=0&&SL.rows[SL.cur]?SL.cur:(()=>{const b=STO.beats[STO.i];return b?SL.rows.findIndex(r=>r.ln===b.src):-1})();
+   slApply(tag,g,i>=0?{i,mode:SL.rows[i].k==='say'&&g!=='p'?'on':'after'}:{i:SL.rows.length-1,mode:'after'});return}
+  if(!T)return;if(fromLine){const fi=+c.dataset.ti,fj=+c.dataset.tj;if(T.mode==='on'&&T.i===fi)return;SL.rows[fi].tags.splice(fj,1)}slApply(tag,g,T)},
+  cx=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',cx);if(ghost)ghost.remove();tgt=null;mark()};
+ document.addEventListener('pointermove',mv,{passive:false});document.addEventListener('pointerup',up);document.addEventListener('pointercancel',cx);if(!fromLine)e.preventDefault()});
+
+/* the who box: one small box at a time, next to the tag or line it belongs to */
+const slSubj=t=>{const lo=String(t||'').toLowerCase().trim();if(/^(everyone|everybody)\b/.test(lo))return 'Everyone';return slNames().slice().sort((a,b)=>b.length-a.length).find(n=>lo===n.toLowerCase()||lo.startsWith(n.toLowerCase()+' ')||lo.startsWith(n.toLowerCase()+"'"))||''};
+let WP=null;const slPopClose=()=>{if(WP){WP.remove();WP=null}};
+function slWhoPop(o){slPopClose();const R=SL.rows,r=R[o.i];if(!r)return;const box=$('stLines');let anchor,cur,verb;
+ if(r.k==='say'&&o.tag!=null){const j=(r.tags||[]).indexOf(o.tag);if(j<0)return;anchor=box.querySelector(`.sltag[data-ti="${o.i}"][data-tj="${j}"]`);cur=r.who;verb=o.tag}
+ else if(r.k==='do'){anchor=box.querySelector(`[data-dwho="${o.i}"]`);cur=slSubj(r.text);verb=cur?String(r.text).slice(cur.length).trim():r.text}
+ if(!anchor)return;const names=[...slNames(),'Everyone'];
+ WP=document.createElement('div');WP.className='slpop';WP.setAttribute('role','dialog');WP.setAttribute('aria-label','Who '+verb);
+ WP.innerHTML=`<b>Who ${esc(verb||'does it')}?</b><div>${names.map(n=>`<button type="button" class="chip" data-pw="${esc(n)}" aria-pressed="${!!cur&&n.toLowerCase()===cur.toLowerCase()}">${esc(n)}</button>`).join('')}</div>`;
+ document.body.appendChild(WP);const a=anchor.getBoundingClientRect(),w=Math.min(320,innerWidth-16);WP.style.width=w+'px';WP.style.left=Math.max(8,Math.min(innerWidth-w-8,a.left))+'px';
+ const below=a.bottom+8+WP.offsetHeight<innerHeight;WP.style.top=(below?a.bottom+6:Math.max(8,a.top-WP.offsetHeight-6))+'px';
+ WP.addEventListener('click',e=>{const b=e.target.closest('[data-pw]');if(!b)return;const n=b.dataset.pw;slPopClose();
+  if(r.k==='say'){if(n.toLowerCase()===String(r.who).toLowerCase())return;r.tags=r.tags.filter(x=>x!==o.tag);R.splice(o.i+1,0,{k:'do',text:`${n} ${o.tag}`});SL.cur=o.i+1;slSave(true);slJump(o.i+1);return}
+  r.text=`${n} ${verb}`.trim();SL.cur=o.i;slSave(true);slJump(o.i)});
+ WP.addEventListener('keydown',e=>{if(e.key==='Escape'){slPopClose();anchor.focus&&anchor.focus()}});const f=WP.querySelector('[aria-pressed=true]')||WP.querySelector('button');f&&f.focus({preventScroll:true})}
+document.addEventListener('pointerdown',e=>{if(WP&&!WP.contains(e.target)&&!e.target.closest('[data-dwho]'))slPopClose()},true);
+addEventListener('scroll',e=>{if(WP&&!WP.contains(e.target))slPopClose()},true);
+
+/* step 2: scenes, one card per place, in story order */
+const SCN={drag:null};
+function scGroups(){const G=[];SL.rows.forEach((r,i)=>{if(r.k==='scene'||!G.length)G.push({at:r.k==='scene'?i:-1,rows:[]});if(r.k!=='scene')G[G.length-1].rows.push(i)});if(!G.length)G.push({at:-1,rows:[]});return G}
+const scParse=t=>{const m=String(t||'').match(/^(.*?)\s+with\s+(.+)$/i);const place=(m?m[1]:t)||'',who=m?m[2].split(/,|\band\b|&/).map(x=>x.trim()).filter(Boolean):[];return {place:stSet(place)||place.trim()||'classroom',who}};
+const scText=(place,who)=>place+(who.length?' with '+(who.length>1?who.slice(0,-1).join(', ')+' and '+who[who.length-1]:who[0]):'');
+function stScenes(){const box=$('stScenes');if(!box)return;const G=scGroups(),names=slNames();
+ box.innerHTML=G.map((g,n)=>{const sc=g.at>=0?scParse(SL.rows[g.at].text):{place:'classroom',who:[]},people=[...new Set(g.rows.flatMap(i=>{const r=SL.rows[i];return r.k==='say'?[r.who]:[]}))];
+  return `<li class="dl scn" data-g="${n}"><button type="button" class="dgrip" data-ggrip="${n}" aria-label="Move scene ${n+1}. Drag, or use the up and down arrow keys."></button><span class="dn">${n+1}</span>
+   <div class="scb"><label class="f">Place<select data-gplace="${n}">${Object.keys(STSET).map(k=>`<option value="${k}"${sc.place===k?' selected':''}>${esc(STSET[k])}</option>`).join('')}</select></label>
+   <div><span class="small">There when it starts:</span><div class="scwho">${names.length?names.map(nm=>`<button type="button" class="chip" data-gwho="${n}" data-name="${esc(nm)}" aria-pressed="${sc.who.some(w=>w.toLowerCase()===nm.toLowerCase())}">${esc(nm)}</button>`).join(''):'<span class="small">Add characters first</span>'}</div></div>
+   <p class="small" style="margin:0">${g.rows.length} line${g.rows.length===1?'':'s'}${people.length?' · talking: '+people.map(esc).join(', '):''}</p></div>
+   <div class="scbtn"><button type="button" class="btn sm" data-gopen="${n}">Write this scene</button><button type="button" class="btn sm" data-gplay="${n}">Watch it</button><button type="button" class="x" data-gdel="${n}" aria-label="Remove scene ${n+1}">&#10005;</button></div></li>`}).join('')}
+/* keep every change in one place: rewrite the script from groups */
+function scSet(G){const out=[];G.forEach(g=>{out.push(g.head||{k:'scene',text:'classroom'});g.rows.forEach(x=>out.push(x))});SL.rows=out}
+const scObj=()=>scGroups().map(g=>({head:g.at>=0?SL.rows[g.at]:null,rows:g.rows.map(i=>SL.rows[i])}));
+$('stScenes')&&(()=>{const box=$('stScenes');
+ box.addEventListener('change',e=>{const s=e.target.closest('[data-gplace]');if(!s)return;const n=+s.dataset.gplace;stEdit(()=>{const G=scObj(),g=G[n],sc=g.head?scParse(g.head.text):{who:[]};g.head={k:'scene',text:scText(s.value,sc.who)};scSet(G)})});
+ box.addEventListener('click',e=>{const w=e.target.closest('[data-gwho]'),o=e.target.closest('[data-gopen]'),pl=e.target.closest('[data-gplay]'),d=e.target.closest('[data-gdel]');
+  if(w){const n=+w.dataset.gwho,nm=w.dataset.name;stEdit(()=>{const G=scObj(),g=G[n],sc=g.head?scParse(g.head.text):{place:'classroom',who:[]};const has=sc.who.some(x=>x.toLowerCase()===nm.toLowerCase());const who=has?sc.who.filter(x=>x.toLowerCase()!==nm.toLowerCase()):[...sc.who,nm];g.head={k:'scene',text:scText(sc.place,who)};scSet(G)});return}
+  if(o||pl){const n=+(o||pl).dataset[o?'gopen':'gplay'],g=scGroups()[n],ln=g.at>=0?SL.rows[g.at].ln:(g.rows.length?SL.rows[g.rows[0]].ln:-1),k=STO.beats.findIndex(b=>b.src===ln);
+   if(pl){if(k>=0){$('stHold').scrollIntoView({behavior:'smooth',block:'start'});stGo(k,true)}return}
+   stStepGo('script');if(k>=0)stGo(k,false);const i=g.at>=0?g.at:(g.rows[0]??-1);SL.cur=g.rows.length?g.rows[g.rows.length-1]:i;setTimeout(()=>{const li=$('stLines').querySelector(`li[data-i="${i}"]`);if(li){li.scrollIntoView({behavior:'smooth',block:'start'});li.classList.add('flash');setTimeout(()=>li.classList.remove('flash'),800)}},50);return}
+  if(d){const n=+d.dataset.gdel,g=scGroups()[n];if(!d.dataset.sure){d.dataset.sure=1;d.textContent=g.rows.length?g.rows.length:'?';d.setAttribute('aria-label','Tap again to remove this scene and its '+g.rows.length+' lines');d.title='Tap again to remove this scene and its lines';d.classList.add('sure');setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.innerHTML='&#10005;';d.classList.remove('sure')}},4000);return}
+   stEdit(()=>{const G=scObj();G.splice(n,1);scSet(G);if(!G.length)SL.rows=[]})}});
+ box.addEventListener('keydown',e=>{const g=e.target.closest('[data-ggrip]');if(!g||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;e.preventDefault();const i=+g.dataset.ggrip,j=i+(e.key==='ArrowUp'?-1:1);const G=scObj();if(j<0||j>=G.length)return;stEdit(()=>{const G2=scObj();[G2[i],G2[j]]=[G2[j],G2[i]];scSet(G2)});const ng=box.querySelector(`[data-ggrip="${j}"]`);if(ng)ng.focus()});
+ box.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-ggrip]');if(!g)return;const li=g.closest('li');SCN.drag={li,moved:false};li.classList.add('drag');try{g.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+ box.addEventListener('pointermove',e=>{const D=SCN.drag;if(!D)return;let before=null;for(const x of box.children){if(x===D.li)continue;const q=x.getBoundingClientRect();if(e.clientY<q.top+q.height/2){before=x;break}}if(before!==D.li.nextElementSibling){box.insertBefore(D.li,before);D.moved=true}if(e.clientY<60)scrollBy(0,-12);else if(e.clientY>innerHeight-60)scrollBy(0,12)});
+ const end=()=>{const D=SCN.drag;if(!D)return;SCN.drag=null;D.li.classList.remove('drag');if(!D.moved)return;const order=[...box.children].map(x=>+x.dataset.g);stEdit(()=>{const G=scObj();scSet(order.map(i=>G[i]))})};
+ box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end)})();
+$('stAddScene')&&($('stAddScene').onclick=()=>{stEdit(()=>{const G=scObj();if(!G[0].head&&!G[0].rows.length)G[0].head={k:'scene',text:'classroom'};else G.push({head:{k:'scene',text:'classroom'},rows:[]});scSet(G)});const last=$('stScenes').lastElementChild;if(last){last.scrollIntoView({block:'nearest'});last.querySelector('select').focus()}});
+/* the three steps */
+let STEP=store.get('bsim.stStep')||'';
+function stStepGo(k){STEP=k;store.set('bsim.stStep',k);document.querySelectorAll('.ststep').forEach(b=>{const on=b.dataset.step===k;b.setAttribute('aria-selected',on);b.classList.toggle('on',on)});['chars','scenes','script'].forEach(x=>{$('stP'+x).hidden=x!==k});if(k==='script')stLines();if(k==='scenes')stScenes();if(k==='chars')stCastList()}
+document.addEventListener('click',e=>{const b=e.target.closest('.ststep,[data-next]');if(!b)return;stStepGo(b.dataset.step||b.dataset.next);$('stPchars').parentElement.querySelector('.ststeps').scrollIntoView({behavior:'smooth',block:'nearest'})});
+
+/* ---------- recording the cartoon to a video file ---------- */
+const REC={mr:null,chunks:[],streams:[],ac:null,t0:0,tick:0,url:''};
+const recOn=()=>REC.mr&&REC.mr.state!=='inactive';
+function recBtn(){const b=$('stRec');if(!b)return;if(recOn()){const sec=Math.round((Date.now()-REC.t0)/1000);b.textContent=`Stop recording ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;b.classList.add('recon')}else{b.textContent='Record video';b.classList.remove('recon')}}
+$('stRec')&&($('stRec').onclick=()=>{if(recOn()){recStop();return}const box=$('stRecBox'),open=box.hidden;box.hidden=!open;$('stRec').setAttribute('aria-expanded',open);$('stRecDone').hidden=true;drawFx();if(open&&!navigator.mediaDevices?.getDisplayMedia){$('stRecMsg').textContent='This browser can\'t record the page. Try Chrome or Edge on a computer.';$('stRecGo').disabled=true}});
+$('stRecX')&&($('stRecX').onclick=()=>{$('stRecBox').hidden=true;$('stRec').setAttribute('aria-expanded','false')});
+$('stRecGo')&&($('stRecGo').onclick=async()=>{const msg=$('stRecMsg'),what=document.querySelector('[name=stRecWhat]:checked').value,from=document.querySelector('[name=stRecFrom]:checked').value,wantTab=$('stRecTab').checked,wantMic=$('stRecMic').checked;
+ if(!STO.beats.length){msg.textContent='Write a line or two first.';return}msg.textContent='Pick this tab in the box your browser shows...';stStop();
+ let disp;try{disp=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'browser',frameRate:30},audio:wantTab,preferCurrentTab:true,selfBrowserSurface:'include',surfaceSwitching:'exclude',systemAudio:'include'})}catch(e){msg.textContent='Recording didn\'t start (sharing was cancelled or blocked).';return}
+ REC.streams=[disp];const vt=disp.getVideoTracks()[0];
+ if(what==='cartoon'){$('stBox').classList.remove('mini');$('stHold').style.minHeight='';$('stMiniBar').hidden=true;try{if(window.CropTarget&&vt.cropTo){await vt.cropTo(await CropTarget.fromElement($('stBox')))}else msg.textContent='This browser records the whole tab (it can\'t cut out just the cartoon).'}catch(e){}}
+ const tracks=[vt];let mic=null;if(wantMic){try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});REC.streams.push(mic)}catch(e){msg.textContent='The microphone was not allowed, so it records without it.'}}
+ const tabA=disp.getAudioTracks();if(tabA.length&&mic){const ac=REC.ac=new AudioContext(),dst=ac.createMediaStreamDestination();ac.createMediaStreamSource(new MediaStream(tabA)).connect(dst);ac.createMediaStreamSource(mic).connect(dst);tracks.push(dst.stream.getAudioTracks()[0])}
+ else if(tabA.length)tracks.push(tabA[0]);else if(mic)tracks.push(mic.getAudioTracks()[0]);
+ const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,opus','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'],type=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+ REC.chunks=[];REC.mr=new MediaRecorder(new MediaStream(tracks),type?{mimeType:type,videoBitsPerSecond:4e6}:undefined);REC.type=REC.mr.mimeType||type||'video/webm';REC.noTab=wantTab&&!tabA.length;
+ REC.mr.ondataavailable=e=>{if(e.data&&e.data.size)REC.chunks.push(e.data)};REC.mr.onstop=recDone;vt.addEventListener('ended',()=>{if(recOn())recStop()});
+ $('stRecBox').hidden=true;$('stRec').setAttribute('aria-expanded','false');$('stHold').scrollIntoView({block:'start'});
+ await new Promise(res=>setTimeout(res,700));REC.mr.start(1000);REC.t0=Date.now();REC.tick=setInterval(recBtn,500);recBtn();
+ setTimeout(()=>stGo(from==='start'?0:STO.i,true),400)});
+function recStop(){stStop();if(recOn()){try{REC.mr.stop()}catch(e){}}clearInterval(REC.tick)}
+function recDone(){clearInterval(REC.tick);REC.streams.forEach(s=>s.getTracks().forEach(t=>t.stop()));REC.streams=[];if(REC.ac){REC.ac.close();REC.ac=null}recBtn();
+ const blob=new Blob(REC.chunks,{type:REC.type.split(';')[0]});if(!blob.size){$('stMsg').textContent='Nothing was recorded.';return}if(REC.url)URL.revokeObjectURL(REC.url);REC.url=URL.createObjectURL(blob);
+ const ext=/mp4/.test(REC.type)?'mp4':'webm',name=(($('stTitle').value||'my-story').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'my-story')+'.'+ext;
+ $('stRecVid').src=REC.url;$('stRecDl').href=REC.url;$('stRecDl').download=name;$('stRecDl').textContent='Download video ('+ext.toUpperCase()+')';
+ $('stRecInfo').textContent=`${Math.round(blob.size/1e5)/10} MB, ${Math.round((Date.now()-REC.t0)/1000)} seconds.`+(ext==='webm'?' WebM plays in Chrome and most apps; to put it in Canva or on an iPhone, Canva and VLC open it.':'')+(REC.noTab?' No page sound came through. Next time pick this tab and turn on Also share tab audio, or use the microphone option.':'');
+ $('stRecDone').hidden=false;$('stRecDone').scrollIntoView({behavior:'smooth',block:'nearest'})}
+$('stRecAgain')&&($('stRecAgain').onclick=()=>{$('stRecDone').hidden=true;$('stRecBox').hidden=false;$('stRec').setAttribute('aria-expanded','true');drawFx()});
+$('stRecClose')&&($('stRecClose').onclick=()=>{$('stRecDone').hidden=true});
+/* redraw when the character look changes */
+document.addEventListener('bsim-art',()=>{if(!$('story').classList.contains('hide')){if(!STO.on)stPaint(STO.i,true);stCastList()}if(!$('build').classList.contains('hide')&&typeof drawB==='function')try{drawB()}catch(e){}});
+/* tap the cartoon to jump to that line in the script */
+$('stStage')&&$('stStage').addEventListener('click',()=>{if(STO.on){stStop();return}if(SL.view!=='lines')return;stStepGo('script');const b=STO.beats[STO.i];if(!b)return;const i=SL.rows.findIndex(r=>r.ln===b.src);const t=$('stLines').querySelector(`textarea[data-si="${i}"]`);if(t){t.focus();t.scrollIntoView({block:'nearest'})}});
+/* the cast list: change anyone's animal, size, voice, wheelchair or AAC without touching the script */
+/* step 1: the characters, with how each one looks and sounds */
+const STROLE=[['student','Kid'],['peer','Friend'],['you','You'],['teacher','Teacher'],['para','Para'],['parent','Parent'],['bcba','BCBA or therapist'],['admin','Principal'],['sub','Sub'],['custodian','Custodian']];
+function stCastList(){const box=$('stCast');if(!STO.order.length){box.innerHTML=`<p class="small">No characters yet. Tap Add a character, or start writing lines in the Script step.</p>`;return}
+ const an=`<option value="">Person</option>`+ANK.map(a=>`<option value="${a}">${ANIMALS[a].n}</option>`).join(''),vo=VOX.map(v=>`<option value="${v[0]}">${v[1]}</option>`).join('');
+ box.innerHTML=STO.order.map(id=>{const c=STO.cast[id],L=stLook(id),n=SL.rows.filter(x=>x.k==='say'&&x.who.toLowerCase()===c.name.toLowerCase()).length;return `<div class="stc" data-id="${esc(id)}"><svg viewBox="285 150 230 300" aria-hidden="true">${person({role:stRole(id),mood:'happy',name:'',look:L},400)}</svg>
+  <div class="stcf"><input class="stcname" data-k="name" value="${esc(c.name)}" aria-label="Name" spellcheck="false"><span class="small">${n} line${n===1?'':'s'}</span><div class="stcr">
+  <label>Who they are<select data-k="role">${STROLE.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label>
+  <label>3D character<select data-k="c3"><option value="">None (drawn)</option>${(window.C3?C3.bank():[]).map(c=>`<option value="${esc(c.id)}">${esc(c.look.name||'Character')}</option>`).join('')}</select></label>
+  <label>Looks like<select data-k="animal">${an}</select></label>
+  <label>Size<select data-k="size"><option value="">Auto</option><option value="child">Kid</option><option value="adult">Grown-up</option></select></label>
+  <label>Voice<select data-k="vo"><option value="">Auto</option>${vo}</select></label>
+  <label class="stck"><input type="checkbox" data-k="chair"${+L.chair?' checked':''}> Wheelchair</label><label class="stck"><input type="checkbox" data-k="aac"${+L.aac?' checked':''}> AAC</label></div></div>
+  <div class="stcb"><button type="button" class="btn sthear" data-hear="${esc(id)}">Hear</button><button type="button" class="btn sm" data-cdel="${esc(id)}">Remove</button></div></div>`}).join('');
+ box.querySelectorAll('.stc').forEach(r=>{const id=r.dataset.id,L=stLook(id);r.querySelector('[data-k=animal]').value=L.animal||'';r.querySelector('[data-k=c3]').value=L.c3||'';r.querySelector('[data-k=size]').value=(STO.over[id]||{}).size??(STO.cast[id].look.size||'');r.querySelector('[data-k=vo]').value=L.vo||'';r.querySelector('[data-k=role]').value=stRole(id)})}
+/* change the script as a whole (cast line, lines and scenes), then refresh everything */
+function stEdit(fn){const R=slRead($('stText').value);SL.meta=R.meta;SL.rows=R.rows;fn();$('stText').value=slWrite();stBuild(true);stSave();stLines();stScenes();stCastList()}
+const castRead=()=>{const L=SL.meta.find(x=>/^(cast|characters|starring)\s*[:\-]/i.test(x));if(!L)return [];return L.replace(/^[^:\-]*[:\-]\s*/,'').split(/,(?![^(]*\))/).map(x=>{const m=x.match(/^\s*([^()]+?)\s*(?:\(([^)]*)\))?\s*$/);return m?{name:m[1],tags:m[2]||''}:null}).filter(x=>x&&x.name)};
+const castWrite=list=>{const txt=list.length?'Cast: '+list.map(x=>x.name+(x.tags?' ('+x.tags+')':'')).join(', '):'';const i=SL.meta.findIndex(x=>/^(cast|characters|starring)\s*[:\-]/i.test(x));if(i>=0){if(txt)SL.meta[i]=txt;else SL.meta.splice(i,1)}else if(txt)SL.meta.push(txt)};
+const reEsc=t=>String(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+$('stAddChar')&&($('stAddChar').onclick=()=>{let n='New character',k=2;while(STO.cast[stKey(n)])n='New character '+k++;stEdit(()=>{const L=castRead();L.push({name:n,tags:''});castWrite(L)});const inp=$('stCast').querySelector(`.stc[data-id="${CSS.escape(stKey(n))}"] .stcname`);if(inp){inp.focus();inp.select()}});
+$('stCast')&&$('stCast').addEventListener('click',e=>{const d=e.target.closest('[data-cdel]');if(!d)return;const id=d.dataset.cdel,c=STO.cast[id];if(!c)return;const n=SL.rows.filter(x=>x.k==='say'&&x.who.toLowerCase()===c.name.toLowerCase()).length;
+ if(!d.dataset.sure){d.dataset.sure=1;d.textContent=n?`Tap again: removes ${n} line${n===1?'':'s'} too`:'Tap again to remove';setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.textContent='Remove'}},4000);return}
+ stEdit(()=>{castWrite(castRead().filter(x=>stKey(x.name)!==id));SL.rows=SL.rows.filter(x=>!(x.k==='say'&&x.who.toLowerCase()===c.name.toLowerCase()))});delete STO.over[id];stSave()});
+$('stCast')&&$('stCast').addEventListener('keydown',e=>{if(e.target.matches('.stcname')&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+
+$('stCast')&&$('stCast').addEventListener('change',e=>{const f=e.target.closest('[data-k]'),r=e.target.closest('.stc');if(!f||!r)return;const id=r.dataset.id,o=STO.over[id]=STO.over[id]||{},k=f.dataset.k;
+ if(k==='name'){const old=STO.cast[id]&&STO.cast[id].name,nw=f.value.replace(/[:\[\]()]/g,'').replace(/\s+/g,' ').trim();if(!old||!nw||nw===old){f.value=old||'';return}const nk=stKey(nw);if(STO.cast[nk]&&nk!==id){f.value=old;$('stMsg').textContent='There is already a character named '+nw+'.';return}
+  const rx=new RegExp('\\b'+reEsc(old)+'\\b','gi');stEdit(()=>{const L=castRead();const c=L.find(x=>stKey(x.name)===id);if(c)c.name=nw;else L.push({name:nw,tags:''});castWrite(L);SL.rows.forEach(x=>{if(x.k==='say'&&x.who.toLowerCase()===old.toLowerCase())x.who=nw;if(x.k!=='say'||1)x.text=String(x.text).replace(rx,nw)})});
+  if(nk!==id){STO.over[nk]=STO.over[id];delete STO.over[id]}stSave();stCastList();return}
+ o[k]=f.type==='checkbox'?(f.checked?'1':''):f.value;stSave();stCastList();if(!STO.on)stPaint(STO.i,true);if(k==='vo'||k==='role')speakLine(`Hi, I'm ${STO.cast[id].name}.`,{role:stRole(id),name:STO.cast[id].name,look:stLook(id)},null,true)});
+$('stCast')&&$('stCast').addEventListener('click',e=>{const b=e.target.closest('[data-hear]');if(!b)return;const id=b.dataset.hear;speakLine(`Hi, I'm ${STO.cast[id].name}.`,{role:stRole(id),name:STO.cast[id].name,look:stLook(id)},null,true)});
+/* saving: every story you write is kept in this browser; a share link carries the whole story */
+function stCurStory(){return {title:$('stTitle').value.trim(),text:$('stText').value,over:STO.over,mode:STO.mode,at:Date.now()}}
+function stSave(){const o=stCurStory();if(!o.text.trim()&&!o.title)return;STO.list[STO.cur]=o;store.set('bsim.stories',JSON.stringify(STO.list));stPick()}
+function stPick(){const s=$('stWhich');s.innerHTML=STO.list.map((x,i)=>`<option value="${i}">${esc(x.title||(String(x.text||'').split('\n').find(l=>l.trim())||'Untitled story').slice(0,40))}</option>`).join('')||'<option>New story</option>';s.value=STO.cur}
+function stLoad(i){STO.cur=i;setTimeout(()=>stStepGo(STEP&&STO.list[i]&&String(STO.list[i].text||'').trim()?STEP:(String((STO.list[i]||{}).text||'').trim()?'script':'chars')),0);const o=STO.list[i]||{title:'',text:'',over:{},mode:'written'};$('stTitle').value=o.title||'';$('stText').value=o.text||'';STO.over=o.over||{};STO.mode=o.mode||'written';$('stMode').value=STO.mode;stBuild(true)}
+function stBuild(keep){const r=stParse($('stText').value);STO.cast=r.cast;STO.order=r.order;STO.beats=r.beats;if(r.title&&!$('stTitle').value.trim())$('stTitle').value=r.title;
+ Object.keys(STO.over).forEach(k=>{if(!r.cast[k])delete STO.over[k]});stCastList();
+ $('stEmpty').hidden=!!STO.beats.length;$('stWatch').hidden=!STO.beats.length;
+ const pos=keep?Math.min(STO.i,Math.max(0,STO.beats.length-1)):0;if(!STO.on)stGo(pos,false);if(!SL.typing){stLines();stScenes()}}
+let stT=0;
+$('stText')&&$('stText').addEventListener('input',()=>{clearTimeout(stT);stT=setTimeout(()=>{stBuild(true);stSave()},450)});
+$('stTitle')&&$('stTitle').addEventListener('input',()=>{clearTimeout(stT);stT=setTimeout(stSave,450)});
+$('stMode')&&($('stMode').onchange=()=>{STO.mode=$('stMode').value;stSave();stCastList();if(!STO.on)stPaint(STO.i,true)});
+$('stWhich')&&($('stWhich').onchange=()=>{stStop();stLoad(+$('stWhich').value)});
+$('stNew')&&($('stNew').onclick=()=>{stStop();stSave();STO.list.push({title:'',text:'',over:{},mode:'written'});stLoad(STO.list.length-1);stPick();$('stText').focus()});
+$('stDel')&&($('stDel').onclick=()=>{const b=$('stDel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';setTimeout(()=>{delete b.dataset.sure;b.textContent='Delete story'},3000);return}delete b.dataset.sure;b.textContent='Delete story';stStop();STO.list.splice(STO.cur,1);store.set('bsim.stories',JSON.stringify(STO.list));stLoad(Math.max(0,STO.cur-1));stPick()});
+$('stExample')&&($('stExample').onclick=()=>{if($('stText').value.trim()&&!confirmFree())return;$('stTitle').value='';$('stText').value=STX;STO.over={};stBuild();stSave()});
+function confirmFree(){stSave();STO.list.push({title:'',text:'',over:{},mode:'written'});STO.cur=STO.list.length-1;return true}
+$('stPlay')&&($('stPlay').onclick=()=>{if(STO.on){stStop();return}if(!STO.beats.length)return;if(STO.i>=STO.beats.length-1)STO.i=0;STO.on=true;stRun()});
+$('stWatch')&&($('stWatch').onclick=()=>{$('stStage').scrollIntoView({behavior:'smooth',block:'center'});stGo(0,true)});
+$('stBack')&&($('stBack').onclick=()=>stGo(STO.i-1,false));
+$('stNext')&&($('stNext').onclick=()=>stGo(STO.i+1,false));
+$('stPos')&&($('stPos').oninput=()=>stGo(+$('stPos').value,false));
+$('stSpeed')&&($('stSpeed').value=String(STO.speed),$('stSpeed').onchange=()=>{STO.speed=+$('stSpeed').value||1;store.set('bsim.stSpeed',STO.speed)});
+$('stDirs')&&($('stDirs').checked=STO.dirs,$('stDirs').onchange=()=>{STO.dirs=$('stDirs').checked;store.set('bsim.stDirs',STO.dirs?'1':'0');if(!STO.on)stPaint(STO.i,true)});
+$('stVoice')&&($('stVoice').checked=!!FX.voice,$('stVoice').onchange=()=>{FX.voice=$('stVoice').checked?1:0;store.set('bsim.fx',JSON.stringify(FX));drawFx()});
+$('stShare')&&($('stShare').onclick=async()=>{const o=stCurStory();const j=btoa(unescape(encodeURIComponent(JSON.stringify({t:o.title,x:o.text,o:o.over,m:o.mode}))));const u=location.origin+location.pathname+'#story='+j;
+ try{await navigator.clipboard.writeText(u);$('stMsg').textContent='Link copied. Anyone who opens it sees this story and can press Play.'}catch(e){$('stMsg').textContent=u}});
+/* turn the story into a scenario in the builder, one drawn scene per scene of the story */
+$('stToScen')&&($('stToScen').onclick=()=>{if(!STO.beats.length)return;const groups=[];STO.beats.forEach(b=>{if(b.card||!groups.length)groups.push({setting:b.setting,beats:[]});if(!b.card)groups[groups.length-1].beats.push(b)});
+ const gs=groups.filter(g=>g.beats.length),d={title:$('stTitle').value.trim()||'Story scenario',blurb:'Made from a story in Story mode.',scenes:[]};
+ gs.forEach((g,i)=>{const s=blankScene('s'+(i+1));const first=g.beats.find(b=>b.cast.length)||g.beats[0],ids=[...new Set(g.beats.flatMap(b=>b.cast.map(x=>x.id)))];
+  s.setting=g.setting;s.characters=stScene({setting:g.setting,cast:ids.map(id=>first.cast.find(x=>x.id===id)||{id,mood:'calm',act:''})}).characters;
+  s.speech=g.beats.filter(b=>b.line&&b.line.text).map(b=>(b.line.who||'Narrator')+': '+b.line.text).join('\n');s.caption=(g.beats.find(b=>b.dir)||{}).dir||'';
+  s.next=i<gs.length-1?'s'+(i+2):'debrief';s.choices=[C('','','',10),C('','','',0)];d.scenes.push(s)});
+ d.scenes.push(blankScene('debrief','end'));drafts.push(d);saveD();D=drafts.length-1;S=0;stStop();rebuild();openBuilder();$('bMsg')&&($('bMsg').textContent='Made from your story. Add the choices for each scene.')});
+(()=>{const hold=$('stHold'),box=$('stBox');if(!hold||!box||!window.IntersectionObserver)return;let mini=false;
+ const set=m=>{if(m===mini)return;mini=m;if(m){hold.style.minHeight=hold.offsetHeight+'px'}else hold.style.minHeight='';box.classList.toggle('mini',m);$('stMiniBar').hidden=!m};
+ $('stMiniPlay').onclick=e=>{e.stopPropagation();$('stPlay').click()};
+ new IntersectionObserver(es=>es.forEach(e=>set(!e.isIntersecting&&!$('story').classList.contains('hide')&&e.boundingClientRect.top<0)),{threshold:0}).observe(hold);
+ $('stUp').onclick=e=>{e.stopPropagation();hold.scrollIntoView({behavior:'smooth',block:'start'})};
+ addEventListener('hashchange',()=>set(false))})();
+$('toStory')&&($('toStory').onclick=()=>{slTray();show('story');stPick();stLoad(Math.min(STO.cur,Math.max(0,STO.list.length-1)));window.scrollTo(0,0)});
+$('stHome')&&($('stHome').onclick=()=>{stStop();$('stBox').classList.remove('mini');$('stHold').style.minHeight='';$('stMiniBar').hidden=true;show('start')});
+document.addEventListener('keydown',e=>{if($('story').classList.contains('hide')||e.target.closest('textarea,input,select'))return;if(e.key===' '){e.preventDefault();$('stPlay').click()}else if(e.key==='ArrowRight')stGo(STO.i+1,false);else if(e.key==='ArrowLeft')stGo(STO.i-1,false)});
+(()=>{const m=location.hash.match(/^#story=(.+)$/);if(!m)return;try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))));STO.list.push({title:o.t||'',text:o.x||'',over:o.o||{},mode:o.m||'written'});STO.cur=STO.list.length-1;store.set('bsim.stories',JSON.stringify(STO.list));slTray();show('story');stPick();stLoad(STO.cur)}catch(e){}})();
+
 }
 </script>
 </body></html>

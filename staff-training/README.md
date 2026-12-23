@@ -52,6 +52,31 @@ Ways to respond and warm-up ideas adapted from the OTR Mini Poster and OTR Slide
 - 37 licensed Tough Kid forms (print and fillable) are in the private Drive folder "Tough Kid (Rhode and Jenson) forms" inside "Staff Training – Private Handouts". Each has a `priv` bank item under the topic **Tough Kid tools**, plus one item for the whole folder.
 - Our own versions on the forms page (`fba/`): Compliance Probe (percentage), ABC Assessment, Classroom Rules (with a checklist), Behavior Contract, Weekly Self-Monitoring (points), Social Skills Lesson, Classroom Setup Check, and print tools: Punch Cards, Tootling Cards, 100 Club board (counts full rows/columns) and tickets, Cover Copy Compare worksheet and mastered list, Daily Point Card and Home Note (level colors). Print on those prints just the cards or worksheet.
 
+## Stories and live games (Dec 23, 2026)
+- `studio/`: **Story and Game Maker**. A story is one scrolling page of blocks; a live game is the same blocks shown one at a time. Blocks: text, picture, video, audio, embed, PDF pages, pick the answer, true or false, type the answer, put in order, slide to a number, poll, open question, talk it over.
+- Addresses: `studio/#edit/<id>`, `#read/<id>` (story), `#open/<id>` (game front page), `#solo/<id>` (practice), `#host/<id>` (big screen). `L1` to `L18` are games made by themselves from each lesson in `data/unitNN.js`.
+- Hosting: On their phones, Teams on one screen, or Just show it. Phones join at `live/` with a 5-number code. Rooms last up to 6 hours, up to 80 people.
+- Saved in the Page Edits sheet, Pages tab, rows starting `_st:` (one per story or game). "On the site" ones also get a card in the Activities and games bank (`_b:st-<id>`). Phone game scores go to the Game Results and Game Questions tabs.
+- **Party rounds** (Jackbox-style, our own names and content; `party.js`): Fool the room, Best answer, Odd one out, Read the room, Draw it. Each has several steps (write, vote, reveal) and needs phones. They mix with any other block in a live game. Six finished ones (`P1` to `P6`) are in Ready to play.
+- `studio/#try/<id>`: play any game with five pretend players and your own phone beside the big screen. Nothing is saved or sent, and the sheet isn't needed.
+- Phones need `apps-script/Code.gs` v5 or newer deployed; Draw it needs v6. Teams, Just show it, practice, try-outs and stories work without it.
+- Files: `config.js` (settings), `data.js` (saving, block types, themes), `maker.js` (home and maker), `play.js` (read, practice, host), `party.js` (party rounds, drawing pad, pretend players), `studio.css`, `../live/join.js` (phones).
+- Tap to type: anything made with `ST.W(doc, block, field)` can be typed on right in the list and the reading page on a device with the PIN. The **Edit page** button on those pages is the normal page editor (`editor.js`), for headers, colors and pictures. It stays off inside the maker.
+- `ST.rows(blocks)` decides what sits side by side: a scene goes beside the concept after it. Pages fill the whole screen; don't add a narrow center column.
+- The training list sits under one header that opens and closes (`fold()` in `maker.js`; name = `setName` in `config.js`, or tap it on the page).
+- `baseline/`: **Baseline Data**. `?t=<training id>&w=before|after|later` is what staff open (consent, username, questions). Without `?t`, the Editor PIN opens results. `studio/share.js` holds the consent step, also used by practice quizzes, `live/` and `quiz/`. Rows go to the Baseline Data and Baseline Answers tabs, only after a yes. Reading needs the PIN. Real names are never asked for on a check; the who's-who sheet is print only.
+- Live games save names and scores only for people who ticked yes when they joined (Code.gs v7). Question totals are always saved, without names.
+- **Shared with other sites:** PATHS Extended and Behavior Lessons load the maker from this folder and keep only their own `studio/config.js` (and, for PATHS, `studio/training.js`). Changing a file here changes it on all three, so raise the `?v=` numbers on those sites too. Copy one of those folders to add another site.
+- Media scene and Name the concept blocks: a scene can be picked from the Meaning Making Media bank; a concept can link to one of the site's lessons. Stories have a Present button for the big screen.
+
+## Morning to Night (Dec 23, 2026)
+- `day/`: a TV-style pixel game with arrows and two buttons. One day from alarm to lights out, with consequences later in the day and a "Why it happened" for each. Three endings, and you can go back to any moment.
+- `day/#teacher` and `day/#student` open one version by itself. The student page has no links to the staff site. Nothing leaves the device; it only remembers the character and endings found.
+- A choice can need energy, calm or connection (`need`). Without enough it turns grey, and picking it opens "Not enough": a quick fix (helps now, wears off) or a long-term plan (tomorrow starts with +1). Those are in `fixes.js`.
+- **Edit page**: `day/edit.html` (the Edit button in the game, Editor PIN). Words, choices, meters, people, places, fixes and endings, all in place. Saves to the Page Edits sheet, Pages tab, rows `_stday:teacher` and `_stday:student` (one whole day each, 49,000 letters at most). Once a day is saved there, it is used instead of `stories.js` and `fixes.js`, so later changes to those two files won't show until "Go back to the original day". `store.js` does the loading and saving. No script update was needed.
+- `more.js`: the starting "Try this in real life" tips and "Learn more" resources (teacher day has sources; the student day has tips only). They show after a choice and as "Ideas to try from today" at bedtime.
+- `stories.js` has every starting word and choice, `art.js` draws the rooms, things and people, `day.js` runs it.
+
 ## Save points
 - **Save point 1 – Start (Dec 12, 2026):** branch `save-point-1` on GitHub (frozen copy of the code; do not edit it). Page edits frozen in the sheet tab "Save point – Save point 1 - Start (Dec 12, 2026 2.32 PM)". Everything after this is listed in the sheet's Change Log tab (newest at the top) and in the Code Log.
 - **Before the banks (Dec 16, 2026):** branch `save-point-2` on GitHub, the code as it was before the Canva slideshows and banks were added.

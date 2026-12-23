@@ -20,3 +20,10 @@ Each lesson page has an **Add to my Lesson Planner** button. It opens the [Lesso
 
 - `planner/paths-lessons.json` is the lesson list the planner reads (units, lessons, big questions, games, printables, read-alouds and links). **After adding or changing lessons, rebuild it:** `node tools/build-planner-feed.js . planner/paths-lessons.json`
 - Using your own copy of the planner? Open this site once with `?planner=https://YOURNAME.github.io/LessonPlanner/` and the buttons remember it.
+
+## PATHS for Staff (Dec 23, 2026)
+- `studio/` (https://cap136.pages.dev/paths-extended/studio/): the staff training. A start-here session plus one for each unit. Every session shows a scene from the Meaning Making Media bank first, then names the PATHS concept and links to its lesson. Units 1 to 10 each have a live game; phones join at `live/`.
+- Buttons on each session: Present (big screen, one block at a time), Read, Live game, Edit. Editing needs the same Editor PIN as Staff Training. Changes save to the Staff Training - Page Edits sheet in rows starting `_st-paths:` and show in place of the original. "Put back the original" removes them.
+- `studio/training.js` holds the starting sessions. It is made by `tools/build-staff-training.mjs` from the media bank and this site's lessons: `node tools/build-staff-training.mjs ../meaningmakingmedia`
+- `studio/config.js` holds this site's settings. The maker's code is shared from cap136/staff-training/studio, so both sites need to be up.
+- Ready to play also has a game for every PATHS lesson, made from its own questions.

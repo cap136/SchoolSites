@@ -358,8 +358,8 @@ var GOODB=[["Good plan","#a3cb38",UP],["Not a good plan","#ff5a5f",DN]];
 <script src="data/resources.js"></script>
 <!-- banks: slideshows from Canva, slides, videos, books, topics and connections -->
 <script src="slides/index.js?v=5"></script>
-<script src="data/banks.js?v=9"></script>
-<script src="banks.js?v=8"></script>
+<script src="data/banks.js?v=10"></script>
+<script src="banks.js?v=9"></script>
 <script>
 {
 const C=["#ff8a3d","#ffd23f","#ff5a5f","#3dc1d3","#a3cb38","#9b6bff","#4b8bff","#f78fb3","#26de81","#ffa94d"];
@@ -414,7 +414,7 @@ let cur=null; // current game state
 
 /* ---------- views ---------- */
 function crumbs(l,g){
- const u=l&&(l.u||l);$("#crumbs").innerHTML=(!l?"":`<button data-go="">All units</button>${l.u?`<button data-go="u${u.n}">Unit ${u.n}</button>`:""}${g?`<button data-go="l${l.n}">Lesson ${l.n}: ${esc(l.t)}</button>`:""}`)+(g&&g.ty!=="sheet"&&g.ty!=="cards"&&g.ty!=="res"?`<details class="pmenu"><summary>Print</summary><div><button data-go="l${l.n}-cards-${g.id}">Answer cards for this activity</button><button data-go="l${l.n}-sheet-${g.id}">Make it a worksheet</button></div></details>`:"")+`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button><a class="pboard" href="board.html">Page Board</a>`;
+ const u=l&&(l.u||l);$("#crumbs").innerHTML=(!l?"":`<button data-go="">All units</button>${l.u?`<button data-go="u${u.n}">Unit ${u.n}</button>`:""}${g?`<button data-go="l${l.n}">Lesson ${l.n}: ${esc(l.t)}</button>`:""}`)+(g&&g.ty!=="sheet"&&g.ty!=="cards"&&g.ty!=="res"?`<details class="pmenu"><summary>Print</summary><div><button data-go="l${l.n}-cards-${g.id}">Answer cards for this activity</button><button data-go="l${l.n}-sheet-${g.id}">Make it a worksheet</button></div></details>`:"")+`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button><a class="pboard" href="studio/">Stories and games</a><a class="pboard" href="board.html">Page Board</a>`;
 }
 function home(){
  crumbs();
@@ -422,6 +422,8 @@ function home(){
  if(window.BK)BK.home(V());
  /* staff surveys and quizzes (their own pages: getknow/ and quiz/) */
  V().insertAdjacentHTML("beforeend",`<h2 class="xtra-h">Get to know your team</h2><div class="grid xtra"><a href="getknow/" class="tile" style="background:#e6f1fb;color:#13201f;text-decoration:none"><h3>Get to Know Me</h3><p>This-or-that surveys that branch into follow-ups: interests, art, links and more.</p><span class="stars"><span class="chip">Surveys</span></span></a><a href="quiz/" class="tile" style="background:#fbeaf0;color:#13201f;text-decoration:none"><h3>Training Quizzes</h3><p>Fun personality-style quizzes, like "Which sitcom character are you during a behavior crisis?"</p><span class="stars"><span class="chip">Quizzes</span></span></a></div>`);
+ /* stories and live games (studio/ and live/) */
+ V().insertAdjacentHTML("beforeend",`<h2 class="xtra-h">Stories and live games</h2><div class="grid xtra"><a href="studio/" class="tile" style="background:#d6efff;color:#13201f;text-decoration:none"><h3>Story and Game Maker</h3><p>Host a live game on the big screen, practice on your own, or build a story with words, pictures, videos and questions.</p><span class="stars"><span class="chip">A game for every lesson</span></span></a><a href="live/" class="tile" style="background:#fff1c2;color:#13201f;text-decoration:none"><h3>Join a game</h3><p>Playing along? Type the code from the big screen.</p><span class="stars"><span class="chip">On your phone</span></span></a><a href="day/" class="tile" style="background:#e3d8ff;color:#13201f;text-decoration:none"><h3>Morning to Night</h3><p>A pixel game about one day, as a teacher or as a student. Make small choices and see what they lead to, and why.</p><span class="stars"><span class="chip">Choose your own day</span></span></a></div>`);
 }
 /* ---------- unit opening pages ----------
    Each unit has its own look (UT) and a menu: Lessons, Slides, Games, Print,
@@ -1217,6 +1219,6 @@ route();
 }
 </script>
 <script src="pics.js?v=1"></script>
-<script src="editor.js?v=21"></script>
+<script src="editor.js?v=24"></script>
 </body>
 </html>

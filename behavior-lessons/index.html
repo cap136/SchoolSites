@@ -21,6 +21,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 .wrap{max-width:1280px;margin:0 auto;padding:0 clamp(16px,3vw,40px) 40px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.crumbs .pboard{border:2px solid var(--line);background:var(--card);color:inherit;border-radius:10px;padding:6px 12px;min-height:44px;font-weight:900;text-decoration:none;display:inline-flex;align-items:center}
 </style>
 </head>
 <body>
@@ -394,11 +395,12 @@ let cur=null; // current game state
 
 /* ---------- views ---------- */
 function crumbs(l,g){
- const u=l&&(l.u||l);$("#crumbs").innerHTML=(!l?"":`<button data-go="">All units</button>${l.u?`<button data-go="u${u.n}">Unit ${u.n}</button>`:""}${g?`<button data-go="l${l.n}">Lesson ${l.n}: ${esc(l.t)}</button>`:""}`)+(g&&g.ty!=="sheet"&&g.ty!=="cards"&&g.ty!=="res"?`<details class="pmenu"><summary>Print</summary><div><button data-go="l${l.n}-cards-${g.id}">Answer cards for this activity</button><button data-go="l${l.n}-sheet-${g.id}">Make it a worksheet</button></div></details>`:"")+`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button>`;
+ const u=l&&(l.u||l);$("#crumbs").innerHTML=(!l?"":`<button data-go="">All units</button>${l.u?`<button data-go="u${u.n}">Unit ${u.n}</button>`:""}${g?`<button data-go="l${l.n}">Lesson ${l.n}: ${esc(l.t)}</button>`:""}`)+(g&&g.ty!=="sheet"&&g.ty!=="cards"&&g.ty!=="res"?`<details class="pmenu"><summary>Print</summary><div><button data-go="l${l.n}-cards-${g.id}">Answer cards for this activity</button><button data-go="l${l.n}-sheet-${g.id}">Make it a worksheet</button></div></details>`:"")+`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button><a class="pboard" href="studio/">Stories and games</a>`;
 }
 function home(){
  crumbs();
  V().innerHTML=`<div class="grid">${PE.map(u=>{const n=u.lessons.reduce((a,l)=>a+l.g.length+2,0);const T=UT[u.n]||UT[1];return `<button data-go="u${u.n}" class="tile utile" style="background:${T.bg};color:#13201f;padding-right:96px"><span aria-hidden="true" style="position:absolute;right:10px;top:12px;width:76px">${T.art}</span><span class="num" style="background:${UC(u)}">${u.n}</span><h3>${esc(u.t)}</h3><p>${esc(u.d)}</p><span class="stars"><span class="chip">Lessons ${u.lessons[0].n} to ${u.lessons[u.lessons.length-1].n}</span></span></button>`}).join("")}</div>`;
+ V().insertAdjacentHTML("beforeend",`<h2 style="margin:18px 0 0;font-size:22px">Stories and live games</h2><div class="grid"><a href="studio/" class="tile" style="background:#d6efff;color:#13201f;text-decoration:none"><h3>Story and Game Maker</h3><p>Host a live game, practice on your own, or build a story with words, pictures, videos and questions.</p><span class="stars"><span class="chip">A game for every lesson</span></span></a><a href="live/" class="tile" style="background:#fff1c2;color:#13201f;text-decoration:none"><h3>Join a game</h3><p>Playing along? Type the code from the big screen.</p><span class="stars"><span class="chip">On your phone</span></span></a></div>`);
 }
 /* ---------- unit opening pages ----------
    Each unit has its own look (UT) and a menu: Lessons, Slides, Games, Print,

@@ -32,6 +32,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .burst{position:absolute;right:max(5vw,16px);top:14px;width:88px;height:88px;display:grid;place-items:center;transform:rotate(-10deg)}
 .burst svg{position:absolute;inset:0}.burst b{position:relative;font-family:"Lilita One";color:#13201f;font-size:16px;font-weight:400;text-align:center;line-height:1}
 @media(max-width:520px){.burst{width:64px;height:64px;top:10px}.burst b{font-size:12px}}
+.crumbs .pboard{border:2px solid var(--line);background:var(--card);color:inherit;border-radius:10px;padding:6px 12px;min-height:44px;font-weight:900;text-decoration:none;display:inline-flex;align-items:center}
 </style>
 <style>
 /* ---------- first-time help: start here, how-to notes, tour, help page ---------- */
@@ -444,7 +445,7 @@ let cur=null; // current game state
 
 /* ---------- views ---------- */
 function crumbs(l,g){
- const u=l&&(l.u||l);$("#crumbs").innerHTML=(!l?"":`<button data-go="">All units</button>${l.u?`<button data-go="u${u.n}">Unit ${u.n}</button>`:""}${g?`<button data-go="l${l.n}">Lesson ${l.n}: ${esc(l.t)}</button>`:""}`)+(g&&g.ty!=="sheet"&&g.ty!=="cards"&&g.ty!=="res"?`<details class="pmenu"><summary>Print</summary><div><button data-go="l${l.n}-cards-${g.id}">Answer cards for this activity</button><button data-go="l${l.n}-sheet-${g.id}">Make it a worksheet</button></div></details>`:"")+`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button><button class="helpb" data-go="help">Help</button>`;
+ const u=l&&(l.u||l);$("#crumbs").innerHTML=(!l?"":`<button data-go="">All units</button>${l.u?`<button data-go="u${u.n}">Unit ${u.n}</button>`:""}${g?`<button data-go="l${l.n}">Lesson ${l.n}: ${esc(l.t)}</button>`:""}`)+(g&&g.ty!=="sheet"&&g.ty!=="cards"&&g.ty!=="res"?`<details class="pmenu"><summary>Print</summary><div><button data-go="l${l.n}-cards-${g.id}">Answer cards for this activity</button><button data-go="l${l.n}-sheet-${g.id}">Make it a worksheet</button></div></details>`:"")+`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button><a class="pboard" href="studio/">Staff training</a><button class="helpb" data-go="help">Help</button>`;
 }
 function startHere(){if(store.get("hidestart",false))return `<p class="noprint" style="margin:10px 0 0"><button class="starthide" data-act="showstart">Show "Start here"</button></p>`;
  return `<section class="start noprint" aria-label="Start here"><h2>Start here</h2><p>New to PATHS Extended? Pick what you want to do today.</p>
@@ -463,6 +464,7 @@ function startHere(){if(store.get("hidestart",false))return `<p class="noprint" 
 function home(){
  crumbs();
  V().innerHTML=startHere()+`<h2 class="lsec" style="margin-top:6px">Pick a unit</h2><div class="grid">${PE.map(u=>{const n=u.lessons.reduce((a,l)=>a+l.g.length+2,0);const T=UT[u.n]||UT[1];return `<button data-go="u${u.n}" class="tile utile" style="background:${T.bg};color:#13201f;padding-right:96px"><span aria-hidden="true" style="position:absolute;right:10px;top:12px;width:76px">${T.art}</span><span class="num" style="background:${UC(u)}">${u.n}</span><h3>${esc(u.t)}</h3><p>${esc(u.d)}</p><span class="stars"><span class="chip">Lessons ${u.lessons[0].n} to ${u.lessons[u.lessons.length-1].n}</span></span></button>`}).join("")}</div>`;
+ V().insertAdjacentHTML("beforeend",`<h2 class="lsec">For staff</h2><div class="grid"><a href="studio/" class="tile" style="background:#fff1c2;color:#13201f;text-decoration:none"><h3>PATHS staff training</h3><p>Learn each unit's ideas through shows, movies and books first, then open the PATHS lesson that teaches them.</p><span class="stars"><span class="chip">Start here, then Units 1 to 10</span></span></a><a href="live/" class="tile" style="background:#d6efff;color:#13201f;text-decoration:none"><h3>Join a game</h3><p>Playing along? Type the code from the big screen.</p><span class="stars"><span class="chip">On your phone</span></span></a></div>`);
 }
 /* ---------- unit opening pages ----------
    Each unit has its own look (UT) and a menu: Lessons, Slides, Games, Print,
@@ -487,7 +489,7 @@ function lessonCard(u,l,i){const T=UT[u.n]||UT[1],c=T.pal[i%T.pal.length],r=((i*
  return `<button class="lk" data-go="l${l.n}" style="--c:${c};--r:${r}deg;animation-delay:${i*.05}s">${face}<span class="n">${T.look==="notebook"?l.n:"Lesson "+l.n}</span><h4>${esc(l.t)}</h4><p>${esc(l.q)}</p><div class="meta">${s} of ${l.g.length} played</div></button>`}
 function unit(u,view){
  crumbs(u);const T=UT[u.n]||UT[1],v=view||"",dk=DECKS[u.n];
- const menu=`<nav class="umenu noprint" aria-label="Unit ${u.n} menu">${UVIEWS.map(([k,t])=>`<button data-go="u${u.n}${k?"-"+k:""}"${k===v?' class="on" aria-current="page"':""}>${t}</button>`).join("")}</nav>`;
+ const menu=`<nav class="umenu noprint" aria-label="Unit ${u.n} menu">${UVIEWS.map(([k,t])=>`<button data-go="u${u.n}${k?"-"+k:""}"${k===v?' class="on" aria-current="page"':""}>${t}</button>`).join("")}<a href="studio/#read/p${u.n}">Staff training</a></nav>`;
  const cover=`<section class="ucover" style="background:${T.bg}"><div class="unum">Unit ${u.n}</div><h2>${esc(u.t)}</h2><p>${esc(u.d)}</p><p style="font-weight:700;opacity:.8">Lessons ${u.lessons[0].n} to ${u.lessons[u.lessons.length-1].n}</p><span class="art" aria-hidden="true">${T.art}</span></section>`;
  let body="";
  if(!v)body=`<div class="L-${T.look}">${u.lessons.map((l,i)=>lessonCard(u,l,i)).join("")}</div>`;

@@ -240,7 +240,8 @@ function finish() {
     const card = quizCard(); saveLocal();
     if (!PREVIEW) { localStorage.removeItem(NS + "inprogress:" + SV.id); sync(true); }
     $("#app").innerHTML = (card || `<div class="card done"><h1>All done</h1></div>`) + `<details class="card qr-mine"><summary>My answers</summary>${aboutMe(SV, R)}</details>
-    <div class="row center noprint"><button class="btn" onclick="window.print()">Print</button><button class="btn" id="retake">Take it again</button><button class="btn pri" id="again">Done</button></div>`;
+    <div class="row center noprint"><button class="btn" onclick="window.print()">Print</button><button class="btn" id="retake">Take it again</button><button class="btn pri" id="again">Done</button></div>${!PREVIEW && window.SHARE ? `<div class="card noprint" id="shr"></div>` : ""}`;
+    if ($("#shr")) SHARE.offer($("#shr"), SHARE_API, () => ({ site: "Staff Training", tid: "", t: SV.title, w: "Quiz", right: 0, of: 0, ans: [["Result", R.result || "", ""]].concat(rows().map(x => [x.question, String(x.answer || ""), ""])) }));
     $("#again").onclick = () => { R = null; history.replaceState(null, "", "./" + (PREVIEW ? "?preview=1" : "")); load(); };
     $("#retake").onclick = () => { R = null; startScreen(); };
     return;

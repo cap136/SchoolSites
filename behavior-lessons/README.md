@@ -16,3 +16,7 @@ Live site: https://cap136.pages.dev/behavior-lessons/
 - The Lesson Planner buttons are turned off for now (the planner's add-on reads PATHS lessons). `planner/behavior-lessons.json` is ready if you hook it up later: rebuild it with `node tools/build-planner-feed.js . planner/behavior-lessons.json`.
 
 Ways to respond and warm-up ideas adapted from the OTR Mini Poster and OTR Slide Template Menu (St. Croix River Education District, CC BY-NC-SA 4.0).
+
+## Stories and live games (Dec 23, 2026)
+- `studio/` is the Story and Game Maker, and `live/` is where phones join. Only this site's settings are here (`studio/config.js`); the maker's code is shared from cap136/staff-training/studio.
+- Saves to the Staff Training - Page Edits sheet in rows starting `_st-bhl:`, with the same Editor PIN.

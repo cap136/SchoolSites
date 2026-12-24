@@ -33,3 +33,13 @@ h3{font:700 20px/1.2 "Pixelify Sans",monospace;margin:4px 0 0}h3 small{display:b
 @media(max-width:480px){header{gap:6px}header a,header button{padding:6px 7px;font-size:13px}}
 .tip{background:#d9f3cf;border-radius:9px;padding:9px 14px}.tip b{font:700 18px "Pixelify Sans",monospace}.src{background:#efe6d6;border-radius:9px;padding:0 14px}.src summary{cursor:pointer;font-weight:800;min-height:42px;padding:8px 0}.src p{padding:0 0 11px}.src a{color:#3b2a86;font-weight:800;overflow-wrap:anywhere}.src p span{display:block;font-size:16px}.src ul{margin:0 0 10px;padding-left:20px}.src li{padding:3px 0}.src .src{padding:0}
 @media(min-width:901px){.tv:has(.out) canvas{max-height:34dvh}}
+/* the questions at the start */
+.tv:has(.about) canvas{max-height:30dvh}
+@media(max-width:900px){.tv:has(.about) canvas{max-height:20dvh}}
+#nz{white-space:nowrap}#nz[aria-pressed=true]{background:var(--yel);color:var(--k)}#nz::first-letter{text-transform:uppercase}
+@media(max-width:480px){header b{font-size:0!important}#nz .w{display:none}}
+/* the bag */
+.ls .bg{background:#d9e6ff}.ls .bg.on{background:var(--yel)}.tv:has(.pack) canvas,.tv:has(.bag) canvas,.tv:has(.refuse) canvas{max-height:32dvh}
+.lk>div{grid-template-columns:110px 44px 128px 44px}
+@media(max-width:900px){.tv:has(.pack) canvas,.tv:has(.bag) canvas{max-height:20dvh}.tv:has(.refuse) canvas{max-height:14dvh}.tv:has(.look) canvas{max-height:19dvh}}
+@media(max-width:480px){.lk>div{grid-template-columns:84px 40px 118px 40px;gap:6px;padding:2px 6px}}

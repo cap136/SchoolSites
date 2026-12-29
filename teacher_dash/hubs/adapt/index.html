@@ -89,7 +89,7 @@ main{padding:1.1em;max-width:1500px;margin:0 auto}
 
 /* ============ WORKSHEET PAGES ============ */
 .page{background:#fff;width:100%;max-width:8.5in;min-height:11in;padding:.55in .6in;box-shadow:0 2px 14px rgba(0,0,0,.09);border-radius:4px;color:#1d1d1d;line-height:1.35}
-.f-atkinson{font-family:'Atkinson Hyperlegible',sans-serif}.f-lexend{font-family:'Lexend',sans-serif}.f-comic{font-family:'Comic Neue','Comic Sans MS',cursive}.f-andika{font-family:'Andika',sans-serif}
+.f-atkinson{font-family:'Atkinson Hyperlegible',sans-serif}.f-lexend{font-family:'Lexend',sans-serif}.f-comic{font-family:'Comic Neue','Comic Sans MS',cursive}.f-andika{font-family:'Andika',sans-serif}.f-caitlin{font-family:'Caitlin Handwriting','Comic Neue',cursive}
 .s-S{font-size:14px}.s-M{font-size:18px}.s-L{font-size:24px}.s-XL{font-size:32px}
 .sp-wide{line-height:1.8;letter-spacing:.03em;word-spacing:.15em}
 .ov-cream{background:#fdf6e3}.ov-blue{background:#e7f0ff}.ov-yellow{background:#fff8c6}.ov-green{background:#e9f6e9}
@@ -311,6 +311,7 @@ var q=0;function mark(){q=0;var w=document.createTreeWalker(document.body,NodeFi
 function soon(){if(!q)q=requestAnimationFrame(mark)}
 function start(){soon();new MutationObserver(soon).observe(document.body,{childList:true,subtree:true,characterData:true})}
 if(document.body)start();else document.addEventListener("DOMContentLoaded",start)})();</script>
+<style>@font-face{font-family:"Caitlin Handwriting";font-display:swap;src:url("../../fonts/caitlin-handwriting.woff2") format("woff2")}</style>
 </head>
 <body>
 <header>
@@ -430,7 +431,7 @@ if(document.body)start();else document.addEventListener("DOMContentLoaded",start
       <p class="hint" style="margin-top:0">Upload fonts you own, like a tracing font from TPT (.ttf, .otf or .woff). They stay in this browser only and are not shared in links or copies of the site.</p>
       <div class="fld"><label>Tracing font <small id="ftTraceName"></small></label><div class="row"><label class="btn sm">⬆️ Upload<input type="file" accept=".ttf,.otf,.woff,.woff2" data-font="fontTrace" hidden></label><button class="sm" data-fontdel="fontTrace">✕ Remove</button></div><div class="hint">Used when “Tracing letters look like” is set to <b>My tracing font</b>.</div></div>
       <div class="fld"><label>Worksheet font <small id="ftMainName"></small></label><div class="row"><label class="btn sm">⬆️ Upload<input type="file" accept=".ttf,.otf,.woff,.woff2" data-font="fontMain" hidden></label><button class="sm" data-fontdel="fontMain">✕ Remove</button></div><div class="hint">Shows up as <b>My font</b> in every Font choice.</div></div>
-      <div class="fld"><label>Default font for new work</label><select data-s="font"><option value="atkinson">Clear (Atkinson Hyperlegible)</option><option value="lexend">Lexend</option><option value="comic">Comic</option><option value="andika">Print "a" (Andika)</option><option value="mine">My font</option></select></div>
+      <div class="fld"><label>Default font for new work</label><select data-s="font"><option value="atkinson">Clear (Atkinson Hyperlegible)</option><option value="lexend">Lexend</option><option value="comic">Comic</option><option value="andika">Print "a" (Andika)</option><option value="caitlin">Caitlin Handwriting</option><option value="mine">My font</option></select></div>
       <h3>Tabs to show</h3>
       <label class="chk"><input type="checkbox" data-tabchk="adapt"> 📝 Adapt Work</label>
       <label class="chk"><input type="checkbox" data-tabchk="dir"> 🪜 Visual Directions</label>
@@ -482,7 +483,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 
 const ADAPT_OPTS={nameStyle:'line',traceName:'',traceStyle:'outline',traceLines:false,numSize:'M',boxSize:'M',lineStyle:'lines',doneStyle:'box',doneSize:'M',donePos:'tr',endCard:false,breakColor:'yellow',breakSize:'M',breakText:'⭐ Great work! Take a break, then turn the page ➡️',endText:'🎉 All done! Show your teacher.',numStyle:'plain',numSupport:'none',answerCue:'none',sortColor:'header',letterHint:'first',autoHL:false,size:'M',perPage:0,response:'write',ansBox:'none',ansBoxSize:'M',cutWhere:'page',cutExtra:false,cutHint:true,space:'M',maxChoices:0,spacing:'normal',font:'atkinson',overlay:'none',highlight:'',dirIcons:true,repeatDirs:true,wordBank:true,numbers:true,boxes:true,checks:false,nameLine:true,breakCard:false,example:false,script:false,data:false};
 const DIR_OPTS={textSize:'M',numSize:'M',checkStyle:'box',checkSize:'M',numStyle:'circle',layout:'list',size:'M',textPos:'below',font:'atkinson',numbers:true,checks:true};
-const FONTS=[['atkinson','Clear'],['lexend','Lexend'],['comic','Comic'],['andika','Print a'],['mine','My font']];
+const FONTS=[['atkinson','Clear'],['lexend','Lexend'],['comic','Comic'],['andika','Print a'],['caitlin','Caitlin Handwriting'],['mine','My font']];
 const SIZES=[['S','Small'],['M','Medium'],['L','Large'],['XL','X-Large']];
 const MARKS=[['box','□ Box'],['circle','○ Circle'],['star','☆ Star'],['smile','🙂'],['thumb','👍'],['word','☐ Done']];
 const ADAPT_UI=[

@@ -12,6 +12,7 @@ var q=0;function mark(){q=0;var w=document.createTreeWalker(document.body,NodeFi
 function soon(){if(!q)q=requestAnimationFrame(mark)}
 function start(){soon();new MutationObserver(soon).observe(document.body,{childList:true,subtree:true,characterData:true})}
 if(document.body)start();else document.addEventListener("DOMContentLoaded",start)})();</script>
+<style>@font-face{font-family:"Caitlin Handwriting";font-display:swap;src:url("fonts/caitlin-handwriting.woff2") format("woff2")}</style>
 </head>
 <body>
 <title>IEP Goal Bank</title>
@@ -1980,6 +1981,7 @@ const FONTS = {
   "Lexend":"\"Lexend\", system-ui, sans-serif",
   "Nunito":"\"Nunito\", system-ui, sans-serif",
   "Kalam (handwritten)":"\"Kalam\", cursive",
+  "Caitlin Handwriting":"\"Caitlin Handwriting\", \"Kalam\", cursive",
   "System":"system-ui, -apple-system, \"Segoe UI\", sans-serif",
   "Georgia (serif)":"Georgia, \"Times New Roman\", serif"
 };

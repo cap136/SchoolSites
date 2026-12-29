@@ -129,6 +129,7 @@ var q=0;function mark(){q=0;var w=document.createTreeWalker(document.body,NodeFi
 function soon(){if(!q)q=requestAnimationFrame(mark)}
 function start(){soon();new MutationObserver(soon).observe(document.body,{childList:true,subtree:true,characterData:true})}
 if(document.body)start();else document.addEventListener("DOMContentLoaded",start)})();</script>
+<style>@font-face{font-family:"Caitlin Handwriting";font-display:swap;src:url("fonts/caitlin-handwriting.woff2") format("woff2")}</style>
 </head>
 <body>
 <div class="wrap">
@@ -307,7 +308,7 @@ if(document.body)start();else document.addEventListener("DOMContentLoaded",start
 /* Use the look chosen in the Goal Bank's Admin box (colors, fonts, light/dark, site name). */
 (function(){
   var L = (window.IGB_SITE && window.IGB_SITE.look) || {}, st = document.documentElement.style;
-  var F = {"Atkinson Hyperlegible":'"Atkinson Hyperlegible", system-ui, sans-serif',"Lexend":'"Lexend", system-ui, sans-serif',"Nunito":'"Nunito", system-ui, sans-serif',"Kalam (handwritten)":'"Kalam", cursive',"System":'system-ui, -apple-system, "Segoe UI", sans-serif',"Georgia (serif)":'Georgia, "Times New Roman", serif'};
+  var F = {"Atkinson Hyperlegible":'"Atkinson Hyperlegible", system-ui, sans-serif',"Lexend":'"Lexend", system-ui, sans-serif',"Nunito":'"Nunito", system-ui, sans-serif',"Kalam (handwritten)":'"Kalam", cursive',"Caitlin Handwriting":'"Caitlin Handwriting", "Kalam", cursive',"System":'system-ui, -apple-system, "Segoe UI", sans-serif',"Georgia (serif)":'Georgia, "Times New Roman", serif'};
   if(L.accent){ st.setProperty("--accent", L.accent); st.setProperty("--accent-soft", "color-mix(in srgb, "+L.accent+" 18%, var(--surface))"); }
   if(L.bg) st.setProperty("--bg", L.bg); if(L.surface) st.setProperty("--surface", L.surface); if(L.ink) st.setProperty("--ink", L.ink); if(L.hl) st.setProperty("--hl", L.hl);
   if(L.font && F[L.font]) st.setProperty("--font-body", F[L.font]); if(L.dfont && F[L.dfont]) st.setProperty("--font-display", F[L.dfont]);

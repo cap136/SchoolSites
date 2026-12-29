@@ -41,7 +41,10 @@ fool:{n:"Fool the room",c:"#ffd0c2",g:"Party rounds",q:1,p:1,h:"Everyone types a
 best:{n:"Best answer",c:"#fff0a8",g:"Party rounds",q:1,p:1,h:"Everyone finishes the line. The room votes for the best one.",s:'<g stroke="#13201f" stroke-width="3" stroke-linejoin="round"><path d="M28 7h24v11a12 12 0 0 1-24 0z" fill="#ffd23f"/><path d="M28 11h-8c0 8 4 11 9 11M52 11h8c0 8-4 11-9 11" fill="none"/><path d="M40 30v6M30 38h20" fill="none" stroke-linecap="round"/></g>'},
 odd:{n:"Odd one out",c:"#d9d2ff",g:"Party rounds",q:1,p:1,h:"One person secretly gets a different question. Who was it?",s:'<g stroke="#13201f" stroke-width="3"><circle cx="17" cy="23" r="9" fill="#fff"/><circle cx="40" cy="23" r="9" fill="#fff"/><rect x="54" y="14" width="18" height="18" rx="3" fill="#ff8a3d"/></g>'},
 room:{n:"Read the room",c:"#c8eddb",g:"Party rounds",q:1,p:1,h:"Answer in private, then guess how many people said the same.",s:'<path d="M14 32a26 26 0 0 1 52 0z" fill="#fff" stroke="#13201f" stroke-width="3" stroke-linejoin="round"/><path d="M40 32l13-15" stroke="#13201f" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="32" r="4" fill="#13201f"/>'},
-draw:{n:"Draw it",c:"#cfe6ff",g:"Party rounds",q:1,p:1,h:"Draw on your phone. Everyone makes up fake titles for it.",s:'<path d="M14 34c8-16 12 6 20-6s8-14 14-6" fill="none" stroke="#d23b2a" stroke-width="4" stroke-linecap="round"/><path d="M50 25L63 8l6 5-13 16-8 3z" fill="#ffd23f" stroke="#13201f" stroke-width="3" stroke-linejoin="round"/>'}
+draw:{n:"Draw it",c:"#cfe6ff",g:"Party rounds",q:1,p:1,h:"Draw on your phone. Everyone makes up fake titles for it.",s:'<path d="M14 34c8-16 12 6 20-6s8-14 14-6" fill="none" stroke="#d23b2a" stroke-width="4" stroke-linecap="round"/><path d="M50 25L63 8l6 5-13 16-8 3z" fill="#ffd23f" stroke="#13201f" stroke-width="3" stroke-linejoin="round"/>'},
+/* one = also works on one screen with teams, no phones */
+feel:{n:"Find the feeling",c:"#e6e0f5",g:"Party rounds",q:1,p:1,one:1,h:"One person gives a clue for a secret feeling. Everyone else finds it on the map.",s:'<g stroke="#13201f" stroke-width="2.5"><rect x="17" y="5" width="22" height="17" rx="3" fill="#f58472"/><rect x="41" y="5" width="22" height="17" rx="3" fill="#ffd23f"/><rect x="17" y="24" width="22" height="17" rx="3" fill="#7fb0f2"/><rect x="41" y="24" width="22" height="17" rx="3" fill="#7fcf97"/></g><circle cx="55" cy="13" r="5.5" fill="#fff" stroke="#13201f" stroke-width="3"/>'},
+rate:{n:"Place the feeling",c:"#ffe0ea",g:"Party rounds",q:1,p:1,one:2,h:"Show a clip, picture or scenario. Everyone places the feeling on the map.",s:'<rect x="10" y="9" width="28" height="28" rx="4" fill="#fff" stroke="#13201f" stroke-width="3"/><path d="M20 16l10 7-10 7z" fill="#13201f"/><g stroke="#13201f" stroke-width="2.5"><rect x="44" y="9" width="13" height="13" rx="2" fill="#f58472"/><rect x="59" y="9" width="13" height="13" rx="2" fill="#ffd23f"/><rect x="44" y="24" width="13" height="13" rx="2" fill="#7fb0f2"/><rect x="59" y="24" width="13" height="13" rx="2" fill="#7fcf97"/></g>'}
 };
 const COL=["#3dc1d3","#ff8a3d","#b79bff","#ffd23f","#ff8fc0","#a3cb38","#7fa8ff","#e0b27a"],LET="ABCDEFGH";
 const SCORED=b=>["pick","tf","type","order","scale"].includes(b.k)&&b.pts!==0;
@@ -62,6 +65,8 @@ function blank(k){const b={id:uid(),k};
  if(k==="odd")Object.assign(b,{q:"",q2:"",secs:45});
  if(k==="room")Object.assign(b,{q:"",o:["Yes","No"],secs:20});
  if(k==="draw")Object.assign(b,{q:"Draw what's on your phone",o:["","","",""],n:3,secs:90});
+ if(k==="feel")Object.assign(b,{q:"Find the feeling",sm:0,cl:2,wd:1,n:3,secs:45});
+ if(k==="rate")Object.assign(b,{t:"",q:"",o:["How do they feel?","How would you feel?"],url:"",sm:0,wd:1,nm:0,nn:0,secs:60});
  return b}
 const tile=k=>`<svg viewBox="0 0 80 46" aria-hidden="true">${T[k].s}</svg>`;
 
@@ -149,7 +154,7 @@ const OKT={B:1,STRONG:1,I:1,EM:1,U:1,H2:1,H3:1,UL:1,OL:1,LI:1,BR:1,P:1,DIV:1,A:1
 function clean(h){const d=new DOMParser().parseFromString("<div>"+(h||"")+"</div>","text/html").body.firstChild;(function w(n){[...n.childNodes].forEach(c=>{if(c.nodeType===3)return;if(c.nodeType!==1||/^(SCRIPT|STYLE)$/.test(c.tagName)){c.remove();return}w(c);if(!OKT[c.tagName]){c.replaceWith(...c.childNodes);return}
  const al=c.style&&c.style.textAlign,co=c.getAttribute("color"),hr=c.getAttribute("href");[...c.attributes].forEach(a=>c.removeAttribute(a.name));if(/^(left|center|right)$/.test(al))c.style.textAlign=al;if(c.tagName==="FONT"&&/^#[0-9a-f]{6}$/i.test(co||""))c.setAttribute("color",co);if(c.tagName==="A"&&https(hr)){c.href=https(hr);c.target="_blank";c.rel="noopener"}})})(d);return d.innerHTML}
 const words=h=>{const d=new DOMParser().parseFromString((h||"").replace(/<\/?(br|p|div|li|h\d)\b[^>]*>/gi," "),"text/html");return d.body.textContent.replace(/\s+/g," ").trim()};
-const label=b=>(b.k==="text"?words(b.h):b.k==="scene"?[b.t,b.s].filter(Boolean).join(": "):b.k==="idea"?b.t:b.q||b.cap||b.url||"").slice(0,90)||T[b.k].n;
+const label=b=>(b.k==="text"?words(b.h):b.k==="scene"?[b.t,b.s].filter(Boolean).join(": "):b.k==="idea"?b.t:b.q||b.cap||b.url||"").slice(0,90)||(b.k==="rate"&&b.t)||T[b.k].n;
 const time=s=>s<60?s+" sec":s<3600?Math.floor(s/60)+" min"+(s%60?" "+s%60+" sec":""):Math.floor(s/3600)+" hr"+(Math.floor(s%3600/60)?" "+Math.floor(s%3600/60)+" min":"");
 
 /* ---------- small things ---------- */
@@ -164,7 +169,7 @@ const link=(h,id)=>new URL("#"+h+"/"+id,location.href).href;
 function grade(b,a){if(a==null)return 0;if(b.k==="pick"||b.k==="tf")return (b.c||[]).includes(a)?1:0;if(b.k==="type")return (b.a||[]).some(x=>norm(x)&&norm(x)===norm(a))?1:0;if(b.k==="scale")return Math.abs(+a-b.v)<=(+b.tol||0)+1e-9?1:0;if(b.k==="order"&&Array.isArray(a)){const n=b.o.filter(Boolean).length;return a.filter((x,i)=>x===i).length/n}return 0}
 const points=(b,g,ms,fast)=>g?Math.round(1000*(b.pts===2?2:1)*g*(fast?1-Math.min(1,ms/((b.secs||20)*1000))/2:1)):0;
 /* what's wrong with a question that isn't finished */
-function gap(b){if(b.k==="scene"||b.k==="idea")return String(b.t||"").trim()?"":b.k==="scene"?"Add the show or movie":"Name the concept";if(!T[b.k].q&&b.k!=="talk")return "";if(!String(b.q||"").trim())return "Type the question";if(["pick","poll","order"].includes(b.k)&&b.o.filter(x=>x.trim()).length<2)return "Add at least 2 choices";if(b.k==="pick"&&!(b.c||[]).some(i=>(b.o[i]||"").trim()))return "Mark the right answer";if(b.k==="fool"&&!(b.a[0]||"").trim())return "Type the real answer";if(b.k==="odd"&&!String(b.q2||"").trim())return "Type the different question";if(b.k==="draw"&&b.o.filter(x=>x.trim()).length<3)return "Add at least 3 things to draw";if(b.k==="type"&&!(b.a||[]).some(x=>x.trim()))return "Add an answer that counts";return ""}
+function gap(b){if(b.k==="scene"||b.k==="idea")return String(b.t||"").trim()?"":b.k==="scene"?"Add the show or movie":"Name the concept";if(!T[b.k].q&&b.k!=="talk")return "";if(b.k==="rate"){if(!String(b.q||"").trim()&&!b.url&&!b.img)return "Add a clip, picture or scenario";return b.o.some(x=>x.trim())?"":"Add a question"}if(!String(b.q||"").trim())return "Type the question";if(["pick","poll","order"].includes(b.k)&&b.o.filter(x=>x.trim()).length<2)return "Add at least 2 choices";if(b.k==="pick"&&!(b.c||[]).some(i=>(b.o[i]||"").trim()))return "Mark the right answer";if(b.k==="fool"&&!(b.a[0]||"").trim())return "Type the real answer";if(b.k==="odd"&&!String(b.q2||"").trim())return "Type the different question";if(b.k==="draw"&&b.o.filter(x=>x.trim()).length<3)return "Add at least 3 things to draw";if(b.k==="type"&&!(b.a||[]).some(x=>x.trim()))return "Add an answer that counts";return ""}
 
 const ready=()=>window.PARTY?PARTY.READY:[];
 /* ---------- ready-to-play games from the site's own lessons ---------- */

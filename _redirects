@@ -26,6 +26,8 @@
 /teacherhub/* /TeacherHub/:splat 301
 /schoolhub /SchoolHub/ 301
 /schoolhub/* /SchoolHub/:splat 301
+/toolboxes /Toolboxes/ 301
+/toolboxes/* /Toolboxes/:splat 301
 /IEPGoalBank /IEPGoalBank/ 301
 /ETRBuilder /ETRBuilder/ 301
 /ControlCenter /ControlCenter/ 301
@@ -50,3 +52,6 @@
 /adapt_studio /adapt_studio/ 301
 /SchoolHub /SchoolHub/ 301
 /resources /resources/ 301
+/Toolboxes /Toolboxes/ 301
+/meaningmakingmedia /meaningmakingmedia/ 301
+/thrive /thrive/ 301

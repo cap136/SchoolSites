@@ -1,12 +1,12 @@
 /* Story and Game Maker: party rounds (party.js)
-   fool = Fool the room   best = Best answer   odd = Odd one out   room = Read the room   draw = Draw it   feel = Find the feeling   rate = Place the feeling
+   fool = Fool the room   best = Best answer   odd = Odd one out   room = Read the room   draw = Draw it   feel = Find the feeling   rate = Place the feeling   gw = Guess the word
    A party round has several steps (write, vote, reveal). The host screen in play.js runs the clock and the phones;
    this file says what each step shows, who sits out, and who gets points.
    Also here: the drawing pad for phones, and the try-it room (pretend players, nothing sent anywhere). */
 window.PARTY=(function(){
 "use strict";
 const {$,$$,esc,LET,COL,norm,shuffle,IC}=ST;
-const KINDS=["fool","best","odd","room","draw","feel","rate"];
+const KINDS=["fool","best","odd","room","draw","feel","rate","gw"];
 const tidy=t=>{t=String(t==null?"":t).replace(/\s+/g," ").trim().replace(/\.+$/,"");return t.charAt(0).toUpperCase()+t.slice(1)};
 const plural=(n,w,p)=>`${n} ${n===1?w:p||w+"s"}`;
 
@@ -206,16 +206,50 @@ function host(H){
    if(!(G.mode==="show"))E.forEach(([n,i])=>{n=+n;if(at==null)return say(n,`You put it on ${fword(b(),i)}`);const d=far(i),v=d===0?1000:d===1?600:zone(B,i)===zone(B,at)?250:0;give(n,v);say(n,d===0?"Right on it":d===1?"So close, one square away":v?"Right color, different square":"You saw it another way")});
    const W={};p.words.forEach(w=>{const k=norm(w);(W[k]=W[k]||{t:w,n:0}).n++});const WL=Object.values(W).sort((x,y)=>y.n-x.n).slice(0,30);
    tell(`<h1 class="qq">${H.br(p.qs[p.qi].t)}</h1>${at!=null?`<p class="tip">The answer: <b>${esc(fword(b(),at))}</b>, ${ZT[zone(B,at)]}</p>`:""}${fmap(b(),{pins:this.pins(),at,cls:"rv2 "+(WL.length?"rtw2":"rtm")})}<div class="fres">${E.length>1?`<p>${Z.map((n,z)=>n?`<b>${ZN[z]} ${n}</b>`:"").join("")}</p>${mx>1?`<p>Most picked: <b>${top.slice(0,3).map(i=>esc(fword(b(),i))).join(", ")}</b></p>`:"<p>Everyone picked a different square.</p>"}`:E.length?`<p><b>${esc(fword(b(),E[0][1]))}</b></p>`:"<p>No markers this time.</p>"}</div>${WL.length?`<p class="fcl">They called it</p><div class="wc">${WL.map(w=>`<span class="wd">${esc(w.t)}${w.n>1?` <small>${w.n}</small>`:""}</span>`).join("")}</div>`:""}`,p.qi<p.qs.length-1,"Next question")},
-  more(){t().qi++;this.ask()}}
+  more(){t().qi++;this.ask()}},
+
+ /* a clip that loops, or a picture, while everyone guesses one word as many times as they like.
+    Phones: the sheet keeps one answer per person per step, so each time guesses arrive the step number moves up by one
+    and the phones send what they've typed since. per[n].gi tells a phone which step's guesses made it here. */
+ gw:{live:1,
+  scene(){const im=ST.src(b().img),m=b().url?ST.media({k:"video",url:b().url,cap:b().t||"Clip",lp:b().lp,ls:b().ls,le:b().le,sd:b().sd}):"";return m||im?`<div class="rvm gws" data-b="${esc(b().id)}-w">${m?`<div class="rvc">${m}</div>`:""}${im?`<img src="${esc(im)}" alt="" referrerpolicy="no-referrer">`:""}</div>`:""},
+  start(){TRW.w=this.want()[0]||"";Object.assign(t(),{L:[],ok:[],last:{},n:0,k:"gw",stage:"guess",q:b().q,bigq:b().q,sub:b().t||"",im:1,note:"Guess as many times as you like.",who:(G.P[0]||{}).n});G.P.forEach(p=>p.a=null);G.sq=(G.sq||0)+1;t().rid=1000+G.sq;this.open()},
+  open(){const s=b().secs||0;G.ph="q";G.secs=s;G.end=Date.now()+(s||36e3)*1000+1500;H.saveG();const ph=G.mode==="phones",T=G.mode==="teams"&&G.P.length>1;
+   H.frame(this.page(ph?"":`${T?`<div class="fts" role="group" aria-label="Whose guess">${G.P.map(x=>`<button type="button" data-h="pt" data-v="who:${x.n}" aria-pressed="${x.n===t().who}" style="--c:${COL[(x.n-1)%8]}">${esc(x.name)}</button>`).join("")}</div>`:""}<div class="gwi"><input class="in" id="gwi" maxlength="30" placeholder="Type a guess" aria-label="Type a guess" autocomplete="off"><button type="button" class="b" data-h="pt" data-v="add">Add it</button></div>`),
+    `${s?'<div class="tl2"><i id="clf"></i></div><b class="clk" id="clk"></b>':""}<span id="gwn"></span>${H.step()}<span class="gr"></span>${H.sayB}${s?'<button type="button" class="b" data-h="more">+15 sec</button>':""}${H.nextB("Show the answer","show")}`,"isq");
+   const i=$("#gwi");if(i){i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();this.tap("add")}};i.focus()}this.board();if(s)H.clock();H.send()},
+  page(x){const s=this.scene();return `<div class="qs pty gwp ${s?"has":""}"><h1 class="qq">${H.br(b().q)}</h1>${b().t?`<p class="tip">${H.br(b().t)}</p>`:""}${s}<div class="gwb">${x||""}<div id="gwb" aria-live="polite"></div></div></div>`},
+  want:()=>(b().a||[]).flatMap(x=>x.split("/")).map(x=>x.trim()).filter(Boolean),
+  hit(g){return this.want().some(w=>norm(w)===norm(g.t))},
+  board(){const p=t(),el=$("#gwb");if(!el)return;const now=Date.now(),V=p.L.filter(g=>!g.x),ok=V.filter(g=>p.ok.includes(g.id)),no=V.filter(g=>!p.ok.includes(g.id)),ph=G.ph==="reveal",m=b().mb||0;
+   const chip=(g,c,n)=>`<span class="gc ${c} ${now-g.at<1200&&c!=="ok"?"new":""}"><button type="button" data-h="pt" data-v="ok:${g.id}" title="${c==="ok"?"Tap if this isn't it":"Tap if this is the word"}">${esc(g.t)}${n&&n>1?` <small>${n}</small>`:""}</button><button type="button" class="gx" data-h="pt" data-v="rm:${g.id}" aria-label="Take down ${esc(g.t)}" title="Take it down">${IC.x}</button></span>`;
+   let h=ok.length?`<div class="gwo">${ok.map(g=>`<div>${chip(g,"ok",0)}${g.by.filter(n=>n).length?`<p>${g.by.length===1?"":"First: "}<b>${nm(g.by[0])}</b>${g.by.length>1?`, then ${g.by.slice(1,7).map(nm).join(", ")}${g.by.length>7?` and ${g.by.length-7} more`:""}`:""}</p>`:""}</div>`).join("")}</div>`:ph?`<div class="gwo"><p class="ans">${this.want().length?esc(tidy(this.want()[0])):"Nobody got it"}</p>${this.want().length?"<p>Nobody got it this time.</p>":""}</div>`:"";
+   if(m===2&&G.mode!=="show"){const P2=G.P.map(x=>({x,g:no.filter(g=>g.by.includes(x.n))})).filter(y=>y.g.length);h+=P2.length?`<div class="gwn">${P2.map(y=>`<div><b>${esc(y.x.name)}</b><p>${y.g.map(g=>chip(g,"no",0)).join("")}</p></div>`).join("")}</div>`:""}
+   else if(no.length||m===1)h+=`<div class="gwm ${m===1?"bars":""} ${no.length>14?"many":""}">${no.map(g=>chip(g,"no",g.by.length)).join("")}</div>`;
+   if(!V.length&&!ph)h+='<p class="tip">Guesses show up here.</p>';el.innerHTML=h;const c=$("#gwn");if(c)c.textContent=plural(p.L.reduce((a,g)=>a+(g.x?0:Math.max(1,g.by.length)),0),"guess","guesses")},
+  put(n,w){const p=t();w=String(w).replace(/\s+/g," ").trim().slice(0,30);const k=norm(w);if(!k)return 0;let g=p.L.find(x=>x.k===k);if(g){if(g.by.includes(n))return 0;g.by.push(n);return 1}if(p.L.length>=300)return 0;g={id:++p.n,k,t:w,by:[n],at:Date.now()};p.L.push(g);if(b().au&&this.hit(g))p.ok.push(g.id);return 1},
+  take(n,a){const p=t();if(!(a.i>=p.rid)||p.last[n]===a.i)return 0;p.last[n]=a.i;p.per[n]={gi:a.i};String(a.a).split("|").forEach(w=>this.put(n,w));return 1},
+  took(){if(G.ph==="q"){if(t().ok.length)return this.show();G.sq++;H.saveG();H.beep("join");this.board();H.send()}},
+  tap(v){const p=t(),[k,x]=String(v).split(":"),g=p.L.find(y=>y.id===+x);
+   if(k==="who"){p.who=+x;$$(".fts button").forEach(y=>y.setAttribute("aria-pressed",y.dataset.v===v));const i=$("#gwi");if(i)i.focus()}
+   else if(k==="add"){const i=$("#gwi");if(!i||G.ph!=="q")return;const w=i.value;i.value="";i.focus();if(!this.put(G.mode==="teams"?p.who||G.P[0].n:0,w)){if(w.trim())ST.toast("That one's already up.");return}H.saveG();if(p.ok.length)return this.show();H.beep("join");this.board()}
+   else if(k==="rm"&&g){g.x=1;p.ok=p.ok.filter(i=>i!==g.id);G.ph==="reveal"?this.score():this.board();H.saveG()}
+   else if(k==="ok"&&g){const had=p.ok.includes(g.id);p.ok=had?p.ok.filter(i=>i!==g.id):p.ok.concat(g.id);if(G.ph==="q")return this.show();if(G.ph==="reveal"){this.score();H.send()}}
+   else if(k==="back"&&G.ph==="reveal"){p.ok=[];p.done=0;this.score();G.hist=G.hist.filter(y=>y.i!==G.i);G.sq++;this.open()}},
+  /* the first person to say it gets the most. Worked out from the start each time, so changing your mind is fine */
+  score(){const p=t();G.P.forEach(x=>{x.s=p.s0[x.n]||0});reset();const W=p.ok.map(i=>p.L.find(g=>g.id===i)).filter(Boolean),w=W[0]?W[0].t:this.want()[0],seen=new Set();W.forEach(g=>g.by.forEach((n,i)=>{if(!n||seen.has(n))return;seen.add(n);give(n,i===0&&g===W[0]?1000:600);say(n,i===0&&g===W[0]?"You got it first":"You got it")}));G.P.forEach(x=>{if(!seen.has(x.n))say(x.n,w?`The word was ${w}`:"Nobody got it")});p.wrote=new Set(p.L.flatMap(g=>g.by)).size;this.board();H.saveG()},
+  close(){const p=t();if(!p.ok.length)p.L.forEach(g=>{if(!g.x&&this.hit(g))p.ok.push(g.id)});this.show()},
+  show(){const p=t();G.ph="reveal";p.done=true;H.beep("end");const y=PLAY.said(b());H.frame(this.page()+"",H.step()+'<span class="gr"></span><button type="button" class="b" data-h="pt" data-v="back">Keep guessing</button>'+H.doneB());if(y)$("#gwb").insertAdjacentHTML("afterend",`<div class="gwy">${y}</div>`);
+   this.score();G.hist=G.hist.filter(x=>x.i!==G.i).concat({i:G.i,q:b().q,k:"gw",sc:false,party:1,n:p.wrote||0,r:0});H.saveG();H.send()}}
  };
  return {
   start(again){const s=again&&G.pt&&G.pt.s0;if(s)G.P.forEach(p=>{if(s[p.n]!=null)p.s=s[p.n]});G.pt={s0:Object.fromEntries(G.P.map(p=>[p.n,p.s])),msg:{},x:[],per:{},sit:{},q:b().q,stage:""};R[b().k].start()},
-  close(){R[b().k].close()},more(){R[b().k].more()},tap(v){const r=R[b().k];if(r.tap)r.tap(v)},
+  close(){R[b().k].close()},more(){R[b().k].more()},tap(v){const r=R[b().k];if(r.tap)r.tap(v)},live:()=>!!(R[b().k]||{}).live,take:(n,a)=>R[b().k].take(n,a),took(){R[b().k].took()},
   drop(i){const p=t();if(G.ph!=="q"||p.names)return;p.x=p.x.includes(i)?p.x.filter(x=>x!==i):p.x.concat(i);H.saveG();show();H.clock();H.tally();H.send()},
   speak(){const p=t();return (p.bigq||p.q)+". "+(p.note||"")+" "+(p.o&&p.big!=="none"?p.o.map((o,k)=>p.x.includes(k)?"":LET[k]+", "+(o.who?o.who+" said ":"")+o.t).join(". "):"")},
   sid:()=>1000+(G.sq||0),sits:n=>!!(t().sit||{})[n],
   /* what phones get for this step */
-  pack(s){const p=t();s.i=1000+(G.sq||0);if(p.un)s.un=1;if(s.ph==="q"||s.ph==="wait"){Object.assign(s,{k:p.k,q:p.q,sub:p.sub||"",left:Math.max(0,G.end-Date.now()),secs:G.secs,mx:p.mx});if(p.o){s.o=p.o.map(o=>o.who||o.t);s.x=p.x}if(p.k==="scale"){s.min=p.min;s.max=p.max;s.st=1}if(p.dr)s.dr=p.dr;if(p.k==="spot"||p.k==="clue"){const f=b(),w=f[f.sm?"fs":"fw"];s.sm=f.sm?1:0;s.wd=f.wd===0?0:1;s.nm=f.nm&&f.k==="rate"?1:0;if(w&&Object.keys(w).length)s[f.sm?"fs":"fw"]=w}const im=p.im&&ST.src(b().img);if(im&&/^https:/.test(im))s.img=im;
+  pack(s){const p=t();s.i=1000+(G.sq||0);if(p.un)s.un=1;if(s.ph==="q"||s.ph==="wait"){Object.assign(s,{k:p.k,q:p.q,sub:p.sub||"",left:Math.max(0,G.end-Date.now()),secs:G.secs,mx:p.mx});if(p.k==="gw"){s.r=p.rid;if(!G.secs)s.left=0}if(p.o){s.o=p.o.map(o=>o.who||o.t);s.x=p.x}if(p.k==="scale"){s.min=p.min;s.max=p.max;s.st=1}if(p.dr)s.dr=p.dr;if(p.k==="spot"||p.k==="clue"){const f=b(),w=f[f.sm?"fs":"fw"];s.sm=f.sm?1:0;s.wd=f.wd===0?0:1;s.nm=f.nm&&f.k==="rate"?1:0;if(w&&Object.keys(w).length)s[f.sm?"fs":"fw"]=w}const im=p.im&&ST.src(b().img);if(im&&/^https:/.test(im))s.img=im;
     if(s.ph==="q"){s.s={};G.P.forEach(x=>{const m=Object.assign({},p.per[x.n],p.sit[x.n]?{sit:p.sit[x.n]}:{});if(Object.keys(m).length)s.s[x.n]=m})}}
    if(s.ph==="reveal")s.why=p.done?ST.rv(b()).why:""},
   msg:n=>(t()&&t().msg||{})[n]||""}}
@@ -224,12 +258,12 @@ function host(H){
 const BOTS=["Pretend Pat","Pretend Quinn","Pretend Drew","Pretend Robin","Pretend Sky"];
 const FAKE=["A marching band","Tiny hats","Extra soup","A very small kazoo","Bubble wrap","Seventeen clipboards","The copier","A nervous goose","Glitter","A strongly worded memo"],LINE=["Per my last email","Free donuts in the lounge","It's fine. Everything is fine.","Ask the copier","Nobody told the sub","We'll circle back in June","That's a Tuesday problem","Hide in the supply closet"];
 const BCL=[["Stuck in traffic","Fire drill","Lost my keys"],["Snow day","Roller coaster","Birthday cake"],["Rainy recess","Melted ice cream","Sunday night"],["Warm blanket","Sunset","Deep breath"]]; /* what pretend players say, by zone */
-let TR=null;
+let TR=null;const TRW={w:""},GUESS=["dropping","hiding","kicking","losing","flinging","breaking","dancing","opening","waving","hugging","cleaning","sitting on","chasing","packing","spinning"];
 function tryRoom(){const me=TR={P:{},n:0,st:{ph:"lobby",i:-1},T:[],dead:0};BOTS.forEach(x=>{me.P[++me.n]={n:me.n,name:x,r:"bot",bot:1}});return me}
 function tryStop(){if(TR){TR.T.forEach(clearTimeout);TR=null}}
 let ln=0;const line=L=>L[(ln+=1)%L.length];
 function botGo(s){if(!TR||s.ph!=="q")return;const R=TR;R.T.forEach(clearTimeout);R.T=[];if(R.li!==s.i){R.li=s.i;ln+=2}Object.values(R.P).filter(p=>p.bot&&!(p.a&&p.a.i===s.i)).forEach(p=>{const m=(s.s||{})[p.n]||{};if(m.sit)return;R.T.push(setTimeout(()=>{if(TR!==R||R.st.i!==s.i||R.st.ph!=="q")return;const q=m.q||s.q||"",n=(s.o||[]).length,ch=[...Array(n).keys()].filter(i=>i!==m.mine&&!(R.st.x||[]).includes(i));let a;
-  if(["pick","tf","poll"].includes(s.k))a=ch[Math.floor(Math.random()*ch.length)];else if(s.k==="scale")a=Math.round(s.min+Math.random()*(s.max-s.min));else if(s.k==="order")a=shuffle(n);else if(s.k==="list")a=ST.packL([...Array(1+Math.floor(Math.random()*(s.n||3))).keys()].map(()=>line(LINE)));else if(s.k==="draw")a=scribble();else if(s.k==="clue"){if(!Array.isArray(m.f))return;const k=Math.floor(Math.random()*m.f.length);a=k+"|"+line(BCL[zone(fB(s),m.f[k])])}else if(s.k==="spot"){const B=fB(s),z=BCL.findIndex(L=>L.includes(s.q)),A=B.w.map((_,i)=>i).filter(i=>z<0||zone(B,i)===z);a=A[Math.floor(Math.random()*A.length)]}else a=/how many|what time|number/i.test(q)?String(1+Math.floor(Math.random()*20)):line(/fake/i.test(s.sub||"")?FAKE:LINE);
+  if(["pick","tf","poll"].includes(s.k))a=ch[Math.floor(Math.random()*ch.length)];else if(s.k==="scale")a=Math.round(s.min+Math.random()*(s.max-s.min));else if(s.k==="order")a=shuffle(n);else if(s.k==="list")a=ST.packL([...Array(1+Math.floor(Math.random()*(s.n||3))).keys()].map(()=>line(LINE)));else if(s.k==="draw")a=scribble();else if(s.k==="gw"){R.gn=R.gr===s.r?R.gn+1:1;R.gr=s.r;a=TRW.w&&R.gn>9&&Math.random()<.2?TRW.w:line(GUESS)}else if(s.k==="clue"){if(!Array.isArray(m.f))return;const k=Math.floor(Math.random()*m.f.length);a=k+"|"+line(BCL[zone(fB(s),m.f[k])])}else if(s.k==="spot"){const B=fB(s),z=BCL.findIndex(L=>L.includes(s.q)),A=B.w.map((_,i)=>i).filter(i=>z<0||zone(B,i)===z);a=A[Math.floor(Math.random()*A.length)]}else a=/how many|what time|number/i.test(q)?String(1+Math.floor(Math.random()*20)):line(/fake/i.test(s.sub||"")?FAKE:LINE);
   if(a!=null)p.a={i:s.i,a,ms:3000}},1800+Math.random()*4200))})}
 function scribble(){const S=[],r=n=>Math.floor(Math.random()*n);for(let k=0;k<3+r(3);k++){const cx=130+r(250),cy=130+r(250),q=40+r(90),n=[3,4,5,24][r(4)],p=[];for(let i=0;i<=n;i++)p.push([Math.round(Math.max(0,Math.min(511,cx+q*Math.cos(i/n*6.283)))),Math.round(Math.max(0,Math.min(511,cy+q*Math.sin(i/n*6.283))))]);S.push({c:r(6),w:r(2),p})}return enc(S)}
 async function call(b){b=JSON.parse(JSON.stringify(b));const R=TR;if(!R)return {ok:false,error:"gone"};const m=/^(\d+)\.(\w+)$/.exec(b.p||""),me=m&&R.P[m[1]];switch(b.action){

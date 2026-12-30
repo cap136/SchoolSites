@@ -18,7 +18,18 @@ async function tick(){clearTimeout(timer);if(!me)return start();let wait=TRY?500
 function net(bad){let n=$("#net");if(bad&&!n){n=document.createElement("p");n.id="net";n.textContent="Connection dropped. Trying again…";document.body.appendChild(n)}else if(!bad&&n)n.remove()}
 const place=n=>{const a=n%100,b=n%10;return n+(a>10&&a<14?"th":b===1?"st":b===2?"nd":b===3?"rd":"th")};
 const bar=s=>`<header class="jb"><b>${esc(s.name||"")}</b>${s.me&&!s.un&&s.ph!=="q"?`<span>${s.me[0].toLocaleString()} points</span>`:`<span>${esc(s.t||"")}</span>`}</header>`;
-function show(s){const k=s.ph+":"+s.i+(s.ph==="reveal"&&s.me?(s.me[4]||"")+"|"+s.me[2]+"|"+s.me[1]:"")+(s.ph==="q"?sent===s.i?":sent":":"+(s.x||[]).join(","):"");if(k===last)return;last=k;clearTimeout(lateT);
+/* Guess the word: the same screen stays up and every guess goes in as it's typed.
+   One batch travels at a time; the host's screen says which batch made it (me.gi), and anything that didn't goes again. */
+let gw=null;
+function guess(s){const mine=s.me&&!Array.isArray(s.me)?s.me:{};if(!gw||gw.r!==s.r)gw={r:s.r,q:[],b:null,all:[]};gw.s=s;
+ if(gw.b&&gw.b.i!==s.i){if(!(mine.gi>=gw.b.i))gw.q=gw.b.w.concat(gw.q);gw.b=null}
+ if(last!=="gw"){last="gw";clearTimeout(lateT);page(`<h2 class="qq">${esc(s.q).replace(/\n/g,"<br>")}</h2>${s.sub?`<p class="sub">${esc(s.sub)}</p>`:""}${s.img?`<img class="ji" src="${esc(s.img)}" alt="" referrerpolicy="no-referrer">`:""}<div class="gwi"><input class="in big" maxlength="30" placeholder="Type a guess" aria-label="Type a guess" autocomplete="off" enterkeyhint="send"><button type="button" class="b yel">Guess</button></div><p class="tip">Guess as many times as you like.</p><div class="gwl" aria-live="polite"></div>`,"q",bar(s)+(s.secs&&s.left?`<div class="tl2"><i style="animation-duration:${s.left}ms"></i></div>`:""));
+  const i=$(".gwi input"),g=()=>{const w=i.value.replace(/[|\s]+/g," ").trim(),k=ST.norm(w);i.value="";i.focus();if(!k)return;if(gw.all.some(x=>ST.norm(x)===k))return ST.toast("You already tried that one.");gw.all.unshift(w);gw.q.push(w);tried();flush()};$(".gwi .b").onclick=g;i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();g()}};i.focus();tried()}
+ flush()}
+const tried=()=>{const l=$(".gwl");if(l)l.innerHTML=gw.all.map(w=>`<span>${esc(w)}</span>`).join("")};
+async function flush(){const g=gw;if(!g||g.b||!g.q.length)return;const w=[];while(g.q.length&&w.concat(g.q[0]).join("|").length<=116)w.push(g.q.shift());const B=g.b={i:g.s.i,w};let r;for(let n=0;n<4;n++){try{r=await post({action:"gAns",c:me.c,p:me.p,i:B.i,a:w.join("|"),ms:0});break}catch(e){await new Promise(r=>setTimeout(r,600))}}
+ if(g.b===B&&!(r&&r.ok)){g.q=w.concat(g.q);g.b=null}}
+function show(s){if(s.ph==="q"&&s.k==="gw")return guess(s);const k=s.ph+":"+s.i+(s.ph==="reveal"&&s.me?(s.me[4]||"")+"|"+s.me[2]+"|"+s.me[1]:"")+(s.ph==="q"?sent===s.i?":sent":":"+(s.x||[]).join(","):"");if(k===last)return;last=k;clearTimeout(lateT);
  if(s.ph==="lobby")return page(`<div class="big2">${IC.check}</div><h1>You're in${TRY?"":", "+esc(s.name)}.</h1><p>Watch the big screen. It starts soon.</p>`,"wait",bar(s));
  if(s.ph==="slide")return page("<h1>Look at the big screen</h1><p>The next one will show up here.</p>","wait",bar(s));
  if(s.ph==="over"){me=null;localStorage.removeItem(K);return page('<h1>The game has ended</h1><p>Thanks for playing.</p><a class="b lg" href="./">Join another game</a>',"wait")}

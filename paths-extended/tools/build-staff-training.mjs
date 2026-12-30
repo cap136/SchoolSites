@@ -69,7 +69,7 @@ const U=[
  {m:"9-wonder-jack-punches-julian",l:47,t:"Teasing, and keeping it small",x:"Tanya teases Jill because she feels bad after her sister teased her. Jill is furious, which is OK. She hits, which isn't, and the problem escalates. PATHS teaches students to stop it while it's small.",kid:"“Is this getting bigger or smaller?”",you:"Hold the line on hitting and still ask what came before it.",c:["What does “escalated” mean?","The problem got bigger and more serious","Someone told the teacher","The problem is over","Small problems are easier to solve."]},
  {m:"1-glee-finn-kurt-and-the-foot",l:48,t:"Bullying",x:"Bullying is teasing, scaring, threatening or hurting someone, often again and again. Students usually can't solve it alone. They need to get help and speak firmly, and adults need to act.",kid:"“This is a get-help problem. Thank you for telling me.”",you:"When a student reports bullying, thank them, act, and tell them what you did.",c:["A student isn't sure if it's teasing or bullying. What do we want them to do?","Talk to an adult","Wait and see","Fight back","An adult can help decide how big the problem is."]}]}
 ];
-const MMM="https://cap136.github.io/meaningmakingmedia/#t-",TT=Object.fromEntries(c.MMM_BANK.titles.map(t=>[t.t,t]));
+const MMM="https://cap136.pages.dev/meaningmakingmedia/#t-",TT=Object.fromEntries(c.MMM_BANK.titles.map(t=>[t.t,t]));
 const uniq=a=>[...new Set(a)],docs=[];
 for(const u of U){const id="p"+u.n,B=[],G=[];let k=0;const bid=()=>id+"b"+(++k);
  B.push({id:bid(),k:"text",h:u.open});

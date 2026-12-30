@@ -45,7 +45,8 @@ room:{n:"Read the room",c:"#c8eddb",g:"Party rounds",q:1,p:1,h:"Answer in privat
 draw:{n:"Draw it",c:"#cfe6ff",g:"Party rounds",q:1,p:1,h:"Draw on your phone. Everyone makes up fake titles for it.",s:'<path d="M14 34c8-16 12 6 20-6s8-14 14-6" fill="none" stroke="#d23b2a" stroke-width="4" stroke-linecap="round"/><path d="M50 25L63 8l6 5-13 16-8 3z" fill="#ffd23f" stroke="#13201f" stroke-width="3" stroke-linejoin="round"/>'},
 /* one = also works on one screen with teams, no phones */
 feel:{n:"Find the feeling",c:"#e6e0f5",g:"Party rounds",q:1,p:1,one:1,h:"One person gives a clue for a secret feeling. Everyone else finds it on the map.",s:'<g stroke="#13201f" stroke-width="2.5"><rect x="17" y="5" width="22" height="17" rx="3" fill="#f58472"/><rect x="41" y="5" width="22" height="17" rx="3" fill="#ffd23f"/><rect x="17" y="24" width="22" height="17" rx="3" fill="#7fb0f2"/><rect x="41" y="24" width="22" height="17" rx="3" fill="#7fcf97"/></g><circle cx="55" cy="13" r="5.5" fill="#fff" stroke="#13201f" stroke-width="3"/>'},
-rate:{n:"Place the feeling",c:"#ffe0ea",g:"Party rounds",q:1,p:1,one:2,h:"Show a clip, picture or scenario. Everyone places the feeling on the map.",s:'<rect x="10" y="9" width="28" height="28" rx="4" fill="#fff" stroke="#13201f" stroke-width="3"/><path d="M20 16l10 7-10 7z" fill="#13201f"/><g stroke="#13201f" stroke-width="2.5"><rect x="44" y="9" width="13" height="13" rx="2" fill="#f58472"/><rect x="59" y="9" width="13" height="13" rx="2" fill="#ffd23f"/><rect x="44" y="24" width="13" height="13" rx="2" fill="#7fb0f2"/><rect x="59" y="24" width="13" height="13" rx="2" fill="#7fcf97"/></g>'}
+rate:{n:"Place the feeling",c:"#ffe0ea",g:"Party rounds",q:1,p:1,one:2,h:"Show a clip, picture or scenario. Everyone places the feeling on the map.",s:'<rect x="10" y="9" width="28" height="28" rx="4" fill="#fff" stroke="#13201f" stroke-width="3"/><path d="M20 16l10 7-10 7z" fill="#13201f"/><g stroke="#13201f" stroke-width="2.5"><rect x="44" y="9" width="13" height="13" rx="2" fill="#f58472"/><rect x="59" y="9" width="13" height="13" rx="2" fill="#ffd23f"/><rect x="44" y="24" width="13" height="13" rx="2" fill="#7fb0f2"/><rect x="59" y="24" width="13" height="13" rx="2" fill="#7fcf97"/></g>'},
+gw:{n:"Guess the word",c:"#d5f2dc",g:"Party rounds",q:1,p:1,one:2,h:"A clip loops or a picture stays up while everyone guesses the word. Misses pile up in red. Tap the right one to turn it green.",s:'<g stroke="#13201f" stroke-width="2.5"><rect x="9" y="8" width="38" height="30" rx="3" fill="#ffb3a7"/><path d="M18 8v30M28 8v30M38 8v30" fill="none"/><rect x="53" y="15" width="19" height="15" rx="3" fill="#8fe0a6"/></g><path d="M58 22l3.500 3.500 6-7" fill="none" stroke="#13201f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'}
 };
 const COL=["#3dc1d3","#ff8a3d","#b79bff","#ffd23f","#ff8fc0","#a3cb38","#7fa8ff","#e0b27a"],LET="ABCDEFGH";
 const SCORED=b=>["pick","tf","type","list","order","scale"].includes(b.k)&&b.pts!==0;
@@ -69,6 +70,7 @@ function blank(k){const b={id:uid(),k};
  if(k==="draw")Object.assign(b,{q:"Draw what's on your phone",o:["","","",""],n:3,secs:90});
  if(k==="feel")Object.assign(b,{q:"Find the feeling",sm:0,cl:2,wd:1,n:3,secs:45});
  if(k==="rate")Object.assign(b,{t:"",q:"",o:["How do they feel?","How would you feel?"],url:"",sm:0,wd:1,nm:0,nn:0,secs:60});
+ if(k==="gw")Object.assign(b,{q:"",t:"",url:"",a:[""],lp:1,sd:0,mb:0,au:0,secs:0});
  return b}
 const tile=k=>`<svg viewBox="0 0 80 46" aria-hidden="true">${T[k].s}</svg>`;
 
@@ -140,14 +142,19 @@ const https=u=>{u=String(u||"").trim();if(/<iframe/i.test(u)){const m=/src=["'](
 const yt=u=>{const m=/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/.exec(u);return m&&/youtu/.test(u)?m[1]:""};
 const secsOf=u=>{const m=/[?&#](?:t|start)=(?:(\d+)m)?(\d+)s?/.exec(u);return m?(+(m[1]||0))*60+ +m[2]:0};
 function frame(u,h,t,mw){return `<iframe src="${esc(u)}" title="${esc(t||"Shared page")}" loading="lazy" style="${h?`height:${h}px`:"aspect-ratio:16/9"}${mw?`;max-width:${mw}px;margin-inline:auto`:""}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-presentation"></iframe>`}
+/* lp = play over and over, from b.ls to b.le seconds (both optional). The looper at the end of this file does the jumping back. */
+const lpTag=(h,b,u)=>b.lp?h.replace(/^<(iframe|video)/,`<$1 data-lp="${+b.ls||secsOf(u)||0},${+b.le||0}"`).replace('loading="lazy"',""):h;
 function media(b){const u=https(b.url);if(!u)return "";const y=yt(u),dr=/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]{20,})/.exec(u);let m;
- if(y)return frame(`https://www.youtube-nocookie.com/embed/${y}?rel=0${secsOf(u)?"&start="+secsOf(u):""}`,0,b.cap||"Video");
- if((m=/vimeo\.com\/(?:video\/)?(\d+)/.exec(u)))return frame("https://player.vimeo.com/video/"+m[1],0,b.cap||"Video");
+ if(y){const st=b.lp&&+b.ls||secsOf(u);return lpTag(frame(`https://www.youtube-nocookie.com/embed/${y}?rel=0${st?"&start="+Math.floor(st):""}${b.lp?`&enablejsapi=1&autoplay=1&playsinline=1&mute=${b.sd?0:1}&origin=${encodeURIComponent(location.origin)}`:""}`,0,b.cap||"Video"),b,u)}
+ if((m=/giphy\.com\/(?:gifs|clips|embed)\/(?:[\w-]*-)?(\w+)/.exec(u)))return frame("https://giphy.com/embed/"+m[1],0,b.cap||"GIF");
+ if((m=/tenor\.com\/(?:[\w-]+\/)?(?:view\/[^?#]*?-|embed\/)(\d+)(?:[?#]|$)/.exec(u)))return frame("https://tenor.com/embed/"+m[1],0,b.cap||"GIF");
+ if(/\.(gif|webp|png|jpe?g|avif)(\?|#|$)/i.test(u))return `<img src="${esc(u)}" alt="${esc(b.cap||"")}" referrerpolicy="no-referrer">`;
+ if((m=/vimeo\.com\/(?:video\/)?(\d+)/.exec(u)))return lpTag(frame("https://player.vimeo.com/video/"+m[1]+(b.lp?`?autoplay=1&loop=1&muted=${b.sd?0:1}`:""),0,b.cap||"Video"),b,u);
  /* Instagram and Facebook only show in a page through their own embed address, so normal links are turned into it */
  if((m=/instagram\.com\/(?!share\/)(?:[\w.]+\/)?(p|reels?|tv)\/([\w-]+)/.exec(u)))return frame(`https://www.instagram.com/${m[1]==="p"||m[1]==="tv"?m[1]:"reel"}/${m[2]}/embed`,b.h||640,b.cap||"Instagram post",420);
  if(/(^|\.)(facebook\.com|fb\.watch)$/.test(new URL(u).hostname)&&!/\/plugins\//.test(u)){const v=/\/(videos|reel|watch|share\/[rv])\b|fb\.watch|[?&]v=\d/.test(u),tall=/\/(reel|share\/r)\//.test(u);return frame(`https://www.facebook.com/plugins/${v?"video":"post"}.php?href=${encodeURIComponent(u)}&show_text=${v?"false":"true"}&width=${tall?340:500}`,v?(tall?600:0):560,b.cap||"Facebook post",v?(tall?340:0):500)}
  if(dr)return frame(`https://drive.google.com/file/d/${dr[1]}/preview`,b.k==="audio"?120:0,b.cap);
- if(/\.(mp4|webm|mov)(\?|$)/i.test(u))return `<video controls playsinline src="${esc(u)}"></video>`;
+ if(/\.(mp4|webm|mov)(\?|$)/i.test(u))return lpTag(`<video controls playsinline ${b.lp?`autoplay loop ${b.sd?"":"muted"}`:""} src="${esc(u)}"></video>`,b,u);
  if(/\.(mp3|m4a|wav|ogg|aac)(\?|$)/i.test(u))return `<audio controls src="${esc(u)}"></audio>`;
  if((m=/open\.spotify\.com\/(?:embed\/)?(track|episode|show|album|playlist)\/(\w+)/.exec(u)))return frame(`https://open.spotify.com/embed/${m[1]}/${m[2]}`,152,b.cap);
  if((m=/canva\.com\/design\/([\w-]+)\/([\w-]+)/.exec(u)))return frame(`https://www.canva.com/design/${m[1]}/${m[2]}/view?embed`,0,b.cap||"Canva design");
@@ -167,7 +174,7 @@ function clean(h){const d=new DOMParser().parseFromString("<div>"+(h||"")+"</div
  const al=c.style&&c.style.textAlign,co=c.getAttribute("color"),hr=c.getAttribute("href");[...c.attributes].forEach(a=>c.removeAttribute(a.name));if(/^(left|center|right)$/.test(al))c.style.textAlign=al;if(c.tagName==="FONT"&&/^#[0-9a-f]{6}$/i.test(co||""))c.setAttribute("color",co);if(c.tagName==="A"&&https(hr)){c.href=https(hr);c.target="_blank";c.rel="noopener"}})})(d);return d.innerHTML}
 const words=h=>{const d=new DOMParser().parseFromString((h||"").replace(/<\/?(br|p|div|li|h\d)\b[^>]*>/gi," "),"text/html");return d.body.textContent.replace(/\s+/g," ").trim()};
 const label=b=>(b.k==="text"?words(b.h):b.k==="scene"?[b.t,b.s].filter(Boolean).join(": "):b.k==="idea"?b.t:b.q||b.cap||b.url||"").slice(0,90)||(b.k==="rate"&&b.t)||T[b.k].n;
-const time=s=>s<60?s+" sec":s<3600?Math.floor(s/60)+" min"+(s%60?" "+s%60+" sec":""):Math.floor(s/3600)+" hr"+(Math.floor(s%3600/60)?" "+Math.floor(s%3600/60)+" min":"");
+const time=s=>!s?"No clock":s<60?s+" sec":s<3600?Math.floor(s/60)+" min"+(s%60?" "+s%60+" sec":""):Math.floor(s/3600)+" hr"+(Math.floor(s%3600/60)?" "+Math.floor(s%3600/60)+" min":"");
 
 /* ---------- small things ---------- */
 let tt;function toast(m,btn,fn){let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.innerHTML=`<span>${esc(m)}</span>${btn?`<button type="button">${esc(btn)}</button>`:""}`;if(btn)$("button",t).onclick=()=>{t.classList.remove("on");fn()};t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),btn?7000:3800)}
@@ -193,6 +200,21 @@ const points=(b,g,ms,fast)=>g?Math.round(1000*(b.pts===2?2:1)*g*(fast?1-Math.min
 /* what's wrong with a question that isn't finished */
 function gap(b){if(b.k==="scene"||b.k==="idea")return String(b.t||"").trim()?"":b.k==="scene"?"Add the show or movie":"Name the concept";if(!T[b.k].q&&b.k!=="talk")return "";if(b.k==="rate"){if(!String(b.q||"").trim()&&!b.url&&!b.img)return "Add a clip, picture or scenario";return b.o.some(x=>x.trim())?"":"Add a question"}if(!String(b.q||"").trim())return "Type the question";if(["pick","poll","order"].includes(b.k)&&b.o.filter(x=>x.trim()).length<2)return "Add at least 2 choices";if(b.k==="pick"&&!(b.c||[]).some(i=>(b.o[i]||"").trim()))return "Mark the right answer";if(b.k==="fool"&&!(b.a[0]||"").trim())return "Type the real answer";if(b.k==="odd"&&!String(b.q2||"").trim())return "Type the different question";if(b.k==="draw"&&b.o.filter(x=>x.trim()).length<3)return "Add at least 3 things to draw";if(b.k==="type"&&!(b.a||[]).some(x=>x.trim()))return "Add an answer that counts";if(b.k==="list"){const n=answers(b).length;if(n&&n<b.n)return `Add ${b.n-n} more ${b.n-n===1?"answer":"answers"}, or ask for fewer`}return ""}
 
+/* seconds typed as 12, 1:05 or 0:04.5 */
+const toSec=v=>{const m=/^(?:(\d+):)?(\d+(?:\.\d+)?)$/.exec(String(v).trim());return m?(+(m[1]||0))*60+ +m[2]:null},fromSec=s=>s==null||s===""?"":s>=60?Math.floor(s/60)+":"+String(+(s%60).toFixed(2)).padStart(2,"0"):String(s);
+/* ---------- the looper: keeps any clip marked data-lp="from,to" playing between those two times ---------- */
+(function(){
+ const span=e=>e.dataset.lp.split(",").map(Number),say=(f,o)=>{try{f.contentWindow.postMessage(JSON.stringify(o),"*")}catch(e){}},vim=f=>/vimeo/.test(f.src);
+ const back=f=>{const [s]=span(f),now=Date.now();if(now-(f._bk||0)<600)return;f._bk=now;clearTimeout(f._tm);if(vim(f)){say(f,{method:"setCurrentTime",value:s});say(f,{method:"play"})}else{say(f,{event:"command",func:"seekTo",args:[s,true]});say(f,{event:"command",func:"playVideo",args:[]})}};
+ const at=(f,t)=>{const [s,e]=span(f);clearTimeout(f._tm);if(e>s&&t>=0){if(t>=e-.05)back(f);else if(e-t<1.2)f._tm=setTimeout(()=>{if(f.isConnected)back(f)},(e-t)*1000)}};
+ setInterval(()=>$$("iframe[data-lp]").forEach(f=>{if(f._on)return;if(vim(f)){["timeupdate","ended","play"].forEach(v=>say(f,{method:"addEventListener",value:v}));if(!f._st&&span(f)[0]){say(f,{method:"setCurrentTime",value:span(f)[0]})}}else say(f,{event:"listening",id:1,channel:"widget"})}),400);
+ addEventListener("message",ev=>{if(!/^https:\/\/([\w-]+\.)*(youtube(-nocookie)?|vimeo)\.com$/.test(ev.origin))return;const f=$$("iframe[data-lp]").find(x=>x.contentWindow===ev.source);if(!f)return;let d=ev.data;try{if(typeof d==="string")d=JSON.parse(d)}catch(e){return}if(!d)return;
+  if(vim(f)){if(d.event==="timeupdate"||d.event==="play"){if(!f._on){f._on=1;const s=span(f)[0];if(s&&d.data&&d.data.seconds<s-.5)return back(f)}if(d.data)at(f,d.data.seconds)}else if(d.event==="ended")back(f);return}
+  if(d.info){f._on=1;if(d.info.playerState===0)return back(f);if(typeof d.info.currentTime==="number")at(f,d.info.currentTime)}});
+ const vid=(n,fn)=>document.addEventListener(n,e=>{const v=e.target;if(v.tagName==="VIDEO"&&v.dataset.lp)fn(v,...span(v))},true);
+ vid("loadedmetadata",(v,s)=>{if(s)v.currentTime=s});vid("timeupdate",(v,s,e)=>{if((e>s&&v.currentTime>=e)||v.currentTime<s-.6){v.currentTime=s;v.play().catch(()=>{})}});
+})();
+
 const ready=()=>(window.OTR?OTR.READY:[]).concat(window.PARTY?PARTY.READY:[]);
 /* ---------- ready-to-play games from the site's own lessons ---------- */
 let LES=null;
@@ -205,6 +227,6 @@ async function lessons(){if(!C.lessons)return [];if(LES)return LES;window.PE=win
   const all=[].concat(...bl).slice(0,15);if(all.length)LES.push({id:"L"+l.n,kind:"game",ready:1,t:l.t,d:`Lesson ${l.n} · ${u.t}`,unit:u.n,theme:["lake","plum","pine","night","brick","ink"][u.n%6],blocks:all})}));return LES}
 const find=async id=>doc(id)||ready().find(d=>d.id===id)||(await lessons()).find(d=>d.id===id)||null;
 
-return {C,$,$$,esc,uid,clone,get,put,IC,T,COL,LET,SCORED,blank,tile,TH,themeCss,API,LS,pin,canEdit,post,load,push,doc,docs:()=>Object.values(DOCS).concat(Object.values(BASE).filter(d=>!DOCS[d.id]).map(clone)),isBase:id=>!!BASE[id],changed:id=>!!(BASE[id]&&DOCS[id]),SK,saveDoc,delDoc,topics,src,https,media,rv,rvHtml,shareLink,clean,putPic,words,label,time,toast,speak,shuffle,norm,copy,link,grade,answers,hit,hits,packL,openL,points,gap,lessons,ready,find,rows,W,L,lv,kindOf,KN,count,PRE,
+return {C,$,$$,esc,uid,clone,get,put,IC,T,COL,LET,SCORED,blank,tile,TH,themeCss,API,LS,pin,canEdit,post,load,push,doc,docs:()=>Object.values(DOCS).concat(Object.values(BASE).filter(d=>!DOCS[d.id]).map(clone)),isBase:id=>!!BASE[id],changed:id=>!!(BASE[id]&&DOCS[id]),SK,saveDoc,delDoc,topics,src,https,media,rv,rvHtml,shareLink,toSec,fromSec,clean,putPic,words,label,time,toast,speak,shuffle,norm,copy,link,grade,answers,hit,hits,packL,openL,points,gap,lessons,ready,find,rows,W,L,lv,kindOf,KN,count,PRE,
  get state(){return state},set onState(f){onState=f}};
 })();

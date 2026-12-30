@@ -1,0 +1,216 @@
+#T 4 | The regulated brain | Which part of the brain is running this scene? | Each part of the brain gets a job and a few characters. From The Regulated Brain slides and the Kids' Edition, where every part has a buddy name. | Calm, connect, then think. When the Amygdala (The Alarm) is ringing, the Prefrontal Cortex (The Boss) is hard to reach.
+? Which part of the brain is in charge right now? How can you tell?
+? What did this character's body do before they had words for it?
+? What would help the thinking part come back?
+? Is "fun" frivolous right now, or is it what helps everyone recover?
+## Prefrontal Cortex (The Boss) :: Planning, waiting, stopping to think.
+Malcolm in the Middle | Malcolm's plans | Genius-level ideas, but the brain's brakes are still growing, so plans outrun impulse control. | Does he need a consequence or a challenge? | | 14
+Jimmy Neutron: Boy Genius | Jimmy's inventions | The idea is interesting. Whether it's a good idea comes second. | Where could a pause have gone? | | 14
+New Girl | Nick Miller | Real trouble with planning and follow-through turns into "I'm a mess," which makes starting even harder. | What part is a skill, and what part is shame? | | 6
+Bluey | "Sticky Gecko" | Mum needs everyone out the door, but there's a hat, teeth and a gecko in the way. | What helps when it's hard to switch from one thing to the next?
+Luca | "Silenzio, Bruno!" | Luca tells the scared voice in his head to be quiet so he can try something new. | What could you say to your own Bruno?
+## Anterior Cingulate Cortex (The Checker) :: Notices effort, progress and mistakes.
+Parks and Recreation | Ben's Ice Town | A very public failure follows Ben for years, until he uses what he learned in a new job. | Change the plan, or keep going? | | 6
+Inside Out | Joy keeps Riley happy | Joy works so hard at one goal that she misses why Sadness matters. | When should the goal change? | | 11
+Modern Family | Claire Dunphy | High effort, little shared progress, and her frustration gets called the problem. | What is the frustration signaling? | | 10
+Bluey | "Bike": the others | Bingo can't reach the water fountain and Muffin is cranky with her backpack. Each finds a way. | Try again, try a new way, or take a break?
+## Amygdala (The Alarm) :: Looks for danger and shouts fight, run or freeze.
+Inside Out 2 | Anxiety takes the controls | Anxiety runs every "what if" to protect Riley, and crowds everyone else out. | What was Anxiety trying to protect? | | 13
+Orange Is the New Black | Suzanne's flipped lid | Reasoning with her only works once she is calm. | What would help first? | | 8
+Breaking Bad | Skyler's alarm | Her alarm gets treated as the problem while the real threat is Walt's secrecy. | Was she wrong to be alarmed? | | 10
+Turning Red | Mei turns into a panda | When feelings get big, she poofs. She learns the panda isn't bad, it's part of her. | What does your Alarm feel like in your body?
+Inside Out | Fear at work | Fear's job is keeping Riley safe. The Alarm is important. | When has your Alarm helped you?
+## Insula (The Body Detective) :: Notices the body's clues.
+Frozen | Elsa's coronation | Her body is on high alert, and the ice escapes before she can name the feeling. | What clue came first?
+Sabrina the Teenage Witch | "Sabrina Through the Looking Glass" (S1E14) | A bad mood takes over before she notices it. | What could she have caught earlier? | | 12
+Bluey | "Takeaway" | While they wait, Bingo suddenly realizes she really needs the bathroom. | What clues does your body send you?
+## Hippocampus (The Memory Keeper) :: Saves memories and where they happened.
+The Bear | Carmy's panic attack | Old threats feel present in today's kitchen. | What is he responding to: now, or then?
+Good Will Hunting | "It's not your fault" | It lands only once Will feels safe enough to hear an old memory differently. | What had to be true before he could hear it? | | 6
+The Breakfast Club | John Bender | What happens at home follows him into detention. | What has he learned to expect from adults? | | 6
+Finding Dory | Crabs that shush her | Reminders bring her memories back. | What reminds you of a happy time?
+Coco | Remembering family | Miguel learns why remembering matters so much. | Who do you want to remember?
+Up | Carl's adventure book | It holds his memories of Ellie. | What would you put in yours?
+## Hypothalamus and Brainstem (The Engine) :: Stress power, and finishing the stress cycle.
+Orange Is the New Black | Stress with no outlet | After Poussey's death, stress with nowhere to go becomes a riot. | Where does stress go in our building? | | 8
+Parks and Recreation | Treat Yo' Self, "Pawnee Rangers" (S4E4) | Donna and Tom bring a lonely Ben along, and he finally cries. | How did joy help him finish the stress cycle? | | 15
+Encanto | Luisa and the pressure | She carries everyone's load until it starts to show. | What is Luisa not saying out loud? | "Surface Pressure">https://www.youtube.com/watch?v=jPDo02DR6A0
+Monsters, Inc. | Laughter beats screams | Sulley finds out laughter is more powerful. | What makes you laugh when you're stressed?
+## Reward System (The Spark) :: What makes you want to try again.
+Phineas and Ferb | A new build every day | Bored kids invent huge projects to get the novelty their brains want. | Challenge, interest or choice: which one is missing? | | 14
+Mean Girls | Cady and the Plastics | Chasing status takes over what Cady thinks she wants. | When did her goal change? | | 11
+Stranger Things | Steve Harrington | What rewards him shifts from popularity to looking after Dustin and the kids. | What does he get now that he didn't before? | | 6
+Brooklyn Nine-Nine | The Halloween Heist | A yearly ritual keeps the group motivated and connected. | What is our version of the heist? | | 15
+Ratatouille | Remy and new flavors | Interest keeps him going, even when it's hard. | What are you that interested in?
+## Social Brain (The Friend Finder) :: Guesses what others think and feel.
+Lizzie McGuire | Running for class president | Lizzie keeps guessing what everyone thinks of her, and she's often wrong. | Are they mad at me, or just busy? | | 12
+Ted Lasso | The Diamond Dogs | Friends help each other through hard moments by talking them over. | Who are your Diamond Dogs? | Watch the clip>https://www.youtube.com/watch?v=h0pD65dErik
+Ned's Declassified School Survival Guide | A kid who feels passed over | The kid feels ignored and the adult doesn't know why. Each has half the story. | What could either one have asked? {check}
+Luca | Alberto acts tough | Being tough hides wanting to belong. | What is Alberto afraid of? | | 6
+Toy Story | Woody and Buzz | Rivals become friends once they know each other. | What did Woody guess wrong?
+## Default Mode Network (The Daydreamer) :: Daydreams, "what ifs" and who you want to be.
+Everything Everywhere All at Once | Evelyn's other lives | She learns to watch her thoughts go by without being swept away. | Is this "what if" helping me learn or keeping me stuck? | | 12
+The Good Place | Eleanor imagines who she could be | She separates "I did something wrong" from "I am bad." | What is the difference between guilt and shame here? | | 6
+Inside Out | Imagination Land | Bing Bong shows Joy where Riley's ideas get built. | Where does your brain go when you daydream?
+Soul | 22 finds the small things | 22 discovers what makes life worth living. | What little thing made today good?
+## Sand, not stone :: Mistakes as information. Guilt can change shape. Shame sets hard.
+The Magic School Bus | Ms. Frizzle | Take chances, make mistakes, get messy. | What did a mistake teach you this week?
+Meet the Robinsons | The failed invention | The family cheers, because now Lewis knows what to fix. | What would it sound like if we cheered for a failed try?
+MythBusters | A busted myth | A failed test is still a finding. | What did you find out?
+Bluey | "Bike": every wobble is a try | Bluey quits, watches her friends keep trying, then has another go. | What can you do now that you couldn't before?
+
+#T 6 | Shame, worth and belonging | People who hide, and what happens when they're known | Brené Brown's wholehearted people aren't the ones with easier lives. They believe they are worthy of love and belonging anyway. These characters show both sides: people who live it, and people who can't believe it yet. | A struggle with a skill isn't a verdict on a person. Notice it, separate what you did from who you are, be kind, get curious, try something, repeat.
+? What is this person protecting by acting like they don't care?
+? Who is allowed to see them struggle?
+? Are they describing something they did, or judging who they are?
+? What did it take for them to accept help?
+? When does humor connect people, and when does it keep them out?
+## Learning to let people in :: Mostly men, and what it takes to let people know them.
+The Rookie | Tim Bradford | High standards and a guarded manner keep him safe. Lucy and his colleagues slowly show him that needing help isn't weakness. | Can someone be strong and still need help?
+Ted Lasso | Ted | He helps everyone else believe in themselves and has a hard time admitting his own panic. | Why is it easier to believe other people deserve compassion?
+Ted Lasso | Roy Kent | His whole identity was being the toughest player. He has to find out who he is after. | Who are we when we can't be the person we built our life around?
+This Is Us | Randall Pearson | Accomplished and loved, and still feels he has to earn his place. | Can you be loved and still feel you have to earn it?
+This Is Us | Kevin Pearson | He looks for worth in being admired, then learns to show up. | What's the difference between being wanted and being worthy?
+Brooklyn Nine-Nine | Terry Jeffords | Physically huge, openly loving and willing to say he's scared. | What if vulnerability were a sign of strength?
+Brooklyn Nine-Nine | Jake Peralta | Jokes cover old hurt until he lets people count on him. | When does humor help people know you?
+Brooklyn Nine-Nine | Charles Boyle | Awkward, eager and completely sincere. | What makes someone belong when they aren't the most admired?
+The Good Place | Chidi Anagonye | So afraid of choosing wrong that he can't choose. | Can you be good without being certain?
+Modern Family | Phil Dunphy | Willing to look ridiculous to stay close to his kids. | What if embarrassment weren't a threat?
+Bob's Burgers | Bob Belcher | Money is tight and he doubts himself, and he keeps showing up. | What if being a good parent is mostly showing up?
+The Bear | Carmy Berzatto | Excellent at his work and sure he isn't enough. | Can someone be excellent and still believe they aren't enough?
+Seinfeld | George Costanza | A counterexample: he meets every shame with a lie. | What do we do to protect our image that keeps people away? | | 11
+Good Will Hunting | Will Hunting | He pushes people away before they can reject him. Sean keeps telling him it wasn't his fault. | Why reject love first?
+Everything Everywhere All at Once | Waymond Wang | His gentleness looks like weakness until you see it is a choice. | What if kindness is the brave response?
+It's a Wonderful Life | George Bailey | He thinks he failed because he never did the big things. | What would change if we could see our impact?
+Rocky | Rocky Balboa | He wants to prove he can go the distance, not that he can win. | Can you be proud without the outcome you wanted?
+A Beautiful Day in the Neighborhood | Fred Rogers | He meets anger and grief with curiosity. | What changes when someone is curious about your hardest feelings?
+The Lord of the Rings | Samwise Gamgee | Not the most powerful, just the one who keeps going because he cares. | What if bravery is still caring when you're scared?
+## "I'm different, so you can't hurt me" :: The tough one, the funny one, the one who doesn't care.
+The Breakfast Club | John Bender | He pokes at everyone so nobody notices what hurts. The group starts to see the person. | How fast does he go back to sarcasm after being honest?
+Avatar: The Last Airbender | Zuko | He thinks his father's approval will make him worthy. He ends up choosing his own values and owning the harm he did. | What if the person whose approval you want doesn't get to decide your worth?
+Avatar: The Last Airbender | Uncle Iroh | Grief and regret made him kinder. | How do you own past mistakes without becoming them?
+Stranger Things | Steve Harrington | He stops needing to look cool and becomes someone kids can count on. | Which changed him more, one big moment or many small ones?
+Luca | Alberto | He says he doesn't need anyone, until he thinks he's losing Luca. | What was the bragging covering?
+The Perks of Being a Wallflower | Patrick | Funny and loud in a room, heartbroken in private. | Can a joke be real and a shield at the same time?
+The Good Place | Eleanor Shellstrop | She insists she's selfish and fine with it, while caring more and more. | Is "I'm just a bad person" honesty or a way out?
+Ted Lasso | Roy learns to stay | He keeps his bluntness and learns to apologize and be there. | Do you have to change your personality to open up?
+Daria | Daria Morgendorffer | She's right about a lot, and uses being right to keep people back. | Can you question everything and still let people matter?
+Wednesday | Wednesday Addams | Proud of being an outsider, and still affected by Enid. | Can you stay unusual and admit you need people?
+Sex Education | Maeve Wiley | She has learned to handle everything alone, so being cared for is uncomfortable. For adults. | When does independence turn into armor?
+The Amazing Spider-Man | Peter Parker | He jokes when he feels exposed. Caring makes him easier to hurt. | Is being brave the same as not being hurt?
+## Shame shrinks when it's shared :: Finding out you aren't the only one.
+Encanto | Bruno | He disappears because he thinks that's the loving thing to do. | Who did the silence protect?
+Inside Out 2 | Riley and the older players | She changes herself to fit in and leaves her friends behind. | Belonging, or performing?
+The Perks of Being a Wallflower | Charlie | He understands everyone else and not himself. | Can you be good at feelings and still be stuck in your own?
+The Outsiders | Ponyboy Curtis | Tough group, tender kid. | What is he allowed to feel in front of them?
+Wonder | Auggie Pullman | He wants to be ordinary, and shouldn't have to pretend it doesn't hurt. | Whose job is belonging: his, or everyone's?
+Fleabag | Talking to us instead | She tells the audience everything and the people in her life almost nothing. For adults. | Is confessing the same as letting someone in?
+BoJack Horseman | Diane Nguyen | She can explain her pain perfectly and still be stuck in it. For adults. | How is insight different from change?
+BoJack Horseman | BoJack | A counterexample: he feels terrible and does it again. For adults. | When does an apology become a way to feel better without repair?
+New Girl | Nick Miller | Acting like he doesn't care saves him from trying and failing. | Is accepting yourself the same as refusing to change?
+## Skill struggles that turn into shame :: "I made a mess" becomes "I am a mess." Not diagnoses, just patterns to talk about.
+New Girl | Nick: if I don't try, I can't fail | Planning and follow-through are hard, so he jokes instead of starting. | What is one small step he could take without feeling ready?
+Parks and Recreation | Ben Wyatt | One public mistake at eighteen becomes the story he tells about himself. | What did the mistake teach him that he uses now?
+The Good Place | Chidi: more thinking isn't helping | He keeps analyzing after it stops giving him anything new. | How do you know when you have enough to decide?
+The Bear | Carmy: skilled is not the same as okay | He can run a kitchen and can't take a setback. | What does he not notice about how he affects people?
+Avatar: The Last Airbender | Zuko: changing the goal | New information changes what his goal means, and he lets it. | When is quitting a goal growth?
+The Rookie | Tim: control under stress | When things are unpredictable, he grips harder. | What would accepting help look like for him?
+## Kids and tweens :: Young characters still building the skills.
+Turning Red | Mei Lee | Big emotions, family expectations and figuring out who she is. | Is a big feeling a bad behavior?
+Luca | Luca Paguro | Curious, and scared of being found out. | What did he try before he felt ready?
+Finding Nemo | Nemo | He wants independence, has real limits and makes mistakes. | How can a grown-up support him without holding him back?
+How to Train Your Dragon | Hiccup | Not the Viking they wanted. He uses what he's good at instead. | Do you have to become who they expect to belong?
+Coco | Miguel | Family says no music. He loves both. | Should belonging mean hiding a part of yourself?
+Inside Out | Riley | A big move, and feelings that are information, not a problem. | What were her feelings telling her?
+Anne with an E | Anne Shirley | Afraid of being unwanted, so everything comes out big and fast. | Is she being difficult, or is she worried they'll send her back?
+Holes | Stanley Yelnats | Blamed and underestimated, he makes a friend and solves the problem. | Who decided what kind of kid he was?
+Fish in a Tree | Ally Nickerson | She hides that reading is hard by causing trouble, until a teacher notices. | What was the behavior hiding?
+Hank Zipzer | Hank | School is hard. Ideas aren't. | How is struggling with a task different from not being smart?
+## Teens :: Bigger stakes, same skills.
+Spider-Man: Into the Spider-Verse | Miles Morales | He doesn't feel ready and goes anyway. | Does courage come before or after feeling ready?
+Avatar: The Last Airbender | Aang | He jokes and avoids when something is too painful. | How can you be kind to yourself and still do the hard thing?
+Ned's Declassified School Survival Guide | Ned Bigby | Plans, flops, tries another tip. | What is your survival guide tip?
+Never Have I Ever | Devi Vishwakumar | Grief comes out as anger and bad decisions. | How do you understand it without excusing it?
+Eighth Grade | Kayla Day | She makes videos about confidence she doesn't feel yet. | Can you practice being brave a little at a time? | | 11
+Spider-Man: Homecoming | Peter Parker | He rushes ahead to prove himself. | What would slowing down have changed?
+Harry Potter | Harry | Angry, scared and carrying too much. He still needs people. | What does he need when he pushes friends away?
+Percy Jackson and the Olympians | Percy | School labels him. It turns out his brain fits a different world. | Is it the kid, or the fit?
+
+#T 9 | Conflict, repair and taking turns | Host the conflict instead of refereeing it | Priya Parker's work treats conflict as something you can hold, not just stop. A referee asks who is right. A host asks what these people need so they can work it out. | Stop the harm. Create safety. Make space. Listen. Try the other view. Negotiate. Repair. Step back.
+? What did the adult do that helped the kids solve it themselves?
+? Did the adult stop unsafe behavior without taking over the relationship?
+? Did each person get to say what happened?
+? What is the fight underneath the fight?
+? What does this child need to learn to handle this without me next time?
+## Kids in conflict: facilitate, don't fix :: Lines up with Ohio SEL standard D3 (prevent, manage and resolve conflict).
+Bluey | Siblings disagree about rules and fairness | The parents often wait, ask a question or set up the game so the kids work it out. | What did the parent not do?
+Wonder | Jack punches Julian | The school holds Jack accountable for hitting and still sees there is more to it. Jack repairs things with Auggie himself. | How can you say "no hitting" without solving the friendship for them?
+Boy Meets World | Mr. Feeny, Cory and Shawn | Feeny rarely says who is right. He gives them something to think about. | What does he say instead of a verdict?
+Daniel Tiger's Neighborhood | Sharing and turns | Grown-ups coach, let them practice, then hand it back. | What words did Daniel practice?
+Arthur | Friends fall out | Adults help name the problem without picking a side. | What was each friend upset about?
+The Sandlot | The team works it out | Adults are mostly in the background. The kids have their own way of settling things. | When is it right to stay out of it?
+The Mighty Ducks | Coach Bombay | He goes from controlling the team to building one that can handle itself. | What changed in how he coached?
+Friday Night Lights | Coach Taylor | He makes players face each other and take responsibility. | What does he do first?
+The Karate Kid | Mr. Miyagi | He changes the conditions around the fight and teaches Daniel, instead of fighting for him. | What was he really teaching?
+Akeelah and the Bee | Competitors and friends | Kids compete hard, and mentors help them stay decent to each other. | Can you want to win and want them to do well?
+The Wonder Years | Kevin and his friends | Adults set limits and the boys have to find their own way back. | Who apologized, and how?
+Diary of a Wimpy Kid | Greg and Rowley | Parents can step in, but only the boys can repair it. | What does Greg not see about his part?
+The Incredibles | Dash and Violet | Parents can set limits. They can't make siblings cooperate. | What finally gets them on the same side?
+Parenthood | "Who started it?" | Parents learn to ask what happened between you instead. | How does the question change the answer?
+Modern Family | Parent as referee | The adults jump in, and the kids had it. | Whose relationship is it to repair?
+Atypical | From "stop fighting" to "what's going on?" | A family learns to look under the argument. | What was really going on between them?
+Carnage | A cautionary tale | Two boys fight, and their parents meet to settle it. Then the parents start fighting. For adults. | Whose conflict is this now?
+The Parent Trap | Kids facilitate the grown-ups | The twins set up the conditions for their parents to talk. | Who gets to host a conflict?
+## When a child becomes their own person :: "I raised you to be independent" meets "why are you leaving?"
+Gilmore Girls | Lorelai and Rory | Lorelai wanted Rory to be independent, and takes it hard when she is. | Can you love someone's choice you wouldn't make?
+Lady Bird | Marion and Christine | The fights are about money and college. Underneath: will you still need me, and can I be myself without losing you? | What is each of them really asking?
+Everything Everywhere All at Once | Evelyn and Joy | One wants connection, one wants room, and each feels attacked. | What does each do that pushes the other away?
+This Is Us | The Pearsons | Years of family patterns, from every side. | Which version of the story does each child tell?
+The Joy Luck Club | Mothers and daughters | Love that looks like control because of what the mothers survived. | What would the daughters need to know?
+The Mitchells vs. the Machines | Katie and her dad | He's holding on while she's becoming someone he doesn't quite get. | What did he try, and how did it land?
+The Guilt Trip | A mother and grown son | He wants his own life. She wants to matter in it. | How do you ask for space kindly?
+Terms of Endearment | Aurora and Emma | Love, protection and control all tangled up. | Which is which?
+The Farewell | Protecting someone by not telling | A family hides a diagnosis from Grandma out of love. | Who gets to decide what she knows?
+Boyhood | A mother watches him leave | Quiet scenes of a son's life becoming his own. | What is she grieving?
+The Fabelmans | Seeing parents as people | A son starts to see his mother as more than Mom. | What do you do with what you learned?
+The Edge of Seventeen | Nadine | Her family used to be her world, and now it isn't. | Who is showing up that she isn't noticing? | | 11
+The Royal Tenenbaums | Grown children, old labels | The parents still see who the kids used to be. | Do we know who they are now?
+The Iron Claw | The Von Erich brothers | Belonging to the family means living its dream. Heavy, for adults. | Can you belong without giving yourself up?
+The Squid and the Whale | Caught in the middle | Parents' fight lands on the kids. For adults. | What are the boys carrying that isn't theirs?
+The Namesake | Gogol and his parents | Two ideas of what family asks of you. | What does his name mean to each of them?
+Minari | What success means | Different generations want different things from the same move. | Whose dream is it?
+Ordinary People | The family story and the real one | One parent wants things to look fine. For adults. | What isn't anyone saying?
+The Descendants | A dad who doesn't know his daughters | He has to meet the people they've become. For adults. | What did he miss while he was busy?
+Succession | Love as ownership | The extreme version: approval is the prize. For adults. | What do the children think love is?
+The Bear | Family you can't separate from | Expectations handed down with the restaurant. | What did he inherit?
+Better Things | Sam and her daughters | A mother learning, day by day, to let them be separate. For adults. | What does she let go of?
+Normal People | Reading distance as rejection | Two people keep guessing wrong about what the other means. For adults. | What would one honest sentence have changed?
+Friday Night Lights | Tami and Julie Taylor | A parent and teen push on trust and independence. | What does Tami hold firm on, and what does she let go?
+## Who has the floor? :: A talking stick, pillow or bat makes an invisible rule visible: wait, listen, your turn is coming. Adults need it too.
+Yours, Mine & Ours | The talking stick | Eighteen kids and two parents try to hold a family meeting. The stick lasts about a minute. | What did the stick make visible?
+Breaking Bad | The talking pillow, "Gray Matter" (S1E5) | Skyler runs a family meeting about treatment, and Walt uses the pillow to finally be heard. Same tool, very serious. For adults. | Who had been talking over whom?
+Surviving Suburbia | "School Council" (S1E10) | A teacher has the parents use a talking stick to settle a conflict between kids. | Why did the adults need it as much as the kids?
+Supernanny | A talking stick at dinner {check} | Jo Frost brings one in because nobody is listening. | What changed when only one person could talk?
+American Housewife | "Trophy Wife" {check} | Someone talks without the stick and gets called on it right away. | Is the rule fair to everyone?
+Wander Over Yonder | "The Family Reunion" {check} | Wander gets a family that can't stop arguing to sit down and take turns. | What did they find out once it was quiet?
+Lord of the Flies | The conch | Whoever holds the shell can speak, until the group stops respecting it. | What happens when nobody honors the rule?
+Cheaper by the Dozen | A family meeting with twelve kids | No talking stick, just a lot of people who need a system. | What system would you give them?
+
+#T 10 | Anger and the scapegoat | When everyone talks about how she said it instead of what happened | Harriet Lerner writes that a woman who vents anger in ways that don't work can become the scapegoat, so nobody has to look at the problem. Her anger may still be telling the truth. | Two moves to watch for: "she's too angry" and "she shouldn't be angry." Both let everyone else off the hook.
+? Is the group talking about what happened, or about her tone?
+? Who gets to be carefree because someone else handles the consequences?
+? Who benefits when she becomes the problem?
+? If she had said it calmly, would anything have changed?
+? How do we hold someone accountable for how they acted and still hear why?
+## Everyday scapegoats :: Easier to use with staff.
+Everybody Loves Raymond | Debra Barone | She gets called difficult for reacting to a husband who doesn't help and in-laws who walk in. Marie helps make her the problem. | If Debra said it calmly, would they change?
+The Simpsons | Marge Simpson | She cleans up after Homer's choices and gets called a nag. | Who has to be the serious one, and why?
+Modern Family | Claire Dunphy | Phil gets to be fun because Claire keeps things from falling apart. | Why does the person who prevents problems get blamed for being no fun?
+The Office | Jan Levinson | She treats people badly at points, and she's judged differently than Michael is. | How do you tell real frustration from using anger to control someone?
+The Devil Wears Prada | Miranda Priestly | Cold and demanding, and partly judged for being a woman in charge. | When is it about impact, and when is it about who she is?
+## Heavier examples :: For adults.
+Breaking Bad | Skyler White | She keeps naming what Walt is hiding, and many viewers turned on her for it. | Why is the person who breaks the denial treated as worse than the one causing the harm?
+Sharp Objects | Camille and Adora | A town that rewards sweetness judges the daughter in pain and misses the mother doing harm. Contains self-injury and abuse. | Why does visible distress seem more threatening than hidden harm?
+Fatal Attraction | Alex Forrest | Her actions are dangerous, and Dan's part fades out of the story. | Can we hold her accountable without letting him disappear?
+Gone Girl | Amy Dunne | An extreme case: real grievances, then real harm. | How do you understand anger without excusing what it did?
+Veep | Selina Meyer | She faces sexism and also treats people terribly. | Can both be true?

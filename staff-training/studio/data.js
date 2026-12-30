@@ -139,10 +139,13 @@ if(window.PicKit)PicKit.init({put:putPic,src,say:m=>toast(m),lib:()=>(PAGES._pic
 const https=u=>{u=String(u||"").trim();if(/<iframe/i.test(u)){const m=/src=["']([^"']+)/i.exec(u);u=m?m[1].replace(/&amp;/g,"&"):""}if(u&&!/^[a-z]+:/i.test(u))u="https://"+u;try{const x=new URL(u);return x.protocol==="https:"?x.href:""}catch(e){return ""}};
 const yt=u=>{const m=/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/.exec(u);return m&&/youtu/.test(u)?m[1]:""};
 const secsOf=u=>{const m=/[?&#](?:t|start)=(?:(\d+)m)?(\d+)s?/.exec(u);return m?(+(m[1]||0))*60+ +m[2]:0};
-function frame(u,h,t){return `<iframe src="${esc(u)}" title="${esc(t||"Shared page")}" loading="lazy" style="${h?`height:${h}px`:"aspect-ratio:16/9"}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-presentation"></iframe>`}
+function frame(u,h,t,mw){return `<iframe src="${esc(u)}" title="${esc(t||"Shared page")}" loading="lazy" style="${h?`height:${h}px`:"aspect-ratio:16/9"}${mw?`;max-width:${mw}px;margin-inline:auto`:""}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-presentation"></iframe>`}
 function media(b){const u=https(b.url);if(!u)return "";const y=yt(u),dr=/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]{20,})/.exec(u);let m;
  if(y)return frame(`https://www.youtube-nocookie.com/embed/${y}?rel=0${secsOf(u)?"&start="+secsOf(u):""}`,0,b.cap||"Video");
  if((m=/vimeo\.com\/(?:video\/)?(\d+)/.exec(u)))return frame("https://player.vimeo.com/video/"+m[1],0,b.cap||"Video");
+ /* Instagram and Facebook only show in a page through their own embed address, so normal links are turned into it */
+ if((m=/instagram\.com\/(?!share\/)(?:[\w.]+\/)?(p|reels?|tv)\/([\w-]+)/.exec(u)))return frame(`https://www.instagram.com/${m[1]==="p"||m[1]==="tv"?m[1]:"reel"}/${m[2]}/embed`,b.h||640,b.cap||"Instagram post",420);
+ if(/(^|\.)(facebook\.com|fb\.watch)$/.test(new URL(u).hostname)&&!/\/plugins\//.test(u)){const v=/\/(videos|reel|watch|share\/[rv])\b|fb\.watch|[?&]v=\d/.test(u),tall=/\/(reel|share\/r)\//.test(u);return frame(`https://www.facebook.com/plugins/${v?"video":"post"}.php?href=${encodeURIComponent(u)}&show_text=${v?"false":"true"}&width=${tall?340:500}`,v?(tall?600:0):560,b.cap||"Facebook post",v?(tall?340:0):500)}
  if(dr)return frame(`https://drive.google.com/file/d/${dr[1]}/preview`,b.k==="audio"?120:0,b.cap);
  if(/\.(mp4|webm|mov)(\?|$)/i.test(u))return `<video controls playsinline src="${esc(u)}"></video>`;
  if(/\.(mp3|m4a|wav|ogg|aac)(\?|$)/i.test(u))return `<audio controls src="${esc(u)}"></audio>`;
@@ -150,6 +153,13 @@ function media(b){const u=https(b.url);if(!u)return "";const y=yt(u),dr=/drive\.
  if((m=/canva\.com\/design\/([\w-]+)\/([\w-]+)/.exec(u)))return frame(`https://www.canva.com/design/${m[1]}/${m[2]}/view?embed`,0,b.cap||"Canva design");
  if((m=/docs\.google\.com\/presentation\/d\/([\w-]+)/.exec(u)))return frame(`https://docs.google.com/presentation/d/${m[1]}/embed`,0,b.cap||"Slides");
  return frame(u,b.h||520,b.cap)}
+
+/* share links hide the real address, so Instagram and Facebook often won't show them */
+const shareLink=u=>/(instagram|facebook)\.com\/share\/|fb\.watch\//.test(u||"");
+/* what shows with the answer: words, a clip, a picture. A clip link typed alone in the Why box counts as the clip. */
+const CLIP=/^https?:\/\/\S*(youtu\.?be|instagram\.com|facebook\.com|fb\.watch|vimeo\.com|drive\.google\.com|\.(mp4|webm|mov)(\?|$))\S*$/i;
+function rv(b){const y=String(b.why||"").trim(),l=!b.rurl&&CLIP.test(y);return {why:l?"":b.why||"",url:l?y:b.rurl||"",img:src(b.rimg)}}
+function rvHtml(b){const r=rv(b),m=r.url?media({k:"video",url:r.url}):"";return m||r.img?`<div class="rvm${/;max-width:\d/.test(m)?" tall":""}" data-b="${esc(b.id)}">${m?`<div class="rvc">${m}</div>`:""}${r.img?`<img src="${esc(r.img)}" alt="" referrerpolicy="no-referrer">`:""}</div>`:""}
 
 /* ---------- words with bold, lists and so on: only safe tags are kept ---------- */
 const OKT={B:1,STRONG:1,I:1,EM:1,U:1,H2:1,H3:1,UL:1,OL:1,LI:1,BR:1,P:1,DIV:1,A:1,FONT:1};
@@ -183,7 +193,7 @@ const points=(b,g,ms,fast)=>g?Math.round(1000*(b.pts===2?2:1)*g*(fast?1-Math.min
 /* what's wrong with a question that isn't finished */
 function gap(b){if(b.k==="scene"||b.k==="idea")return String(b.t||"").trim()?"":b.k==="scene"?"Add the show or movie":"Name the concept";if(!T[b.k].q&&b.k!=="talk")return "";if(b.k==="rate"){if(!String(b.q||"").trim()&&!b.url&&!b.img)return "Add a clip, picture or scenario";return b.o.some(x=>x.trim())?"":"Add a question"}if(!String(b.q||"").trim())return "Type the question";if(["pick","poll","order"].includes(b.k)&&b.o.filter(x=>x.trim()).length<2)return "Add at least 2 choices";if(b.k==="pick"&&!(b.c||[]).some(i=>(b.o[i]||"").trim()))return "Mark the right answer";if(b.k==="fool"&&!(b.a[0]||"").trim())return "Type the real answer";if(b.k==="odd"&&!String(b.q2||"").trim())return "Type the different question";if(b.k==="draw"&&b.o.filter(x=>x.trim()).length<3)return "Add at least 3 things to draw";if(b.k==="type"&&!(b.a||[]).some(x=>x.trim()))return "Add an answer that counts";if(b.k==="list"){const n=answers(b).length;if(n&&n<b.n)return `Add ${b.n-n} more ${b.n-n===1?"answer":"answers"}, or ask for fewer`}return ""}
 
-const ready=()=>window.PARTY?PARTY.READY:[];
+const ready=()=>(window.OTR?OTR.READY:[]).concat(window.PARTY?PARTY.READY:[]);
 /* ---------- ready-to-play games from the site's own lessons ---------- */
 let LES=null;
 async function lessons(){if(!C.lessons)return [];if(LES)return LES;window.PE=window.PE||[];window.UP=window.DN="";window.OKB=[["OK"],["Not OK"]];window.GOODB=[["Good plan"],["Not a good plan"]];window.S=(id,t,d,bins,items)=>({id,ty:"sort",t,d,bins,items});window.Q=(id,t,d,items)=>({id,ty:"quiz",t,d,items:items.map(a=>({s:a[0],o:a[1],x:a[2]||""}))});
@@ -195,6 +205,6 @@ async function lessons(){if(!C.lessons)return [];if(LES)return LES;window.PE=win
   const all=[].concat(...bl).slice(0,15);if(all.length)LES.push({id:"L"+l.n,kind:"game",ready:1,t:l.t,d:`Lesson ${l.n} · ${u.t}`,unit:u.n,theme:["lake","plum","pine","night","brick","ink"][u.n%6],blocks:all})}));return LES}
 const find=async id=>doc(id)||ready().find(d=>d.id===id)||(await lessons()).find(d=>d.id===id)||null;
 
-return {C,$,$$,esc,uid,clone,get,put,IC,T,COL,LET,SCORED,blank,tile,TH,themeCss,API,LS,pin,canEdit,post,load,push,doc,docs:()=>Object.values(DOCS).concat(Object.values(BASE).filter(d=>!DOCS[d.id]).map(clone)),isBase:id=>!!BASE[id],changed:id=>!!(BASE[id]&&DOCS[id]),SK,saveDoc,delDoc,topics,src,https,media,clean,putPic,words,label,time,toast,speak,shuffle,norm,copy,link,grade,answers,hit,hits,packL,openL,points,gap,lessons,ready,find,rows,W,L,lv,kindOf,KN,count,PRE,
+return {C,$,$$,esc,uid,clone,get,put,IC,T,COL,LET,SCORED,blank,tile,TH,themeCss,API,LS,pin,canEdit,post,load,push,doc,docs:()=>Object.values(DOCS).concat(Object.values(BASE).filter(d=>!DOCS[d.id]).map(clone)),isBase:id=>!!BASE[id],changed:id=>!!(BASE[id]&&DOCS[id]),SK,saveDoc,delDoc,topics,src,https,media,rv,rvHtml,shareLink,clean,putPic,words,label,time,toast,speak,shuffle,norm,copy,link,grade,answers,hit,hits,packL,openL,points,gap,lessons,ready,find,rows,W,L,lv,kindOf,KN,count,PRE,
  get state(){return state},set onState(f){onState=f}};
 })();

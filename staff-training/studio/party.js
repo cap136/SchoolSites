@@ -78,7 +78,7 @@ function host(H){
   H.frame(`<div class="qs pty">${p.dr?`<div class="two">${pic(p.dr)}<div>`:""}<h1 class="qq">${H.br(p.bigq||p.q)}</h1>${p.note?`<p class="tip">${esc(p.note)}</p>`:""}${p.map?R[b().k].big():""}${p.im&&ST.src(b().img)?`<figure class="wf qi" style="width:${b().w||60}%"><img src="${esc(ST.src(b().img))}" alt="" referrerpolicy="no-referrer"></figure>`:""}${ops}${p.dr?"</div></div>":""}</div>`,`<div class="tl2"><i id="clf"></i></div><b class="clk" id="clk"></b><span id="tal"></span>${H.step()}<span class="gr"></span>${H.sayB}<button type="button" class="b" data-h="more">+15 sec</button>${H.nextB(p.btn,"show")}`,"isq")}
  /* the end of a step: show what happened. more = another step is waiting */
  function tell(h,more,label){G.ph="reveal";const p=t();p.o=p.o||null;p.done=!more;H.beep("end");
-  H.frame(`<div class="qs pty">${h}${!more&&b().why?`<p class="whyb">${H.br(b().why)}</p>`:""}</div>`,H.step()+'<span class="gr"></span>'+(more?H.nextB(label||"Keep going","pnext"):H.doneB()));
+  H.frame(`<div class="qs pty">${h}${!more&&PLAY.said?PLAY.said(b()):""}</div>`,H.step()+'<span class="gr"></span>'+(more?H.nextB(label||"Keep going","pnext"):H.doneB()));
   if(!more){G.hist=G.hist.filter(x=>x.i!==G.i).concat({i:G.i,q:b().q,k:b().k,sc:false,party:G.pt.un?0:1,n:p.wrote||0,r:0})}H.saveG();H.send()}
  const picks=()=>A().filter(p=>Number.isInteger(p.a.a)&&t().o[p.a.a]&&!t().x.includes(p.a.a)&&!t().sit[p.n]&&(t().per[p.n]||{}).mine!==p.a.a);
  const need=(n,go)=>{if(G.P.length>=n)return go();G.pt.done=1;G.ph="slide";H.saveG();H.frame(`<div class="qs pty"><h1 class="qq">This round needs ${n} people</h1><p class="tip">Skip it for now.</p></div>`,H.step()+'<span class="gr"></span>'+H.nextB("Next"));H.send()};
@@ -217,7 +217,7 @@ function host(H){
   /* what phones get for this step */
   pack(s){const p=t();s.i=1000+(G.sq||0);if(p.un)s.un=1;if(s.ph==="q"||s.ph==="wait"){Object.assign(s,{k:p.k,q:p.q,sub:p.sub||"",left:Math.max(0,G.end-Date.now()),secs:G.secs,mx:p.mx});if(p.o){s.o=p.o.map(o=>o.who||o.t);s.x=p.x}if(p.k==="scale"){s.min=p.min;s.max=p.max;s.st=1}if(p.dr)s.dr=p.dr;if(p.k==="spot"||p.k==="clue"){const f=b(),w=f[f.sm?"fs":"fw"];s.sm=f.sm?1:0;s.wd=f.wd===0?0:1;s.nm=f.nm&&f.k==="rate"?1:0;if(w&&Object.keys(w).length)s[f.sm?"fs":"fw"]=w}const im=p.im&&ST.src(b().img);if(im&&/^https:/.test(im))s.img=im;
     if(s.ph==="q"){s.s={};G.P.forEach(x=>{const m=Object.assign({},p.per[x.n],p.sit[x.n]?{sit:p.sit[x.n]}:{});if(Object.keys(m).length)s.s[x.n]=m})}}
-   if(s.ph==="reveal")s.why=p.done?b().why||"":""},
+   if(s.ph==="reveal")s.why=p.done?ST.rv(b()).why:""},
   msg:n=>(t()&&t().msg||{})[n]||""}}
 
 /* ---------- the try-it room: the same calls the sheet's script answers, kept on this page ---------- */

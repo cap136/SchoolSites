@@ -36,5 +36,5 @@ function offer(el,api,rec){el.innerHTML=`<details class="shc sho"><summary>${esc
 /* why a save failed, in plain words */
 const why=e=>e&&e.ok===false&&e.error!=="busy"?"Saving isn't switched on yet. Let the person running this know.":"That didn't save. Check your internet and try again.";
 /* an answer in plain words */
-const say=(k,o,a)=>a==null?"":Array.isArray(a)?a.map(i=>o[i]).join(" > "):["pick","tf","poll"].includes(k)?String(o[a]==null?a:o[a]):String(a);
+const say=(k,o,a)=>a==null?"":k==="list"?[].concat(a).join(", "):Array.isArray(a)?a.map(i=>o[i]).join(" > "):["pick","tf","poll"].includes(k)?String(o[a]==null?a:o[a]):String(a);
 return {me,idea,id,word,DEF,field,wire,name,send,forget,gate,offer,why,say,list,esc}})();

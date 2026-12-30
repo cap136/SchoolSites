@@ -31,6 +31,7 @@ idea:{n:"Name the concept",c:"#fff1a8",g:"Story",s:'<circle cx="40" cy="19" r="1
 pick:{n:"Pick the answer",c:"#d8cbff",g:"Questions",q:1,s:'<g stroke="#13201f" stroke-width="2.5"><rect x="13" y="7" width="25" height="14" rx="4" fill="#3dc1d3"/><rect x="42" y="7" width="25" height="14" rx="4" fill="#ff8a3d"/><rect x="13" y="25" width="25" height="14" rx="4" fill="#ffd23f"/><rect x="42" y="25" width="25" height="14" rx="4" fill="#fff"/></g>'},
 tf:{n:"True or false",c:"#c9f0d8",g:"Questions",q:1,s:'<g stroke="#13201f" stroke-width="3" fill="none"><circle cx="28" cy="23" r="12" fill="#fff"/><circle cx="54" cy="23" r="12" fill="#fff"/><path d="M22 23l4 5 8-9M49 18l10 10M59 18L49 28"/></g>'},
 type:{n:"Type the answer",c:"#ffe3ef",g:"Questions",q:1,s:'<rect x="12" y="14" width="56" height="18" rx="5" fill="#fff" stroke="#13201f" stroke-width="3"/><path d="M20 19v8" stroke="#13201f" stroke-width="3"/>'},
+list:{n:"Name a few",c:"#cdeee6",g:"Questions",q:1,s:'<g stroke="#13201f" stroke-width="2.5"><rect x="26" y="6" width="38" height="9" rx="3" fill="#fff"/><rect x="26" y="18" width="38" height="9" rx="3" fill="#fff"/><rect x="26" y="30" width="38" height="9" rx="3" fill="#fff"/></g><g fill="#13201f"><circle cx="18" cy="10.5" r="3"/><circle cx="18" cy="22.5" r="3"/><circle cx="18" cy="34.5" r="3"/></g>'},
 order:{n:"Put in order",c:"#fde2d4",g:"Questions",q:1,s:'<g fill="#fff" stroke="#13201f" stroke-width="2.5"><rect x="14" y="6" width="40" height="9" rx="3"/><rect x="14" y="18" width="40" height="9" rx="3"/><rect x="14" y="30" width="40" height="9" rx="3"/></g><path d="M63 9v27M58 31l5 6 5-6" stroke="#13201f" stroke-width="3" fill="none"/>'},
 scale:{n:"Slide to a number",c:"#d6efff",g:"Questions",q:1,s:'<path d="M12 23h56" stroke="#13201f" stroke-width="4" stroke-linecap="round"/><circle cx="46" cy="23" r="8" fill="#ffd23f" stroke="#13201f" stroke-width="3"/>'},
 poll:{n:"Poll",c:"#fff1c2",g:"Ask the room",q:1,s:'<g fill="#fff" stroke="#13201f" stroke-width="2.5"><rect x="17" y="21" width="11" height="17"/><rect x="34" y="8" width="11" height="30"/><rect x="51" y="15" width="11" height="23"/></g>'},
@@ -47,12 +48,13 @@ feel:{n:"Find the feeling",c:"#e6e0f5",g:"Party rounds",q:1,p:1,one:1,h:"One per
 rate:{n:"Place the feeling",c:"#ffe0ea",g:"Party rounds",q:1,p:1,one:2,h:"Show a clip, picture or scenario. Everyone places the feeling on the map.",s:'<rect x="10" y="9" width="28" height="28" rx="4" fill="#fff" stroke="#13201f" stroke-width="3"/><path d="M20 16l10 7-10 7z" fill="#13201f"/><g stroke="#13201f" stroke-width="2.5"><rect x="44" y="9" width="13" height="13" rx="2" fill="#f58472"/><rect x="59" y="9" width="13" height="13" rx="2" fill="#ffd23f"/><rect x="44" y="24" width="13" height="13" rx="2" fill="#7fb0f2"/><rect x="59" y="24" width="13" height="13" rx="2" fill="#7fcf97"/></g>'}
 };
 const COL=["#3dc1d3","#ff8a3d","#b79bff","#ffd23f","#ff8fc0","#a3cb38","#7fa8ff","#e0b27a"],LET="ABCDEFGH";
-const SCORED=b=>["pick","tf","type","order","scale"].includes(b.k)&&b.pts!==0;
+const SCORED=b=>["pick","tf","type","list","order","scale"].includes(b.k)&&b.pts!==0;
 function blank(k){const b={id:uid(),k};
  if(k==="text")b.h="";
  if(k==="pick")Object.assign(b,{q:"",o:["","","",""],c:[0],secs:20});
  if(k==="tf")Object.assign(b,{q:"",o:["True","False"],c:[0],secs:15});
  if(k==="type")Object.assign(b,{q:"",a:[""],secs:30});
+ if(k==="list")Object.assign(b,{q:"",a:["","",""],n:3,secs:60});
  if(k==="order")Object.assign(b,{q:"",o:["","",""],secs:45});
  if(k==="scale")Object.assign(b,{q:"",min:0,max:10,v:5,tol:0,secs:20});
  if(k==="poll")Object.assign(b,{q:"",o:["","",""],secs:30});
@@ -165,11 +167,21 @@ const norm=s=>String(s||"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim()
 async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m||"Link copied.")}catch(e){prompt("Copy this:",t)}}
 const link=(h,id)=>new URL("#"+h+"/"+id,location.href).href;
 
+/* ---------- "Name a few": b.n blanks, b.a = answers that count ---------- */
+/* one answer per box or per line; "escape / avoidance" is one answer said two ways. No answers listed = anything counts */
+const answers=b=>(b.a||[]).flatMap(x=>String(x).split("\n")).map(x=>x.split("/").map(y=>y.trim()).filter(y=>norm(y))).filter(x=>x.length);
+/* which answer someone's words match: its place in the list, the words themselves if the host counted them, or null */
+function hit(b,x,ok){const w=norm(x),A=answers(b);if(!w)return null;const i=A.findIndex(y=>y.some(z=>norm(z)===w));return i>-1?i:!A.length||(ok||[]).includes(w)?w:null}
+const hits=(b,a,ok)=>new Set((Array.isArray(a)?a:[]).map(x=>hit(b,x,ok)).filter(x=>x!==null));
+/* phones send the list as one safe string, because the sheet's script only takes letters, numbers, _ . and - after ~d1 */
+const packL=a=>"~d1"+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(a)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=/g,"");
+const openL=s=>{if(Array.isArray(s))return s;try{const a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(String(s).slice(3).replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))));return Array.isArray(a)?a.slice(0,10).map(x=>String(x).slice(0,80)):[]}catch(e){return []}};
+
 /* ---------- checking an answer: 0 to 1 ---------- */
-function grade(b,a){if(a==null)return 0;if(b.k==="pick"||b.k==="tf")return (b.c||[]).includes(a)?1:0;if(b.k==="type")return (b.a||[]).some(x=>norm(x)&&norm(x)===norm(a))?1:0;if(b.k==="scale")return Math.abs(+a-b.v)<=(+b.tol||0)+1e-9?1:0;if(b.k==="order"&&Array.isArray(a)){const n=b.o.filter(Boolean).length;return a.filter((x,i)=>x===i).length/n}return 0}
+function grade(b,a,ok){if(a==null)return 0;if(b.k==="list")return Math.min(1,hits(b,a,ok).size/(b.n||1));if(b.k==="pick"||b.k==="tf")return (b.c||[]).includes(a)?1:0;if(b.k==="type")return (b.a||[]).some(x=>norm(x)&&norm(x)===norm(a))?1:0;if(b.k==="scale")return Math.abs(+a-b.v)<=(+b.tol||0)+1e-9?1:0;if(b.k==="order"&&Array.isArray(a)){const n=b.o.filter(Boolean).length;return a.filter((x,i)=>x===i).length/n}return 0}
 const points=(b,g,ms,fast)=>g?Math.round(1000*(b.pts===2?2:1)*g*(fast?1-Math.min(1,ms/((b.secs||20)*1000))/2:1)):0;
 /* what's wrong with a question that isn't finished */
-function gap(b){if(b.k==="scene"||b.k==="idea")return String(b.t||"").trim()?"":b.k==="scene"?"Add the show or movie":"Name the concept";if(!T[b.k].q&&b.k!=="talk")return "";if(b.k==="rate"){if(!String(b.q||"").trim()&&!b.url&&!b.img)return "Add a clip, picture or scenario";return b.o.some(x=>x.trim())?"":"Add a question"}if(!String(b.q||"").trim())return "Type the question";if(["pick","poll","order"].includes(b.k)&&b.o.filter(x=>x.trim()).length<2)return "Add at least 2 choices";if(b.k==="pick"&&!(b.c||[]).some(i=>(b.o[i]||"").trim()))return "Mark the right answer";if(b.k==="fool"&&!(b.a[0]||"").trim())return "Type the real answer";if(b.k==="odd"&&!String(b.q2||"").trim())return "Type the different question";if(b.k==="draw"&&b.o.filter(x=>x.trim()).length<3)return "Add at least 3 things to draw";if(b.k==="type"&&!(b.a||[]).some(x=>x.trim()))return "Add an answer that counts";return ""}
+function gap(b){if(b.k==="scene"||b.k==="idea")return String(b.t||"").trim()?"":b.k==="scene"?"Add the show or movie":"Name the concept";if(!T[b.k].q&&b.k!=="talk")return "";if(b.k==="rate"){if(!String(b.q||"").trim()&&!b.url&&!b.img)return "Add a clip, picture or scenario";return b.o.some(x=>x.trim())?"":"Add a question"}if(!String(b.q||"").trim())return "Type the question";if(["pick","poll","order"].includes(b.k)&&b.o.filter(x=>x.trim()).length<2)return "Add at least 2 choices";if(b.k==="pick"&&!(b.c||[]).some(i=>(b.o[i]||"").trim()))return "Mark the right answer";if(b.k==="fool"&&!(b.a[0]||"").trim())return "Type the real answer";if(b.k==="odd"&&!String(b.q2||"").trim())return "Type the different question";if(b.k==="draw"&&b.o.filter(x=>x.trim()).length<3)return "Add at least 3 things to draw";if(b.k==="type"&&!(b.a||[]).some(x=>x.trim()))return "Add an answer that counts";if(b.k==="list"){const n=answers(b).length;if(n&&n<b.n)return `Add ${b.n-n} more ${b.n-n===1?"answer":"answers"}, or ask for fewer`}return ""}
 
 const ready=()=>window.PARTY?PARTY.READY:[];
 /* ---------- ready-to-play games from the site's own lessons ---------- */
@@ -183,6 +195,6 @@ async function lessons(){if(!C.lessons)return [];if(LES)return LES;window.PE=win
   const all=[].concat(...bl).slice(0,15);if(all.length)LES.push({id:"L"+l.n,kind:"game",ready:1,t:l.t,d:`Lesson ${l.n} · ${u.t}`,unit:u.n,theme:["lake","plum","pine","night","brick","ink"][u.n%6],blocks:all})}));return LES}
 const find=async id=>doc(id)||ready().find(d=>d.id===id)||(await lessons()).find(d=>d.id===id)||null;
 
-return {C,$,$$,esc,uid,clone,get,put,IC,T,COL,LET,SCORED,blank,tile,TH,themeCss,API,LS,pin,canEdit,post,load,push,doc,docs:()=>Object.values(DOCS).concat(Object.values(BASE).filter(d=>!DOCS[d.id]).map(clone)),isBase:id=>!!BASE[id],changed:id=>!!(BASE[id]&&DOCS[id]),SK,saveDoc,delDoc,topics,src,https,media,clean,putPic,words,label,time,toast,speak,shuffle,norm,copy,link,grade,points,gap,lessons,ready,find,rows,W,L,lv,kindOf,KN,count,PRE,
+return {C,$,$$,esc,uid,clone,get,put,IC,T,COL,LET,SCORED,blank,tile,TH,themeCss,API,LS,pin,canEdit,post,load,push,doc,docs:()=>Object.values(DOCS).concat(Object.values(BASE).filter(d=>!DOCS[d.id]).map(clone)),isBase:id=>!!BASE[id],changed:id=>!!(BASE[id]&&DOCS[id]),SK,saveDoc,delDoc,topics,src,https,media,clean,putPic,words,label,time,toast,speak,shuffle,norm,copy,link,grade,answers,hit,hits,packL,openL,points,gap,lessons,ready,find,rows,W,L,lv,kindOf,KN,count,PRE,
  get state(){return state},set onState(f){onState=f}};
 })();

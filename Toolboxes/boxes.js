@@ -152,18 +152,18 @@ function csv(s){const R=[[]];let c="",q=false;for(let i=0;i<s.length;i++){const 
 const DATA={},JOB={};
 function load(n){const b=BOXES.find(x=>x.n===n);if(!b)return Promise.resolve([]);
  return JOB[n]=JOB[n]||b.load().then(L=>{const seen={},hold=window.CC_STATUS||{},out=[];L.forEach(x=>{if(!x.t)return;if((hold[x.s.toLowerCase()]||{}).hold)return;while(seen[x.id])x.id+="_";seen[x.id]=1;x.tags=[...new Set(x.tags.filter(Boolean))];x.b=n;out.push(x)});out.miss=L.miss;return DATA[n]=out}).catch(e=>{console.warn("Toolbox "+n,e);delete JOB[n];throw e})}
-/* ---------- templates: the empty drawers a new toolbox starts with. [name, what goes in it] ---------- */
+/* ---------- templates: the empty drawers a new toolbox starts with, if any. [name, what goes in it] ---------- */
 const TEMPLATES=[
+{id:"blank",t:"Just tools",d:"No drawers. Add one for each sub skill if you want them",dr:[]},
 {id:"skill",t:"Build a skill",d:"Learn it, teach it, practice it",dr:[["Learn about it","Background for the adults"],["Teach it","Lessons, stories and slides"],["Practice it","Games and activities"],["Visuals and reminders","What stays up on the wall or the desk"],["When it's hard","What to try on a rough day"]]},
 {id:"talk",t:"A hard conversation",d:"Before, during and after",dr:[["Get ready","What to know and bring"],["Words to use","Openers, scripts and questions"],["If it gets heated","Ways to slow it down"],["Things to show or hand over","Visuals, handouts and forms"],["Follow up","What happens next"]]},
 {id:"time",t:"Before, during, after",d:"For anything that happens in a moment",dr:[["Before","Set it up"],["In the moment","What to do right then"],["After","Repair, reflect and plan"]]},
 {id:"who",t:"By who it's for",d:"Students, staff and families",dr:[["For students",""],["For staff",""],["For families",""]]},
-{id:"kind",t:"By kind of tool",d:"Watch, read, do, print",dr:[["Watch","Videos and clips"],["Read","Books and articles"],["Do","Games and activities"],["Print","Visuals and handouts"]]},
-{id:"blank",t:"Blank",d:"One drawer. Add your own",dr:[["Tools",""]]}];
+{id:"kind",t:"By kind of tool",d:"Watch, read, do, print",dr:[["Watch","Videos and clips"],["Read","Books and articles"],["Do","Games and activities"],["Print","Visuals and handouts"]]}];
 const drawers=id=>TEMPLATES.find(t=>t.id===id).dr.map((d,i)=>({id:"d"+(i+1),t:d[0],p:d[1]}));
 /* what is on the home page before anything is saved: empty, ready to build */
 const START=[
-{n:101,t:"Tools to build resilience",d:"",c:"#1fa86a",bg:"#d3f3e2",i:"grow",dr:drawers("skill"),items:[]},
-{n:102,t:"Tools for hard conversations",d:"",c:"#2f6fe0",bg:"#dce7ff",i:"talk",dr:drawers("talk"),items:[]}];
+{n:101,t:"Tools to build resilience",d:"",c:"#1fa86a",bg:"#d3f3e2",i:"grow",dr:[],items:[]},
+{n:102,t:"Tools for hard conversations",d:"",c:"#2f6fe0",bg:"#dce7ff",i:"talk",dr:[],items:[]}];
 window.TBX={url,TEMPLATES,START,drawers,BOXES,DATA,load,slug,web,cover,yt};
 })();

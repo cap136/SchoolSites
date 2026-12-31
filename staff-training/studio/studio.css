@@ -250,3 +250,8 @@ button.wy[aria-pressed=true]{border-color:var(--yel);box-shadow:0 0 0 2px var(--
 @media(min-width:900px){.hm>.gwp.has{max-width:none;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(340px,1fr);column-gap:clamp(20px,3vw,48px);align-content:center;align-items:start}.gwp.has>.qq,.gwp.has>.tip{grid-column:1/-1}.gwp.has>.rvm.gws{grid-column:1}.gwp.has>.gwb{grid-column:2}.gwp.has>.gws .rvc{width:min(100%,calc((100dvh - 330px)*16/9));min-width:0}.gwp.has>.gws img{max-height:calc(100dvh - 330px)}}
 @media(prefers-reduced-motion:reduce){.gc.new,.gc.ok{animation:none}}
 .wf.med img{display:block;max-width:100%;margin:0 auto;border-radius:12px}
+/* fill in the blank: ____ in a question */
+.gap{display:inline-block;box-sizing:border-box;min-width:3.2em;height:1.12em;vertical-align:-.2em;margin:0 .08em;border:3px dashed currentColor;border-radius:.24em;opacity:.75}
+.gap.ok{min-width:0;height:auto;vertical-align:baseline;padding:0 .3em .04em;border:3px solid #13201f;background:#8fe0a6;color:#13201f;opacity:1;animation:gapin .45s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes gapin{from{transform:scale(.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){.gap.ok{animation:none}}

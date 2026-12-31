@@ -4,6 +4,10 @@ Toolboxes for a job (build resilience, hard conversations...), built from templa
 Live at https://cap136.pages.dev/Toolboxes/
 
 - **Toolboxes** (home page) are made on the site and saved in `data/site.js` (`bank.boxes`). They are public. Templates and the two empty starters are `TEMPLATES` and `START` in `boxes.js`.
+- A toolbox holds **tools** in a list. A tool has a picture and can open a link, hold things inside, or both. **Drawers** are sub skills and are optional: a tool with `dr:""` isn't in one.
+- **Pictures** are in `icons.js`, drawn for this site (no emojis). To add one, put a line in the group it belongs to. Its words decide when it gets suggested.
+- **Handouts and worksheets** (`#sheets`, `#s-<id>`) are built on the site from pieces and saved in `data/site.js` (`bank.sheets`). They are bank section 14, so they can go in any toolbox. "Make adapted versions" sends pick, match and sort parts to made4u through its share link.
+  Tapping words opens a bar (size, color, fill, outline, font). Each box keeps its look in `st`, a piece keeps its width in `pw`, and "Put anywhere" boxes (`tbox`, `fpic`) stay beside the piece named in `at`.
 - **Reference bank** (`#bank`) is everything from the other sites, in 13 sections (`BOXES` in `boxes.js`).
 - A tool put in a toolbox keeps its own copy of the name, words and link, so they can be changed there without changing the bank.
 
@@ -13,6 +17,8 @@ Hubs are left out on purpose: Hiram Farm, I.S. Dash, ycarehub, LPYCare, SchoolHu
 | File | What it is |
 |---|---|
 | `boxes.js` | The bank sections and how each one reads its site, plus the toolbox templates |
+| `sheets.js` | Handouts and worksheets: the templates, the pieces, the page builder and printing |
+| `icons.js` | The picture bank for tools and toolboxes |
 | `app.js`, `toolbox.css` | The pages and the toolbox look |
 | `app.css` | The PATHS look, from Meaning Making Media |
 | `edit.js`, `pe-editor.js`, `pe-editor.css` | Admin and the page editor, from Meaning Making Media |

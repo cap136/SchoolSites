@@ -178,8 +178,11 @@ const time=s=>!s?"No clock":s<60?s+" sec":s<3600?Math.floor(s/60)+" min"+(s%60?"
 
 /* ---------- small things ---------- */
 let tt;function toast(m,btn,fn){let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.innerHTML=`<span>${esc(m)}</span>${btn?`<button type="button">${esc(btn)}</button>`:""}`;if(btn)$("button",t).onclick=()=>{t.classList.remove("on");fn()};t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),btn?7000:3800)}
-function speak(t){try{speechSynthesis.cancel();speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(t),{rate:.95}))}catch(e){}}
+function speak(t){t=String(t).replace(/_{2,}/g," blank ");try{speechSynthesis.cancel();speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(t),{rate:.95}))}catch(e){}}
 function shuffle(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* fill in the blank: two or more underscores in a question show as a box. With an answer, the box holds it.
+   Two blanks take two answers with a comma between them ("sit, stand"); if the numbers don't match, the boxes stay empty */
+function fill(q,a){const h=esc(q||"").replace(/\n/g,"<br>"),n=(h.match(/_{2,}/g)||[]).length;if(!n)return h;const s=String(a==null?"":a).trim(),P=!s?[]:n===1?[s]:s.split(/\s*,\s*/).filter(Boolean),ok=P.length===n;let i=0;return h.replace(/_{2,}/g,()=>ok?`<span class="gap ok">${esc(P[i++])}</span>`:'<span class="gap" role="img" aria-label="blank"></span>')}
 const norm=s=>String(s||"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
 async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m||"Link copied.")}catch(e){prompt("Copy this:",t)}}
 const link=(h,id)=>new URL("#"+h+"/"+id,location.href).href;
@@ -227,6 +230,6 @@ async function lessons(){if(!C.lessons)return [];if(LES)return LES;window.PE=win
   const all=[].concat(...bl).slice(0,15);if(all.length)LES.push({id:"L"+l.n,kind:"game",ready:1,t:l.t,d:`Lesson ${l.n} · ${u.t}`,unit:u.n,theme:["lake","plum","pine","night","brick","ink"][u.n%6],blocks:all})}));return LES}
 const find=async id=>doc(id)||ready().find(d=>d.id===id)||(await lessons()).find(d=>d.id===id)||null;
 
-return {C,$,$$,esc,uid,clone,get,put,IC,T,COL,LET,SCORED,blank,tile,TH,themeCss,API,LS,pin,canEdit,post,load,push,doc,docs:()=>Object.values(DOCS).concat(Object.values(BASE).filter(d=>!DOCS[d.id]).map(clone)),isBase:id=>!!BASE[id],changed:id=>!!(BASE[id]&&DOCS[id]),SK,saveDoc,delDoc,topics,src,https,media,rv,rvHtml,shareLink,toSec,fromSec,clean,putPic,words,label,time,toast,speak,shuffle,norm,copy,link,grade,answers,hit,hits,packL,openL,points,gap,lessons,ready,find,rows,W,L,lv,kindOf,KN,count,PRE,
+return {C,$,$$,esc,uid,clone,get,put,IC,T,COL,LET,SCORED,blank,tile,TH,themeCss,API,LS,pin,canEdit,post,load,push,doc,docs:()=>Object.values(DOCS).concat(Object.values(BASE).filter(d=>!DOCS[d.id]).map(clone)),isBase:id=>!!BASE[id],changed:id=>!!(BASE[id]&&DOCS[id]),SK,saveDoc,delDoc,topics,src,https,media,rv,rvHtml,shareLink,toSec,fromSec,clean,putPic,words,label,time,toast,speak,fill,shuffle,norm,copy,link,grade,answers,hit,hits,packL,openL,points,gap,lessons,ready,find,rows,W,L,lv,kindOf,KN,count,PRE,
  get state(){return state},set onState(f){onState=f}};
 })();

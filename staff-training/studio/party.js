@@ -7,6 +7,7 @@ window.PARTY=(function(){
 "use strict";
 const {$,$$,esc,LET,COL,norm,shuffle,IC}=ST;
 const KINDS=["fool","best","odd","room","draw","feel","rate","gw"];
+const fill=ST.fill||(q=>ST.esc(q||"").replace(/\n/g,"<br>")); /* in case the browser still has an older data.js */
 const tidy=t=>{t=String(t==null?"":t).replace(/\s+/g," ").trim().replace(/\.+$/,"");return t.charAt(0).toUpperCase()+t.slice(1)};
 const plural=(n,w,p)=>`${n} ${n===1?w:p||w+"s"}`;
 
@@ -75,7 +76,7 @@ function host(H){
  /* start one step that phones answer */
  function step(o){G.pt=Object.assign(G.pt,{k:"words",sub:"",o:null,x:[],per:{},sit:{},dr:"",mx:80,bigq:"",im:0,big:"",btn:"Time's up"},o);G.sq=(G.sq||0)+1;G.ph="q";G.secs=o.secs;G.end=Date.now()+o.secs*1000+1500;G.P.forEach(p=>p.a=null);H.saveG();show();H.clock();H.tally();H.send()}
  function show(){const p=t(),ops=p.o&&p.big!=="none"?`<div class="ops n${p.o.length} ${p.names?"nms":""}">${p.o.map((o,k)=>`<button type="button" class="op ${p.x.includes(k)?"gone":""}" data-h="drop" data-v="${k}" title="Tap to take it down" style="--c:${COL[k%8]}">${p.names?"":`<i>${LET[k]}</i>`}<span>${p.x.includes(k)?"Taken down":(o.who?`<small>${esc(o.who)}</small>`:"")+esc(o.t)}</span></button>`).join("")}</div>${p.names?"":'<p class="tip sm">Tap an answer to take it down.</p>'}`:"";
-  H.frame(`<div class="qs pty">${p.dr?`<div class="two">${pic(p.dr)}<div>`:""}<h1 class="qq">${H.br(p.bigq||p.q)}</h1>${p.note?`<p class="tip">${esc(p.note)}</p>`:""}${p.map?R[b().k].big():""}${p.im&&ST.src(b().img)?`<figure class="wf qi" style="width:${b().w||60}%"><img src="${esc(ST.src(b().img))}" alt="" referrerpolicy="no-referrer"></figure>`:""}${ops}${p.dr?"</div></div>":""}</div>`,`<div class="tl2"><i id="clf"></i></div><b class="clk" id="clk"></b><span id="tal"></span>${H.step()}<span class="gr"></span>${H.sayB}<button type="button" class="b" data-h="more">+15 sec</button>${H.nextB(p.btn,"show")}`,"isq")}
+  H.frame(`<div class="qs pty">${p.dr?`<div class="two">${pic(p.dr)}<div>`:""}<h1 class="qq">${fill(p.bigq||p.q)}</h1>${p.note?`<p class="tip">${esc(p.note)}</p>`:""}${p.map?R[b().k].big():""}${p.im&&ST.src(b().img)?`<figure class="wf qi" style="width:${b().w||60}%"><img src="${esc(ST.src(b().img))}" alt="" referrerpolicy="no-referrer"></figure>`:""}${ops}${p.dr?"</div></div>":""}</div>`,`<div class="tl2"><i id="clf"></i></div><b class="clk" id="clk"></b><span id="tal"></span>${H.step()}<span class="gr"></span>${H.sayB}<button type="button" class="b" data-h="more">+15 sec</button>${H.nextB(p.btn,"show")}`,"isq")}
  /* the end of a step: show what happened. more = another step is waiting */
  function tell(h,more,label){G.ph="reveal";const p=t();p.o=p.o||null;p.done=!more;H.beep("end");
   H.frame(`<div class="qs pty">${h}${!more&&PLAY.said?PLAY.said(b()):""}</div>`,H.step()+'<span class="gr"></span>'+(more?H.nextB(label||"Keep going","pnext"):H.doneB()));
@@ -100,16 +101,16 @@ function host(H){
 
  const R={
  fool:{start(){const q=b().q;step({stage:"write",q,sub:"Type a fake answer that sounds real.",note:"Make up a fake answer on your phone. Fool as many people as you can.",im:1,secs:b().secs||60})},
-  close(){const p=t(),q=b().q;if(p.stage==="write"){p.wrote=A().length;const m=mix(b().a[0],b().o);if(m.o.length<2){p.knew=m.knew;p.o=m.o;p.x=[];p.sit={};p.per={};G.P.forEach(x=>x.a=null);return tell(`<h1 class="qq">${H.br(q)}</h1>${real()}`)}return voteReal(m,q,{bigq:q})}
-   tell(`<h1 class="qq">${H.br(q)}</h1>${real()}`)}},
+  close(){const p=t(),q=b().q;if(p.stage==="write"){p.wrote=A().length;const m=mix(b().a[0],b().o);if(m.o.length<2){p.knew=m.knew;p.o=m.o;p.x=[];p.sit={};p.per={};G.P.forEach(x=>x.a=null);return tell(`<h1 class="qq">${fill(q,b().a[0])}</h1>${real()}`)}return voteReal(m,q,{bigq:q})}
+   tell(`<h1 class="qq">${fill(q,b().a[0])}</h1>${real()}`)}},
 
  best:{start(){need(3,()=>step({stage:"write",q:b().q,sub:"Be funny, be clever, or be honest.",note:"Type your best answer on your phone.",im:1,mx:100,secs:b().secs||60}))},
   close(){const p=t();if(p.stage==="write"){p.wrote=A().length;let E=A().map(x=>({t:String(x.a.a).replace(/\s+/g," ").trim().slice(0,100),n:x.n})).filter(e=>e.t);E=shuffle(E.length).map(i=>E[i]);const two=b().vs&&E.length>3,max=two?12:24,out=Math.max(0,E.length-max);E=E.slice(0,max);
-    const c=two?Math.floor(E.length/2):Math.ceil(E.length/8);p.sets=[];if(E.length)for(let i=0;i<c;i++)p.sets.push([]);E.forEach((e,i)=>p.sets[i%c].push(e));p.si=0;p.out=out;if(E.length<2)return tell(`<h1 class="qq">${H.br(b().q)}</h1>${E.length?`<p class="big ans">${esc(E[0].t)}</p><p class="tip">Only one answer came in, from ${nm(E[0].n)}.</p>`:'<p class="tip">No answers this time.</p>'}`);return this.vote()}
+    const c=two?Math.floor(E.length/2):Math.ceil(E.length/8);p.sets=[];if(E.length)for(let i=0;i<c;i++)p.sets.push([]);E.forEach((e,i)=>p.sets[i%c].push(e));p.si=0;p.out=out;if(E.length<2)return tell(`<h1 class="qq">${fill(b().q)}</h1>${E.length?`<p class="big ans">${esc(E[0].t)}</p><p class="tip">Only one answer came in, from ${nm(E[0].n)}.</p>`:'<p class="tip">No answers this time.</p>'}`);return this.vote()}
    reset();const V=picks(),O=p.o.map((o,i)=>({t:o.t,n:o.n,i,gone:p.x.includes(i),v:V.filter(x=>x.a.a===i).length})),mx=Math.max(1,...O.map(o=>o.v)),tot=V.length||1;
    O.forEach(o=>{if(!o.gone&&o.v){give(o.n,1000*o.v/tot);say(o.n,o.v===mx?"The room loved your answer":`You got ${plural(o.v,"vote")}`)}});V.forEach(x=>{if(!p.msg[x.n])say(x.n,"Votes are in")});
    const S=O.filter(o=>!o.gone).sort((x,y)=>y.v-x.v);p.si++;
-   tell(`<h1 class="qq">${H.br(b().q)}</h1><div class="rvs one">${S.map((o,k)=>`<div class="rc ${o.v&&o.v===mx?"real":""}" style="--d:${(S.length-1-k)*.3}s;--c:${COL[o.i%8]}"><b>${esc(o.t)}</b><span>${nm(o.n)}</span><u><s style="width:${o.v/mx*100}%"></s></u><em>${plural(o.v,"vote")}</em></div>`).join("")}</div>`,p.si<p.sets.length,"Next answers")},
+   tell(`<h1 class="qq">${fill(b().q)}</h1><div class="rvs one">${S.map((o,k)=>`<div class="rc ${o.v&&o.v===mx?"real":""}" style="--d:${(S.length-1-k)*.3}s;--c:${COL[o.i%8]}"><b>${esc(o.t)}</b><span>${nm(o.n)}</span><u><s style="width:${o.v/mx*100}%"></s></u><em>${plural(o.v,"vote")}</em></div>`).join("")}</div>`,p.si<p.sets.length,"Next answers")},
   vote(){const p=t(),S=p.sets[p.si],two=S.length<=3&&b().vs&&p.sets.length>1,per={},sit={};S.forEach((e,i)=>{if(two)sit[e.n]="Your answer is up there. Watch the votes come in.";else per[e.n]={mine:i}});
    step({stage:"vote",k:"pick",q:b().q,sub:"Vote for your favorite.",note:"Vote for your favorite."+(p.sets.length>1?` Set ${p.si+1} of ${p.sets.length}.`:"")+(p.out&&!p.si?` ${p.out} drawn out of the hat didn't fit.`:""),o:S.map(e=>({t:e.t,n:e.n})),per,sit,secs:15+S.length*3})},
   more(){this.vote()}},
@@ -123,11 +124,11 @@ function host(H){
    tell(`<h1 class="qq">Odd one out: ${nm(p.odd)}</h1><div class="rvs"><div class="rc" style="--d:0s"><span>Everyone else got</span><b>${H.br(b().q)}</b></div><div class="rc real" style="--d:.5s"><span>${nm(p.odd)} got</span><b>${H.br(b().q2)}</b></div></div><p class="tip">${got.length?"Caught by "+got.map(x=>nm(x.n)).join(", "):"Nobody caught them"}</p>`)}},
 
  room:{start(){step({stage:"ask",k:"pick",q:b().q,sub:"Your answer stays private.",note:"Answer on your phone. Names never show, only the total.",o:b().o.slice(0,2).map((x,i)=>({t:x.trim()||["Yes","No"][i]})),big:"none",im:1,secs:b().secs||20})},
-  close(){const p=t(),lab=(b().o[0]||"").trim()||"Yes";if(p.stage==="ask"){const v=A().filter(x=>x.a.a===0||x.a.a===1);p.wrote=v.length;if(!v.length)return tell(`<h1 class="qq">${H.br(b().q)}</h1><p class="tip">Nobody answered this one.</p>`);p.yes=Math.round(v.filter(x=>x.a.a===0).length/v.length*100);
+  close(){const p=t(),lab=(b().o[0]||"").trim()||"Yes";if(p.stage==="ask"){const v=A().filter(x=>x.a.a===0||x.a.a===1);p.wrote=v.length;if(!v.length)return tell(`<h1 class="qq">${fill(b().q)}</h1><p class="tip">Nobody answered this one.</p>`);p.yes=Math.round(v.filter(x=>x.a.a===0).length/v.length*100);
     return step({stage:"guess",k:"scale",q:`What percent of this room picked “${lab}”?`,min:0,max:100,note:`Now guess: what percent of this room picked “${lab}”?`,bigq:b().q,secs:30})}
    reset();const g=A().filter(x=>isFinite(x.a.a)).map(x=>({n:x.n,v:Math.max(0,Math.min(100,Math.round(+x.a.a)))})).sort((x,y)=>Math.abs(x.v-p.yes)-Math.abs(y.v-p.yes));g.forEach(x=>{const d=Math.abs(x.v-p.yes);give(x.n,Math.max(0,1000-20*d));say(x.n,d?`You were ${d} away`:"Exactly right")});
    const near=g.filter(x=>Math.abs(x.v-p.yes)===Math.abs(g[0].v-p.yes));
-   tell(`<h1 class="qq">${H.br(b().q)}</h1><p class="ans pc">${p.yes}%</p><p class="tip">picked “${esc(lab)}”</p><div class="ln"><i style="left:${p.yes}%"></i>${g.map(x=>`<u style="left:${x.v}%"></u>`).join("")}</div><div class="rl"><span>0</span><span>100</span></div>${g.length?`<p class="tip">Closest: <b>${near.map(x=>nm(x.n)).join(", ")}</b> with ${g[0].v}%</p>`:""}`)}},
+   tell(`<h1 class="qq">${fill(b().q)}</h1><p class="ans pc">${p.yes}%</p><p class="tip">picked “${esc(lab)}”</p><div class="ln"><i style="left:${p.yes}%"></i>${g.map(x=>`<u style="left:${x.v}%"></u>`).join("")}</div><div class="rl"><span>0</span><span>100</span></div>${g.length?`<p class="tip">Closest: <b>${near.map(x=>nm(x.n)).join(", ")}</b> with ${g[0].v}%</p>`:""}`)}},
 
  draw:{start(){const L=b().o.map(x=>x.trim()).filter(Boolean),o=shuffle(L.length),per={},who=shuffle(G.P.length).map(i=>G.P[i].n);G.pt.want={};who.forEach((n,i)=>{const w=L[o[i%o.length]];G.pt.want[n]=w;per[n]={q:"Draw: "+w}});
    step({stage:"draw",k:"draw",q:"Draw what's on your phone",bigq:"Draw what's on your phone",note:"Everyone has something to draw. No words, no letters.",sub:"No words or letters.",per,secs:b().secs||90})},
@@ -218,7 +219,7 @@ function host(H){
    H.frame(this.page(ph?"":`${T?`<div class="fts" role="group" aria-label="Whose guess">${G.P.map(x=>`<button type="button" data-h="pt" data-v="who:${x.n}" aria-pressed="${x.n===t().who}" style="--c:${COL[(x.n-1)%8]}">${esc(x.name)}</button>`).join("")}</div>`:""}<div class="gwi"><input class="in" id="gwi" maxlength="30" placeholder="Type a guess" aria-label="Type a guess" autocomplete="off"><button type="button" class="b" data-h="pt" data-v="add">Add it</button></div>`),
     `${s?'<div class="tl2"><i id="clf"></i></div><b class="clk" id="clk"></b>':""}<span id="gwn"></span>${H.step()}<span class="gr"></span>${H.sayB}${s?'<button type="button" class="b" data-h="more">+15 sec</button>':""}${H.nextB("Show the answer","show")}`,"isq");
    const i=$("#gwi");if(i){i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();this.tap("add")}};i.focus()}this.board();if(s)H.clock();H.send()},
-  page(x){const s=this.scene();return `<div class="qs pty gwp ${s?"has":""}"><h1 class="qq">${H.br(b().q)}</h1>${b().t?`<p class="tip">${H.br(b().t)}</p>`:""}${s}<div class="gwb">${x||""}<div id="gwb" aria-live="polite"></div></div></div>`},
+  page(x){const s=this.scene();return `<div class="qs pty gwp ${s?"has":""}"><h1 class="qq">${fill(b().q)}</h1>${b().t?`<p class="tip">${H.br(b().t)}</p>`:""}${s}<div class="gwb">${x||""}<div id="gwb" aria-live="polite"></div></div></div>`},
   want:()=>(b().a||[]).flatMap(x=>x.split("/")).map(x=>x.trim()).filter(Boolean),
   hit(g){return this.want().some(w=>norm(w)===norm(g.t))},
   board(){const p=t(),el=$("#gwb");if(!el)return;const now=Date.now(),V=p.L.filter(g=>!g.x),ok=V.filter(g=>p.ok.includes(g.id)),no=V.filter(g=>!p.ok.includes(g.id)),ph=G.ph==="reveal",m=b().mb||0;
@@ -226,7 +227,9 @@ function host(H){
    let h=ok.length?`<div class="gwo">${ok.map(g=>`<div>${chip(g,"ok",0)}${g.by.filter(n=>n).length?`<p>${g.by.length===1?"":"First: "}<b>${nm(g.by[0])}</b>${g.by.length>1?`, then ${g.by.slice(1,7).map(nm).join(", ")}${g.by.length>7?` and ${g.by.length-7} more`:""}`:""}</p>`:""}</div>`).join("")}</div>`:ph?`<div class="gwo"><p class="ans">${this.want().length?esc(tidy(this.want()[0])):"Nobody got it"}</p>${this.want().length?"<p>Nobody got it this time.</p>":""}</div>`:"";
    if(m===2&&G.mode!=="show"){const P2=G.P.map(x=>({x,g:no.filter(g=>g.by.includes(x.n))})).filter(y=>y.g.length);h+=P2.length?`<div class="gwn">${P2.map(y=>`<div><b>${esc(y.x.name)}</b><p>${y.g.map(g=>chip(g,"no",0)).join("")}</p></div>`).join("")}</div>`:""}
    else if(no.length||m===1)h+=`<div class="gwm ${m===1?"bars":""} ${no.length>14?"many":""}">${no.map(g=>chip(g,"no",g.by.length)).join("")}</div>`;
-   if(!V.length&&!ph)h+='<p class="tip">Guesses show up here.</p>';el.innerHTML=h;const c=$("#gwn");if(c)c.textContent=plural(p.L.reduce((a,g)=>a+(g.x?0:Math.max(1,g.by.length)),0),"guess","guesses")},
+   if(!V.length&&!ph)h+='<p class="tip">Guesses show up here.</p>';
+   /* the right word goes in the blank, spelled the way it was set up when it's one of those */
+   const hq=$(".gwp .qq");if(hq&&$(".gap",hq)){const g=ok[0],a=!ph?"":g?this.want().find(x=>norm(x)===norm(g.t))||g.t:this.want()[0]||"",x=fill(b().q,a);if(hq.dataset.a!==a){hq.dataset.a=a;hq.innerHTML=x}}el.innerHTML=h;const c=$("#gwn");if(c)c.textContent=plural(p.L.reduce((a,g)=>a+(g.x?0:Math.max(1,g.by.length)),0),"guess","guesses")},
   put(n,w){const p=t();w=String(w).replace(/\s+/g," ").trim().slice(0,30);const k=norm(w);if(!k)return 0;let g=p.L.find(x=>x.k===k);if(g){if(g.by.includes(n))return 0;g.by.push(n);return 1}if(p.L.length>=300)return 0;g={id:++p.n,k,t:w,by:[n],at:Date.now()};p.L.push(g);if(b().au&&this.hit(g))p.ok.push(g.id);return 1},
   take(n,a){const p=t();if(!(a.i>=p.rid)||p.last[n]===a.i)return 0;p.last[n]=a.i;p.per[n]={gi:a.i};String(a.a).split("|").forEach(w=>this.put(n,w));return 1},
   took(){if(G.ph==="q"){if(t().ok.length)return this.show();G.sq++;H.saveG();H.beep("join");this.board();H.send()}},

@@ -341,7 +341,7 @@ document.addEventListener("pointerdown",e=>{if(W&&W.root.isConnected&&$(".nb-m",
 addEventListener("hashchange",()=>{const d=$("#nb-x");if(d)d.close();if(!/^#thoughts-n-/.test(location.hash)){flush();W=null}},true);
 addEventListener("pagehide",flush);document.addEventListener("visibilitychange",()=>{if(document.hidden)flush();else if(W&&W.root.isConnected&&!W.st)IO().sync()});
 
-window.MMM_NOTES={list,wireList,open,row,count:s=>pages(s).length,redraw:f=>redraw=f,_:{parse,emit,docx,inert}};
+window.MMM_NOTES={need,mine,list,wireList,open,row,count:s=>pages(s).length,redraw:f=>redraw=f,_:{parse,emit,docx,inert}};
 const L=k=>`.nb-ed p[data-i="${k}"]{padding-left:${k*36}px}.nb-ed p[data-l][data-i="${k}"]{padding-left:${k*36+30}px}.nb-ed p[data-l][data-i="${k}"]::before{left:${k*36}px}`;
 const num=(k,t)=>`.nb-ed p[data-l=o]${k?`[data-i="${k}"]`:":not([data-i])"}{counter-increment:n${k};counter-reset:${[1,2,3,4,5,6].filter(i=>i>k).map(i=>"n"+i).join(" ")||"none"}}.nb-ed p[data-l=o]${k?`[data-i="${k}"]`:":not([data-i])"}::before{content:counter(n${k},${t}) "."}`;
 const st=document.createElement("style");st.textContent=`

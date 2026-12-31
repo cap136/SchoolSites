@@ -21,6 +21,8 @@ Same look and page editor as ycarehub.
 | `saved.js` | My Thoughts > Saved posts: her screenshots with pictures, tags and notes. Crop, rename, note and hide right on the page (kept in her private My bank sheet, src "sv"). Read from her private Screenshot Reference Library sheet. None of it is in this repo |
 | `cards.js` | Keeps cards and folders the same size, with Expand and New tab |
 | `timeline.js`, `data/timelines/` | Timelines, and the ones that have been shared |
+| `story.js`, `story.css`, `data/stories/` | Storybooks: timelines you page through, with pictures, songs and links. Private (rows with src "bp" and a kind) until shared, which puts a copy with its pictures in `data/stories/` |
+| `figures.js` | Stick figures (body, pose, face, hair, clothes) and the simple drawings for Storybooks. Pen and saved characters are in `story.js` |
 | `tools/*.txt` | The starting examples as plain text. Lines with `{check}` haven't been confirmed. |
 
 To add an example, use Edit page on the site. To change the starting list, edit `tools/` and run `node tools/build.mjs`.

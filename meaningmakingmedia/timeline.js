@@ -88,7 +88,7 @@ let one=function(V,id){const D=get(id);if(!D){V.innerHTML=`<div class="pe-free">
  const {T,own}=D;
  V.innerHTML=`<div class="pe-free tl${own?" own":""}" id="tl"><section class="tl-top"><div class="tl-col" id="tl-col" aria-hidden="true"></div><div class="tl-name">${ed(own,"t","Name this timeline",T.t,"h2")}</div></section>
  ${ed(own,"d","Write something about this timeline",T.d,"div","tl-intro")}
- ${own?`<div class="row noprint tl-bar"><button type="button" class="btn" data-t="add">Add to it</button><button type="button" class="btn ghost" data-t="cz">Customize</button><button type="button" class="btn ghost" data-t="share">Share</button><button type="button" class="btn ghost" data-t="dup">Make a copy</button><button type="button" class="btn ghost" data-t="print">Print</button><button type="button" class="btn ghost" data-go="time">All timelines</button><button type="button" class="btn ghost" data-t="deltl">Delete</button></div>`:""}
+ ${own?`<div class="row noprint tl-bar"><button type="button" class="btn" data-t="add">Add to it</button><button type="button" class="btn ghost" data-t="cz">Customize</button><button type="button" class="btn ghost" data-t="share">Share</button><button type="button" class="btn ghost" data-t="dup">Make a copy</button><button type="button" class="btn ghost" data-t="story">Make a storybook</button><button type="button" class="btn ghost" data-t="print">Print</button><button type="button" class="btn ghost" data-go="time">All timelines</button><button type="button" class="btn ghost" data-t="deltl">Delete</button></div>`:""}
  <p class="note" id="tl-note" role="status"></p><div class="tl-body" id="tl-body"><aside class="tl-p" id="tl-p" aria-live="polite"></aside><div class="tl-sc" id="tl-sc"><div class="tl-c" id="tl-c" role="group" aria-label="Timeline"></div></div></div><div class="tl-tray" id="tl-tray" hidden></div><p class="note tl-cr">Cover pictures come from Wikipedia, TVmaze and Open Library.</p></div>`;
  SEL="";draw();panel();if(own)covers();if(own&&CZNEXT){CZNEXT=false;czOpen()}};
 let SC=null;
@@ -153,7 +153,7 @@ function tap(a,b){const id=cur(),D=id&&get(id),p=D&&D.own&&D.P.find(x=>x.id===SE
  if(a==="addall"){const n=addTo(A.id,A.L);res();return toast(`${n} added.`)}if(a==="amore"){A.show+=120;return res()}
  if(!D||!D.own)return;
  if(a==="add")return addBox(b.dataset.c);
- if(a==="cz")return $("#tl-cz")?czClose():czOpen();if(a==="print")return window.print();
+ if(a==="cz")return $("#tl-cz")?czClose():czOpen();if(a==="print")return window.print();if(a==="story")return window.MMM_STORY.fromTl(id);
  if(a==="dup"){const x=clone(D.T);Object.assign(x,{id:IO().uid(),t:x.t+" (copy)",pub:0,at:Date.now(),o:Date.now()});IO().keep(x);D.P.forEach(q=>{const y=clone(q);Object.assign(y,{id:IO().uid(),tl:x.id});IO().keep(y)});location.hash="time-"+x.id;return toast("This is the copy. The first one is still under All timelines.")}
  if(/^z-/.test(a))return czTap(a.slice(2),b,D);
  if(a==="newcol"){snap(D.T);const c={id:IO().uid(),t:"New heading"};D.T.cols.push(c);IO().keep(D.T);draw();const e=$(`[data-cn="${c.id}"]`);e.scrollIntoView({block:"nearest",inline:"nearest"});e.focus();getSelection().selectAllChildren(e);return}

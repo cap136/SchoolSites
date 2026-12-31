@@ -195,7 +195,7 @@ let CT=0;addEventListener("mybank-change",()=>{clearTimeout(CT);CT=setTimeout(()
 addEventListener("hashchange",()=>{if(!HERE()){OPEN="";const d=$("#ct-d");if(d)d.remove();document.body.classList.remove("ctd")}const x=$("#ct-x");if(x&&x.open)x.close()});
 document.addEventListener("keydown",e=>{if(!OPEN||!HERE()||$("dialog[open]")||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable)return;if(e.key==="Escape")shut();if(e.key==="ArrowRight"){e.preventDefault();step(1)}if(e.key==="ArrowLeft"){e.preventDefault();step(-1)}});
 /* her work pages get the plain data look; the pages for other people keep theirs */
-const look=()=>document.documentElement.classList.toggle("dm",ADMIN()&&/^#(catalog|drop|time|thoughts|examples|ex-)/.test(location.hash));look();addEventListener("hashchange",look);new MutationObserver(look).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
+const look=()=>document.documentElement.classList.toggle("dm",ADMIN()&&/^#(catalog|drop|time|story|thoughts|examples|ex-)/.test(location.hash));look();addEventListener("hashchange",look);new MutationObserver(look).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
 /* what My Thoughts (thoughts.js) uses from here */
 function titles(){const l=S.lvl;S.lvl="titles";build();S.lvl=l;return ALLR=[...REC.values()]}
 window.MMM_CAT={page,look,titles,cc,src:SRC,tidy,logged,make,rate:(k,v)=>{titles();set([k],"rt",v)},need:r=>{if(!r.cover&&r.find&&CV[r.key]===undefined&&!CQ.includes(r)){CQ.push(r);lookups()}},show:k=>{S.lvl="titles";keepS();OPEN=k;location.hash="catalog"}};
